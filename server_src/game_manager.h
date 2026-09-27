@@ -2,11 +2,11 @@
 #define GAMEMANAGER_H
 #include <map>
 #include <mutex>
+#include <string>
 #include <vector>
 
 #include "game.h"
 #include "server_printer.h"
-#include <string>
 
 
 class GameManager {

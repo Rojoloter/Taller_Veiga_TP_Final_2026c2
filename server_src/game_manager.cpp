@@ -1,9 +1,11 @@
 #include "game_manager.h"
 
-#include "server_error.h"
+#include <algorithm>
 #include <string>
 
-GameManager::GameManager(ServerPrinter& printer) : printer(printer) {}
+#include "server_error.h"
+
+GameManager::GameManager(ServerPrinter& printer): printer(printer) {}
 
 void GameManager::create_game(const std::string& name, const uint8_t required_players) {
     std::lock_guard<std::mutex> lock(mutex);
@@ -29,8 +31,7 @@ void GameManager::join_game(const std::string& name) {
 std::vector<Game> GameManager::list_games() {
     std::lock_guard<std::mutex> lock(mutex);
     std::vector<Game> vector;
-    for (const auto& pair : games) {
-        vector.push_back(pair.second);
-    }
+    std::transform(games.begin(), games.end(), std::back_inserter(vector),
+                   [](const auto& pair) { return pair.second; });
     return vector;
 }

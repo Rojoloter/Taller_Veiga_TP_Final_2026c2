@@ -1,8 +1,9 @@
 #ifndef PARSER_H
 #define PARSER_H
+#include <string>
+
 #include "client_printer.h"
 #include "client_protocol.h"
-#include <string>
 
 
 class Parser {

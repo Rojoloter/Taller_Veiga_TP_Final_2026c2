@@ -2,7 +2,7 @@
 
 #include <iostream>
 
-ClientPrinter::ClientPrinter() {  }
+ClientPrinter::ClientPrinter() {}
 
 void ClientPrinter::print_creation(uint8_t status) {
     if (status == 0) {
@@ -21,9 +21,8 @@ void ClientPrinter::print_join(uint8_t status) {
 }
 
 void ClientPrinter::print_list(const std::vector<GameInfo>& games) {
-    for (const GameInfo& game : games) {
-        std::cout << game.name << " "
-                  << static_cast<unsigned int>(game.current_players) << "/"
+    for (const GameInfo& game: games) {
+        std::cout << game.name << " " << static_cast<unsigned int>(game.current_players) << "/"
                   << static_cast<unsigned int>(game.max_players) << "\n";
     }
 }

@@ -7,16 +7,17 @@
 #include "thread.h"
 
 
-class ClientHandler : public Thread {
+class ClientHandler: public Thread {
     ServerProtocol protocol;
     GameManager& manager;
+
 public:
     ClientHandler(Socket peer, GameManager& manager);
 
     // Sobreescribe la clase run() de Thread que no está implementada
     void run() override;
 
-    //Ademas de cambiar el bool keep_running del thread a false, cierra el socket del protocolo
+    // Ademas de cambiar el bool keep_running del thread a false, cierra el socket del protocolo
     void stop() override;
 
     // Deshabilito copia

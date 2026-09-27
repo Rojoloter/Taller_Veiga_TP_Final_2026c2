@@ -13,17 +13,9 @@
 #define CURRENT_LEN 1
 #define MAX_LEN 1
 
-enum class Operation : uint8_t {
-    JOIN = 1,
-    LIST = 2,
-    CREATE = 3
-};
+enum class Operation : uint8_t { JOIN = 1, LIST = 2, CREATE = 3 };
 
-enum class PetType : uint8_t {
-    NONE = 0,
-    CAT = 1,
-    DOG = 2
-};
+enum class PetType : uint8_t { NONE = 0, CAT = 1, DOG = 2 };
 
 class Protocol {
 protected:

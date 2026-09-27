@@ -1,11 +1,12 @@
 #include "server.h"
 
+#include <utility>
+
 #include "../common_src/liberror.h"
 
 #include "game_manager.h"
-#include <utility>
 
-Server::Server(const char* port) : acc_socket(port) {}
+Server::Server(const char* port): acc_socket(port) {}
 
 void Server::reap_dead() {
     clients.remove_if([](ClientHandler& c) {
@@ -31,7 +32,7 @@ void Server::run() {
     } catch (const LibError&) {
         // Se cerró el socket aceptador
     }
-    for (ClientHandler& client : clients) {
+    for (ClientHandler& client: clients) {
         client.stop();
         client.join();
     }
@@ -41,6 +42,6 @@ void Server::run() {
 
 void Server::stop() {
     Thread::stop();
-    acc_socket.shutdown(2); //SHUT_RDWR
+    acc_socket.shutdown(2);  // SHUT_RDWR
     acc_socket.close();
 }

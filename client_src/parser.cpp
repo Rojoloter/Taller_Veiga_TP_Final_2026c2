@@ -1,14 +1,17 @@
 #include "parser.h"
-#include <sstream>
-#include <vector>
-#include <string>
 
-Parser::Parser(ClientProtocol& protocol, ClientPrinter& printer)
-: protocol(protocol), printer(printer) {  }
+#include <sstream>
+#include <string>
+#include <vector>
+
+Parser::Parser(ClientProtocol& protocol, ClientPrinter& printer):
+        protocol(protocol), printer(printer) {}
 
 PetType Parser::parse_pet(const std::string& pet_str) {
-    if (pet_str == "cat") return PetType::CAT;
-    if (pet_str == "dog") return PetType::DOG;
+    if (pet_str == "cat")
+        return PetType::CAT;
+    if (pet_str == "dog")
+        return PetType::DOG;
     return PetType::NONE;
 }
 

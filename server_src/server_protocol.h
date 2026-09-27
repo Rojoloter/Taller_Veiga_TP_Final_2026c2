@@ -15,12 +15,13 @@ struct Command {
     std::string game_name;
 };
 
-class ServerProtocol : public Protocol {
+class ServerProtocol: public Protocol {
 
     // Método privado que usa receive_command_from_client para armar el struct Command
     Command build_command(uint8_t op);
 
     std::string receive_game_name();
+
 public:
     // Hereda los constructores de la clase padre
     using Protocol::Protocol;

@@ -12,7 +12,7 @@ struct GameInfo {
     uint8_t max_players;
 };
 
-class ClientProtocol : public Protocol {
+class ClientProtocol: public Protocol {
 public:
     // Hereda constructores de Protocol
     using Protocol::Protocol;

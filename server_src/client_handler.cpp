@@ -1,10 +1,11 @@
 #include "client_handler.h"
 
-#include "server_error.h"
 #include <utility>
 
-ClientHandler::ClientHandler(Socket peer, GameManager& manager)
-: protocol(std::move(peer)), manager(manager) {  }
+#include "server_error.h"
+
+ClientHandler::ClientHandler(Socket peer, GameManager& manager):
+        protocol(std::move(peer)), manager(manager) {}
 
 void ClientHandler::run() {
     try {
@@ -32,7 +33,7 @@ void ClientHandler::run() {
                     } catch (const GameNotFoundError&) {
                         response = 1;
                         protocol.send_response_to_client(response);
-                    } catch(const GameFullError&) {
+                    } catch (const GameFullError&) {
                         response = 1;
                         protocol.send_response_to_client(response);
                     }
@@ -43,7 +44,7 @@ void ClientHandler::run() {
             }
         }
     } catch (const ClientDisconnectError&) {
-        //Se desconectó el cliente
+        // Se desconectó el cliente
     }
 }
 

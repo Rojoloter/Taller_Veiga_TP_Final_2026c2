@@ -1,14 +1,14 @@
 #include "server_printer.h"
-#include "iostream"
+
 #include <string>
+
+#include "iostream"
 
 #define MAX_QUEUE_SIZE 100
 
-ServerPrinter::ServerPrinter() : queue(MAX_QUEUE_SIZE){  }
+ServerPrinter::ServerPrinter(): queue(MAX_QUEUE_SIZE) {}
 
-void ServerPrinter::print(const std::string& msg) {
-    queue.push(msg);
-}
+void ServerPrinter::print(const std::string& msg) { queue.push(msg); }
 
 void ServerPrinter::run() {
     try {

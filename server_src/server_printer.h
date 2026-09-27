@@ -1,11 +1,12 @@
 #ifndef PRINTER_H
 #define PRINTER_H
-#include "queue.h"
-#include "thread.h"
 #include <string>
 
+#include "queue.h"
+#include "thread.h"
 
-class ServerPrinter : public Thread {
+
+class ServerPrinter: public Thread {
     Queue<std::string> queue;
 
 public:

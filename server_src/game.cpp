@@ -1,12 +1,11 @@
 #include "game.h"
+
 #include "server_error.h"
 
-Game::Game(const std::string& name, const uint8_t required_players)
-: name(name), max_players(required_players), current_players(1) {}
+Game::Game(const std::string& name, const uint8_t required_players):
+        name(name), max_players(required_players), current_players(1) {}
 
-bool Game::is_complete() const {
-    return current_players == max_players;
-}
+bool Game::is_complete() const { return current_players == max_players; }
 
 void Game::add_player() {
     if (is_complete()) {

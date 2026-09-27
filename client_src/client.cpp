@@ -1,12 +1,12 @@
 #include "client.h"
 
 #include <iostream>
-#include "client_protocol.h"
-#include "parser.h"
 #include <utility>
 
-Client::Client(const char* hostname, const char* port):
-        socket(hostname, port) {}
+#include "client_protocol.h"
+#include "parser.h"
+
+Client::Client(const char* hostname, const char* port): socket(hostname, port) {}
 
 void Client::run() {
     ClientProtocol protocol = ClientProtocol(std::move(socket));

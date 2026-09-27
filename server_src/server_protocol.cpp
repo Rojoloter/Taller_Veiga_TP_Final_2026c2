@@ -57,7 +57,7 @@ void ServerProtocol::send_response_to_client(const uint8_t status_code) {
 void ServerProtocol::send_list(const std::vector<Game>& games) {
     const uint16_t games_count = htons(static_cast<uint16_t>(games.size()));
     socket.sendall(&games_count, GAME_COUNT_LEN);
-    for (const Game& game : games) {
+    for (const Game& game: games) {
         uint8_t current_players = game.get_current_players();
         uint8_t max_players = game.get_max_players();
         std::string game_name = game.get_name();

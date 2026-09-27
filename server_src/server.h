@@ -8,7 +8,7 @@
 #include "client_handler.h"
 #include "thread.h"
 
-class Server : public Thread {
+class Server: public Thread {
     Socket acc_socket;
     std::list<ClientHandler> clients;
 
