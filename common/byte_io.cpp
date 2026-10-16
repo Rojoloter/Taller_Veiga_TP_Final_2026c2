@@ -4,7 +4,11 @@
 
 #include <arpa/inet.h>
 
-void send_u8(Socket& socket, uint8_t value) { socket.sendall(&value, sizeof(value)); }
+void send_u8(Socket& socket, uint8_t value) {
+    if (socket.sendall(&value, sizeof(value)) == 0) {
+        throw ConnectionClosed();
+    }
+}
 
 bool try_recv_u8(Socket& socket, uint8_t& value) {
     value = 0;
@@ -21,7 +25,9 @@ uint8_t recv_u8(Socket& socket) {
 
 void send_u16(Socket& socket, uint16_t value) {
     uint16_t net_value = htons(value);
-    socket.sendall(&net_value, sizeof(net_value));
+    if (socket.sendall(&net_value, sizeof(net_value)) == 0) {
+        throw ConnectionClosed();
+    }
 }
 
 uint16_t recv_u16(Socket& socket) {

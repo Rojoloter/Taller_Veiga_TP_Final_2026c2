@@ -1,5 +1,6 @@
 #include "protocol.h"
 
+#include <exception>
 #include <utility>
 
 #include <sys/socket.h>
@@ -11,6 +12,13 @@ bool Protocol::is_closed() const {
 }
 
 void Protocol::stop() {
-    socket.shutdown(SHUT_RDWR);
-    socket.close();
+    // Solo shutdown: despierta al hilo que esté bloqueado en recv/send sin
+    // liberar el fd mientras lo sigue usando. El close lo hace ~Socket,
+    // una vez que esos hilos ya hicieron join.
+    try {
+        socket.shutdown(SHUT_RDWR);
+    } catch (const std::exception&) {
+        // El otro extremo ya se había ido (ENOTCONN) o ya se llamó a
+        // stop() antes: la conexión ya está cortada, no hay nada que hacer.
+    }
 }

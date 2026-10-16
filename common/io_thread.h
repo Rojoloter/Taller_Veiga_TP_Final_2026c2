@@ -2,6 +2,8 @@
 #define IO_THREAD_H
 
 #include <functional>
+#include <stdexcept>
+#include <utility>
 
 #include "queue.h"
 #include "thread.h"
@@ -23,17 +25,34 @@ public:
         } catch (const ClosedQueue&) {
             // La cola se cerró (por `stop()` o por quien la creó): fin
             // prolijo del hilo, no es un error.
+        } catch (...) {
+            // Falló el envío (ej: el otro extremo se desconectó). Cerramos
+            // la cola para que quien la llena se entere por ClosedQueue en
+            // vez de seguir empujando a una cola que ya nadie lee.
+            close_queue();
+            throw;
         }
+        close_queue();
     }
 
     void stop() override {
         Thread::stop();
-        queue.close();
+        close_queue();
     }
 
 private:
     Queue<T>& queue;
     Send send;
+
+    // La cola puede cerrarse desde stop(), desde run() o desde afuera, y
+    // Queue::close() lanza si ya estaba cerrada: lo hacemos idempotente.
+    void close_queue() {
+        try {
+            queue.close();
+        } catch (const std::runtime_error&) {
+            // Ya estaba cerrada.
+        }
+    }
 };
 
 
