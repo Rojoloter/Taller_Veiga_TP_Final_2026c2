@@ -58,7 +58,9 @@ struct MoveCommand {
     Direction dir;
 };
 
-using ClientMessage = std::variant<JoinCommand, MoveCommand>;
+struct DisconnectCommand {};
+
+using ClientMessage = std::variant<JoinCommand, MoveCommand, DisconnectCommand>;
 
 /*
  * Lo que el Receiver de cada cliente empuja a la cola compartida del game

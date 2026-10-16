@@ -5,10 +5,12 @@
 #include <stdexcept>
 #include <utility>
 
+#include "byte_io.h"
 #include "queue.h"
 #include "thread.h"
 
-//Comunicacion asincronica entre un hilo de recepcion y otro de envio, con una cola intermedia
+// Comunicación asincrónica entre un hilo de recepción y otro de envío, con
+// una cola intermedia.
 
 template <typename T>
 class Sender: public Thread {
@@ -25,13 +27,16 @@ public:
         } catch (const ClosedQueue&) {
             // La cola se cerró (por `stop()` o por quien la creó): fin
             // prolijo del hilo, no es un error.
+        } catch (const ConnectionClosed&) {
+            // El otro extremo se desconectó: fin normal, no es un error.
         } catch (...) {
-            // Falló el envío (ej: el otro extremo se desconectó). Cerramos
-            // la cola para que quien la llena se entere por ClosedQueue en
-            // vez de seguir empujando a una cola que ya nadie lee.
+            // Falla inesperada: cerramos la cola igual y dejamos que
+            // Thread::main la informe.
             close_queue();
             throw;
         }
+        // Salida normal: nadie más puede encolar para un destino que ya no
+        // se va a leer.
         close_queue();
     }
 
@@ -59,21 +64,45 @@ private:
 template <typename T>
 class Receiver: public Thread {
 public:
+    // Devuelve `false` si el otro extremo cerró la conexión de forma limpia.
     using TryReceive = std::function<bool(T&)>;
 
-    Receiver(Queue<T>& queue, TryReceive try_receive):
-        queue(queue), try_receive(std::move(try_receive)) {}
+    // Se ejecuta una sola vez cuando el hilo termina, sin importar cómo
+    // (cierre limpio, conexión caída, cola cerrada o excepción). No debe
+    // lanzar. Sirve, por ejemplo, para avisarle al game loop que el cliente
+    // se fue.
+    using OnEnd = std::function<void()>;
+
+    Receiver(Queue<T>& queue, TryReceive try_receive, OnEnd on_end = nullptr):
+            queue(queue), try_receive(std::move(try_receive)), on_end(std::move(on_end)) {}
 
     void run() override {
         T msg{};
-        while (should_keep_running() && try_receive(msg)) {
-            queue.push(msg);
+        try {
+            while (should_keep_running() && try_receive(msg)) {
+                queue.push(msg);
+            }
+        } catch (const ClosedQueue&) {
+            // La cola de entrada se cerró (la partida está terminando).
+        } catch (const ConnectionClosed&) {
+            // El cliente se fue en medio de un mensaje.
+        } catch (...) {
+            finish();
+            throw;
         }
+        finish();
     }
 
 private:
     Queue<T>& queue;
     TryReceive try_receive;
+    OnEnd on_end;
+
+    void finish() {
+        if (on_end) {
+            on_end();
+        }
+    }
 };
 
 #endif
