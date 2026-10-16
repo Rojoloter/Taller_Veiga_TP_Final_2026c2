@@ -1,7 +1,7 @@
 target_sources(taller_tests
     PRIVATE
     # .cpp files
-    foo.cpp
+    smoke_test.cpp
     PUBLIC
     # .h files
     )
