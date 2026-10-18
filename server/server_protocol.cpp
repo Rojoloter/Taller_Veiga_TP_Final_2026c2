@@ -28,7 +28,6 @@ ClientMessage ServerProtocol::receive_message_from_client() {
 }
 
 void ServerProtocol::send_event_to_client(const ServerMessage &message) {
-    //TODO: Usaron std::variant en protocol.h asi que no puedo usar case switch aca
     if (std::holds_alternative<PlayerJoinedEvent>(message)) {
         const PlayerJoinedEvent& event = std::get<PlayerJoinedEvent>(message);
         send_u8(socket, static_cast<uint8_t>(Event::PLAYER_JOINED));
