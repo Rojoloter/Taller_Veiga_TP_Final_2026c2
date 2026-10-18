@@ -12,6 +12,7 @@ target_sources(taller_common
     byte_io.h
     io_thread.h
     liberror.h
+    message.h
     protocol.h
     queue.h
     resolver.h

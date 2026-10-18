@@ -3,6 +3,7 @@
 #include <gtest/gtest.h>
 
 #include "common/byte_io.h"
+#include "common/message.h"
 #include "common/protocol.h"
 
 namespace {
