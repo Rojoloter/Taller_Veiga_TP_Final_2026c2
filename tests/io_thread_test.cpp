@@ -4,6 +4,7 @@
 
 #include "common/byte_io.h"
 #include "common/io_thread.h"
+#include "common/message.h"
 #include "common/protocol.h"
 #include "common/socket.h"
 
