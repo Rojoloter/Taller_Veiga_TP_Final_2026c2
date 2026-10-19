@@ -34,6 +34,4 @@ void GameManager::stop_all() {
     matches.clear();
 }
 
-GameManager::~GameManager() {
-    stop_all();
-}
+GameManager::~GameManager() { stop_all(); }

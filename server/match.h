@@ -37,7 +37,8 @@ class Match: public Thread {
 
     std::mutex mutex;
     std::map<PlayerId, Queue<ServerMessage>*> event_queues;
-    // TODO: como el id es un uint8_t, cuando se llega a 255 y se suma 1 vuelve a 0 y se podria repetir el id
+    // TODO: como el id es un uint8_t, cuando se llega a 255 y se suma 1 vuelve a 0 y se podria
+    // repetir el id
     PlayerId next_id = 0;
 
     // Saca con try_pop todos los comandos pendientes y los ejecuta.

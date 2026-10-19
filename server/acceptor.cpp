@@ -6,9 +6,7 @@
 
 #include "../common/liberror.h"
 
-Acceptor::Acceptor(const char* port, GameManager& manager):
-    acc_socket(port),
-    manager(manager) {}
+Acceptor::Acceptor(const char* port, GameManager& manager): acc_socket(port), manager(manager) {}
 
 void Acceptor::reap_dead() {
     clients.remove_if([](ClientHandler& c) {

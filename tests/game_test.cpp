@@ -1,5 +1,6 @@
-#include <gtest/gtest.h>
 #include "server/game.h"
+
+#include <gtest/gtest.h>
 
 TEST(GameTest, AddedPlayersHaveTheirInitialPosition) {
     Game game("test", 2);

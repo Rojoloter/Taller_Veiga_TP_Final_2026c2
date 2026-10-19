@@ -3,8 +3,9 @@
 #include <map>
 #include <string>
 
-#include "player.h"
 #include "../common/protocol.h"
+
+#include "player.h"
 
 
 class Game {
@@ -15,7 +16,8 @@ class Game {
 public:
     Game(const std::string& game_name, uint8_t max_players);
 
-    // Agrega un jugador a la partida, si no pertenece ya y si no supera la cantidad maxima permitida
+    // Agrega un jugador a la partida, si no pertenece ya y si no supera la cantidad maxima
+    // permitida
     void add_player(PlayerId player_id, Position initial_position);
 
     // Mueve un jugador de la partida segun su PlayerId

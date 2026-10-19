@@ -30,7 +30,6 @@ public:
     // Deshabilito copia
     Acceptor(const Acceptor&) = delete;
     Acceptor& operator=(const Acceptor&) = delete;
-
 };
 
 #endif

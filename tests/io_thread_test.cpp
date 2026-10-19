@@ -1,9 +1,9 @@
-#include <gtest/gtest.h>
+#include "common/io_thread.h"
 
+#include <gtest/gtest.h>
 #include <sys/socket.h>
 
 #include "common/byte_io.h"
-#include "common/io_thread.h"
 #include "common/protocol.h"
 #include "common/socket.h"
 

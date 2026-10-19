@@ -26,7 +26,7 @@ int main(int argc, char* argv[]) {
         std::string input;
         while (std::getline(std::cin, input) && input != "q") {}
 
-        acceptor.stop();     // deja de aceptar y frena a todos los clientes
+        acceptor.stop();  // deja de aceptar y frena a todos los clientes
         acceptor.join();
         manager.stop_all();  // recién ahora, sin clientes, se frenan las partidas
         return 0;

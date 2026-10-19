@@ -3,7 +3,7 @@
 #include "../common/protocol.h"
 
 
-class ServerProtocol: public Protocol{
+class ServerProtocol: public Protocol {
 
     // Lee del socket el resto del mensaje según la operación ya recibida.
     ClientMessage receive_message_body(Operation operation);

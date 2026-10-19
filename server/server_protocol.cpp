@@ -1,8 +1,8 @@
 #include "server_protocol.h"
 
-#include "../common/byte_io.h"
-
 #include <stdexcept>
+
+#include "../common/byte_io.h"
 
 ClientMessage ServerProtocol::receive_message_body(Operation operation) {
     switch (operation) {
@@ -38,10 +38,10 @@ bool ServerProtocol::try_receive_message(ClientMessage& message) {
         return false;  // el cliente cerró limpio, entre mensajes
     }
     message = receive_message_body(static_cast<Operation>(operation_byte));
-    return true; 
+    return true;
 }
 
-void ServerProtocol::send_event_to_client(const ServerMessage &message) {
+void ServerProtocol::send_event_to_client(const ServerMessage& message) {
     if (std::holds_alternative<PlayerJoinedEvent>(message)) {
         const PlayerJoinedEvent& event = std::get<PlayerJoinedEvent>(message);
         send_u8(socket, static_cast<uint8_t>(Event::PLAYER_JOINED));

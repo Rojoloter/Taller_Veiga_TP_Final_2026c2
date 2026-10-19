@@ -1,10 +1,11 @@
+#include "server/match.h"
+
 #include <chrono>
 #include <thread>
 #include <variant>
 
 #include <gtest/gtest.h>
 
-#include "server/match.h"
 #include "server/server_error.h"
 
 namespace {
@@ -30,7 +31,7 @@ bool wait_for_event(Queue<ServerMessage>& queue, Pred pred) {
     return false;
 }
 
-}
+}  // namespace
 
 TEST(MatchTest, NewPlayerReceivesItsId) {
     Match match("test", 2);
@@ -39,8 +40,8 @@ TEST(MatchTest, NewPlayerReceivesItsId) {
     Queue<ServerMessage> events;
     JoinResult p1 = match.add_player(events);
 
-    EXPECT_TRUE(wait_for_event<YourIdEvent>(
-            events, [&](const YourIdEvent& e) { return e.id == p1.id; }));
+    EXPECT_TRUE(wait_for_event<YourIdEvent>(events,
+                                            [&](const YourIdEvent& e) { return e.id == p1.id; }));
 
     match.stop();
     match.join();

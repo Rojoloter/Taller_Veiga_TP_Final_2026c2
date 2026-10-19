@@ -1,11 +1,11 @@
 #include "player.h"
 
-Player::Player(PlayerId player_id, Position initial_position) :
-player_id(player_id), player_position(initial_position){}
+#include <utility>
 
-Position Player::get_position() const {
-    return player_position;
-}
+Player::Player(PlayerId player_id, Position initial_position):
+        player_id(player_id), player_position(initial_position) {}
+
+Position Player::get_position() const { return player_position; }
 
 void Player::move(Direction direction) {
     switch (direction) {
@@ -26,7 +26,7 @@ void Player::move(Direction direction) {
             break;
         }
         default: {
-            //TODO: Manejo de errores movimiento invalido
+            // TODO: Manejo de errores movimiento invalido
         }
     }
 }
