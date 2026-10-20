@@ -86,6 +86,7 @@ void Match::send_to(PlayerId id, const ServerMessage& msg) {
     }
 }
 
+// TODO: sacar el broadcast a otra clase
 void Match::broadcast(const ServerMessage& msg) {
     std::lock_guard<std::mutex> lock(mutex);
     for (auto it = event_queues.begin(); it != event_queues.end();) {
