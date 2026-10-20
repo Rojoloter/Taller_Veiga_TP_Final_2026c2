@@ -1,0 +1,75 @@
+#ifndef MATCH_H
+#define MATCH_H
+
+#include <map>
+#include <mutex>
+#include <string>
+
+#include "../common/protocol.h"
+#include "../common/queue.h"
+#include "../common/thread.h"
+
+#include "game.h"
+
+class Match;
+
+struct JoinResult {
+    PlayerId id;
+    Queue<PlayerCommand>& command_queue;
+    Match& match;
+};
+
+// Game loop de una partida (event loop: los Receiver son los actores y
+// command_queue es la cola de eventos). Cada tick procesa los comandos
+// pendientes, los aplica sobre el Game y envía los eventos resultantes.
+// TODO: cuando se van todos los jugadores, el Match puede terminar para que
+// el GameManager la saque de memoria. La partida sigue existiendo en su
+// archivo y se vuelve a cargar al retomarla.
+class Match: public Thread {
+    static constexpr int TICKS_PER_SECOND = 30;
+
+    std::string name;
+    uint8_t max_players;
+    Game game;
+
+    // La llenan los Receiver de cada cliente (push) y la vacía el loop (try_pop).
+    Queue<PlayerCommand> command_queue;
+
+    std::mutex mutex;
+    std::map<PlayerId, Queue<ServerMessage>*> event_queues;
+    // TODO: como el id es un uint8_t, cuando se llega a 255 y se suma 1 vuelve a 0 y se podria
+    // repetir el id
+    PlayerId next_id = 0;
+
+    // Saca con try_pop todos los comandos pendientes y los ejecuta.
+    void process_commands();
+
+    void handle(PlayerId id, const JoinCommand& cmd);
+    void handle(PlayerId id, const MoveCommand& cmd);
+    void handle(PlayerId id, const DisconnectCommand& cmd);
+
+    // Envia un evento a un jugador. o a todos los jugadores.
+    void send_to(PlayerId id, const ServerMessage& msg);
+    void broadcast(const ServerMessage& msg);
+
+public:
+    Match(const std::string& name, uint8_t max_players);
+
+    // Registra la cola de eventos del cliente, le asigna un id y encola un
+    // JoinCommand para que el loop lo agregue al Game.
+    // Lanza error si la partida ya está llena
+    // TODO: Más adelante: rechazar si la partida no es multiplayer, e identificar al jugador
+    // por su personaje para que al retomar recupere su estado.
+    JoinResult add_player(Queue<ServerMessage>& event_queue);
+    // La llama el cliente antes de destruir su cola de eventos. Al volver,
+    // Match ya no va a usar esa cola. Encola un DisconnectCommand para
+    // que el loop lo saque del Game y avise al resto.
+    void remove_player(PlayerId id);
+
+    void run() override;
+
+    Match(const Match&) = delete;
+    Match& operator=(const Match&) = delete;
+};
+
+#endif

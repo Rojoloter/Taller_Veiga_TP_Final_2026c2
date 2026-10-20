@@ -1,0 +1,115 @@
+#include "server/match.h"
+
+#include <chrono>
+#include <thread>
+#include <variant>
+
+#include <gtest/gtest.h>
+
+#include "server/server_error.h"
+
+namespace {
+
+constexpr auto POLL_INTERVAL = std::chrono::milliseconds(10);
+constexpr int MAX_ATTEMPTS = 100;  // ~1 segundo en total
+
+// Saca eventos de la cola hasta encontrar uno de tipo T que cumpla `pred`.
+// Ignora los que no coinciden. Devuelve false si no aparece en ~1 segundo,
+// así el test falla en lugar de quedar colgado.
+template <typename T, typename Pred>
+bool wait_for_event(Queue<ServerMessage>& queue, Pred pred) {
+    ServerMessage msg;
+    for (int i = 0; i < MAX_ATTEMPTS; ++i) {
+        while (queue.try_pop(msg)) {
+            const T* event = std::get_if<T>(&msg);
+            if (event && pred(*event)) {
+                return true;
+            }
+        }
+        std::this_thread::sleep_for(POLL_INTERVAL);
+    }
+    return false;
+}
+
+}  // namespace
+
+TEST(MatchTest, NewPlayerReceivesItsId) {
+    Match match("test", 2);
+    match.start();
+
+    Queue<ServerMessage> events;
+    JoinResult p1 = match.add_player(events);
+
+    EXPECT_TRUE(wait_for_event<YourIdEvent>(events,
+                                            [&](const YourIdEvent& e) { return e.id == p1.id; }));
+
+    match.stop();
+    match.join();
+}
+
+TEST(MatchTest, LateJoinerSeesPlayersAlreadyInTheMatch) {
+    Match match("test", 2);
+    match.start();
+
+    Queue<ServerMessage> events1;
+    Queue<ServerMessage> events2;
+    JoinResult p1 = match.add_player(events1);
+    match.add_player(events2);
+
+    EXPECT_TRUE(wait_for_event<PlayerJoinedEvent>(
+            events2, [&](const PlayerJoinedEvent& e) { return e.id == p1.id; }));
+
+    match.stop();
+    match.join();
+}
+
+TEST(MatchTest, MoveIsBroadcastToAllPlayers) {
+    Match match("test", 2);
+    match.start();
+
+    Queue<ServerMessage> events1;
+    Queue<ServerMessage> events2;
+    JoinResult p1 = match.add_player(events1);
+    match.add_player(events2);
+
+    p1.command_queue.push(PlayerCommand{p1.id, MoveCommand{Direction::RIGHT}});
+
+    auto moved_right = [&](const PlayerMovedEvent& e) {
+        return e.id == p1.id && e.pos.x == 1 && e.pos.y == 0;
+    };
+    EXPECT_TRUE(wait_for_event<PlayerMovedEvent>(events1, moved_right));
+    EXPECT_TRUE(wait_for_event<PlayerMovedEvent>(events2, moved_right));
+
+    match.stop();
+    match.join();
+}
+
+TEST(MatchTest, RemovedPlayerIsAnnouncedToTheOthers) {
+    Match match("test", 2);
+    match.start();
+
+    Queue<ServerMessage> events1;
+    Queue<ServerMessage> events2;
+    JoinResult p1 = match.add_player(events1);
+    match.add_player(events2);
+
+    match.remove_player(p1.id);
+
+    EXPECT_TRUE(wait_for_event<PlayerLeftEvent>(
+            events2, [&](const PlayerLeftEvent& e) { return e.id == p1.id; }));
+
+    match.stop();
+    match.join();
+}
+
+TEST(MatchTest, CannotJoinAFullMatch) {
+    Match match("test", 2);
+
+    Queue<ServerMessage> events1;
+    Queue<ServerMessage> events2;
+    Queue<ServerMessage> events3;
+    match.add_player(events1);
+    match.add_player(events2);
+
+    EXPECT_THROW(match.add_player(events3), GameFullError);
+}

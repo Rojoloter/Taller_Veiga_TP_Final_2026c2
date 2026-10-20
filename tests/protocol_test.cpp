@@ -1,3 +1,5 @@
+#include "common/protocol.h"
+
 #include <thread>
 
 #include <gtest/gtest.h>
