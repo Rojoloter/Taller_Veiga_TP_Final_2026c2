@@ -1,35 +1,49 @@
-#include <exception>
+#include <chrono>
 #include <iostream>
-
-#include <SDL2/SDL.h>
-#include <SDL2pp/SDL2pp.hh>
-
-using namespace SDL2pp;
-
-int main() try {
-    // Initialize SDL library
-    SDL sdl(SDL_INIT_VIDEO);
-
-    // Create main window: 640x480 dimensions, resizable, "SDL2pp demo" title
-    Window window("SDL2pp demo", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, 640, 480,
-                  SDL_WINDOW_RESIZABLE);
-
-    // Create accelerated video renderer with default driver
-    Renderer renderer(window, -1, SDL_RENDERER_ACCELERATED);
-
-    // Clear screen
-    renderer.Clear();
-
-    // Show rendered frame
-    renderer.Present();
-
-    // 5 second delay
-    SDL_Delay(5000);
-
-    // Here all resources are automatically released and library deinitialized
+#include <thread>
+ #include <exception>
+ 
+#include "conexion.h"
+#include "imagen.h"
+#include "parser.h"
+#include "partida.h"
+ 
+int main(int argc, char* argv[]) try {
+    if (argc != 3) {
+        return 1;
+    }
+    Conexion conexion(argv[1], argv[2]);
+    conexion.send(JoinCommand{});
+ 
+    Imagen imagen;
+    Parser parser;
+    Partida partida;
+ 
+    bool running = true;
+    auto next_frame = std::chrono::steady_clock::now();
+ 
+    while (running && conexion.is_connected()) {
+        SDL_Event event;
+        while (SDL_PollEvent(&event)) {
+            if (parser.es_salida(event))
+                running = false;
+            else if (auto cmd = parser.traducir(event))
+                conexion.send(*cmd); 
+        }
+        while (auto msg = conexion.try_pop_event())
+            partida.actualizar(*msg);
+        imagen.render(partida);
+        next_frame += std::chrono::milliseconds(16);
+        if (next_frame < std::chrono::steady_clock::now())
+            next_frame = std::chrono::steady_clock::now();
+        std::this_thread::sleep_until(next_frame);
+    }
+ 
+    if (!conexion.is_connected())
+        std::cout << "El servidor cerro la conexion.\n";
     return 0;
-} catch (std::exception& e) {
-    // If case of error, print it and exit with error
+ 
+} catch (const std::exception& e) {
     std::cerr << e.what() << std::endl;
     return 1;
 }
