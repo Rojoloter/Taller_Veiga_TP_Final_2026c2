@@ -47,3 +47,7 @@ std::optional<ServerMessage> Conexion::try_pop_event() {
     }
     return std::nullopt;
 }
+
+bool Conexion::is_connected() const {
+    return conectado;
+}

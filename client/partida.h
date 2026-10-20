@@ -10,10 +10,10 @@
 class Partida {
     std::map<PlayerId, Position> jugadores;
     std::optional<PlayerId> mi_id_;  
-    void Partida::aplicar(const YourIdEvent& e);
-    void Partida::aplicar(const PlayerJoinedEvent& e);
-    void Partida::aplicar(const PlayerMovedEvent& e);
-    void Partida::aplicar(const PlayerLeftEvent& e);
+    void aplicar(const YourIdEvent& e);
+    void aplicar(const PlayerJoinedEvent& e);
+    void aplicar(const PlayerMovedEvent& e);
+    void aplicar(const PlayerLeftEvent& e);
 public:
     void actualizar(const ServerMessage& msg);
  

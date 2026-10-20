@@ -13,7 +13,7 @@ void Imagen::render(const Partida& partida) {
     renderer.Clear();
 
     for (const auto& [id, pos]: partida.todos_jugadores()) {
-        SDL2pp::Rect rect(pos.x, pos.y, TAM_JUGADOR, TAM_JUGADOR);
+        SDL2pp::Rect rect(pos.x * TAM_JUGADOR, pos.y * TAM_JUGADOR, TAM_JUGADOR, TAM_JUGADOR);
         renderer.SetDrawColor(70, 140, 220, 255);
         renderer.FillRect(rect);
         if (partida.mi_id() && *partida.mi_id() == id) {
