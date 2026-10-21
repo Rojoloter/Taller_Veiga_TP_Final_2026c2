@@ -1,19 +1,9 @@
 #include "conexion.h"
-#include "conexion.h"
 
 Conexion::Conexion(const char* host, const char* port):
         protocol(Socket(host, port)),
-        sender(cola_send, 
-            [this](const ClientMessage& msg) { protocol.send_command_to_server(msg); }),
-        receiver(cola_recv,
-            [this](ServerMessage& msg) {
-                msg = protocol.recive_event_from_server();
-                return true;
-            },
-            [this]() {
-                cola_recv.close();
-                sender.stop();
-            }) {
+        sender(cola_send, protocol),
+        receiver(cola_recv, protocol) {
     sender.start();
     receiver.start();
 }

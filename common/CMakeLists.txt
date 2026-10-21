@@ -10,7 +10,6 @@ target_sources(taller_common
     PUBLIC
     # .h files
     byte_io.h
-    io_thread.h
     liberror.h
     message.h
     protocol.h

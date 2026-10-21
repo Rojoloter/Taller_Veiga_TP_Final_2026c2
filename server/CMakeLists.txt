@@ -9,6 +9,7 @@ target_sources(taller_server
     game_manager.cpp
     server_receiver.cpp
     client_handler.cpp
+    server_sender.cpp
     acceptor.cpp
     PUBLIC
     # .h files
@@ -19,6 +20,7 @@ target_sources(taller_server
     game_manager.h
     server_receiver.h
     client_handler.h
+    server_sender.h
     acceptor.h
     server_error.h
     )
