@@ -1,8 +1,8 @@
 #ifndef PROTOCOL_H
 #define PROTOCOL_H
 
-#include "socket.h"
 #include "message.h"
+#include "socket.h"
 
 class Protocol {
 protected:

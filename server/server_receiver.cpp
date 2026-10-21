@@ -14,8 +14,8 @@ ServerReceiver::ServerReceiver(ServerProtocol& protocol, GameManager& manager,
 
 void ServerReceiver::run() {
     try {
-        // TODO: primero manejar el state de lobby y una vez que lo termina de manejar, levantar el hilo sender
-        // espera que el primer comando mandado por el cliente sea JOIN
+        // TODO: primero manejar el state de lobby y una vez que lo termina de manejar, levantar el
+        // hilo sender espera que el primer comando mandado por el cliente sea JOIN
         if (wait_for_join()) {
             JoinResult join_result = manager.join_game(DEFAULT_MATCH_NAME, event_queue);
 

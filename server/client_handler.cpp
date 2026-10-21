@@ -6,8 +6,7 @@ ClientHandler::ClientHandler(Socket peer, GameManager& manager):
         protocol(std::move(peer)),
         event_queue(),
         receiver(protocol, manager, event_queue),
-        sender(event_queue,
-               [this](const ServerMessage& msg) { protocol.send_event_to_client(msg); }) {}
+        sender(event_queue, protocol) {}
 
 void ClientHandler::start() {
     receiver.start();

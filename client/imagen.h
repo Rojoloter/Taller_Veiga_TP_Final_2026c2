@@ -1,9 +1,10 @@
 #include <SDL2/SDL.h>
 #include <SDL2pp/SDL2pp.hh>
+
 #include "partida.h"
 
 class Imagen {
-    SDL2pp::SDL sdl;           
+    SDL2pp::SDL sdl;
     SDL2pp::Window window;
     SDL2pp::Renderer renderer;
 

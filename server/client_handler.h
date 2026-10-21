@@ -1,7 +1,6 @@
 #ifndef CLIENT_HANDLER_H
 #define CLIENT_HANDLER_H
 
-#include "../common/io_thread.h"
 #include "../common/protocol.h"
 #include "../common/queue.h"
 #include "../common/socket.h"
@@ -9,6 +8,7 @@
 #include "game_manager.h"
 #include "server_protocol.h"
 #include "server_receiver.h"
+#include "server_sender.h"
 
 // Representa a un cliente conectado. No es un hilo: agrupa los dos hilos
 // que atienden su conexión (uno recibe, otro envía).
@@ -18,7 +18,7 @@ class ClientHandler {
     ServerProtocol protocol;
     Queue<ServerMessage> event_queue;
     ServerReceiver receiver;
-    Sender<ServerMessage> sender;
+    ServerSender sender;
 
 public:
     ClientHandler(Socket peer, GameManager& manager);
