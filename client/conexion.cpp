@@ -1,16 +1,14 @@
 #include "conexion.h"
 
 Conexion::Conexion(const char* host, const char* port):
-        protocol(Socket(host, port)),
-        sender(cola_send, protocol),
-        receiver(cola_recv, protocol) {
+        protocol(Socket(host, port)), sender(cola_send, protocol), receiver(cola_recv, protocol) {
     sender.start();
     receiver.start();
 }
 
 void Conexion::desconectar() {
-    protocol.stop();  
-    sender.stop();    
+    protocol.stop();
+    sender.stop();
     receiver.stop();
 }
 
@@ -23,8 +21,7 @@ Conexion::~Conexion() {
 void Conexion::send(const ClientMessage& msg) {
     try {
         cola_send.push(msg);
-    } catch (const ClosedQueue&) {
-    }
+    } catch (const ClosedQueue&) {}
 }
 
 std::optional<ServerMessage> Conexion::try_pop_event() {
@@ -38,6 +35,4 @@ std::optional<ServerMessage> Conexion::try_pop_event() {
     return std::nullopt;
 }
 
-bool Conexion::is_connected() const {
-    return conectado;
-}
+bool Conexion::is_connected() const { return conectado; }

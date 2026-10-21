@@ -2,10 +2,10 @@
 
 Imagen::Imagen():
         sdl(SDL_INIT_VIDEO),
-        window("TP Final", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
-               ANCHO, ALTO, SDL_WINDOW_RESIZABLE),
+        window("TP Final", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, ANCHO, ALTO,
+               SDL_WINDOW_RESIZABLE),
         renderer(window, -1, SDL_RENDERER_ACCELERATED) {
-    renderer.SetLogicalSize(ANCHO, ALTO);  
+    renderer.SetLogicalSize(ANCHO, ALTO);
 }
 
 void Imagen::render(const Partida& partida) {
