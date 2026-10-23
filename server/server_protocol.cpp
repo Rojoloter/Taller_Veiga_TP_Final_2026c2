@@ -2,6 +2,7 @@
 
 #include <stdexcept>
 
+#include "server_error.h"
 #include "../common/byte_io.h"
 
 ClientMessage ServerProtocol::receive_message_body(Operation operation) {
@@ -17,13 +18,11 @@ ClientMessage ServerProtocol::receive_message_body(Operation operation) {
                 case Direction::RIGHT:
                     return MoveCommand{direction};
                 default:
-                    // TODO: manejo de errores, movimiento inválido
-                    throw std::invalid_argument("Dirección inválida");
+                    throw InvalidMovementError();
             }
         }
         default:
-            // TODO: manejo de errores, operación inválida
-            throw std::invalid_argument("Operación inválida");
+            throw InvalidOperationError();
     }
 }
 
@@ -63,6 +62,6 @@ void ServerProtocol::send_event_to_client(const ServerMessage& message) {
         send_u8(socket, static_cast<uint8_t>(Event::YOUR_ID));
         send_u8(socket, event.id);
     } else {
-        // TODO: Manejo de errores evento invalido
+        throw InvalidEventError();
     }
 }

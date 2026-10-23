@@ -1,6 +1,5 @@
 #include "player.h"
-
-#include <utility>
+#include "server_error.h"
 
 Player::Player(PlayerId player_id, Position initial_position):
         player_id(player_id), player_position(initial_position) {}
@@ -26,7 +25,7 @@ void Player::move(Direction direction) {
             break;
         }
         default: {
-            // TODO: Manejo de errores movimiento invalido
+            throw InvalidMovementError();
         }
     }
 }
