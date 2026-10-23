@@ -14,10 +14,9 @@ ServerReceiver::ServerReceiver(ServerProtocol& protocol, GameManager& manager,
 
 void ServerReceiver::run() {
     try {
-        // TODO: primero manejar el state de lobby y una vez que lo termina de manejar, levantar el
-        // hilo sender espera que el primer comando mandado por el cliente sea JOIN
-        if (wait_for_join()) {
-            JoinResult join_result = manager.join_game(DEFAULT_MATCH_NAME, event_queue);
+        JoinCommand command;
+        if (wait_for_join(command)) {
+            JoinResult join_result = manager.join_game(command.inv_code, event_queue);
 
             receive_commands(join_result);
 
@@ -35,13 +34,16 @@ void ServerReceiver::run() {
     close_event_queue();
 }
 
-bool ServerReceiver::wait_for_join() {
+bool ServerReceiver::wait_for_join(JoinCommand& command) {
     ClientMessage msg;
     if (!protocol.try_receive_message(msg)) {
         return false;  // se fue antes de unirse
     }
-    // TODO: el JOIN va a traer el código de la partida.
-    return std::holds_alternative<JoinCommand>(msg);
+    if (!std::holds_alternative<JoinCommand>(msg)) {
+        return false;
+    }
+    command = std::get<JoinCommand>(msg);
+    return true;
 }
 
 void ServerReceiver::receive_commands(const JoinResult& join_result) {

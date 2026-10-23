@@ -33,6 +33,11 @@ public:
     ClientNotInGameError(): ServerError("Error: el jugador no pertenece a la partida") {}
 };
 
+class InvalidNameLenError: public ServerError {
+public:
+    InvalidNameLenError(): ServerError("Error: el nombre de una partida no puede ser 0") {}
+};
+
 class ClientDisconnectError: public std::runtime_error {
 public:
     ClientDisconnectError(): std::runtime_error("El cliente cerró la conexión") {}

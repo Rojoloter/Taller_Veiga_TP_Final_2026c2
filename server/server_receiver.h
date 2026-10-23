@@ -21,7 +21,7 @@ class ServerReceiver: public Thread {
     // Fase lobby: espera el JOIN del cliente. Devuelve false si se
     // desconectó antes o mandó otra cosa.
     // TODO: pasa a ser un loop que atiende listar / crear / unirse.
-    bool wait_for_join();
+    bool wait_for_join(JoinCommand& command);
 
     // Loop principal que recibe comandos del cliente y los encola en la partida.
     void receive_commands(const JoinResult& join_result);
