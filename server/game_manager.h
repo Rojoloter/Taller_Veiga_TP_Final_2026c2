@@ -8,9 +8,6 @@
 
 #include "match.h"
 
-// Nombre de la partida por defecto. (Provisorio)
-inline const std::string DEFAULT_MATCH_NAME = "default";
-
 class GameManager {
     std::mutex mutex;
     std::map<std::string, std::unique_ptr<Match>> matches;

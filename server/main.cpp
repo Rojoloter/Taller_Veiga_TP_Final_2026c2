@@ -17,7 +17,9 @@ int main(int argc, char* argv[]) {
 
     try {
         GameManager manager;
-        manager.create_game(DEFAULT_MATCH_NAME, MAX_PLAYERS);
+        //TODO: Reemplazar por nombres creados por el cliente
+        manager.create_game("granja-a", MAX_PLAYERS);
+        manager.create_game("granja-b", MAX_PLAYERS);
 
         Acceptor acceptor(argv[1], manager);
         acceptor.start();

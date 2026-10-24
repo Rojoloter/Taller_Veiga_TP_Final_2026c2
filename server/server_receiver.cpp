@@ -50,6 +50,9 @@ void ServerReceiver::receive_commands(const JoinResult& join_result) {
     try {
         ClientMessage msg;
         while (should_keep_running() && protocol.try_receive_message(msg)) {
+            if (!std::holds_alternative<MoveCommand>(msg)) {
+                throw InvalidOperationError();
+            }
             join_result.command_queue.push(PlayerCommand{join_result.id, msg});
         }
     } catch (const ConnectionClosed&) {

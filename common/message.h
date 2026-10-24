@@ -2,6 +2,7 @@
 #define MESSAGE_H
 
 #include <cstdint>
+#include <string>
 #include <variant>
 
 // Formas de mensajes Cliente - Servidor
@@ -28,7 +29,9 @@ enum class Operation : uint8_t {
     MOVE = 2,  // El cliente quiere moverse en una dirección.
 };
 
-struct JoinCommand {};
+struct JoinCommand {
+    std::string inv_code;
+};
 
 struct MoveCommand {
     Direction dir;
