@@ -11,8 +11,12 @@
 #include "client_receiver.h"
 #include "client_sender.h"
 
+// Fase de partida del cliente: levanta ClientSender y ClientReceiver sobre
+// un protocolo que ya pasó por el Lobby (ya está unido a una partida).
+// No es dueña del protocolo, pero al destruirse corta la conexión
+// (protocol.stop()) para frenar los hilos.
 class Conexion {
-    ClientProtocol protocol;
+    ClientProtocol& protocol;
     Queue<ClientMessage> cola_send;
     Queue<ServerMessage> cola_recv;
     ClientSender sender;
@@ -22,7 +26,7 @@ class Conexion {
     void desconectar();
 
 public:
-    Conexion(const char* host, const char* port);
+    explicit Conexion(ClientProtocol& protocol);
 
     void send(const ClientMessage& msg);
     std::optional<ServerMessage> try_pop_event();

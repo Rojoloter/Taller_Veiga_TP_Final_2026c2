@@ -1,7 +1,7 @@
 #include "conexion.h"
 
-Conexion::Conexion(const char* host, const char* port):
-        protocol(Socket(host, port)), sender(cola_send, protocol), receiver(cola_recv, protocol) {
+Conexion::Conexion(ClientProtocol& protocol):
+        protocol(protocol), sender(cola_send, protocol), receiver(cola_recv, protocol) {
     sender.start();
     receiver.start();
 }

@@ -1,6 +1,7 @@
 #include "byte_io.h"
 
 #include <cstring>
+#include <limits>
 
 #include <arpa/inet.h>
 
@@ -67,5 +68,26 @@ int16_t recv_i16(Socket& socket) {
     uint16_t raw = recv_u16(socket);
     int16_t value;
     std::memcpy(&value, &raw, sizeof(value));
+    return value;
+}
+
+void send_string(Socket& socket, const std::string& value) {
+    if (value.size() > std::numeric_limits<uint16_t>::max()) {
+        throw std::length_error("string too long to send");
+    }
+    send_u16(socket, static_cast<uint16_t>(value.size()));
+    // Con largo 0 no se manda nada más: sendall de 0 bytes devuelve 0 y
+    // send_exact lo tomaría como conexión cerrada.
+    if (!value.empty()) {
+        send_exact(socket, value.data(), value.size());
+    }
+}
+
+std::string recv_string(Socket& socket) {
+    const uint16_t size = recv_u16(socket);
+    std::string value(size, '\0');
+    if (size > 0 && !recv_exact(socket, value.data(), size)) {
+        throw ConnectionClosed();
+    }
     return value;
 }
