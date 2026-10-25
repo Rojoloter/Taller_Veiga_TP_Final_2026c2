@@ -3,7 +3,10 @@
 
 void ClientProtocol::send_command_to_server(const ClientMessage& message) {
     if (std::holds_alternative<JoinCommand>(message)) {
+        const JoinCommand& command = std::get<JoinCommand>(message);
         send_u8(socket, static_cast<uint8_t>(Operation::JOIN));
+        send_u16(socket, static_cast<uint16_t>(command.inv_code.size()));
+        socket.sendall(command.inv_code.data(), command.inv_code.size());
     } else if (std::holds_alternative<MoveCommand>(message)) {
         const MoveCommand& cmd = std::get<MoveCommand>(message);
         send_u8(socket, static_cast<uint8_t>(Operation::MOVE));
