@@ -4,6 +4,7 @@ target_sources(taller_client
     main.cpp
     client_protocol.cpp
     conexion.cpp
+    lobby.cpp
     client_sender.cpp
     client_receiver.cpp
     imagen.cpp
@@ -13,6 +14,7 @@ target_sources(taller_client
     # .h files
     client_protocol.h
     conexion.h
+    lobby.h
     client_sender.h
     client_receiver.h
     imagen.h

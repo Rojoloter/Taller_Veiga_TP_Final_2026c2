@@ -2,6 +2,8 @@ target_sources(taller_tests
     PRIVATE
     # .cpp files
     byte_io_test.cpp
+    client_protocol_test.cpp
+    lobby_test.cpp
     comm_threads_test.cpp
     protocol_test.cpp
     smoke_test.cpp
@@ -15,6 +17,7 @@ target_sources(taller_tests
     ../client/client_protocol.cpp
     ../client/client_sender.cpp
     ../client/client_receiver.cpp
+    ../client/lobby.cpp
     PUBLIC
     # .h files
     )
