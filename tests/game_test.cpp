@@ -1,7 +1,8 @@
 #include "server/game.h"
-#include "server/server_error.h"
 
 #include <gtest/gtest.h>
+
+#include "server/server_error.h"
 
 TEST(GameTest, AddedPlayersHaveTheirInitialPosition) {
     Game game("test", 2);

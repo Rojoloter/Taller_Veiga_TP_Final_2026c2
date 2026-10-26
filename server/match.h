@@ -28,7 +28,7 @@ struct JoinResult {
 class Match: public Thread {
     static constexpr int TICKS_PER_SECOND = 30;
 
-    std::string code;   
+    std::string code;
     std::string name;
     uint8_t max_players;
     Game game;

@@ -1,15 +1,18 @@
 #ifndef SERVER_RECEIVER_H
 #define SERVER_RECEIVER_H
 
+#include <optional>
+
 #include "../common/protocol.h"
 #include "../common/queue.h"
 #include "../common/thread.h"
 
 #include "game_manager.h"
 #include "server_protocol.h"
+#include "server_sender.h"
 
 // Hilo que atiende lo que manda un cliente. Tiene dos fases:
-//   1. Lobby: se une a una partida (por ahora, siempre a "default").
+//   1. Lobby: se une a una partida.
 //   2. Juego: recibe comandos y los empuja a la cola de la partida.
 // Al terminar se da de baja de la partida y cierra la cola de eventos,
 // lo que hace terminar al Sender.
@@ -17,11 +20,16 @@ class ServerReceiver: public Thread {
     ServerProtocol& protocol;
     GameManager& manager;
     Queue<ServerMessage>& event_queue;
+    ServerSender& sender;
 
-    // Fase lobby: espera el JOIN del cliente. Devuelve false si se
-    // desconectó antes o mandó otra cosa.
-    // TODO: pasa a ser un loop que atiende listar / crear / unirse.
-    bool wait_for_join(JoinCommand& command);
+    // Fase lobby: atiende CREATE y JOIN hasta que el cliente entra a una
+    // partida. Devuelve nullopt si se va antes. Las respuestas las escribe
+    // este hilo: el sender todavía no está corriendo, así que hay un solo
+    // escritor en el socket.
+    std::optional<JoinResult> lobby();
+
+    // Crea la partida o se une, según el comando. Lanza ServerError si no se pudo.
+    JoinResult execute(const LobbyCommand& command);
 
     // Loop principal que recibe comandos del cliente y los encola en la partida.
     void receive_commands(const JoinResult& join_result);
@@ -31,7 +39,7 @@ class ServerReceiver: public Thread {
 
 public:
     ServerReceiver(ServerProtocol& protocol, GameManager& manager,
-                   Queue<ServerMessage>& event_queue);
+                   Queue<ServerMessage>& event_queue, ServerSender& sender);
 
     void run() override;
 

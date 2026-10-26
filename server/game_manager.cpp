@@ -1,11 +1,14 @@
 #include "game_manager.h"
 
-#include <utility>
+#include <algorithm>
 #include <random>
+#include <utility>
 
 #include "server_error.h"
 
-namespace { constexpr int CODE_LENGTH = 6; }
+namespace {
+constexpr int CODE_LENGTH = 6;
+}
 
 GameManager::GameManager(uint8_t max_players): max_players(max_players) {}
 
@@ -15,14 +18,11 @@ std::string GameManager::generate_code() {
     std::uniform_int_distribution<size_t> pick(0, alphabet.size() - 1);
 
     std::string code(CODE_LENGTH, ' ');
-    for (char& c: code) {
-        c = alphabet[pick(rd)];
-    }
+    std::generate(code.begin(), code.end(), [&]() { return alphabet[pick(rd)]; });
     return code;
 }
 
-JoinResult GameManager::create_game(const std::string& name,
-                                    Queue<ServerMessage>& event_queue) {
+JoinResult GameManager::create_game(const std::string& name, Queue<ServerMessage>& event_queue) {
     if (name.empty()) {
         throw InvalidNameLenError();
     }

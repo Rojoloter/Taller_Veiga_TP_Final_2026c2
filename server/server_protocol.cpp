@@ -5,19 +5,12 @@
 #include <variant>
 
 #include "../common/byte_io.h"
+
 #include "server_error.h"
 
 ClientMessage ServerProtocol::receive_message_body(Operation operation) {
     switch (operation) {
-        case Operation::JOIN: {
-            // TODO: el parseo no deberia estar en recieve_message_body
-            std::string inv_code = recv_string(socket);
-            std::string player_name = recv_string(socket);
-            if (inv_code.empty()) {
-                throw InvalidNameLenError();
-            }
-            return JoinCommand{std::move(inv_code), std::move(player_name)};
-        }
+        // saqué el JOIN de acá porque ahora se maneja en la fase de lobby
         case Operation::MOVE: {
             const Direction direction = static_cast<Direction>(recv_u8(socket));
             switch (direction) {

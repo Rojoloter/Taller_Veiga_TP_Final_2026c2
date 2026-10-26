@@ -40,7 +40,7 @@ public:
         if (thread.joinable()) {
             thread.join();
         }
-     }
+    }
 
     void main() {
         try {

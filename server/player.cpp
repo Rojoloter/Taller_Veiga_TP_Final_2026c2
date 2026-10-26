@@ -1,4 +1,5 @@
 #include "player.h"
+
 #include "server_error.h"
 
 Player::Player(PlayerId player_id, Position initial_position):

@@ -1,9 +1,9 @@
 #include "match.h"
 
 #include <chrono>
+#include <iostream>
 #include <thread>
 #include <variant>
-#include <iostream>
 
 #include "server_error.h"
 
@@ -37,8 +37,8 @@ void Match::process_commands() {
             std::visit([this, &cmd](const auto& msg) { handle(cmd.id, msg); }, cmd.msg);
         } catch (const std::exception& e) {
             // Un comando inválido se descarta para que no se congele la partida
-            std::cerr << "Comando descartado del jugador " << +cmd.id << ": "
-                      << e.what() << std::endl;
+            std::cerr << "Comando descartado del jugador " << +cmd.id << ": " << e.what()
+                      << std::endl;
         }
     }
 }
@@ -91,7 +91,7 @@ void Match::send_to(PlayerId id, const ServerMessage& msg) {
     } catch (const ClosedQueue&) {
         event_queues.erase(it);  // Su Sender ya terminó.
     }
-} 
+}
 
 // TODO: sacar el broadcast a otra clase
 void Match::broadcast(const ServerMessage& msg) {
@@ -125,6 +125,4 @@ void Match::remove_player(PlayerId id) {
     command_queue.push(PlayerCommand{id, DisconnectCommand{}});
 }
 
-const std::string& Match::get_code() const {
-    return code;
-}
+const std::string& Match::get_code() const { return code; }

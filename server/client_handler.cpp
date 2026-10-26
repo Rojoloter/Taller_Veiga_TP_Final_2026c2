@@ -5,13 +5,10 @@
 ClientHandler::ClientHandler(Socket peer, GameManager& manager):
         protocol(std::move(peer)),
         event_queue(),
-        receiver(protocol, manager, event_queue),
-        sender(event_queue, protocol) {}
+        sender(event_queue, protocol),
+        receiver(protocol, manager, event_queue, sender) {}
 
-void ClientHandler::start() {
-    receiver.start();
-    sender.start();
-}
+void ClientHandler::start() { receiver.start(); }
 
 void ClientHandler::stop() { protocol.stop(); }
 
