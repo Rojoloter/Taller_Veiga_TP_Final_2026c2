@@ -28,6 +28,7 @@ struct JoinResult {
 class Match: public Thread {
     static constexpr int TICKS_PER_SECOND = 30;
 
+    std::string code;   
     std::string name;
     uint8_t max_players;
     Game game;
@@ -53,7 +54,7 @@ class Match: public Thread {
     void broadcast(const ServerMessage& msg);
 
 public:
-    Match(const std::string& name, uint8_t max_players);
+    Match(const std::string& code, const std::string& name, uint8_t max_players);
 
     // Registra la cola de eventos del cliente, le asigna un id y encola un
     // JoinCommand para que el loop lo agregue al Game.
@@ -67,6 +68,8 @@ public:
     void remove_player(PlayerId id);
 
     void run() override;
+
+    const std::string& get_code() const;
 
     Match(const Match&) = delete;
     Match& operator=(const Match&) = delete;

@@ -21,6 +21,12 @@ public:
 
     // Manda un evento al cliente
     void send_event_to_client(const ServerMessage& message);
+
+    // Lobby (sincrónico, antes de levantar el ServerSender)
+    bool try_receive_lobby_command(LobbyCommand& command);
+
+    // Responde a un CREATE o JOIN: JOINED si entró, LOBBY_ERROR si no.
+    void send_lobby_response(const LobbyResponse& response);
 };
 
 

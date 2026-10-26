@@ -1,4 +1,5 @@
 #include "server/game.h"
+#include "server/server_error.h"
 
 #include <gtest/gtest.h>
 
@@ -36,10 +37,10 @@ TEST(GameTest, CannotExceedMaxPlayers) {
     Game game("test", 2);
     game.add_player(1, Position{0, 0});
     game.add_player(2, Position{1, 1});
-    game.add_player(3, Position{2, 2});
+
+    EXPECT_THROW(game.add_player(3, Position{2, 2}), GameFullError);
 
     auto positions = game.get_players_positions();
-
     EXPECT_EQ(positions.size(), 2u);
     EXPECT_EQ(positions.count(3), 0u);
 }

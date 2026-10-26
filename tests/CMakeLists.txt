@@ -9,6 +9,7 @@ target_sources(taller_tests
     smoke_test.cpp
     game_test.cpp
     match_test.cpp
+    server_lobby_test.cpp
     ../server/game.cpp
     ../server/player.cpp
     ../server/match.cpp

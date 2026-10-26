@@ -3,11 +3,12 @@
 #include <chrono>
 #include <thread>
 #include <variant>
+#include <iostream>
 
 #include "server_error.h"
 
-Match::Match(const std::string& name, uint8_t max_players):
-        name(name), max_players(max_players), game(name, max_players) {}
+Match::Match(const std::string& code, const std::string& name, uint8_t max_players):
+        code(code), name(name), max_players(max_players), game(name, max_players) {}
 
 
 void Match::run() {
@@ -32,7 +33,13 @@ void Match::run() {
 void Match::process_commands() {
     PlayerCommand cmd;
     while (command_queue.try_pop(cmd)) {
-        std::visit([this, &cmd](const auto& msg) { handle(cmd.id, msg); }, cmd.msg);
+        try {
+            std::visit([this, &cmd](const auto& msg) { handle(cmd.id, msg); }, cmd.msg);
+        } catch (const std::exception& e) {
+            // Un comando inválido se descarta para que no se congele la partida
+            std::cerr << "Comando descartado del jugador " << +cmd.id << ": "
+                      << e.what() << std::endl;
+        }
     }
 }
 
@@ -84,7 +91,7 @@ void Match::send_to(PlayerId id, const ServerMessage& msg) {
     } catch (const ClosedQueue&) {
         event_queues.erase(it);  // Su Sender ya terminó.
     }
-}
+} 
 
 // TODO: sacar el broadcast a otra clase
 void Match::broadcast(const ServerMessage& msg) {
@@ -116,4 +123,8 @@ void Match::remove_player(PlayerId id) {
     std::lock_guard<std::mutex> lock(mutex);
     event_queues.erase(id);
     command_queue.push(PlayerCommand{id, DisconnectCommand{}});
+}
+
+const std::string& Match::get_code() const {
+    return code;
 }
