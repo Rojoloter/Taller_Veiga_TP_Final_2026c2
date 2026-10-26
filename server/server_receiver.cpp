@@ -9,45 +9,55 @@
 #include "server_error.h"
 
 ServerReceiver::ServerReceiver(ServerProtocol& protocol, GameManager& manager,
-                               Queue<ServerMessage>& event_queue):
-        protocol(protocol), manager(manager), event_queue(event_queue) {}
+                               Queue<ServerMessage>& event_queue, ServerSender& sender):
+        protocol(protocol), manager(manager), event_queue(event_queue), sender(sender) {}
 
 void ServerReceiver::run() {
     try {
-        // TODO: primero manejar el state de lobby y una vez que lo termina de manejar, levantar el
-        // hilo sender espera que el primer comando mandado por el cliente sea JOIN
-        if (wait_for_join()) {
-            JoinResult join_result = manager.join_game(DEFAULT_MATCH_NAME, event_queue);
-
-            receive_commands(join_result);
-
-            // La Match deja de usar event_queue a partir de acá.
-            join_result.match.remove_player(join_result.id);
+        std::optional<JoinResult> joined = lobby();  // estado LOBBY
+        if (joined) {
+            sender.start();             // cambio de estado
+            receive_commands(*joined);  // estado EN PARTIDA
+            joined->match.remove_player(joined->id);
         }
-    } catch (const ServerError& e) {
-        // No se pudo unir (partida llena o inexistente).
-        // TODO: avisarle al cliente cuando el protocolo tenga un evento de error.
-        std::cerr << e.what() << std::endl;
     } catch (const std::exception& e) {
-        // Error en la fase lobby: se cortó la conexión o mandó algo inválido.
-        std::cerr << "Error con un cliente: " << e.what() << std::endl;
+        // Se cortó la conexión o llegó algo inválido durante el lobby.
+        std::cerr << "Error con un cliente en el lobby: " << e.what() << std::endl;
     }
     close_event_queue();
 }
 
-bool ServerReceiver::wait_for_join() {
-    ClientMessage msg;
-    if (!protocol.try_receive_message(msg)) {
-        return false;  // se fue antes de unirse
+std::optional<JoinResult> ServerReceiver::lobby() {
+    LobbyCommand command;
+    while (should_keep_running() && protocol.try_receive_lobby_command(command)) {
+        std::optional<JoinResult> joined;
+        try {
+            joined.emplace(execute(command));
+        } catch (const ServerError& e) {
+            protocol.send_lobby_response(LobbyErrorEvent{e.what()});
+            continue;  // el cliente puede reintentar
+        }
+
+        try {
+            protocol.send_lobby_response(JoinedEvent{joined->id, joined->match.get_code()});
+        } catch (...) {
+            // Ya estaba unido a la partida: hay que darse de baja antes de que
+            // se destruya event_queue, o la Match se queda con un puntero colgante.
+            joined->match.remove_player(joined->id);
+            throw;
+        }
+        return joined;
     }
-    // TODO: el JOIN va a traer el código de la partida.
-    return std::holds_alternative<JoinCommand>(msg);
+    return std::nullopt;
 }
 
 void ServerReceiver::receive_commands(const JoinResult& join_result) {
     try {
         ClientMessage msg;
         while (should_keep_running() && protocol.try_receive_message(msg)) {
+            if (!std::holds_alternative<MoveCommand>(msg)) {
+                throw InvalidOperationError();
+            }
             join_result.command_queue.push(PlayerCommand{join_result.id, msg});
         }
     } catch (const ConnectionClosed&) {
@@ -66,4 +76,12 @@ void ServerReceiver::close_event_queue() {
     } catch (const std::runtime_error&) {
         // Ya estaba cerrada (por ejemplo, la cerró el Sender).
     }
+}
+
+JoinResult ServerReceiver::execute(const LobbyCommand& command) {
+    if (const CreateCommand* create = std::get_if<CreateCommand>(&command)) {
+        return manager.create_game(create->game_name, event_queue);
+    }
+    const JoinCommand& join = std::get<JoinCommand>(command);
+    return manager.join_game(join.inv_code, event_queue);
 }

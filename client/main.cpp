@@ -3,17 +3,43 @@
 #include <iostream>
 #include <thread>
 
+#include "client_protocol.h"
 #include "conexion.h"
 #include "imagen.h"
+#include "lobby.h"
 #include "parser.h"
 #include "partida.h"
 
 int main(int argc, char* argv[]) try {
     if (argc != 3) {
+        std::cerr << "Uso: " << argv[0] << " <host> <puerto>" << std::endl;
         return 1;
     }
-    Conexion conexion(argv[1], argv[2]);
-    conexion.send(JoinCommand{});
+    ClientProtocol protocol(Socket(argv[1], argv[2]));
+
+    // Fase lobby: sincrónica, sin hilos.
+    Lobby lobby(protocol);
+
+    // TODO (ventana Qt del lobby): reemplazar esta línea por la ventana, por
+    // ejemplo `const ResultadoLobby resultado = mostrar_ventana_lobby(lobby);`.
+    // La ventana tiene que:
+    //   - Pedir crear o unirse, con nombre de partida o código de invitación,
+    //     y el nombre del personaje.
+    //   - Llamar a lobby.crear_partida(...) o lobby.unirse(...).
+    //   - Si resultado.ok: cerrarse y devolver el resultado.
+    //   - Si !resultado.ok: mostrar resultado.error y dejar reintentar.
+    //   - Si se lanza ConnectionClosed: avisar que se perdió la conexión.
+    //   - Si el usuario cierra la ventana sin entrar: devolver un resultado
+    //     con ok == false.
+    // Mientras tanto el cliente no entra a ninguna partida y termina acá.
+    const ResultadoLobby resultado{false, 0, "", ""};
+    if (!resultado.ok) {
+        return 0;
+    }
+    std::cout << "Entraste a la partida. Código de invitación: " << resultado.codigo << std::endl;
+
+    // Fase partida: ahora se levantan ClientSender y ClientReceiver.
+    Conexion conexion(protocol);
 
     Imagen imagen;
     Parser parser;

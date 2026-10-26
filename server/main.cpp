@@ -16,8 +16,7 @@ int main(int argc, char* argv[]) {
     }
 
     try {
-        GameManager manager;
-        manager.create_game(DEFAULT_MATCH_NAME, MAX_PLAYERS);
+        GameManager manager(MAX_PLAYERS);
 
         Acceptor acceptor(argv[1], manager);
         acceptor.start();

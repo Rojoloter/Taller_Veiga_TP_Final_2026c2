@@ -34,7 +34,7 @@ bool wait_for_event(Queue<ServerMessage>& queue, Pred pred) {
 }  // namespace
 
 TEST(MatchTest, NewPlayerReceivesItsId) {
-    Match match("test", 2);
+    Match match("CODE01", "test", 2);
     match.start();
 
     Queue<ServerMessage> events;
@@ -48,7 +48,7 @@ TEST(MatchTest, NewPlayerReceivesItsId) {
 }
 
 TEST(MatchTest, LateJoinerSeesPlayersAlreadyInTheMatch) {
-    Match match("test", 2);
+    Match match("CODE01", "test", 2);
     match.start();
 
     Queue<ServerMessage> events1;
@@ -64,7 +64,7 @@ TEST(MatchTest, LateJoinerSeesPlayersAlreadyInTheMatch) {
 }
 
 TEST(MatchTest, MoveIsBroadcastToAllPlayers) {
-    Match match("test", 2);
+    Match match("CODE01", "test", 2);
     match.start();
 
     Queue<ServerMessage> events1;
@@ -85,7 +85,7 @@ TEST(MatchTest, MoveIsBroadcastToAllPlayers) {
 }
 
 TEST(MatchTest, RemovedPlayerIsAnnouncedToTheOthers) {
-    Match match("test", 2);
+    Match match("CODE01", "test", 2);
     match.start();
 
     Queue<ServerMessage> events1;
@@ -103,7 +103,7 @@ TEST(MatchTest, RemovedPlayerIsAnnouncedToTheOthers) {
 }
 
 TEST(MatchTest, CannotJoinAFullMatch) {
-    Match match("test", 2);
+    Match match("CODE01", "test", 2);
 
     Queue<ServerMessage> events1;
     Queue<ServerMessage> events2;

@@ -17,8 +17,8 @@ class ClientHandler {
     // destruyen después que los hilos que los usan.
     ServerProtocol protocol;
     Queue<ServerMessage> event_queue;
-    ServerReceiver receiver;
     ServerSender sender;
+    ServerReceiver receiver;
 
 public:
     ClientHandler(Socket peer, GameManager& manager);

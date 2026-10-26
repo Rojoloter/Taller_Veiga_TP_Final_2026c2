@@ -25,12 +25,22 @@ struct Position {
  * Cliente -> Servidor
  * */
 enum class Operation : uint8_t {
-    JOIN = 1,  // El cliente quiere unirse a la partida.
-    MOVE = 2,  // El cliente quiere moverse en una dirección.
+    JOIN = 1,    // El cliente quiere unirse a una partida existente.
+    MOVE = 2,    // El cliente quiere moverse en una dirección.
+    CREATE = 3,  // El cliente quiere crear una partida nueva.
 };
 
+// Lobby: unirse a una partida con su código de invitación.
 struct JoinCommand {
     std::string inv_code;
+    std::string player_name;
+};
+
+// Lobby: crear una partida. El código de invitación lo genera el server y
+// llega en el JoinedEvent.
+struct CreateCommand {
+    std::string game_name;
+    std::string player_name;
 };
 
 struct MoveCommand {
@@ -40,6 +50,13 @@ struct MoveCommand {
 struct DisconnectCommand {};
 
 using ClientMessage = std::variant<JoinCommand, MoveCommand, DisconnectCommand>;
+
+/*
+ * Lo que el cliente puede mandar durante el lobby. El lobby es sincrónico
+ * (mandar y esperar la respuesta, sin Sender/Receiver), así que estos
+ * mensajes no pasan por las colas y van en su propio variant.
+ * */
+using LobbyCommand = std::variant<CreateCommand, JoinCommand>;
 
 /*
  * Lo que el Receiver de cada cliente empuja a la cola compartida del game
@@ -59,7 +76,9 @@ enum class Event : uint8_t {
     PLAYER_JOINED = 1,
     PLAYER_MOVED = 2,
     PLAYER_LEFT = 3,
-    YOUR_ID = 4,  // Le dice al cliente cuál de los jugadores es él.
+    YOUR_ID = 4,      // Le dice al cliente cuál de los jugadores es él.
+    JOINED = 5,       // Lobby: el cliente entró a la partida.
+    LOBBY_ERROR = 6,  // Lobby: no se pudo crear o unirse.
 };
 
 struct PlayerJoinedEvent {
@@ -86,5 +105,22 @@ struct YourIdEvent {
  * */
 using ServerMessage =
         std::variant<PlayerJoinedEvent, PlayerMovedEvent, PlayerLeftEvent, YourIdEvent>;
+
+// Lobby: respuesta a un CreateCommand o JoinCommand exitoso.
+struct JoinedEvent {
+    PlayerId id;           // El id del jugador dentro de la partida.
+    std::string inv_code;  // Código de invitación, para mostrarlo y compartirlo.
+};
+
+// Lobby: respuesta a un CreateCommand o JoinCommand que falló (código
+// inexistente, partida llena, nombre repetido...).
+struct LobbyErrorEvent {
+    std::string reason;
+};
+
+/*
+ * Lo que el server responde durante el lobby (ver LobbyCommand).
+ * */
+using LobbyResponse = std::variant<JoinedEvent, LobbyErrorEvent>;
 
 #endif
