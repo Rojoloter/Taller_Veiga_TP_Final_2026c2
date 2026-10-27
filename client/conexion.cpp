@@ -21,7 +21,9 @@ Conexion::~Conexion() {
 void Conexion::send(const ClientMessage& msg) {
     try {
         cola_send.push(msg);
-    } catch (const ClosedQueue&) {}
+    } catch (const ClosedQueue&) {
+        // TODO: manejar que el loop de la ui se entere que se cerró la conexion
+    }
 }
 
 std::optional<ServerMessage> Conexion::try_pop_event() {

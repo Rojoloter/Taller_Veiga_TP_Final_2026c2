@@ -42,6 +42,7 @@ bool ServerProtocol::try_receive_message(ClientMessage& message) {
     return true;
 }
 
+// TODO: hacer un buffer y hacer send all
 void ServerProtocol::send_event_to_client(const ServerMessage& message) {
     if (std::holds_alternative<PlayerJoinedEvent>(message)) {
         const PlayerJoinedEvent& event = std::get<PlayerJoinedEvent>(message);

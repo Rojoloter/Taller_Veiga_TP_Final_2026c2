@@ -88,6 +88,7 @@ void Match::handle(PlayerId id, const DisconnectCommand&) {
 
 JoinResult Match::add_player(Queue<ServerMessage>& event_queue) {
     std::lock_guard<std::mutex> lock(mutex);
+    // pequeño TODO: chequear con connected_players
     if (broadcaster.size() >= max_players) {
         throw GameFullError();
     }

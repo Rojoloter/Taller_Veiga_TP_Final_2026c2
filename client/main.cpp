@@ -12,6 +12,8 @@
 #include "partida.h"
 #include "ventana_lobby.h"
 
+
+// TODO: modularizar main
 int main(int argc, char* argv[]) try {
     if (argc != 3) {
         std::cerr << "Uso: " << argv[0] << " <host> <puerto>" << std::endl;
