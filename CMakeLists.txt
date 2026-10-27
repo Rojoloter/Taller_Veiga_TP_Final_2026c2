@@ -105,21 +105,26 @@ endif()
 if(TALLER_CLIENT)
     # HEY!! TODO XXX: Change the name of the executable to the one you like!
     add_executable(taller_client)
-
+ 
     # Make them depend on taller_common lib
     add_dependencies(taller_client taller_common SDL2pp::SDL2pp)
-
+ 
     # Add source files and enable warnings
     # HEY!! TODO XXX: add more subfolders here
     add_subdirectory(client)
-
+ 
     set_project_warnings(taller_client ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
     # Qt6
     find_package(Qt6 REQUIRED COMPONENTS Widgets)
-    set_target_properties(taller_client PROPERTIES AUTOMOC ON)
+    # AUTOMOC: autoconexión de slots on_<objeto>_<signal>() (ver ej-automoc).
+    # AUTOUIC: corre uic sobre client/ui/*.ui y genera los ui_*.h
+    set_target_properties(taller_client PROPERTIES
+        AUTOMOC ON
+        AUTOUIC ON
+        AUTOUIC_SEARCH_PATHS ${CMAKE_SOURCE_DIR}/client/ui)
     # add libSDL2pp's headers
     target_include_directories(taller_client PRIVATE ${libSDL2pp_SOURCE_DIR})
-
+ 
     # Link the taller_common lib target
     target_link_libraries(taller_client taller_common SDL2pp::SDL2pp Qt6::Widgets)
 endif()

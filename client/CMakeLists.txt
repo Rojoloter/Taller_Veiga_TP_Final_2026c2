@@ -11,6 +11,7 @@ target_sources(taller_client
     parser.cpp
     partida.cpp
     ventana_lobby.cpp
+    menu_lobby.cpp
     PUBLIC
     # .h files
     client_protocol.h
@@ -22,5 +23,6 @@ target_sources(taller_client
     parser.h
     partida.h
     ventana_lobby.h
+    menu_lobby.h
     )
     
