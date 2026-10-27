@@ -2,7 +2,9 @@
 #include <exception>
 #include <iostream>
 #include <thread>
+#include <QApplication>
 
+#include "ventana_lobby.h"
 #include "client_protocol.h"
 #include "conexion.h"
 #include "imagen.h"
@@ -20,19 +22,8 @@ int main(int argc, char* argv[]) try {
     // Fase lobby: sincrónica, sin hilos.
     Lobby lobby(protocol);
 
-    // TODO (ventana Qt del lobby): reemplazar esta línea por la ventana, por
-    // ejemplo `const ResultadoLobby resultado = mostrar_ventana_lobby(lobby);`.
-    // La ventana tiene que:
-    //   - Pedir crear o unirse, con nombre de partida o código de invitación,
-    //     y el nombre del personaje.
-    //   - Llamar a lobby.crear_partida(...) o lobby.unirse(...).
-    //   - Si resultado.ok: cerrarse y devolver el resultado.
-    //   - Si !resultado.ok: mostrar resultado.error y dejar reintentar.
-    //   - Si se lanza ConnectionClosed: avisar que se perdió la conexión.
-    //   - Si el usuario cierra la ventana sin entrar: devolver un resultado
-    //     con ok == false.
-    // Mientras tanto el cliente no entra a ninguna partida y termina acá.
-    const ResultadoLobby resultado{false, 0, "", ""};
+    QApplication app(argc, argv);
+    const ResultadoLobby resultado = mostrar_ventana_lobby(lobby);
     if (!resultado.ok) {
         return 0;
     }

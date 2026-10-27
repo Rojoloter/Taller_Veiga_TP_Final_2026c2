@@ -114,12 +114,14 @@ if(TALLER_CLIENT)
     add_subdirectory(client)
 
     set_project_warnings(taller_client ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
-
+    # Qt6
+    find_package(Qt6 REQUIRED COMPONENTS Widgets)
+    set_target_properties(taller_client PROPERTIES AUTOMOC ON)
     # add libSDL2pp's headers
     target_include_directories(taller_client PRIVATE ${libSDL2pp_SOURCE_DIR})
 
     # Link the taller_common lib target
-    target_link_libraries(taller_client taller_common SDL2pp::SDL2pp)
+    target_link_libraries(taller_client taller_common SDL2pp::SDL2pp Qt6::Widgets)
 endif()
 
 if(TALLER_SERVER)
