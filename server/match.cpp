@@ -13,21 +13,27 @@ Match::Match(const std::string& code, const std::string& name, uint8_t max_playe
 
 void Match::run() {
     using clock = std::chrono::steady_clock;
-    const auto tick = std::chrono::milliseconds(1000 / TICKS_PER_SECOND);
+    const auto rate = std::chrono::nanoseconds(1'000'000'000 / TICKS_PER_SECOND);
     auto next_tick = clock::now();
 
     while (should_keep_running()) {
-        process_commands();
+        tick();
 
-        next_tick += tick;
+        next_tick += rate;
         const auto now = clock::now();
         if (next_tick < now) {
-            // Nos atrasamos: se descartan los ticks perdidos en vez de
-            // ejecutarlos todos seguidos para recuperar.
-            next_tick = now;
+            // Nos atrasamos: se saltean solo los ticks que se perdieron enteros,
+            // y el siguiente se ejecuta enseguida para aprovechar el que quedó a medias.
+            next_tick += ((now - next_tick) / rate) * rate;
         }
-        std::this_thread::sleep_until(next_tick);
+        std::this_thread::sleep_until(next_tick);  // si ya pasó, vuelve enseguida
     }
+}
+
+void Match::tick() {
+    process_commands();
+    broadcaster.broadcast(pending);
+    pending.clear();
 }
 
 void Match::process_commands() {
@@ -49,15 +55,15 @@ void Match::handle(PlayerId id, const JoinCommand&) {
     game.add_player(id, initial);
 
     // al nuevo jugador: su id y la posición de todos los jugadores ya presentes.
-    send_to(id, YourIdEvent{id});
+    broadcaster.send_to(id, YourIdEvent{id});
     for (const auto& [other_id, pos]: game.get_players_positions()) {
         if (other_id != id) {
-            send_to(id, PlayerJoinedEvent{other_id, pos});
+            broadcaster.send_to(id, PlayerJoinedEvent{other_id, pos});
         }
     }
 
     // a todos los jugadores: el nuevo jugador y su posición inicial.
-    broadcast(PlayerJoinedEvent{id, initial});
+    pending.push_back(PlayerJoinedEvent{id, initial});
 }
 
 void Match::handle(PlayerId id, const MoveCommand& cmd) {
@@ -69,59 +75,30 @@ void Match::handle(PlayerId id, const MoveCommand& cmd) {
         return;
     }
     // a todos los jugadores: la nueva posición del jugador que se movió.
-    broadcast(PlayerMovedEvent{id, it->second});
+    pending.push_back(PlayerMovedEvent{id, it->second});
 }
 
 void Match::handle(PlayerId id, const DisconnectCommand&) {
     game.remove_player(id);
     // a todos los jugadores: el jugador se fue de la partida.
-    broadcast(PlayerLeftEvent{id});
-}
-
-void Match::send_to(PlayerId id, const ServerMessage& msg) {
-    std::lock_guard<std::mutex> lock(mutex);
-    const auto it = event_queues.find(id);
-    if (it == event_queues.end()) {
-        return;
-    }
-    try {
-        // TODO: si try_push devuelve false (cola llena), el cliente está muy
-        // atrasado. Por ahora se descarta el evento.
-        it->second->try_push(msg);
-    } catch (const ClosedQueue&) {
-        event_queues.erase(it);  // Su Sender ya terminó.
-    }
-}
-
-// TODO: sacar el broadcast a otra clase
-void Match::broadcast(const ServerMessage& msg) {
-    std::lock_guard<std::mutex> lock(mutex);
-    for (auto it = event_queues.begin(); it != event_queues.end();) {
-        try {
-            it->second->try_push(msg);
-            ++it;
-        } catch (const ClosedQueue&) {
-            it = event_queues.erase(it);  // erase devuelve el siguiente válido
-        }
-    }
+    pending.push_back(PlayerLeftEvent{id});
 }
 
 // Llamados desde el hilo de cada ClientHandler
 
 JoinResult Match::add_player(Queue<ServerMessage>& event_queue) {
     std::lock_guard<std::mutex> lock(mutex);
-    if (event_queues.size() >= max_players) {
+    if (broadcaster.size() >= max_players) {
         throw GameFullError();
     }
     const PlayerId id = next_id++;
-    event_queues[id] = &event_queue;
+    broadcaster.add(id, event_queue);
     command_queue.push(PlayerCommand{id, JoinCommand{}});
     return {id, command_queue, *this};
 }
 
 void Match::remove_player(PlayerId id) {
-    std::lock_guard<std::mutex> lock(mutex);
-    event_queues.erase(id);
+    broadcaster.remove(id);
     command_queue.push(PlayerCommand{id, DisconnectCommand{}});
 }
 

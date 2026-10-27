@@ -1,16 +1,16 @@
+#include <QApplication>
 #include <chrono>
 #include <exception>
 #include <iostream>
 #include <thread>
-#include <QApplication>
 
-#include "ventana_lobby.h"
 #include "client_protocol.h"
 #include "conexion.h"
 #include "imagen.h"
 #include "lobby.h"
 #include "parser.h"
 #include "partida.h"
+#include "ventana_lobby.h"
 
 int main(int argc, char* argv[]) try {
     if (argc != 3) {

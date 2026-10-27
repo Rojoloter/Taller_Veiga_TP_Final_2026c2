@@ -11,6 +11,7 @@ target_sources(taller_server
     client_handler.cpp
     server_sender.cpp
     acceptor.cpp
+    broadcaster.cpp
     PUBLIC
     # .h files
     game.h
@@ -23,4 +24,5 @@ target_sources(taller_server
     server_sender.h
     acceptor.h
     server_error.h
+    broadcaster.h
     )

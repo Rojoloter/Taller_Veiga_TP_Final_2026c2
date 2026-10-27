@@ -4,11 +4,13 @@
 #include <map>
 #include <mutex>
 #include <string>
+#include <vector>
 
 #include "../common/protocol.h"
 #include "../common/queue.h"
 #include "../common/thread.h"
 
+#include "broadcaster.h"
 #include "game.h"
 
 class Match;
@@ -36,22 +38,23 @@ class Match: public Thread {
     // La llenan los Receiver de cada cliente (push) y la vacía el loop (try_pop).
     Queue<PlayerCommand> command_queue;
 
+    Broadcaster broadcaster;
+    // Eventos generados en el tick actual; se envían todos juntos al final.
+    std::vector<ServerMessage> pending;
+
     std::mutex mutex;
-    std::map<PlayerId, Queue<ServerMessage>*> event_queues;
     // TODO: como el id es un uint8_t, cuando se llega a 255 y se suma 1 vuelve a 0 y se podria
     // repetir el id
     PlayerId next_id = 0;
 
+    // Un tick del loop: procesa los comandos y envía los eventos del tick.
+    void tick();
     // Saca con try_pop todos los comandos pendientes y los ejecuta.
     void process_commands();
 
     void handle(PlayerId id, const JoinCommand& cmd);
     void handle(PlayerId id, const MoveCommand& cmd);
     void handle(PlayerId id, const DisconnectCommand& cmd);
-
-    // Envia un evento a un jugador. o a todos los jugadores.
-    void send_to(PlayerId id, const ServerMessage& msg);
-    void broadcast(const ServerMessage& msg);
 
 public:
     Match(const std::string& code, const std::string& name, uint8_t max_players);

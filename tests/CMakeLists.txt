@@ -13,6 +13,7 @@ target_sources(taller_tests
     ../server/game.cpp
     ../server/player.cpp
     ../server/match.cpp
+    ../server/broadcaster.cpp
     ../server/server_protocol.cpp
     ../server/server_sender.cpp
     ../client/client_protocol.cpp
