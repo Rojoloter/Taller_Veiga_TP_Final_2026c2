@@ -114,8 +114,9 @@ if(TALLER_CLIENT)
     add_subdirectory(client)
  
     set_project_warnings(taller_client ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
-    # Qt6
-    find_package(Qt6 REQUIRED COMPONENTS Widgets)
+    # Qt: Qt6 (Ubuntu 24.04) o, si no está, Qt5 (Ubuntu más viejo).
+    find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets)
+    find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
     # AUTOMOC: autoconexión de slots on_<objeto>_<signal>() (ver ej-automoc).
     # AUTOUIC: corre uic sobre client/ui/*.ui y genera los ui_*.h
     set_target_properties(taller_client PROPERTIES
@@ -126,7 +127,7 @@ if(TALLER_CLIENT)
     target_include_directories(taller_client PRIVATE ${libSDL2pp_SOURCE_DIR})
  
     # Link the taller_common lib target
-    target_link_libraries(taller_client taller_common SDL2pp::SDL2pp Qt6::Widgets)
+    target_link_libraries(taller_client taller_common SDL2pp::SDL2pp Qt${QT_VERSION_MAJOR}::Widgets)
 endif()
 
 if(TALLER_SERVER)
