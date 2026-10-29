@@ -22,7 +22,10 @@ void Conexion::send(const ClientMessage& msg) {
     try {
         cola_send.push(msg);
     } catch (const ClosedQueue&) {
-        // TODO: manejar que el loop de la ui se entere que se cerró la conexion
+        // El ClientSender cerró la cola porque se cayó la conexión. El comando
+        // ya no se puede entregar: se marca la conexión como perdida para que
+        // termine el game loop.
+        conectado = false;
     }
 }
 
