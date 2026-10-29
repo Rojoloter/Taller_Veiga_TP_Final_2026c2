@@ -36,7 +36,7 @@ int main(int argc, char* argv[]) try {
 
     Imagen imagen;
     Parser parser;
-    Partida partida;
+    Partida partida(resultado.mi_id);
 
     bool running = true;
     auto next_frame = std::chrono::steady_clock::now();

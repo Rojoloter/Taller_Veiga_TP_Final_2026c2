@@ -36,12 +36,6 @@ Encoder encode(const PlayerLeftEvent& event) {
     return message;
 }
 
-Encoder encode(const YourIdEvent& event) {
-    Encoder message;
-    message.put_u8(static_cast<uint8_t>(Event::YOUR_ID)).put_u8(event.id);
-    return message;
-}
-
 Encoder encode(const JoinedEvent& event) {
     Encoder message;
     message.put_u8(static_cast<uint8_t>(Event::JOINED)).put_u8(event.id).put_string(event.inv_code);

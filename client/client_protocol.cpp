@@ -79,8 +79,6 @@ ServerMessage ClientProtocol::recive_event_from_server() {
         }
         case Event::PLAYER_LEFT:
             return PlayerLeftEvent{recv_u8(socket)};
-        case Event::YOUR_ID:
-            return YourIdEvent{recv_u8(socket)};
         default:
             throw std::invalid_argument("EVENTO DESCONOCIDO");
     }

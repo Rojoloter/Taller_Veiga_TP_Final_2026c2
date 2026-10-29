@@ -18,7 +18,8 @@ class GameManager {
 public:
     explicit GameManager(uint8_t max_players);
 
-    // Crea una partida
+    // Crea una partida con un código de invitación nuevo y une al cliente.
+    // Lanza InvalidNameLenError si el nombre está vacío.
     JoinResult create_game(const std::string& name, Queue<ServerMessage>& event_queue);
 
     // Une al cliente a la partida y registra su cola de eventos.

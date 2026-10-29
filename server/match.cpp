@@ -54,8 +54,8 @@ void Match::handle(PlayerId id, const JoinCommand&) {
     const Position initial{0, 0};
     game.add_player(id, initial);
 
-    // al nuevo jugador: su id y la posición de todos los jugadores ya presentes.
-    broadcaster.send_to(id, YourIdEvent{id});
+    // al nuevo jugador: la posición de todos los jugadores ya presentes.
+    // (Su propio id ya lo conoce: le llegó en el JoinedEvent del lobby.)
     for (const auto& [other_id, pos]: game.get_players_positions()) {
         if (other_id != id) {
             broadcaster.send_to(id, PlayerJoinedEvent{other_id, pos});

@@ -16,7 +16,7 @@ void Imagen::render(const Partida& partida) {
         SDL2pp::Rect rect(pos.x * TAM_JUGADOR, pos.y * TAM_JUGADOR, TAM_JUGADOR, TAM_JUGADOR);
         renderer.SetDrawColor(70, 140, 220, 255);
         renderer.FillRect(rect);
-        if (partida.mi_id() && *partida.mi_id() == id) {
+        if (partida.mi_id() == id) {
             renderer.SetDrawColor(255, 255, 255, 255);
             renderer.DrawRect(rect);
         }

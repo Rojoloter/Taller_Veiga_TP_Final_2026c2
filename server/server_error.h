@@ -1,8 +1,11 @@
 #ifndef SERVER_ERROR_H
 #define SERVER_ERROR_H
+
 #include <stdexcept>
 #include <string>
 
+// Errores por un pedido del cliente que no se puede cumplir (partida llena,
+// código inexistente...). En el lobby, su mensaje se le manda al cliente.
 class ServerError: public std::runtime_error {
 public:
     explicit ServerError(const std::string& msg): std::runtime_error(msg) {}
@@ -43,6 +46,7 @@ public:
     ClientDisconnectError(): std::runtime_error("El cliente cerró la conexión") {}
 };
 
+// Errores por un mensaje o estado inválido (violaciones del protocolo).
 class GameLogicError: public std::logic_error {
 public:
     explicit GameLogicError(const std::string& msg): std::logic_error(msg) {}
@@ -62,6 +66,5 @@ class InvalidOperationError: public GameLogicError {
 public:
     InvalidOperationError(): GameLogicError("Error: operación inválida") {}
 };
-
 
 #endif

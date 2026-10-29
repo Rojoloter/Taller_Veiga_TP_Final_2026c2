@@ -33,15 +33,17 @@ bool wait_for_event(Queue<ServerMessage>& queue, Pred pred) {
 
 }  // namespace
 
-TEST(MatchTest, NewPlayerReceivesItsId) {
+// El jugador nuevo conoce su id por add_player (el lobby se lo manda en el
+// JoinedEvent) y después se ve a sí mismo entrar a la partida.
+TEST(MatchTest, NewPlayerSeesItselfJoin) {
     Match match("CODE01", "test", 2);
     match.start();
 
     Queue<ServerMessage> events;
     JoinResult p1 = match.add_player(events);
 
-    EXPECT_TRUE(wait_for_event<YourIdEvent>(events,
-                                            [&](const YourIdEvent& e) { return e.id == p1.id; }));
+    EXPECT_TRUE(wait_for_event<PlayerJoinedEvent>(
+            events, [&](const PlayerJoinedEvent& e) { return e.id == p1.id; }));
 
     match.stop();
     match.join();

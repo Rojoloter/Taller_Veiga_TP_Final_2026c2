@@ -5,7 +5,17 @@
 #include <string>
 #include <variant>
 
-// Formas de mensajes Cliente - Servidor
+// Mensajes entre cliente y servidor.
+//
+// Cada mensaje es un struct con solo los datos que necesita. Los mensajes de
+// cada dirección y fase se agrupan en un std::variant, que es el tipo que
+// viaja por las colas (Queue<T> admite un único tipo).
+//
+// En el socket cada mensaje viaja como [opcode u8][campos...] (ver byte_io.h).
+//
+// Para agregar un mensaje: sumar su opcode al enum, definir su struct, sumarlo
+// al variant que corresponda y serializarlo en ClientProtocol/ServerProtocol.
+
 using PlayerId = uint8_t;
 
 enum class Direction : uint8_t {
@@ -15,6 +25,7 @@ enum class Direction : uint8_t {
     RIGHT = 3,
 };
 
+// Posición en baldosas (no en píxeles): el cliente la convierte al dibujar.
 struct Position {
     int16_t x;
     int16_t y;
@@ -76,7 +87,7 @@ enum class Event : uint8_t {
     PLAYER_JOINED = 1,
     PLAYER_MOVED = 2,
     PLAYER_LEFT = 3,
-    YOUR_ID = 4,      // Le dice al cliente cuál de los jugadores es él.
+    // 4 queda reservado: era YOUR_ID. El id del jugador ahora llega en JOINED.
     JOINED = 5,       // Lobby: el cliente entró a la partida.
     LOBBY_ERROR = 6,  // Lobby: no se pudo crear o unirse.
 };
@@ -95,16 +106,11 @@ struct PlayerLeftEvent {
     PlayerId id;
 };
 
-struct YourIdEvent {
-    PlayerId id;
-};
-
 /*
  * Lo que el game loop empuja a la cola de salida de cada cliente, y lo que
  * el cliente saca de su cola de entrada para dibujar.
  * */
-using ServerMessage =
-        std::variant<PlayerJoinedEvent, PlayerMovedEvent, PlayerLeftEvent, YourIdEvent>;
+using ServerMessage = std::variant<PlayerJoinedEvent, PlayerMovedEvent, PlayerLeftEvent>;
 
 // Lobby: respuesta a un CreateCommand o JoinCommand exitoso.
 struct JoinedEvent {
@@ -113,7 +119,7 @@ struct JoinedEvent {
 };
 
 // Lobby: respuesta a un CreateCommand o JoinCommand que falló (código
-// inexistente, partida llena, nombre repetido...).
+// inexistente, partida llena...).
 struct LobbyErrorEvent {
     std::string reason;
 };

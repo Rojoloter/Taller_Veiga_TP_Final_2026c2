@@ -58,13 +58,13 @@ TEST(CommThreads, ClientReceiverReceivesEventsFromServer) {
     ClientReceiver receiver(incoming, client);
     receiver.start();
 
-    server.send_event_to_client(YourIdEvent{3});
+    server.send_event_to_client(PlayerJoinedEvent{3, Position{0, 0}});
     server.send_event_to_client(PlayerMovedEvent{3, Position{4, 5}});
 
     const ServerMessage first = incoming.pop();
-    const YourIdEvent* your_id = std::get_if<YourIdEvent>(&first);
-    ASSERT_NE(your_id, nullptr);
-    EXPECT_EQ(your_id->id, 3);
+    const PlayerJoinedEvent* joined = std::get_if<PlayerJoinedEvent>(&first);
+    ASSERT_NE(joined, nullptr);
+    EXPECT_EQ(joined->id, 3);
 
     const ServerMessage second = incoming.pop();
     const PlayerMovedEvent* moved = std::get_if<PlayerMovedEvent>(&second);

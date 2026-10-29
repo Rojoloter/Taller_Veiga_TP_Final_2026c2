@@ -23,7 +23,7 @@ class ClientHandler {
 public:
     ClientHandler(Socket peer, GameManager& manager);
 
-    // Arranca los hilos de recepción y envío.
+    // Arranca el hilo receiver; el receiver arranca el sender después del lobby.
     void start();
 
     // Corta la conexión. Los hilos terminan por su cuenta y el jugador
