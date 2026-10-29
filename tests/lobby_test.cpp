@@ -1,5 +1,7 @@
 #include "client/lobby.h"
 
+#include <string>
+
 #include <gtest/gtest.h>
 #include <sys/socket.h>
 
@@ -30,13 +32,13 @@ struct Connection {
             server(listener.accept()) {}
 };
 
-void responder_joined(Socket& server, PlayerId id, const std::string& codigo) {
+void answer_joined(Socket& server, PlayerId id, const std::string& codigo) {
     Encoder message;
     message.put_u8(static_cast<uint8_t>(Event::JOINED)).put_u8(id).put_string(codigo);
     send_message(server, message);
 }
 
-void responder_error(Socket& server, const std::string& motivo) {
+void answer_error(Socket& server, const std::string& motivo) {
     Encoder message;
     message.put_u8(static_cast<uint8_t>(Event::LOBBY_ERROR)).put_string(motivo);
     send_message(server, message);
@@ -44,12 +46,12 @@ void responder_error(Socket& server, const std::string& motivo) {
 
 }  // namespace
 
-TEST(Lobby, CrearPartidaMandaCreateYDevuelveElCodigo) {
+TEST(Lobby, CreateGameSendsCreateAndReturnsTheInviteCode) {
     Connection conn;
     Lobby lobby(conn.client);
-    responder_joined(conn.server, 0, "ABC123");
+    answer_joined(conn.server, 0, "ABC123");
 
-    const ResultadoLobby resultado = lobby.crear_partida("Mi granja", "dipa");
+    const LobbyResult resultado = lobby.create_game("Mi granja", "dipa");
 
     EXPECT_TRUE(resultado.ok);
     EXPECT_EQ(resultado.mi_id, 0);
@@ -61,12 +63,12 @@ TEST(Lobby, CrearPartidaMandaCreateYDevuelveElCodigo) {
     EXPECT_EQ(recv_string(conn.server), "dipa");
 }
 
-TEST(Lobby, UnirseMandaJoinYDevuelveElId) {
+TEST(Lobby, JoinGameSendsJoinAndReturnsThePlayerId) {
     Connection conn;
     Lobby lobby(conn.client);
-    responder_joined(conn.server, 3, "ABC123");
+    answer_joined(conn.server, 3, "ABC123");
 
-    const ResultadoLobby resultado = lobby.unirse("ABC123", "Pandamos");
+    const LobbyResult resultado = lobby.join_game("ABC123", "Pandamos");
 
     EXPECT_TRUE(resultado.ok);
     EXPECT_EQ(resultado.mi_id, 3);
@@ -77,35 +79,35 @@ TEST(Lobby, UnirseMandaJoinYDevuelveElId) {
     EXPECT_EQ(recv_string(conn.server), "Pandamos");
 }
 
-TEST(Lobby, UnErrorDelServerSeDevuelveConSuMotivo) {
+TEST(Lobby, ServerErrorIsReturnedWithItsReason) {
     Connection conn;
     Lobby lobby(conn.client);
-    responder_error(conn.server, "No existe una partida con ese código");
+    answer_error(conn.server, "No existe una partida con ese código");
 
-    const ResultadoLobby resultado = lobby.unirse("XXXXXX", "Pandamos");
+    const LobbyResult resultado = lobby.join_game("XXXXXX", "Pandamos");
 
     EXPECT_FALSE(resultado.ok);
     EXPECT_EQ(resultado.error, "No existe una partida con ese código");
 }
 
 // Después de un error se puede volver a intentar sobre la misma conexión.
-TEST(Lobby, SePuedeReintentarDespuesDeUnError) {
+TEST(Lobby, CanRetryAfterAnError) {
     Connection conn;
     Lobby lobby(conn.client);
-    responder_error(conn.server, "La partida está llena");
-    responder_joined(conn.server, 1, "OTRA01");
+    answer_error(conn.server, "La partida está llena");
+    answer_joined(conn.server, 1, "OTRA01");
 
-    EXPECT_FALSE(lobby.unirse("LLENA1", "dipa").ok);
-    const ResultadoLobby segundo = lobby.unirse("OTRA01", "dipa");
+    EXPECT_FALSE(lobby.join_game("LLENA1", "dipa").ok);
+    const LobbyResult segundo = lobby.join_game("OTRA01", "dipa");
 
     EXPECT_TRUE(segundo.ok);
     EXPECT_EQ(segundo.codigo, "OTRA01");
 }
 
-TEST(Lobby, SiElServerSeVaLanzaConnectionClosed) {
+TEST(Lobby, ThrowsConnectionClosedIfTheServerLeaves) {
     Connection conn;
     Lobby lobby(conn.client);
     conn.server.shutdown(SHUT_RDWR);
 
-    EXPECT_THROW(lobby.crear_partida("Mi granja", "dipa"), ConnectionClosed);
+    EXPECT_THROW(lobby.create_game("Mi granja", "dipa"), ConnectionClosed);
 }

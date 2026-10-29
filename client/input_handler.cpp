@@ -1,8 +1,9 @@
-#include "parser.h"
+#include "input_handler.h"
 
-std::optional<ClientMessage> Parser::traducir(const SDL_Event& event) const {
-    if (event.type != SDL_KEYDOWN || event.key.repeat)
+std::optional<ClientMessage> InputHandler::to_command(const SDL_Event& event) const {
+    if (event.type != SDL_KEYDOWN || event.key.repeat) {
         return std::nullopt;
+    }
 
     switch (event.key.keysym.sym) {
         case SDLK_UP:
@@ -22,7 +23,7 @@ std::optional<ClientMessage> Parser::traducir(const SDL_Event& event) const {
     }
 }
 
-bool Parser::es_salida(const SDL_Event& event) const {
+bool InputHandler::is_quit(const SDL_Event& event) const {
     return event.type == SDL_QUIT ||
            (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE);
 }

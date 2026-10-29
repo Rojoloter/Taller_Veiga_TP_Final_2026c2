@@ -19,7 +19,7 @@ public:
     // --- Partida (desde los hilos ClientSender y ClientReceiver) ---
 
     void send_command_to_server(const ClientMessage& message);
-    ServerMessage recive_event_from_server();
+    ServerMessage receive_event_from_server();
 };
 
 #endif

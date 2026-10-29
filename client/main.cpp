@@ -5,12 +5,12 @@
 #include <thread>
 
 #include "client_protocol.h"
-#include "conexion.h"
-#include "imagen.h"
+#include "connection.h"
+#include "game_state.h"
+#include "game_view.h"
+#include "input_handler.h"
 #include "lobby.h"
-#include "parser.h"
-#include "partida.h"
-#include "ventana_lobby.h"
+#include "lobby_window.h"
 
 
 // TODO: modularizar main
@@ -25,18 +25,18 @@ int main(int argc, char* argv[]) try {
     Lobby lobby(protocol);
 
     QApplication app(argc, argv);
-    const ResultadoLobby resultado = mostrar_ventana_lobby(lobby);
-    if (!resultado.ok) {
+    LobbyResult resultado{false, 0, "", ""};
+    if (run_lobby(lobby, resultado) != LobbyOutcome::JOINED) {
         return 0;
     }
     std::cout << "Entraste a la partida. Código de invitación: " << resultado.codigo << std::endl;
 
     // Fase partida: ahora se levantan ClientSender y ClientReceiver.
-    Conexion conexion(protocol);
+    Connection conexion(protocol);
 
-    Imagen imagen;
-    Parser parser;
-    Partida partida(resultado.mi_id);
+    GameView imagen("TP Final");
+    InputHandler parser;
+    GameState partida(resultado.mi_id);
 
     bool running = true;
     auto next_frame = std::chrono::steady_clock::now();
@@ -44,12 +44,12 @@ int main(int argc, char* argv[]) try {
     while (running && conexion.is_connected()) {
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
-            if (parser.es_salida(event))
+            if (parser.is_quit(event))
                 running = false;
-            else if (auto cmd = parser.traducir(event))
+            else if (auto cmd = parser.to_command(event))
                 conexion.send(*cmd);
         }
-        while (auto msg = conexion.try_pop_event()) partida.actualizar(*msg);
+        while (auto msg = conexion.try_pop_event()) partida.update(*msg);
         imagen.render(partida);
         next_frame += std::chrono::milliseconds(16);
         if (next_frame < std::chrono::steady_clock::now())

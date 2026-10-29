@@ -62,7 +62,7 @@ void ClientProtocol::send_command_to_server(const ClientMessage& message) {
     std::visit([this](const auto& cmd) { send_message(socket, encode(cmd)); }, message);
 }
 
-ServerMessage ClientProtocol::recive_event_from_server() {
+ServerMessage ClientProtocol::receive_event_from_server() {
     const Event evento = static_cast<Event>(recv_u8(socket));
     switch (evento) {
         case Event::PLAYER_JOINED: {

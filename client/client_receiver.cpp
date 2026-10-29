@@ -10,7 +10,7 @@ ClientReceiver::ClientReceiver(Queue<ServerMessage>& queue, ClientProtocol& prot
 void ClientReceiver::run() {
     try {
         while (should_keep_running()) {
-            queue.push(protocol.recive_event_from_server());
+            queue.push(protocol.receive_event_from_server());
         }
     } catch (const ClosedQueue&) {
         // Se cerró la cola de entrada: fin normal.

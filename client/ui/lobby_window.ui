@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
- <class>VentanaLobby</class>
- <widget class="QDialog" name="VentanaLobby">
+ <class>LobbyWindow</class>
+ <widget class="QDialog" name="LobbyWindow">
   <property name="geometry">
    <rect>
     <x>0</x>

@@ -58,21 +58,21 @@ TEST(Protocol, GameEventsRoundTrip) {
     conn.server.send_event_to_client(PlayerMovedEvent{1, Position{11, -20}});
     conn.server.send_event_to_client(PlayerLeftEvent{1});
 
-    const ServerMessage first = conn.client.recive_event_from_server();
+    const ServerMessage first = conn.client.receive_event_from_server();
     const PlayerJoinedEvent* joined = std::get_if<PlayerJoinedEvent>(&first);
     ASSERT_NE(joined, nullptr);
     EXPECT_EQ(joined->id, 1);
     EXPECT_EQ(joined->pos.x, 10);
     EXPECT_EQ(joined->pos.y, -20);
 
-    const ServerMessage second = conn.client.recive_event_from_server();
+    const ServerMessage second = conn.client.receive_event_from_server();
     const PlayerMovedEvent* moved = std::get_if<PlayerMovedEvent>(&second);
     ASSERT_NE(moved, nullptr);
     EXPECT_EQ(moved->id, 1);
     EXPECT_EQ(moved->pos.x, 11);
     EXPECT_EQ(moved->pos.y, -20);
 
-    const ServerMessage third = conn.client.recive_event_from_server();
+    const ServerMessage third = conn.client.receive_event_from_server();
     const PlayerLeftEvent* left = std::get_if<PlayerLeftEvent>(&third);
     ASSERT_NE(left, nullptr);
     EXPECT_EQ(left->id, 1);

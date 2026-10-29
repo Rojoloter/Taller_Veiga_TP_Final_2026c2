@@ -1,24 +1,24 @@
-#include "conexion.h"
+#include "connection.h"
 
-Conexion::Conexion(ClientProtocol& protocol):
+Connection::Connection(ClientProtocol& protocol):
         protocol(protocol), sender(cola_send, protocol), receiver(cola_recv, protocol) {
     sender.start();
     receiver.start();
 }
 
-void Conexion::desconectar() {
+void Connection::disconnect() {
     protocol.stop();
     sender.stop();
     receiver.stop();
 }
 
-Conexion::~Conexion() {
-    desconectar();
+Connection::~Connection() {
+    disconnect();
     sender.join();
     receiver.join();
 }
 
-void Conexion::send(const ClientMessage& msg) {
+void Connection::send(const ClientMessage& msg) {
     try {
         cola_send.push(msg);
     } catch (const ClosedQueue&) {
@@ -29,15 +29,17 @@ void Conexion::send(const ClientMessage& msg) {
     }
 }
 
-std::optional<ServerMessage> Conexion::try_pop_event() {
+std::optional<ServerMessage> Connection::try_pop_event() {
     ServerMessage msg;
     try {
-        if (cola_recv.try_pop(msg))
+        if (cola_recv.try_pop(msg)) {
             return msg;
+        }
     } catch (const ClosedQueue&) {
+        // El ClientReceiver cerró la cola: el server cerró la conexión.
         conectado = false;
     }
     return std::nullopt;
 }
 
-bool Conexion::is_connected() const { return conectado; }
+bool Connection::is_connected() const { return conectado; }

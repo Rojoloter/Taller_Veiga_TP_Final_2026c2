@@ -4,23 +4,23 @@
 
 Lobby::Lobby(ClientProtocol& protocol): protocol(protocol) {}
 
-ResultadoLobby Lobby::crear_partida(const std::string& nombre_partida,
-                                    const std::string& nombre_personaje) {
+LobbyResult Lobby::create_game(const std::string& nombre_partida,
+                               const std::string& nombre_personaje) {
     protocol.send_lobby_command(CreateCommand{nombre_partida, nombre_personaje});
-    return esperar_respuesta();
+    return wait_response();
 }
 
-ResultadoLobby Lobby::unirse(const std::string& codigo, const std::string& nombre_personaje) {
+LobbyResult Lobby::join_game(const std::string& codigo, const std::string& nombre_personaje) {
     protocol.send_lobby_command(JoinCommand{codigo, nombre_personaje});
-    return esperar_respuesta();
+    return wait_response();
 }
 
-ResultadoLobby Lobby::esperar_respuesta() {
+LobbyResult Lobby::wait_response() {
     const LobbyResponse respuesta = protocol.receive_lobby_response();
 
     if (const JoinedEvent* unido = std::get_if<JoinedEvent>(&respuesta)) {
-        return ResultadoLobby{true, unido->id, unido->inv_code, ""};
+        return LobbyResult{true, unido->id, unido->inv_code, ""};
     }
     const LobbyErrorEvent& error = std::get<LobbyErrorEvent>(respuesta);
-    return ResultadoLobby{false, 0, "", error.reason};
+    return LobbyResult{false, 0, "", error.reason};
 }
