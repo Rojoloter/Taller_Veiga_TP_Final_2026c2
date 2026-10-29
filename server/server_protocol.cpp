@@ -8,66 +8,53 @@
 
 #include "server_error.h"
 
-ClientMessage ServerProtocol::receive_message_body(Operation operation) {
-    switch (operation) {
-        // saqué el JOIN de acá porque ahora se maneja en la fase de lobby
-        case Operation::MOVE: {
-            const Direction direction = static_cast<Direction>(recv_u8(socket));
-            switch (direction) {
-                case Direction::UP:
-                case Direction::DOWN:
-                case Direction::LEFT:
-                case Direction::RIGHT:
-                    return MoveCommand{direction};
-                default:
-                    throw InvalidMovementError();
-            }
-        }
-        default:
-            throw InvalidOperationError();
-    }
+namespace {
+
+// Serialización de cada evento: [opcode][campos...].
+
+Encoder encode(const PlayerJoinedEvent& event) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::PLAYER_JOINED))
+            .put_u8(event.id)
+            .put_i16(event.pos.x)
+            .put_i16(event.pos.y);
+    return message;
 }
 
-ClientMessage ServerProtocol::receive_message_from_client() {
-    const Operation operation = static_cast<Operation>(recv_u8(socket));
-    return receive_message_body(operation);
+Encoder encode(const PlayerMovedEvent& event) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::PLAYER_MOVED))
+            .put_u8(event.id)
+            .put_i16(event.pos.x)
+            .put_i16(event.pos.y);
+    return message;
 }
 
-bool ServerProtocol::try_receive_message(ClientMessage& message) {
-    uint8_t operation_byte;
-    if (!try_recv_u8(socket, operation_byte)) {
-        return false;  // el cliente cerró limpio, entre mensajes
-    }
-    message = receive_message_body(static_cast<Operation>(operation_byte));
-    return true;
+Encoder encode(const PlayerLeftEvent& event) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::PLAYER_LEFT)).put_u8(event.id);
+    return message;
 }
 
-// TODO: hacer un buffer y hacer send all
-void ServerProtocol::send_event_to_client(const ServerMessage& message) {
-    if (std::holds_alternative<PlayerJoinedEvent>(message)) {
-        const PlayerJoinedEvent& event = std::get<PlayerJoinedEvent>(message);
-        send_u8(socket, static_cast<uint8_t>(Event::PLAYER_JOINED));
-        send_u8(socket, event.id);
-        send_i16(socket, event.pos.x);
-        send_i16(socket, event.pos.y);
-    } else if (std::holds_alternative<PlayerMovedEvent>(message)) {
-        const PlayerMovedEvent& event = std::get<PlayerMovedEvent>(message);
-        send_u8(socket, static_cast<uint8_t>(Event::PLAYER_MOVED));
-        send_u8(socket, event.id);
-        send_i16(socket, event.pos.x);
-        send_i16(socket, event.pos.y);
-    } else if (std::holds_alternative<PlayerLeftEvent>(message)) {
-        const PlayerLeftEvent& event = std::get<PlayerLeftEvent>(message);
-        send_u8(socket, static_cast<uint8_t>(Event::PLAYER_LEFT));
-        send_u8(socket, event.id);
-    } else if (std::holds_alternative<YourIdEvent>(message)) {
-        const YourIdEvent& event = std::get<YourIdEvent>(message);
-        send_u8(socket, static_cast<uint8_t>(Event::YOUR_ID));
-        send_u8(socket, event.id);
-    } else {
-        throw InvalidEventError();
-    }
+Encoder encode(const YourIdEvent& event) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::YOUR_ID)).put_u8(event.id);
+    return message;
 }
+
+Encoder encode(const JoinedEvent& event) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::JOINED)).put_u8(event.id).put_string(event.inv_code);
+    return message;
+}
+
+Encoder encode(const LobbyErrorEvent& event) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::LOBBY_ERROR)).put_string(event.reason);
+    return message;
+}
+
+}  // namespace
 
 bool ServerProtocol::try_receive_lobby_command(LobbyCommand& command) {
     uint8_t operation_byte = 0;
@@ -93,16 +80,43 @@ bool ServerProtocol::try_receive_lobby_command(LobbyCommand& command) {
 }
 
 void ServerProtocol::send_lobby_response(const LobbyResponse& response) {
-    if (std::holds_alternative<JoinedEvent>(response)) {
-        const JoinedEvent& joined = std::get<JoinedEvent>(response);
-        send_u8(socket, static_cast<uint8_t>(Event::JOINED));
-        send_u8(socket, joined.id);
-        send_string(socket, joined.inv_code);
-    } else if (std::holds_alternative<LobbyErrorEvent>(response)) {
-        const LobbyErrorEvent& error = std::get<LobbyErrorEvent>(response);
-        send_u8(socket, static_cast<uint8_t>(Event::LOBBY_ERROR));
-        send_string(socket, error.reason);
-    } else {
-        throw InvalidEventError();
+    std::visit([this](const auto& event) { send_message(socket, encode(event)); }, response);
+}
+
+ClientMessage ServerProtocol::receive_message_body(Operation operation) {
+    switch (operation) {
+        // JOIN y CREATE no se aceptan acá: se manejan en la fase de lobby.
+        case Operation::MOVE: {
+            const Direction direction = static_cast<Direction>(recv_u8(socket));
+            switch (direction) {
+                case Direction::UP:
+                case Direction::DOWN:
+                case Direction::LEFT:
+                case Direction::RIGHT:
+                    return MoveCommand{direction};
+                default:
+                    throw InvalidMovementError();
+            }
+        }
+        default:
+            throw InvalidOperationError();
     }
+}
+
+ClientMessage ServerProtocol::receive_message_from_client() {
+    const Operation operation = static_cast<Operation>(recv_u8(socket));
+    return receive_message_body(operation);
+}
+
+bool ServerProtocol::try_receive_message(ClientMessage& message) {
+    uint8_t operation_byte = 0;
+    if (!try_recv_u8(socket, operation_byte)) {
+        return false;  // el cliente cerró limpio, entre mensajes
+    }
+    message = receive_message_body(static_cast<Operation>(operation_byte));
+    return true;
+}
+
+void ServerProtocol::send_event_to_client(const ServerMessage& message) {
+    std::visit([this](const auto& event) { send_message(socket, encode(event)); }, message);
 }

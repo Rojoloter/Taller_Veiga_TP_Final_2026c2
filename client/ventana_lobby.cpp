@@ -5,6 +5,7 @@
 #include <QMessageBox>
 #include <QPushButton>
 
+#include "../common/byte_io.h"
 
 #include "ui_ventana_lobby.h"
 
@@ -72,6 +73,6 @@ ResultadoLobby mostrar_ventana_lobby(Lobby& lobby) {
         if (salida == VentanaLobby::CODIGO_VOLVER) {
             continue;
         }
-        return formulario.get_resultado();  // ok == false 
+        return formulario.get_resultado();  // ok == false
     }
 }

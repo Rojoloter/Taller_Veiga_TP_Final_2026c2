@@ -31,14 +31,15 @@ struct Connection {
 };
 
 void responder_joined(Socket& server, PlayerId id, const std::string& codigo) {
-    send_u8(server, static_cast<uint8_t>(Event::JOINED));
-    send_u8(server, id);
-    send_string(server, codigo);
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::JOINED)).put_u8(id).put_string(codigo);
+    send_message(server, message);
 }
 
 void responder_error(Socket& server, const std::string& motivo) {
-    send_u8(server, static_cast<uint8_t>(Event::LOBBY_ERROR));
-    send_string(server, motivo);
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::LOBBY_ERROR)).put_string(motivo);
+    send_message(server, message);
 }
 
 }  // namespace

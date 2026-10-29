@@ -39,10 +39,10 @@ struct Connection {
 TEST(ClientProtocolLobby, JoinIsSentAsCodeAndPlayerName) {
     Connection conn;
 
-    conn.client.send_lobby_command(JoinCommand{"granja-a", "Pandamos"});
+    conn.client.send_lobby_command(JoinCommand{"ABC123", "Pandamos"});
 
     EXPECT_EQ(recv_u8(conn.server), static_cast<uint8_t>(Operation::JOIN));
-    EXPECT_EQ(recv_string(conn.server), "granja-a");
+    EXPECT_EQ(recv_string(conn.server), "ABC123");
     EXPECT_EQ(recv_string(conn.server), "Pandamos");
 }
 
@@ -58,10 +58,9 @@ TEST(ClientProtocolLobby, CreateIsSentAsGameNameAndPlayerName) {
 
 TEST(ClientProtocolLobby, ReceivesJoinedEvent) {
     Connection conn;
-
-    send_u8(conn.server, static_cast<uint8_t>(Event::JOINED));
-    send_u8(conn.server, 2);
-    send_string(conn.server, "ABC123");
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::JOINED)).put_u8(2).put_string("ABC123");
+    send_message(conn.server, message);
 
     const LobbyResponse response = conn.client.receive_lobby_response();
     const JoinedEvent* joined = std::get_if<JoinedEvent>(&response);
@@ -72,9 +71,9 @@ TEST(ClientProtocolLobby, ReceivesJoinedEvent) {
 
 TEST(ClientProtocolLobby, ReceivesLobbyErrorEvent) {
     Connection conn;
-
-    send_u8(conn.server, static_cast<uint8_t>(Event::LOBBY_ERROR));
-    send_string(conn.server, "La partida está llena");
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::LOBBY_ERROR)).put_string("La partida está llena");
+    send_message(conn.server, message);
 
     const LobbyResponse response = conn.client.receive_lobby_response();
     const LobbyErrorEvent* error = std::get_if<LobbyErrorEvent>(&response);
@@ -86,9 +85,9 @@ TEST(ClientProtocolLobby, ReceivesLobbyErrorEvent) {
 // evento es un error de protocolo.
 TEST(ClientProtocolLobby, RejectsNonLobbyEvents) {
     Connection conn;
-
-    send_u8(conn.server, static_cast<uint8_t>(Event::YOUR_ID));
-    send_u8(conn.server, 1);
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::PLAYER_LEFT)).put_u8(1);
+    send_message(conn.server, message);
 
     EXPECT_THROW(conn.client.receive_lobby_response(), std::invalid_argument);
 }

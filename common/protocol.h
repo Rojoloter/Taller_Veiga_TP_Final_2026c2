@@ -4,6 +4,7 @@
 #include "message.h"
 #include "socket.h"
 
+// Base de ClientProtocol y ServerProtocol: es dueña del socket de una conexión.
 class Protocol {
 protected:
     Socket socket;

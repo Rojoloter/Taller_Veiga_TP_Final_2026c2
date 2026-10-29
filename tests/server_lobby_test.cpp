@@ -32,9 +32,11 @@ struct Connection {
 
 TEST(ServerProtocolLobby, ReceivesCreate) {
     Connection conn;
-    send_u8(conn.client, static_cast<uint8_t>(Operation::CREATE));
-    send_string(conn.client, "Mi granja");
-    send_string(conn.client, "dipa");
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Operation::CREATE))
+            .put_string("Mi granja")
+            .put_string("dipa");
+    send_message(conn.client, message);
 
     LobbyCommand command;
     ASSERT_TRUE(conn.server.try_receive_lobby_command(command));
@@ -46,9 +48,11 @@ TEST(ServerProtocolLobby, ReceivesCreate) {
 
 TEST(ServerProtocolLobby, ReceivesJoin) {
     Connection conn;
-    send_u8(conn.client, static_cast<uint8_t>(Operation::JOIN));
-    send_string(conn.client, "ABC123");
-    send_string(conn.client, "Pandamos");
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Operation::JOIN))
+            .put_string("ABC123")
+            .put_string("Pandamos");
+    send_message(conn.client, message);
 
     LobbyCommand command;
     ASSERT_TRUE(conn.server.try_receive_lobby_command(command));
@@ -87,8 +91,10 @@ TEST(ServerProtocolLobby, ReturnsFalseIfClientLeaves) {
 // En el lobby solo se aceptan CREATE y JOIN: un MOVE es un error de protocolo.
 TEST(ServerProtocolLobby, RejectsGameOperations) {
     Connection conn;
-    send_u8(conn.client, static_cast<uint8_t>(Operation::MOVE));
-    send_u8(conn.client, static_cast<uint8_t>(Direction::UP));
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Operation::MOVE))
+            .put_u8(static_cast<uint8_t>(Direction::UP));
+    send_message(conn.client, message);
 
     LobbyCommand command;
     EXPECT_THROW(conn.server.try_receive_lobby_command(command), InvalidOperationError);

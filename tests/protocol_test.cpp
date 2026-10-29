@@ -1,148 +1,106 @@
-#include "common/protocol.h"
-
-#include <thread>
+#include <variant>
 
 #include <gtest/gtest.h>
 
-#include "common/byte_io.h"
+#include "client/client_protocol.h"
 #include "common/message.h"
-#include "common/protocol.h"
+#include "common/socket.h"
+#include "server/server_protocol.h"
+
+/*
+ * Ida y vuelta entre los ClientProtocol y ServerProtocol reales: lo que un
+ * lado serializa, el otro lo lee tal cual.
+ * */
 
 namespace {
 
 const char* kTestPort = "18098";
 
-/*
- * `GameProtocol` no es la implementación final: es una demo mínima, solo
- * para estos tests, de cómo `ClientProtocol` (en client/) y
- * `ServerProtocol` (en server/) van a heredar de `Protocol` y usar
- * `byte_io.h` para armar/leer cada mensaje. En la versión real cada lado
- * va a tener solo los métodos que le corresponden (el cliente no necesita
- * "recibir un MOVE", el servidor no necesita "recibir un PLAYER_MOVED").
- * Acá están los dos juntos para poder testear la ida y la vuelta sobre el
- * mismo socket de loopback.
- * */
-class GameProtocol: public Protocol {
-public:
-    using Protocol::Protocol;
+struct Connection {
+    Socket listener;
+    ClientProtocol client;
+    ServerProtocol server;
 
-    // --- Cliente -> Servidor ---
-
-    void send_join() { send_u8(socket, static_cast<uint8_t>(Operation::JOIN)); }
-
-    void send_move(Direction dir) {
-        send_u8(socket, static_cast<uint8_t>(Operation::MOVE));
-        send_u8(socket, static_cast<uint8_t>(dir));
-    }
-
-    // Lee el opcode del próximo comando. Devuelve `false` si el cliente
-    // cerró la conexión en vez de mandar un comando nuevo.
-    bool try_receive_operation(Operation& op) {
-        uint8_t raw = 0;
-        if (!try_recv_u8(socket, raw)) {
-            return false;
-        }
-        op = static_cast<Operation>(raw);
-        return true;
-    }
-
-    Direction receive_direction() { return static_cast<Direction>(recv_u8(socket)); }
-
-    // --- Servidor -> Clientes (broadcast) ---
-
-    void send_player_joined(const PlayerJoinedEvent& event) {
-        send_u8(socket, static_cast<uint8_t>(Event::PLAYER_JOINED));
-        send_u8(socket, event.id);
-        send_i16(socket, event.pos.x);
-        send_i16(socket, event.pos.y);
-    }
-
-    void send_player_moved(const PlayerMovedEvent& event) {
-        send_u8(socket, static_cast<uint8_t>(Event::PLAYER_MOVED));
-        send_u8(socket, event.id);
-        send_i16(socket, event.pos.x);
-        send_i16(socket, event.pos.y);
-    }
-
-    Event receive_event() { return static_cast<Event>(recv_u8(socket)); }
-
-    PlayerJoinedEvent receive_player_joined() {
-        PlayerJoinedEvent event{};
-        event.id = recv_u8(socket);
-        event.pos.x = recv_i16(socket);
-        event.pos.y = recv_i16(socket);
-        return event;
-    }
-
-    PlayerMovedEvent receive_player_moved() {
-        PlayerMovedEvent event{};
-        event.id = recv_u8(socket);
-        event.pos.x = recv_i16(socket);
-        event.pos.y = recv_i16(socket);
-        return event;
-    }
+    Connection():
+            listener(kTestPort),
+            client(Socket("localhost", kTestPort)),
+            server(listener.accept()) {}
 };
 
 }  // namespace
 
-// Simula la mitad "cliente manda comandos" del mini demo: un jugador se
-// une y pide moverse a la derecha; del otro lado del socket (el server)
-// se leen esos dos comandos tal cual se mandaron.
-TEST(Protocol, ClientJoinAndMoveAreReceivedByServer) {
-    Socket listener(kTestPort);
+TEST(Protocol, MoveCommandRoundTrip) {
+    Connection conn;
 
-    std::thread client_thread([]() {
-        GameProtocol client(Socket("localhost", kTestPort));
-        client.send_join();
-        client.send_move(Direction::RIGHT);
-        // El destructor de `client` cierra el socket al salir del scope.
-    });
+    conn.client.send_command_to_server(MoveCommand{Direction::LEFT});
 
-    GameProtocol server(listener.accept());
-
-    Operation op{};
-    ASSERT_TRUE(server.try_receive_operation(op));
-    EXPECT_EQ(op, Operation::JOIN);
-
-    ASSERT_TRUE(server.try_receive_operation(op));
-    EXPECT_EQ(op, Operation::MOVE);
-    EXPECT_EQ(server.receive_direction(), Direction::RIGHT);
-
-    // No hay más comandos: el cliente cerró la conexión.
-    EXPECT_FALSE(server.try_receive_operation(op));
-
-    client_thread.join();
+    const ClientMessage received = conn.server.receive_message_from_client();
+    const MoveCommand* move = std::get_if<MoveCommand>(&received);
+    ASSERT_NE(move, nullptr);
+    EXPECT_EQ(move->dir, Direction::LEFT);
 }
 
-// Simula la mitad "el servidor refleja el cambio a todos": arma un
-// PLAYER_JOINED y un PLAYER_MOVED (como haría el game loop al procesar
-// el JOIN/MOVE del test anterior) y verifica que, del otro lado, un
-// cliente los recibe con los mismos valores.
-TEST(Protocol, ServerBroadcastIsReflectedOnClient) {
-    Socket listener(kTestPort);
+// Si el cliente se va entre mensajes, el server ve un cierre limpio.
+TEST(Protocol, ServerSeesCleanCloseBetweenMessages) {
+    Connection conn;
+    conn.client.send_command_to_server(MoveCommand{Direction::UP});
+    conn.client.stop();
 
-    const PlayerJoinedEvent joined{1, Position{10, 20}};
-    const PlayerMovedEvent moved{1, Position{11, 20}};
+    ClientMessage msg;
+    ASSERT_TRUE(conn.server.try_receive_message(msg));
+    EXPECT_FALSE(conn.server.try_receive_message(msg));
+}
 
-    std::thread server_thread([&]() {
-        GameProtocol server(listener.accept());
-        server.send_player_joined(joined);
-        server.send_player_moved(moved);
-    });
+TEST(Protocol, GameEventsRoundTrip) {
+    Connection conn;
 
-    GameProtocol client(Socket("localhost", kTestPort));
+    conn.server.send_event_to_client(PlayerJoinedEvent{1, Position{10, -20}});
+    conn.server.send_event_to_client(PlayerMovedEvent{1, Position{11, -20}});
+    conn.server.send_event_to_client(PlayerLeftEvent{1});
 
-    ASSERT_EQ(client.receive_event(), Event::PLAYER_JOINED);
-    const PlayerJoinedEvent received_joined = client.receive_player_joined();
-    EXPECT_EQ(received_joined.id, joined.id);
-    EXPECT_EQ(received_joined.pos.x, joined.pos.x);
-    EXPECT_EQ(received_joined.pos.y, joined.pos.y);
+    const ServerMessage first = conn.client.recive_event_from_server();
+    const PlayerJoinedEvent* joined = std::get_if<PlayerJoinedEvent>(&first);
+    ASSERT_NE(joined, nullptr);
+    EXPECT_EQ(joined->id, 1);
+    EXPECT_EQ(joined->pos.x, 10);
+    EXPECT_EQ(joined->pos.y, -20);
 
-    ASSERT_EQ(client.receive_event(), Event::PLAYER_MOVED);
-    const PlayerMovedEvent received_moved = client.receive_player_moved();
-    EXPECT_EQ(received_moved.id, moved.id);
-    EXPECT_EQ(received_moved.pos.x, moved.pos.x);
-    EXPECT_EQ(received_moved.pos.y, moved.pos.y);
+    const ServerMessage second = conn.client.recive_event_from_server();
+    const PlayerMovedEvent* moved = std::get_if<PlayerMovedEvent>(&second);
+    ASSERT_NE(moved, nullptr);
+    EXPECT_EQ(moved->id, 1);
+    EXPECT_EQ(moved->pos.x, 11);
+    EXPECT_EQ(moved->pos.y, -20);
 
-    server_thread.join();
+    const ServerMessage third = conn.client.recive_event_from_server();
+    const PlayerLeftEvent* left = std::get_if<PlayerLeftEvent>(&third);
+    ASSERT_NE(left, nullptr);
+    EXPECT_EQ(left->id, 1);
+}
+
+// El lobby de punta a punta: el CREATE llega al server, y el LOBBY_ERROR y
+// el JOINED llegan al cliente.
+TEST(Protocol, LobbyRoundTrip) {
+    Connection conn;
+
+    conn.client.send_lobby_command(CreateCommand{"Mi granja", "dipa"});
+    LobbyCommand command;
+    ASSERT_TRUE(conn.server.try_receive_lobby_command(command));
+    const CreateCommand* create = std::get_if<CreateCommand>(&command);
+    ASSERT_NE(create, nullptr);
+    EXPECT_EQ(create->game_name, "Mi granja");
+    EXPECT_EQ(create->player_name, "dipa");
+
+    conn.server.send_lobby_response(LobbyErrorEvent{"La partida está llena"});
+    const LobbyResponse error_response = conn.client.receive_lobby_response();
+    const LobbyErrorEvent* error = std::get_if<LobbyErrorEvent>(&error_response);
+    ASSERT_NE(error, nullptr);
+    EXPECT_EQ(error->reason, "La partida está llena");
+
+    conn.server.send_lobby_response(JoinedEvent{0, "ABC123"});
+    const LobbyResponse joined_response = conn.client.receive_lobby_response();
+    const JoinedEvent* joined = std::get_if<JoinedEvent>(&joined_response);
+    ASSERT_NE(joined, nullptr);
+    EXPECT_EQ(joined->id, 0);
+    EXPECT_EQ(joined->inv_code, "ABC123");
 }
