@@ -1,0 +1,45 @@
+#include "client.h"
+
+#include <QApplication>
+
+#include "connection_window.h"
+#include "game_loop.h"
+#include "lobby_window.h"
+
+Client::Client(int& argc, char** argv): argc(argc), argv(argv) {}
+
+int Client::run() {
+    LobbyResult resultado{false, 0, "", ""};
+    std::unique_ptr<ClientProtocol> protocol = enter_game(resultado);
+    if (!protocol) {
+        return 0;
+    }
+
+    GameLoop game_loop(*protocol, resultado);
+    game_loop.run();
+    return 0;
+}
+
+std::unique_ptr<ClientProtocol> Client::enter_game(LobbyResult& resultado) {
+    // Vive solo durante las fases 1 y 2: se destruye al volver de acá, antes
+    // de que se cree la ventana de SDL.
+    QApplication app(argc, argv);
+
+    while (true) {
+        ConnectionWindow connection_window;
+        if (connection_window.exec() != QDialog::Accepted) {
+            return nullptr;
+        }
+        std::unique_ptr<ClientProtocol> protocol = connection_window.take_protocol();
+
+        Lobby lobby(*protocol);
+        switch (run_lobby(lobby, resultado)) {
+            case LobbyOutcome::JOINED:
+                return protocol;
+            case LobbyOutcome::CANCELLED:
+                return nullptr;
+            case LobbyOutcome::CONNECTION_LOST:
+                continue;  // Vuelve a la pantalla de conexión.
+        }
+    }
+}

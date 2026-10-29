@@ -2,10 +2,12 @@ target_sources(taller_client
     PRIVATE
     # .cpp files
     main.cpp
+    client.cpp
     client_protocol.cpp
     client_sender.cpp
     client_receiver.cpp
     connection.cpp
+    connection_window.cpp
     lobby.cpp
     lobby_menu.cpp
     lobby_window.cpp
@@ -15,10 +17,12 @@ target_sources(taller_client
     input_handler.cpp
     PUBLIC
     # .h files
+    client.h
     client_protocol.h
     client_sender.h
     client_receiver.h
     connection.h
+    connection_window.h
     lobby.h
     lobby_menu.h
     lobby_window.h
