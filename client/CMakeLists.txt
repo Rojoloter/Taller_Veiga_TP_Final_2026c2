@@ -9,6 +9,7 @@ target_sources(taller_client
     lobby.cpp
     lobby_menu.cpp
     lobby_window.cpp
+    game_loop.cpp
     game_state.cpp
     game_view.cpp
     input_handler.cpp
@@ -21,6 +22,7 @@ target_sources(taller_client
     lobby.h
     lobby_menu.h
     lobby_window.h
+    game_loop.h
     game_state.h
     game_view.h
     input_handler.h
