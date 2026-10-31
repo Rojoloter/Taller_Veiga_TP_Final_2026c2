@@ -7,6 +7,8 @@ target_sources(taller_common
     resolver.cpp
     resolvererror.cpp
     socket.cpp
+    map.cpp
+    map_file.cpp
     PUBLIC
     # .h files
     byte_io.h
@@ -18,4 +20,6 @@ target_sources(taller_common
     resolvererror.h
     socket.h
     thread.h
+    map.h
+    map_file.h
     )
