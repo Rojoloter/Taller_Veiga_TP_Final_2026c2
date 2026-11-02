@@ -3,6 +3,9 @@
 #include <QPainter>
 #include <QRect>
 #include <QString>
+#include <string>
+
+#include "resources_path.h"
 
 namespace {
 
@@ -12,21 +15,24 @@ namespace {
 constexpr int FRAME_WIDTH = 96;
 const QRect CHARACTER_AREA(36, 16, 24, 24);
 
-// Ruta (dentro de los recursos de Qt) del strip de la capa del peinado.
-QString hairstyle_layer(Hairstyle peinado) {
+// Strip del cuerpo base y de cada capa de peinado, relativos a la carpeta de
+// assets.
+const char* const BASE_STRIP = "characters/idle/base_idle_strip9.png";
+
+std::string hairstyle_layer(Hairstyle peinado) {
     switch (peinado) {
         case Hairstyle::BOWL:
-            return ":/characters/idle/bowlhair.png";
+            return "characters/idle/bowlhair_idle_strip9.png";
         case Hairstyle::CURLY:
-            return ":/characters/idle/curlyhair.png";
+            return "characters/idle/curlyhair_idle_strip9.png";
         case Hairstyle::LONG:
-            return ":/characters/idle/longhair.png";
+            return "characters/idle/longhair_idle_strip9.png";
         case Hairstyle::MOP:
-            return ":/characters/idle/mophair.png";
+            return "characters/idle/mophair_idle_strip9.png";
         case Hairstyle::SHORT:
-            return ":/characters/idle/shorthair.png";
+            return "characters/idle/shorthair_idle_strip9.png";
         case Hairstyle::SPIKEY:
-            return ":/characters/idle/spikeyhair.png";
+            return "characters/idle/spikeyhair_idle_strip9.png";
         case Hairstyle::BALD:
             break;
     }
@@ -43,10 +49,14 @@ QPixmap character_frame(Hairstyle peinado, int frame, int escala) {
     personaje.fill(Qt::transparent);
     {
         QPainter pintor(&personaje);
-        pintor.drawPixmap(personaje.rect(), QPixmap(":/characters/idle/base.png"), origen);
-        const QString capa = hairstyle_layer(peinado);
-        if (!capa.isEmpty()) {
-            pintor.drawPixmap(personaje.rect(), QPixmap(capa), origen);
+        // QPixmap guarda en caché las imágenes ya cargadas, así que pedirlas en
+        // cada frame no vuelve a leer el archivo.
+        pintor.drawPixmap(personaje.rect(), QPixmap(QString::fromStdString(resource(BASE_STRIP))),
+                          origen);
+        const std::string capa = hairstyle_layer(peinado);
+        if (!capa.empty()) {
+            pintor.drawPixmap(personaje.rect(), QPixmap(QString::fromStdString(resource(capa))),
+                              origen);
         }
     }
     return personaje.scaled(personaje.size() * escala, Qt::KeepAspectRatio, Qt::FastTransformation);
