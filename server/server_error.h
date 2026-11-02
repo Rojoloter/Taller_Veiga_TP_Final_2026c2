@@ -77,4 +77,9 @@ public:
     InvalidPositionError(): GameLogicError("Error: posición inválida") {}
 };
 
+class InvalidCropError: public GameLogicError {
+public:
+    InvalidCropError(): GameLogicError("Error: cultivo inválido") {}
+};
+
 #endif
