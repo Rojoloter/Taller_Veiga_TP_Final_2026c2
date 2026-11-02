@@ -118,11 +118,13 @@ if(TALLER_CLIENT)
     find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets)
     find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
     # AUTOMOC: autoconexión de slots on_<objeto>_<signal>() (ver ej-automoc).
-    # AUTOUIC: corre uic sobre client/ui/*.ui y genera los ui_*.h
+    # AUTOUIC: corre uic sobre client/windows/ui/*.ui y genera los ui_*.h
+    # AUTORCC: compila client/resources/resources.qrc (los sprites quedan embebidos en el binario).
     set_target_properties(taller_client PROPERTIES
         AUTOMOC ON
         AUTOUIC ON
-        AUTOUIC_SEARCH_PATHS ${CMAKE_SOURCE_DIR}/client/ui)
+        AUTORCC ON
+        AUTOUIC_SEARCH_PATHS ${CMAKE_SOURCE_DIR}/client/windows/ui)
     # add libSDL2pp's headers
     target_include_directories(taller_client PRIVATE ${libSDL2pp_SOURCE_DIR})
  

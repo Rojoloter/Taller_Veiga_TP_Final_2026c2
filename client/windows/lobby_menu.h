@@ -8,9 +8,10 @@ namespace Ui {
 class LobbyMenu;
 }
 
-enum class LobbyMode { CREATE, JOIN };
+enum class LobbyMode { CREATE, JOIN, RESUME };
 
-// Primera pantalla del lobby: elegir entre crear una partida o unirse a una.
+// Primera pantalla del lobby: elegir entre crear una partida, unirse a una o
+// retomar una partida guardada.
 class LobbyMenu: public QDialog {
     Q_OBJECT
 
@@ -20,6 +21,7 @@ class LobbyMenu: public QDialog {
 private slots:
     void on_botonCrear_clicked();
     void on_botonUnirse_clicked();
+    void on_botonRetomar_clicked();
 
 public:
     explicit LobbyMenu(QWidget* parent = nullptr);

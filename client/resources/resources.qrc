@@ -1,0 +1,12 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+ <qresource prefix="/characters/idle">
+  <file alias="base.png">characters/idle/base_idle_strip9.png</file>
+  <file alias="bowlhair.png">characters/idle/bowlhair_idle_strip9.png</file>
+  <file alias="curlyhair.png">characters/idle/curlyhair_idle_strip9.png</file>
+  <file alias="longhair.png">characters/idle/longhair_idle_strip9.png</file>
+  <file alias="mophair.png">characters/idle/mophair_idle_strip9.png</file>
+  <file alias="shorthair.png">characters/idle/shorthair_idle_strip9.png</file>
+  <file alias="spikeyhair.png">characters/idle/spikeyhair_idle_strip9.png</file>
+ </qresource>
+</RCC>

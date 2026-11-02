@@ -4,12 +4,20 @@
 #include <exception>
 #include <string>
 
-#include "../common/byte_io.h"
+#include "../../common/byte_io.h"
+#include "../saved_games.h"
 
+#include "character_window.h"
+#include "resume_window.h"
 #include "ui_lobby_window.h"
 
-LobbyWindow::LobbyWindow(Lobby& lobby_, LobbyMode modo_, QWidget* parent):
-        QDialog(parent), ui(std::make_unique<Ui::LobbyWindow>()), lobby(lobby_), modo(modo_) {
+LobbyWindow::LobbyWindow(Lobby& lobby_, LobbyMode modo_, const Character& personaje_,
+                         QWidget* parent):
+        QDialog(parent),
+        ui(std::make_unique<Ui::LobbyWindow>()),
+        lobby(lobby_),
+        modo(modo_),
+        personaje(personaje_) {
     ui->setupUi(this);
 
     const bool crear = (modo == LobbyMode::CREATE);
@@ -18,6 +26,10 @@ LobbyWindow::LobbyWindow(Lobby& lobby_, LobbyMode modo_, QWidget* parent):
 
     ui->etiquetaPartida->setVisible(crear);
     ui->inputPartida->setVisible(crear);
+    // TODO: el mundo elegido todavía no se manda al server; cuando exista el
+    // editor, la lista va a salir de los mapas disponibles.
+    ui->etiquetaMundo->setVisible(crear);
+    ui->comboMundo->setVisible(crear);
     ui->etiquetaCodigo->setVisible(!crear);
     ui->inputCodigo->setVisible(!crear);
 }
@@ -25,7 +37,7 @@ LobbyWindow::LobbyWindow(Lobby& lobby_, LobbyMode modo_, QWidget* parent):
 LobbyWindow::~LobbyWindow() = default;
 
 void LobbyWindow::on_botonConfirmar_clicked() {
-    const std::string nombre_personaje = ui->inputPersonaje->text().trimmed().toStdString();
+    const std::string& nombre_personaje = personaje.nombre;
     try {
         if (modo == LobbyMode::CREATE) {
             handle_result(lobby.create_game(ui->inputPartida->text().trimmed().toStdString(),
@@ -69,7 +81,22 @@ LobbyOutcome run_lobby(Lobby& lobby, LobbyResult& resultado) {
             return LobbyOutcome::CANCELLED;
         }
 
-        LobbyWindow formulario(lobby, menu.get_mode());
+        if (menu.get_mode() == LobbyMode::RESUME) {
+            ResumeWindow retomar(sample_saved_games());
+            retomar.exec();
+            continue;  // Al volver (o cerrarla) se vuelve al menú.
+        }
+
+        CharacterWindow personalizacion;
+        const int salida = personalizacion.exec();
+        if (salida == CharacterWindow::CODIGO_VOLVER) {
+            continue;
+        }
+        if (salida != QDialog::Accepted) {
+            return LobbyOutcome::CANCELLED;
+        }
+
+        LobbyWindow formulario(lobby, menu.get_mode(), personalizacion.get_character());
         switch (formulario.exec()) {
             case LobbyWindow::CODIGO_VOLVER:
                 continue;

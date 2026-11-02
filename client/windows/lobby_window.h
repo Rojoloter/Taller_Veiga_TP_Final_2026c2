@@ -4,16 +4,19 @@
 #include <QDialog>
 #include <memory>
 
-#include "lobby.h"
+#include "../character.h"
+#include "../lobby.h"
+
 #include "lobby_menu.h"
 
 namespace Ui {
 class LobbyWindow;
 }
 
-// Segunda pantalla del lobby: el formulario para crear o unirse a una partida
-// (según el modo elegido en el LobbyMenu). Solo llama a Lobby y muestra el
-// resultado.
+// Última pantalla del lobby: el formulario para crear o unirse a una partida
+// (según el modo elegido en el LobbyMenu), con el personaje ya elegido. Al
+// crear se elige además el mundo; al unirse no, porque la granja ya existe.
+// Solo llama a Lobby y muestra el resultado.
 class LobbyWindow: public QDialog {
     Q_OBJECT
 
@@ -26,6 +29,7 @@ private:
     std::unique_ptr<Ui::LobbyWindow> ui;
     Lobby& lobby;
     LobbyMode modo;
+    Character personaje;
     LobbyResult resultado{false, 0, "", ""};
 
     // Muestra el error y deja reintentar, o cierra la ventana si el cliente
@@ -37,7 +41,8 @@ private slots:
     void on_botonVolver_clicked();
 
 public:
-    LobbyWindow(Lobby& lobby_, LobbyMode modo_, QWidget* parent = nullptr);
+    LobbyWindow(Lobby& lobby_, LobbyMode modo_, const Character& personaje_,
+                QWidget* parent = nullptr);
     ~LobbyWindow() override;
 
     const LobbyResult& get_result() const { return resultado; }
@@ -46,8 +51,9 @@ public:
 // Cómo terminaron las pantallas del lobby.
 enum class LobbyOutcome { JOINED, CANCELLED, CONNECTION_LOST };
 
-// Muestra las pantallas del lobby (menú y formulario, con ida y vuelta) hasta
-// que el usuario entra a una partida, cierra las ventanas o se cae la conexión.
+// Muestra las pantallas del lobby (menú, personalización del personaje y
+// formulario, o la lista de partidas guardadas, con ida y vuelta) hasta que el
+// usuario entra a una partida, cierra las ventanas o se cae la conexión.
 // Si devuelve JOINED, `resultado` tiene los datos de la partida.
 LobbyOutcome run_lobby(Lobby& lobby, LobbyResult& resultado);
 
