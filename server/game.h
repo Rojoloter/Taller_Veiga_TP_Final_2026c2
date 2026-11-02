@@ -6,15 +6,17 @@
 #include "../common/protocol.h"
 
 #include "player.h"
+#include "farm.h"
 
 
 class Game {
     std::string game_name;
     std::map<PlayerId, Player> players;
     uint8_t max_players;
+    Farm farm;
 
 public:
-    Game(const std::string& game_name, uint8_t max_players);
+    Game(const std::string& game_name, uint8_t max_players, int farm_width, int farm_height);
 
     // Agrega un jugador a la partida, si no pertenece ya y si no supera la cantidad maxima
     // permitida

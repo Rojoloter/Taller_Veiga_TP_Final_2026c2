@@ -6,9 +6,12 @@
 #include <variant>
 
 #include "server_error.h"
+//TODO: Cambiar por dimensiones no hardcodeadas
+#define HARDCODED_FARM_DIMENSIONS 20
 
 Match::Match(const std::string& code, const std::string& name, uint8_t max_players):
-        code(code), name(name), max_players(max_players), game(name, max_players) {}
+        code(code), name(name), max_players(max_players),
+        game(name, max_players, HARDCODED_FARM_DIMENSIONS, HARDCODED_FARM_DIMENSIONS) {}
 
 
 void Match::run() {

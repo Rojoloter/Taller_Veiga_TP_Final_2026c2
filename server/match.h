@@ -1,12 +1,10 @@
 #ifndef MATCH_H
 #define MATCH_H
 
-#include <map>
 #include <mutex>
 #include <string>
 #include <vector>
 
-#include "../common/protocol.h"
 #include "../common/queue.h"
 #include "../common/thread.h"
 

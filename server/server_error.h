@@ -46,7 +46,7 @@ public:
     ClientDisconnectError(): std::runtime_error("El cliente cerró la conexión") {}
 };
 
-// Errores por un mensaje o estado inválido (violaciones del protocolo).
+// Errores por un mensaje o estado inválido.
 class GameLogicError: public std::logic_error {
 public:
     explicit GameLogicError(const std::string& msg): std::logic_error(msg) {}
@@ -65,6 +65,16 @@ public:
 class InvalidOperationError: public GameLogicError {
 public:
     InvalidOperationError(): GameLogicError("Error: operación inválida") {}
+};
+
+class InvalidTimeError: public GameLogicError {
+public:
+    InvalidTimeError(): GameLogicError("Error: tiempo inválido") {}
+};
+
+class InvalidPositionError: public GameLogicError {
+public:
+    InvalidPositionError(): GameLogicError("Error: posición inválida") {}
 };
 
 #endif
