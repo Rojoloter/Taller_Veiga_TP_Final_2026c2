@@ -7,10 +7,16 @@ target_sources(taller_client
     client_sender.cpp
     client_receiver.cpp
     connection.cpp
-    connection_window.cpp
+    windows/connection_window.cpp
     lobby.cpp
-    lobby_menu.cpp
-    lobby_window.cpp
+    windows/lobby_menu.cpp
+    windows/lobby_window.cpp
+    character.cpp
+    character_sprite.cpp
+    windows/character_window.cpp
+    windows/resume_window.cpp
+    saved_games.cpp
+    resources_path.cpp
     game_loop.cpp
     game_state.cpp
     game_view.cpp
@@ -22,10 +28,16 @@ target_sources(taller_client
     client_sender.h
     client_receiver.h
     connection.h
-    connection_window.h
+    windows/connection_window.h
     lobby.h
-    lobby_menu.h
-    lobby_window.h
+    windows/lobby_menu.h
+    windows/lobby_window.h
+    character.h
+    character_sprite.h
+    windows/character_window.h
+    windows/resume_window.h
+    saved_games.h
+    resources_path.h
     game_loop.h
     game_state.h
     game_view.h

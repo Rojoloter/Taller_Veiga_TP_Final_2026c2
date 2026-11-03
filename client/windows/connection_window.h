@@ -4,7 +4,7 @@
 #include <QDialog>
 #include <memory>
 
-#include "client_protocol.h"
+#include "../client_protocol.h"
 
 namespace Ui {
 class ConnectionWindow;

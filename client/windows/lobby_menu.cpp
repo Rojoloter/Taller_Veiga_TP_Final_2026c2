@@ -17,3 +17,8 @@ void LobbyMenu::on_botonUnirse_clicked() {
     modo = LobbyMode::JOIN;
     accept();
 }
+
+void LobbyMenu::on_botonRetomar_clicked() {
+    modo = LobbyMode::RESUME;
+    accept();
+}

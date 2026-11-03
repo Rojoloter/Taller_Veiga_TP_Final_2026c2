@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>300</width>
-    <height>150</height>
+    <height>180</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -25,6 +25,13 @@
     <widget class="QPushButton" name="botonUnirse">
      <property name="text">
       <string>Unirse a una partida</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QPushButton" name="botonRetomar">
+     <property name="text">
+      <string>Retomar partida</string>
      </property>
     </widget>
    </item>

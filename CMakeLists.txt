@@ -22,6 +22,11 @@ option(TALLER_SERVER "Enable / disable server program." ON)
 option(TALLER_EDITOR "Enable / disable editor program." ON)
 option(TALLER_MAKE_WARNINGS_AS_ERRORS "Enable / disable warnings as errors." ON)
 
+# Nombre del TP: es la carpeta de instalación de los assets
+# (~/.local/share/<GAME_NAME>/) y de la configuración (~/.config/<GAME_NAME>/).
+set(GAME_NAME "stardew-taller")
+set(GAME_DATA_DIR "$ENV{HOME}/.local/share/${GAME_NAME}")
+
 message(CMAKE_CXX_COMPILER_ID="${CMAKE_CXX_COMPILER_ID}")
 
 # Define target: lib common between client, server and editor programs
@@ -118,11 +123,18 @@ if(TALLER_CLIENT)
     find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets)
     find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
     # AUTOMOC: autoconexión de slots on_<objeto>_<signal>() (ver ej-automoc).
-    # AUTOUIC: corre uic sobre client/ui/*.ui y genera los ui_*.h
+    # AUTOUIC: corre uic sobre client/windows/ui/*.ui y genera los ui_*.h
     set_target_properties(taller_client PROPERTIES
         AUTOMOC ON
         AUTOUIC ON
-        AUTOUIC_SEARCH_PATHS ${CMAKE_SOURCE_DIR}/client/ui)
+        AUTOUIC_SEARCH_PATHS ${CMAKE_SOURCE_DIR}/client/windows/ui)
+    # Dónde busca el cliente sus assets (ver client/resources_path.h): instalado
+    # en ~/.local/share/<GAME_NAME>/ o, si no, en client/resources/ del repo.
+    target_compile_definitions(taller_client PRIVATE
+        GAME_NAME="${GAME_NAME}"
+        DEV_RESOURCES_DIR="${CMAKE_SOURCE_DIR}/client/resources/")
+    # `make install` (o `cmake --install build`) copia los assets del cliente.
+    install(DIRECTORY ${CMAKE_SOURCE_DIR}/client/resources/ DESTINATION ${GAME_DATA_DIR})
     # add libSDL2pp's headers
     target_include_directories(taller_client PRIVATE ${libSDL2pp_SOURCE_DIR})
  
