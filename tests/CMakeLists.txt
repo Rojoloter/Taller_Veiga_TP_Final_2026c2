@@ -10,6 +10,8 @@ target_sources(taller_tests
     game_test.cpp
     match_test.cpp
     server_lobby_test.cpp
+    map_test.cpp
+    map_file_test.cpp
     ../server/game.cpp
     ../server/player.cpp
     ../server/match.cpp
@@ -20,6 +22,7 @@ target_sources(taller_tests
     ../client/client_sender.cpp
     ../client/client_receiver.cpp
     ../client/lobby.cpp
+    ../common/map.cpp
     PUBLIC
     # .h files
     )
