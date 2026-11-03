@@ -1,6 +1,6 @@
 #include "farm.h"
 
-#include "server_error.h"
+#include "../server_error.h"
 
 Farm::Farm(int width, int height): width(width), height(height) {
     if (width <= 0 || height <= 0) {
@@ -36,10 +36,19 @@ void Farm::harvest_soil_block(int x, int y) {
 }
 
 void Farm::add_time(int time) {
+    if (time < 0) {
+        throw InvalidTimeError();
+    }
     for (auto& row: soil_blocks) {
         for (Soil& block: row) {
             block.add_time(time);
         }
+    }
+    for (Cow& cow: cows) {
+        cow.add_time(time);
+    }
+    for (Chicken& chicken: chickens) {
+        chicken.add_time(time);
     }
 }
 
@@ -61,4 +70,48 @@ bool Farm::needs_watering(int x, int y) const {
 bool Farm::is_ready_to_harvest(int x, int y) const {
     check_valid_coordinates(x, y);
     return soil_blocks[y][x].is_ready_to_harvest();
+}
+
+void Farm::add_cow() {
+    if (cows.size() >= MAX_COWS_ALLOWED) {
+        throw MaxAnimalsError();
+    }
+    Cow new_cow = Cow();
+    cows.push_back(new_cow);
+}
+
+void Farm::add_chicken() {
+    if (chickens.size() >= MAX_CHICKENS_ALLOWED) {
+        throw MaxAnimalsError();
+    }
+    Chicken new_chicken = Chicken();
+    chickens.push_back(new_chicken);
+}
+
+int Farm::get_available_eggs(uint8_t index) const {
+    if (index >= chickens.size()) {
+        throw InvalidIndexError();
+    }
+    return chickens[index].get_available_eggs();
+}
+
+int Farm::collect_chicken_eggs(uint8_t index) {
+    if (index >= chickens.size()) {
+        throw InvalidIndexError();
+    }
+    return chickens[index].collect_eggs();
+}
+
+bool Farm::is_cow_ready_to_milk(uint8_t index) const {
+    if (index >= cows.size()) {
+        throw InvalidIndexError();
+    }
+    return cows[index].is_ready_to_milk();
+}
+
+int Farm::collect_cow_milk(uint8_t index) {
+    if (index >= cows.size()) {
+        throw InvalidIndexError();
+    }
+    return cows[index].collect_milk();
 }

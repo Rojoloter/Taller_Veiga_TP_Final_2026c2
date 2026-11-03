@@ -77,4 +77,19 @@ public:
     InvalidPositionError(): GameLogicError("Error: posición inválida") {}
 };
 
+class InvalidCropError: public GameLogicError {
+public:
+    InvalidCropError(): GameLogicError("Error: cultivo inválido") {}
+};
+
+class MaxAnimalsError: public GameLogicError {
+public:
+    MaxAnimalsError(): GameLogicError("Error: se llegó a la capacidad de animales máxima") {}
+};
+
+class InvalidIndexError: public GameLogicError {
+public:
+    InvalidIndexError(): GameLogicError("Error: se intentó acceder a un animal inexistente") {}
+};
+
 #endif
