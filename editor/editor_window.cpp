@@ -1,15 +1,14 @@
 #include "editor_window.h"
 
-#include <algorithm>
-#include <exception>
-
 #include <QAction>
+#include <QColor>
 #include <QDir>
 #include <QDockWidget>
 #include <QFileDialog>
 #include <QHBoxLayout>
 #include <QKeySequence>
 #include <QLabel>
+#include <QListWidgetItem>
 #include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
@@ -17,10 +16,11 @@
 #include <QSignalBlocker>
 #include <QToolBar>
 #include <QVBoxLayout>
-#include <QColor>
-#include <QListWidgetItem>
+#include <algorithm>
+#include <exception>
 
 #include "../common/map_file.h"
+
 #include "editor_palette.h"
 
 namespace {
@@ -50,8 +50,10 @@ EditorWindow::EditorWindow(QWidget* parent):
 }
 
 Map EditorWindow::new_map() {
-    Map map{"", Zone(ZoneKind::FARM, ZONE_WIDTH, ZONE_HEIGHT),
-            Zone(ZoneKind::TOWN, ZONE_WIDTH, ZONE_HEIGHT), {}};
+    Map map{"",
+            Zone(ZoneKind::FARM, ZONE_WIDTH, ZONE_HEIGHT),
+            Zone(ZoneKind::TOWN, ZONE_WIDTH, ZONE_HEIGHT),
+            {}};
     for (size_t i = 0; i < CAVE_LEVELS; ++i) {
         map.cave.push_back(Zone(ZoneKind::CAVE, ZONE_WIDTH, ZONE_HEIGHT));
     }
@@ -135,7 +137,7 @@ void EditorWindow::build_menu() {
     add_action("Guardar", QKeySequence::Save, &EditorWindow::on_save, true);
     add_action("Guardar como...", QKeySequence::SaveAs, &EditorWindow::on_save_as, false);
     file_menu->addSeparator();
-    QAction* quit = file_menu->addAction("Salir");
+    const QAction* quit = file_menu->addAction("Salir");
     connect(quit, &QAction::triggered, this, &QWidget::close);
 }
 
@@ -255,8 +257,8 @@ void EditorWindow::update_validation() {
             ++errors;
         }
     }
-    validation_summary->setText(errors == 0 ? "Listo para guardar"
-                                            : QString("%1 errores").arg(errors));
+    validation_summary->setText(errors == 0 ? "Listo para guardar" :
+                                              QString("%1 errores").arg(errors));
 }
 
 // Estado de cambios sin guardar
@@ -290,7 +292,8 @@ bool EditorWindow::confirm_save_with_errors(const std::vector<std::string>& erro
     box.setText(QString("El mundo tiene %1 errores de validación.").arg(errors.size()));
     box.setInformativeText(list);
     box.addButton("Volver a editar", QMessageBox::RejectRole);
-    QPushButton* draft = box.addButton("Guardar igual como borrador", QMessageBox::AcceptRole);
+    const sQPushButton* draft =
+            box.addButton("Guardar igual como borrador", QMessageBox::AcceptRole);
     box.exec();
     return box.clickedButton() == draft;
 }
@@ -341,7 +344,8 @@ void EditorWindow::on_open() {
         return;
     }
     // Mapas de antes de fijar los 10 niveles: se completan con niveles vacíos.
-    // TODO: se podria sacar y descarto mapas viejos, pero por ahora los acepto. El usuario puede borrar niveles si quiere.
+    // TODO: se podria sacar y descarto mapas viejos, pero por ahora los acepto. El usuario puede
+    // borrar niveles si quiere.
     const bool completed = map.cave.size() < CAVE_LEVELS;
     while (map.cave.size() < CAVE_LEVELS) {
         map.cave.push_back(Zone(ZoneKind::CAVE, ZONE_WIDTH, ZONE_HEIGHT));

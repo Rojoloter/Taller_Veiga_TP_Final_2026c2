@@ -1,15 +1,15 @@
+#include "../common/map.h"
+
 #include <stdexcept>
 
 #include <gtest/gtest.h>
-
-#include "../common/map.h"
 
 namespace {
 
 // Un mapa mínimo que cumple todas las reglas de validate().
 Map valid_map() {
     Map map{"Mundo", Zone(ZoneKind::FARM, 10, 10), Zone(ZoneKind::TOWN, 30, 15), {}};
-    map.farm.add_object({ObjectType::CABIN, 1, 1});              // 5x6
+    map.farm.add_object({ObjectType::CABIN, 1, 1});  // 5x6
     map.farm.add_object({ObjectType::FARM_GATE, 9, 9});
     map.town.add_object({ObjectType::MARKET, 0, 0});             // 10x9
     map.town.add_object({ObjectType::COMMUNITY_CENTER, 11, 0});  // 12x10

@@ -1,25 +1,24 @@
 #include "zone_view.h"
 
-#include <exception>
-
 #include <QBrush>
 #include <QByteArray>
+#include <QGraphicsPixmapItem>
 #include <QGraphicsSimpleTextItem>
 #include <QMessageBox>
 #include <QMimeData>
 #include <QPen>
-#include <QGraphicsPixmapItem>
+#include <exception>
 
 #include "editor_catalog.h"
 #include "editor_sprites.h"
 
 namespace {
-    constexpr int TILE_SIZE = 16;
-    constexpr double INITIAL_ZOOM = 1.0;
-    constexpr double ZOOM_STEP = 1.15;
-    constexpr double MIN_ZOOM = 0.4;
-    constexpr double MAX_ZOOM = 6.0;
-    }
+constexpr int TILE_SIZE = 16;
+constexpr double INITIAL_ZOOM = 1.0;
+constexpr double ZOOM_STEP = 1.15;
+constexpr double MIN_ZOOM = 0.4;
+constexpr double MAX_ZOOM = 6.0;
+}  // namespace
 
 ZoneView::ZoneView(Zone& zone, const GroundType& brush, QWidget* parent):
         QGraphicsView(parent), zone(zone), brush(brush) {

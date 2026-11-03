@@ -1,11 +1,10 @@
 #include "editor_sprites.h"
 
+#include <QRect>
+#include <QString>
 #include <map>
 #include <tuple>
 #include <utility>
-
-#include <QRect>
-#include <QString>
 
 #ifndef ASSETS_DIR
 #define ASSETS_DIR "assets"
@@ -70,7 +69,7 @@ SpriteRef object_ref(ObjectType type) {
             return {dungeon, QRect(96, 48, 16, 16)};
         case ObjectType::CAVE_EXIT:
             return {dungeon, QRect(128, 48, 16, 16)};
-            case ObjectType::SPIKES:
+        case ObjectType::SPIKES:
             return {"Caverns/items and trap_animation/peaks/peaks_1.png", QRect()};
         case ObjectType::FLAMETHROWER:
             return {"Caverns/items and trap_animation/flamethrower/flamethrower_1_1.png", QRect()};

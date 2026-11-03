@@ -1,19 +1,19 @@
 #ifndef EDITOR_WINDOW_H
 #define EDITOR_WINDOW_H
 
+#include <QCloseEvent>
+#include <QLabel>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QMainWindow>
+#include <QSpinBox>
+#include <QString>
+#include <QTabWidget>
 #include <string>
 #include <vector>
 
-#include <QCloseEvent>
-#include <QLineEdit>
-#include <QMainWindow>
-#include <QString>
-#include <QTabWidget>
-#include <QSpinBox>
-#include <QLabel>
-#include <QListWidget>
-
 #include "../common/map.h"
+
 #include "zone_view.h"
 
 // Ventana principal del editor

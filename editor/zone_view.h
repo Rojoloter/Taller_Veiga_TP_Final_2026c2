@@ -1,8 +1,6 @@
 #ifndef ZONE_VIEW_H
 #define ZONE_VIEW_H
 
-#include <optional>
-
 #include <QDragEnterEvent>
 #include <QDragMoveEvent>
 #include <QDropEvent>
@@ -11,10 +9,11 @@
 #include <QMouseEvent>
 #include <QPoint>
 #include <QWheelEvent>
+#include <optional>
 
 #include "../common/map.h"
 
-// Dibuja una Zone del mapa y la edita 
+// Dibuja una Zone del mapa y la edita
 // No es dueña de la zona: la zona vive en el Map de la ventana.
 class ZoneView: public QGraphicsView {
     Q_OBJECT

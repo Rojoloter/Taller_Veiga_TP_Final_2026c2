@@ -1,10 +1,9 @@
 #ifndef EDITOR_CATALOG_H
 #define EDITOR_CATALOG_H
 
-#include <vector>
-
 #include <QColor>
 #include <QString>
+#include <vector>
 
 #include "../common/map.h"
 

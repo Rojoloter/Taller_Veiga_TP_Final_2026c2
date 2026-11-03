@@ -8,7 +8,6 @@
 #include <QScrollArea>
 #include <QSize>
 #include <QVBoxLayout>
-
 #include <utility>
 #include <vector>
 
@@ -47,16 +46,15 @@ QLabel* section_title(const QString& text, QWidget* parent) {
     return label;
 }
 
-}
+}  // namespace
 
-ObjectList::ObjectList(const std::vector<ObjectType>& types, QWidget* parent):
-        QListWidget(parent) {
+ObjectList::ObjectList(const std::vector<ObjectType>& types, QWidget* parent): QListWidget(parent) {
     for (ObjectType type: types) {
         auto* item = new QListWidgetItem(object_name(type), this);
         item->setData(Qt::UserRole, static_cast<int>(type));
         const ObjectSize size = object_size(type);
-        item->setIcon(QIcon(
-                object_sprite(type, size.width * SOURCE_TILE, size.height * SOURCE_TILE)));
+        item->setIcon(
+                QIcon(object_sprite(type, size.width * SOURCE_TILE, size.height * SOURCE_TILE)));
     }
     make_grid(this, static_cast<int>(types.size()));
 
@@ -113,7 +111,9 @@ Palette::Palette(QWidget* parent): QWidget(parent) {
              {ObjectType::MARKET, ObjectType::COMMUNITY_CENTER, ObjectType::PIERRE,
               ObjectType::MARNIE, ObjectType::CLINT, ObjectType::ROBIN, ObjectType::TOWN_GATE,
               ObjectType::MINE_ENTRANCE}},
-            {"Caverna", {ObjectType::STAIRS, ObjectType::CAVE_EXIT, ObjectType::SPIKES, ObjectType::FLAMETHROWER}},
+            {"Caverna",
+             {ObjectType::STAIRS, ObjectType::CAVE_EXIT, ObjectType::SPIKES,
+              ObjectType::FLAMETHROWER}},
     };
     for (const auto& [title, types]: groups) {
         layout->addWidget(section_title(title, content));
@@ -121,7 +121,9 @@ Palette::Palette(QWidget* parent): QWidget(parent) {
     }
 
     layout->addStretch();
-    layout->addWidget(new QLabel("Clic: pintar · Arrastrar: colocar\n" "Clic derecho: borrar · Ctrl + rueda: zoom", content));
+    layout->addWidget(new QLabel("Clic: pintar · Arrastrar: colocar\n"
+                                 "Clic derecho: borrar · Ctrl + rueda: zoom",
+                                 content));
 
     auto* scroll = new QScrollArea(this);
     scroll->setWidget(content);

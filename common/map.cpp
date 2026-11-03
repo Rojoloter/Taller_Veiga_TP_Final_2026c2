@@ -89,8 +89,8 @@ bool covers(const MapObject& object, int16_t x, int16_t y) {
 bool overlaps(const MapObject& object_a, const MapObject& object_b) {
     const ObjectSize size_a = object_size(object_a.type);
     const ObjectSize size_b = object_size(object_b.type);
-    return object_a.x < object_b.x + size_b.width && object_b.x < object_a.x + size_a.width && object_a.y < object_b.y + size_b.height &&
-           object_b.y < object_a.y + size_a.height;
+    return object_a.x < object_b.x + size_b.width && object_b.x < object_a.x + size_a.width &&
+           object_a.y < object_b.y + size_b.height && object_b.y < object_a.y + size_a.height;
 }
 }  // namespace
 
@@ -150,8 +150,8 @@ void Zone::add_object(const MapObject& object) {
         for (int16_t x = object.x; x <= last_x; ++x) {
             const bool is_wall = get_ground(x, y) == GroundType::WALL;
             if (is_wall != needs_wall) {
-                throw std::invalid_argument(needs_wall ? "El lanzallamas va sobre una pared"
-                                                       : "No se puede poner sobre una pared");
+                throw std::invalid_argument(needs_wall ? "El lanzallamas va sobre una pared" :
+                                                         "No se puede poner sobre una pared");
             }
         }
     }
@@ -195,10 +195,12 @@ void Zone::resize(uint16_t new_width, uint16_t new_height) {
         }
     }
 
-    std::vector<GroundType> resized(static_cast<size_t>(new_width) * new_height, default_ground(kind));
+    std::vector<GroundType> resized(static_cast<size_t>(new_width) * new_height,
+                                    default_ground(kind));
     for (uint16_t y = 0; y < std::min(height, new_height); ++y) {
         for (uint16_t x = 0; x < std::min(width, new_width); ++x) {
-            resized[static_cast<size_t>(y) * new_width + x] = ground[static_cast<size_t>(y) * width + x];
+            resized[static_cast<size_t>(y) * new_width + x] =
+                    ground[static_cast<size_t>(y) * width + x];
         }
     }
     ground = std::move(resized);

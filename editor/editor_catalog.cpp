@@ -1,7 +1,9 @@
 #include "editor_catalog.h"
 
 const std::vector<GroundType>& all_ground_types() {
-    static const std::vector<GroundType> types = {GroundType::GRASS, GroundType::DIRT, GroundType::WATER, GroundType::PATH, GroundType::STONE, GroundType::WALL};
+    static const std::vector<GroundType> types = {GroundType::GRASS, GroundType::DIRT,
+                                                  GroundType::WATER, GroundType::PATH,
+                                                  GroundType::STONE, GroundType::WALL};
     return types;
 }
 

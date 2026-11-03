@@ -1,6 +1,8 @@
 #include "map_file.h"
 
+#include <algorithm>
 #include <fstream>
+#include <iterator>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -13,7 +15,7 @@ using json = nlohmann::json;
 
 namespace {
 
-constexpr int FORMAT_VERSION = 1; // invalida si no coincide con la versión del editor
+constexpr int FORMAT_VERSION = 1;  // invalida si no coincide con la versión del editor
 
 // Nombre de cada tipo en el archivo.
 const std::vector<std::pair<GroundType, std::string>> GROUND_NAMES = {
@@ -71,11 +73,12 @@ json zone_to_json(const Zone& zone) {
     }
 
     json objects = json::array();
-    for (const MapObject& object: zone.get_objects()) {
-        objects.push_back({{"type", type_to_name(object.type, OBJECT_NAMES)},
-                           {"x", object.x},
-                           {"y", object.y}});
-    }
+    std::transform(zone.get_objects().begin(), zone.get_objects().end(),
+                   std::back_inserter(objects), [](const MapObject& object) {
+                       return json{{"type", type_to_name(object.type, OBJECT_NAMES)},
+                                   {"x", object.x},
+                                   {"y", object.y}};
+                   });
 
     return {{"width", zone.get_width()},
             {"height", zone.get_height()},
@@ -112,20 +115,18 @@ Zone json_to_zone(const json& data, ZoneKind kind) {
 std::string map_to_json(const Map& map) {
     // podria sacar la cueva pero es pequeño
     json cave = json::array();
-    for (const Zone& level: map.cave) {
-        cave.push_back(zone_to_json(level));
-    }
+    std::transform(map.cave.begin(), map.cave.end(), std::back_inserter(cave), zone_to_json);
 
     const json data = {{"version", FORMAT_VERSION},
                        {"name", map.name},
                        {"farm", zone_to_json(map.farm)},
                        {"town", zone_to_json(map.town)},
                        {"cave", cave}};
-    return data.dump(); // toma el json y lo convierte a string
+    return data.dump();  // toma el json y lo convierte a string
 }
 
 Map json_to_map(const std::string& text) {
-    const json data = json::parse(text); // toma el string y lo convierte a json
+    const json data = json::parse(text);  // toma el string y lo convierte a json
     if (data.at("version").get<int>() != FORMAT_VERSION) {
         throw std::invalid_argument("Versión de mapa no soportada");
     }

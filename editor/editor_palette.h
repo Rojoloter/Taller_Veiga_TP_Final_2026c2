@@ -1,12 +1,11 @@
 #ifndef EDITOR_PALETTE_H
 #define EDITOR_PALETTE_H
 
-#include <vector>
-
 #include <QList>
 #include <QListWidget>
 #include <QMimeData>
 #include <QWidget>
+#include <vector>
 
 #include "../common/map.h"
 
