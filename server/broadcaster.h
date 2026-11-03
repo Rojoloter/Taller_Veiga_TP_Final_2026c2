@@ -18,7 +18,8 @@ class Broadcaster {
 public:
     Broadcaster() = default;
 
-    // La cola le pertenece al ClientHandler: hay que llamar a remove antes de cerrarla o destruirla.
+    // La cola le pertenece al ClientHandler: hay que llamar a remove antes de cerrarla o
+    // destruirla.
     void add(PlayerId id, Queue<ServerMessage>& queue);
     void remove(PlayerId id);
 

@@ -1,0 +1,208 @@
+#include "../common/map.h"
+
+#include <stdexcept>
+
+#include <gtest/gtest.h>
+
+namespace {
+
+// Un mapa mínimo que cumple todas las reglas de validate().
+Map valid_map() {
+    Map map{"Mundo", Zone(ZoneKind::FARM, 10, 10), Zone(ZoneKind::TOWN, 30, 15), {}};
+    map.farm.add_object({ObjectType::CABIN, 1, 1});  // 5x6
+    map.farm.add_object({ObjectType::FARM_GATE, 9, 9});
+    map.town.add_object({ObjectType::MARKET, 0, 0});             // 10x9
+    map.town.add_object({ObjectType::COMMUNITY_CENTER, 11, 0});  // 12x10
+    map.town.add_object({ObjectType::PIERRE, 0, 11});            // 1x2
+    map.town.add_object({ObjectType::MARNIE, 1, 11});
+    map.town.add_object({ObjectType::CLINT, 2, 11});
+    map.town.add_object({ObjectType::ROBIN, 3, 11});
+    map.town.add_object({ObjectType::TOWN_GATE, 29, 14});
+    map.town.add_object({ObjectType::MINE_ENTRANCE, 25, 14});
+    for (size_t i = 0; i < CAVE_LEVELS; ++i) {
+        Zone level(ZoneKind::CAVE, 10, 10);
+        if (i + 1 < CAVE_LEVELS) {
+            level.add_object({ObjectType::STAIRS, 0, 0});
+        }
+        level.add_object({ObjectType::CAVE_EXIT, 9, 9});
+        map.cave.push_back(level);
+    }
+    return map;
+}
+
+}  // namespace
+
+// --- Suelo ---
+
+TEST(ZoneTest, StartsAsGrassWithNoObjects) {
+    Zone zone(ZoneKind::FARM, 4, 3);
+    EXPECT_EQ(zone.get_kind(), ZoneKind::FARM);
+    EXPECT_EQ(zone.get_width(), 4);
+    EXPECT_EQ(zone.get_height(), 3);
+    EXPECT_EQ(zone.get_ground(3, 2), GroundType::GRASS);
+    EXPECT_TRUE(zone.get_objects().empty());
+}
+
+TEST(ZoneTest, SetGroundChangesOnlyThatTile) {
+    Zone zone(ZoneKind::FARM, 4, 3);
+    zone.set_ground(2, 1, GroundType::WATER);
+    EXPECT_EQ(zone.get_ground(2, 1), GroundType::WATER);
+    EXPECT_EQ(zone.get_ground(1, 2), GroundType::GRASS);  // (x, y) no se confunden
+}
+
+TEST(ZoneTest, GroundOutOfBoundsThrows) {
+    Zone zone(ZoneKind::FARM, 4, 3);
+    EXPECT_THROW(zone.get_ground(4, 0), std::out_of_range);
+    EXPECT_THROW(zone.set_ground(-1, 0, GroundType::DIRT), std::out_of_range);
+}
+
+// --- Objetos ---
+
+TEST(ZoneTest, AddAndRemoveObject) {
+    Zone zone(ZoneKind::FARM, 4, 3);
+    zone.add_object({ObjectType::ROCK, 1, 1});
+    EXPECT_EQ(zone.count(ObjectType::ROCK), 1u);
+
+    zone.remove_object(1, 1);
+    EXPECT_EQ(zone.count(ObjectType::ROCK), 0u);
+}
+
+TEST(ZoneTest, CannotAddTwoObjectsOnSameTile) {
+    Zone zone(ZoneKind::FARM, 4, 3);
+    zone.add_object({ObjectType::ROCK, 1, 1});
+    EXPECT_THROW(zone.add_object({ObjectType::ROCK, 1, 1}), std::invalid_argument);
+}
+
+TEST(ZoneTest, CannotAddObjectOutOfBounds) {
+    Zone zone(ZoneKind::FARM, 4, 3);
+    EXPECT_THROW(zone.add_object({ObjectType::ROCK, 0, 3}), std::out_of_range);
+}
+
+TEST(ZoneTest, BigObjectMustFitEntirely) {
+    Zone zone(ZoneKind::FARM, 8, 8);
+    // La cabaña (5x6) empieza adentro pero se sale por la derecha.
+    EXPECT_THROW(zone.add_object({ObjectType::CABIN, 4, 0}), std::out_of_range);
+    EXPECT_NO_THROW(zone.add_object({ObjectType::CABIN, 3, 0}));
+}
+
+TEST(ZoneTest, BigObjectsCannotOverlap) {
+    Zone zone(ZoneKind::FARM, 10, 10);
+    zone.add_object({ObjectType::CABIN, 0, 0});  // ocupa x 0..4, y 0..5
+    EXPECT_THROW(zone.add_object({ObjectType::TREE, 4, 5}), std::invalid_argument);
+    EXPECT_NO_THROW(zone.add_object({ObjectType::TREE, 5, 0}));  // justo al lado
+}
+
+TEST(ZoneTest, RemoveFromAnyTileOfTheObject) {
+    Zone zone(ZoneKind::FARM, 10, 10);
+    zone.add_object({ObjectType::CABIN, 0, 0});
+    zone.remove_object(3, 2);  // no es la esquina, pero es parte de la cabaña
+    EXPECT_EQ(zone.count(ObjectType::CABIN), 0u);
+}
+
+TEST(ZoneTest, ObjectAtFindsTheObjectCoveringTheTile) {
+    Zone zone(ZoneKind::FARM, 10, 10);
+    zone.add_object({ObjectType::CABIN, 2, 2});
+    ASSERT_TRUE(zone.object_at(4, 3).has_value());
+    EXPECT_EQ(zone.object_at(4, 3)->type, ObjectType::CABIN);
+    EXPECT_FALSE(zone.object_at(0, 0).has_value());
+}
+
+TEST(ZoneTest, ObjectNotAllowedInZoneThrows) {
+    Zone farm(ZoneKind::FARM, 10, 10);
+    Zone cave(ZoneKind::CAVE, 10, 10);
+    EXPECT_THROW(farm.add_object({ObjectType::PIERRE, 0, 0}), std::invalid_argument);
+    EXPECT_THROW(cave.add_object({ObjectType::TREE, 0, 0}), std::invalid_argument);
+}
+
+TEST(ZoneTest, MaxCountIsEnforced) {
+    Zone farm(ZoneKind::FARM, 20, 20);
+    farm.add_object({ObjectType::CABIN, 0, 0});
+    EXPECT_THROW(farm.add_object({ObjectType::CABIN, 10, 10}), std::invalid_argument);
+    // Los decorativos no tienen límite.
+    farm.add_object({ObjectType::ROCK, 10, 10});
+    EXPECT_NO_THROW(farm.add_object({ObjectType::ROCK, 12, 12}));
+}
+
+// --- Validación ---
+
+TEST(ValidateTest, ValidMapHasNoErrors) { EXPECT_TRUE(validate(valid_map()).empty()); }
+
+TEST(ValidateTest, MissingCabin) {
+    Map map = valid_map();
+    map.farm.remove_object(2, 2);
+    EXPECT_EQ(validate(map).size(), 1u);
+}
+
+TEST(ValidateTest, MissingMerchant) {
+    Map map = valid_map();
+    map.town.remove_object(0, 12);  // la parte de abajo de Pierre
+    EXPECT_EQ(validate(map).size(), 1u);
+}
+
+TEST(ValidateTest, CaveWithoutLevels) {
+    Map map = valid_map();
+    map.cave.clear();
+    EXPECT_EQ(validate(map).size(), 1u);  // solo "tienen que ser 10"
+}
+
+TEST(ValidateTest, CaveWithWrongNumberOfLevels) {
+    Map map = valid_map();
+    map.cave.pop_back();  // 9 niveles: el 9 ahora es el último, pero igual necesita escalera
+    EXPECT_EQ(validate(map).size(), 1u);
+}
+
+TEST(ValidateTest, LevelWithoutStairs) {
+    Map map = valid_map();
+    map.cave[0].remove_object(0, 0);
+    EXPECT_EQ(validate(map).size(), 1u);
+}
+
+TEST(ValidateTest, LastLevelDoesNotNeedStairs) {
+    const Map map = valid_map();
+    EXPECT_EQ(map.cave.back().count(ObjectType::STAIRS), 0u);
+    EXPECT_TRUE(validate(map).empty());
+}
+
+TEST(ValidateTest, LevelWithoutExit) {
+    Map map = valid_map();
+    map.cave[4].remove_object(9, 9);
+    EXPECT_EQ(validate(map).size(), 1u);
+}
+
+TEST(ValidateTest, ReportsAllErrorsTogether) {
+    Map map{"", Zone(ZoneKind::FARM, 10, 10), Zone(ZoneKind::TOWN, 10, 10), {}};
+    // nombre + 2 de la granja + 8 del pueblo + cantidad de niveles
+    EXPECT_EQ(validate(map).size(), 12u);
+}
+
+TEST(ValidateTest, CheckMapListsEveryRule) {
+    const std::vector<ValidationCheck> checks = check_map(valid_map());
+    // nombre + 2 granja + 8 pueblo + cantidad de niveles + 9 escaleras + 10 salidas
+    EXPECT_EQ(checks.size(), 31u);
+    for (const ValidationCheck& check: checks) {
+        EXPECT_TRUE(check.ok()) << check.label;
+    }
+}
+
+TEST(ZoneTest, FlamethrowerOnlyOnWall) {
+    Zone cave(ZoneKind::CAVE, 5, 5);
+    cave.set_ground(0, 0, GroundType::WALL);
+    EXPECT_THROW(cave.add_object({ObjectType::FLAMETHROWER, 1, 1}), std::invalid_argument);
+    EXPECT_NO_THROW(cave.add_object({ObjectType::FLAMETHROWER, 0, 0}));
+}
+
+TEST(ZoneTest, OtherObjectsNotOnWall) {
+    Zone cave(ZoneKind::CAVE, 5, 5);
+    cave.set_ground(0, 0, GroundType::WALL);
+    EXPECT_THROW(cave.add_object({ObjectType::SPIKES, 0, 0}), std::invalid_argument);
+    EXPECT_THROW(cave.add_object({ObjectType::STAIRS, 0, 0}), std::invalid_argument);
+    EXPECT_NO_THROW(cave.add_object({ObjectType::SPIKES, 1, 1}));
+}
+
+TEST(ZoneTest, TrapsOnlyInCaveAndUnlimited) {
+    Zone farm(ZoneKind::FARM, 5, 5);
+    Zone cave(ZoneKind::CAVE, 5, 5);
+    EXPECT_THROW(farm.add_object({ObjectType::SPIKES, 0, 0}), std::invalid_argument);
+    cave.add_object({ObjectType::SPIKES, 0, 0});
+    EXPECT_NO_THROW(cave.add_object({ObjectType::SPIKES, 1, 0}));
+}
