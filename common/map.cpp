@@ -1,12 +1,112 @@
 #include "map.h"
 
 #include <algorithm>
+#include <limits>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
-Zone::Zone(uint16_t width, uint16_t height):
-        width(width), height(height), ground(static_cast<size_t>(width) * height, GroundType::GRASS) {}
+// REGLAS
+
+ObjectSize object_size(ObjectType type) {
+    switch (type) {
+        case ObjectType::CABIN:
+            return {5, 6};
+        case ObjectType::MARKET:
+            return {10, 9};
+        case ObjectType::COMMUNITY_CENTER:
+            return {12, 10};
+        case ObjectType::PIERRE:
+        case ObjectType::MARNIE:
+        case ObjectType::CLINT:
+        case ObjectType::ROBIN:
+            return {1, 2};
+        case ObjectType::TREE:
+            return {2, 2};
+        case ObjectType::STAIRS:
+        case ObjectType::ROCK:
+        case ObjectType::FARM_GATE:
+        case ObjectType::TOWN_GATE:
+        case ObjectType::MINE_ENTRANCE:
+        case ObjectType::CAVE_EXIT:
+        case ObjectType::SPIKES:
+        case ObjectType::FLAMETHROWER:
+            return {1, 1};
+    }
+    return {1, 1};
+}
+
+bool allowed_in(ObjectType type, ZoneKind kind) {
+    switch (type) {
+        case ObjectType::CABIN:
+        case ObjectType::FARM_GATE:
+            return kind == ZoneKind::FARM;
+        case ObjectType::MARKET:
+        case ObjectType::COMMUNITY_CENTER:
+        case ObjectType::PIERRE:
+        case ObjectType::MARNIE:
+        case ObjectType::CLINT:
+        case ObjectType::ROBIN:
+        case ObjectType::TOWN_GATE:
+        case ObjectType::MINE_ENTRANCE:
+            return kind == ZoneKind::TOWN;
+        case ObjectType::STAIRS:
+        case ObjectType::CAVE_EXIT:
+        case ObjectType::SPIKES:
+        case ObjectType::FLAMETHROWER:
+            return kind == ZoneKind::CAVE;
+        case ObjectType::TREE:
+            return kind != ZoneKind::CAVE;
+        case ObjectType::ROCK:
+            return true;
+    }
+    return false;
+}
+
+size_t max_count(ObjectType type) {
+    switch (type) {
+        case ObjectType::TREE:
+        case ObjectType::ROCK:
+        case ObjectType::SPIKES:
+        case ObjectType::FLAMETHROWER:
+            return std::numeric_limits<size_t>::max();  // sin límite
+        default:
+            return 1;  // edificios, comerciantes y la escalera de cada nivel
+    }
+}
+
+namespace {
+
+// True si el objeto ocupa la casilla (x, y).
+bool covers(const MapObject& object, int16_t x, int16_t y) {
+    const ObjectSize size = object_size(object.type);
+    return x >= object.x && x < object.x + size.width && y >= object.y &&
+           y < object.y + size.height;
+}
+
+// True si los rectángulos de los dos objetos se tocan.
+bool overlaps(const MapObject& object_a, const MapObject& object_b) {
+    const ObjectSize size_a = object_size(object_a.type);
+    const ObjectSize size_b = object_size(object_b.type);
+    return object_a.x < object_b.x + size_b.width && object_b.x < object_a.x + size_a.width && object_a.y < object_b.y + size_b.height &&
+           object_b.y < object_a.y + size_a.height;
+}
+}  // namespace
+
+// Zona
+
+GroundType default_ground(ZoneKind kind) {
+    return kind == ZoneKind::CAVE ? GroundType::STONE : GroundType::GRASS;
+}
+
+Zone::Zone(ZoneKind kind, uint16_t width, uint16_t height):
+        kind(kind),
+        width(width),
+        height(height),
+        ground(static_cast<size_t>(width) * height, default_ground(kind)) {}
+
+ZoneKind Zone::get_kind() const { return kind; }
 
 uint16_t Zone::get_width() const { return width; }
 
@@ -29,13 +129,35 @@ void Zone::set_ground(int16_t x, int16_t y, GroundType type) { ground[index(x, y
 
 const std::vector<MapObject>& Zone::get_objects() const { return objects; }
 
+
+// TODO: modularizar validaciones
 void Zone::add_object(const MapObject& object) {
-    if (!in_bounds(object.x, object.y)) {
-        throw std::out_of_range("Objeto fuera de la zona");
+    if (!allowed_in(object.type, kind)) {
+        throw std::invalid_argument("Ese objeto no va en esta zona");
     }
-    const bool taken = std::any_of(objects.begin(), objects.end(), [&](const MapObject& o) {
-        return o.x == object.x && o.y == object.y;
-    });
+    if (count(object.type) >= max_count(object.type)) {
+        throw std::invalid_argument("Cantidad máxima de ese tipo de objeto alcanzada");
+    }
+    const ObjectSize size = object_size(object.type);
+    const auto last_x = static_cast<int16_t>(object.x + size.width - 1);
+    const auto last_y = static_cast<int16_t>(object.y + size.height - 1);
+    if (!in_bounds(object.x, object.y) || !in_bounds(last_x, last_y)) {
+        throw std::out_of_range("El objeto no entra en la zona");
+    }
+    // solo para el lanzallamas, chequear si esta bien
+    const bool needs_wall = object.type == ObjectType::FLAMETHROWER;
+    for (int16_t y = object.y; y <= last_y; ++y) {
+        for (int16_t x = object.x; x <= last_x; ++x) {
+            const bool is_wall = get_ground(x, y) == GroundType::WALL;
+            if (is_wall != needs_wall) {
+                throw std::invalid_argument(needs_wall ? "El lanzallamas va sobre una pared"
+                                                       : "No se puede poner sobre una pared");
+            }
+        }
+    }
+
+    const bool taken = std::any_of(objects.begin(), objects.end(),
+                                   [&](const MapObject& other) { return overlaps(object, other); });
     if (taken) {
         throw std::invalid_argument("La casilla ya tiene un objeto");
     }
@@ -43,7 +165,16 @@ void Zone::add_object(const MapObject& object) {
 }
 
 void Zone::remove_object(int16_t x, int16_t y) {
-    std::erase_if(objects, [&](const MapObject& object) { return object.x == x && object.y == y; });
+    std::erase_if(objects, [&](const MapObject& object) { return covers(object, x, y); });
+}
+
+std::optional<MapObject> Zone::object_at(int16_t x, int16_t y) const {
+    const auto it = std::find_if(objects.begin(), objects.end(),
+                                 [&](const MapObject& object) { return covers(object, x, y); });
+    if (it == objects.end()) {
+        return std::nullopt;
+    }
+    return *it;
 }
 
 size_t Zone::count(ObjectType type) const {
@@ -51,44 +182,93 @@ size_t Zone::count(ObjectType type) const {
                          [&](const MapObject& object) { return object.type == type; });
 }
 
-namespace {
-// Chequea que un tipo de objeto aparezca exactamente una vez en una zona
-void require_one(const Zone& zone, ObjectType type, const std::string& where,
-                 const std::string& what, std::vector<std::string>& errors) {
-    const size_t n = zone.count(type);
-    if (n == 0) {
-        errors.push_back(where + ": falta " + what);
-    } else if (n > 1) {
-        errors.push_back(where + ": hay más de un/a " + what);
+void Zone::fill(GroundType type) { std::fill(ground.begin(), ground.end(), type); }
+
+void Zone::resize(uint16_t new_width, uint16_t new_height) {
+    if (new_width == 0 || new_height == 0) {
+        throw std::invalid_argument("La zona tiene que tener al menos una casilla");
     }
+    for (const MapObject& object: objects) {
+        const ObjectSize size = object_size(object.type);
+        if (object.x + size.width > new_width || object.y + size.height > new_height) {
+            throw std::invalid_argument("Hay objetos que quedarían fuera de la zona");
+        }
+    }
+
+    std::vector<GroundType> resized(static_cast<size_t>(new_width) * new_height, default_ground(kind));
+    for (uint16_t y = 0; y < std::min(height, new_height); ++y) {
+        for (uint16_t x = 0; x < std::min(width, new_width); ++x) {
+            resized[static_cast<size_t>(y) * new_width + x] = ground[static_cast<size_t>(y) * width + x];
+        }
+    }
+    ground = std::move(resized);
+    width = new_width;
+    height = new_height;
 }
 
+namespace {
+
+// Regla: `type` tiene que aparecer exactamente una vez en la zona.
+ValidationCheck require_one(const Zone& zone, ObjectType type, const std::string& where,
+                            const std::string& what) {
+    const size_t n = zone.count(type);
+    std::string error;
+    if (n == 0) {
+        error = where + ": falta " + what;
+    } else if (n > 1) {
+        error = where + ": hay más de un/a " + what;
+    }
+    return {where + ": " + what, error};
+}
+
+}  // namespace
+
+std::vector<ValidationCheck> check_map(const Map& map) {
+    std::vector<ValidationCheck> checks;
+
+    checks.push_back({"Nombre del mundo", map.name.empty() ? "El mundo no tiene nombre" : ""});
+
+    checks.push_back(require_one(map.farm, ObjectType::CABIN, "Granja", "la cabaña"));
+    checks.push_back(require_one(map.farm, ObjectType::FARM_GATE, "Granja", "la salida al pueblo"));
+
+    checks.push_back(require_one(map.town, ObjectType::MARKET, "Pueblo", "el mercado"));
+    checks.push_back(
+            require_one(map.town, ObjectType::COMMUNITY_CENTER, "Pueblo", "el centro comunitario"));
+    checks.push_back(require_one(map.town, ObjectType::PIERRE, "Pueblo", "Pierre"));
+    checks.push_back(require_one(map.town, ObjectType::MARNIE, "Pueblo", "Marnie"));
+    checks.push_back(require_one(map.town, ObjectType::CLINT, "Pueblo", "Clint"));
+    checks.push_back(require_one(map.town, ObjectType::ROBIN, "Pueblo", "Robin"));
+    checks.push_back(
+            require_one(map.town, ObjectType::TOWN_GATE, "Pueblo", "la salida a la granja"));
+    checks.push_back(
+            require_one(map.town, ObjectType::MINE_ENTRANCE, "Pueblo", "la entrada a la mina"));
+
+    const bool right_levels = map.cave.size() == CAVE_LEVELS;
+    checks.push_back({"Caverna: " + std::to_string(CAVE_LEVELS) + " niveles",
+                      right_levels ?
+                              "" :
+                              "Caverna: tiene " + std::to_string(map.cave.size()) +
+                                      " niveles y tienen que ser " + std::to_string(CAVE_LEVELS)});
+
+    for (size_t i = 0; i < map.cave.size(); ++i) {
+        const std::string level = "Caverna, nivel " + std::to_string(i + 1);
+        // El último nivel no tiene siguiente: no necesita escalera.
+        if (i + 1 < CAVE_LEVELS) {
+            checks.push_back(require_one(map.cave[i], ObjectType::STAIRS, level, "la escalera"));
+        }
+        checks.push_back(
+                require_one(map.cave[i], ObjectType::CAVE_EXIT, level, "la salida de la mazmorra"));
+    }
+
+    return checks;
 }
 
 std::vector<std::string> validate(const Map& map) {
     std::vector<std::string> errors;
-
-    if (map.name.empty()) {
-        errors.push_back("El mundo no tiene nombre");
-    }
-
-    require_one(map.farm, ObjectType::CABIN, "Granja", "la cabaña", errors);
-
-    require_one(map.town, ObjectType::MARKET, "Pueblo", "el mercado", errors);
-    require_one(map.town, ObjectType::COMMUNITY_CENTER, "Pueblo", "el centro comunitario", errors);
-    require_one(map.town, ObjectType::PIERRE, "Pueblo", "Pierre", errors);
-    require_one(map.town, ObjectType::MARNIE, "Pueblo", "Marnie", errors);
-    require_one(map.town, ObjectType::CLINT, "Pueblo", "Clint", errors);
-    require_one(map.town, ObjectType::ROBIN, "Pueblo", "Robin", errors);
-
-    if (map.cave.empty()) {
-        errors.push_back("Caverna: no tiene niveles");
-    }
-    for (size_t i = 0; i < map.cave.size(); ++i) {
-        if (map.cave[i].count(ObjectType::STAIRS) == 0) {
-            errors.push_back("Caverna, nivel " + std::to_string(i + 1) + ": falta la escalera");
+    for (const ValidationCheck& check: check_map(map)) {
+        if (!check.ok()) {
+            errors.push_back(check.error);
         }
     }
-
     return errors;
 }

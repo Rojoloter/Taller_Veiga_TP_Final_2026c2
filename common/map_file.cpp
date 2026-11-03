@@ -13,14 +13,12 @@ using json = nlohmann::json;
 
 namespace {
 
-constexpr int FORMAT_VERSION = 1;
+constexpr int FORMAT_VERSION = 1; // invalida si no coincide con la versión del editor
 
 // Nombre de cada tipo en el archivo.
 const std::vector<std::pair<GroundType, std::string>> GROUND_NAMES = {
-        {GroundType::GRASS, "grass"},
-        {GroundType::DIRT, "dirt"},
-        {GroundType::WATER, "water"},
-        {GroundType::STONE, "stone"},
+        {GroundType::GRASS, "grass"}, {GroundType::DIRT, "dirt"}, {GroundType::WATER, "water"},
+        {GroundType::STONE, "stone"}, {GroundType::PATH, "path"}, {GroundType::WALL, "wall"},
 };
 
 const std::vector<std::pair<ObjectType, std::string>> OBJECT_NAMES = {
@@ -34,6 +32,12 @@ const std::vector<std::pair<ObjectType, std::string>> OBJECT_NAMES = {
         {ObjectType::STAIRS, "stairs"},
         {ObjectType::TREE, "tree"},
         {ObjectType::ROCK, "rock"},
+        {ObjectType::FARM_GATE, "farm_gate"},
+        {ObjectType::TOWN_GATE, "town_gate"},
+        {ObjectType::MINE_ENTRANCE, "mine_entrance"},
+        {ObjectType::CAVE_EXIT, "cave_exit"},
+        {ObjectType::SPIKES, "spikes"},
+        {ObjectType::FLAMETHROWER, "flamethrower"},
 };
 
 template <typename T>
@@ -68,8 +72,9 @@ json zone_to_json(const Zone& zone) {
 
     json objects = json::array();
     for (const MapObject& object: zone.get_objects()) {
-        objects.push_back(
-                {{"type", type_to_name(object.type, OBJECT_NAMES)}, {"x", object.x}, {"y", object.y}});
+        objects.push_back({{"type", type_to_name(object.type, OBJECT_NAMES)},
+                           {"x", object.x},
+                           {"y", object.y}});
     }
 
     return {{"width", zone.get_width()},
@@ -78,8 +83,8 @@ json zone_to_json(const Zone& zone) {
             {"objects", objects}};
 }
 
-Zone json_to_zone(const json& data) {
-    Zone zone(data.at("width").get<uint16_t>(), data.at("height").get<uint16_t>());
+Zone json_to_zone(const json& data, ZoneKind kind) {
+    Zone zone(kind, data.at("width").get<uint16_t>(), data.at("height").get<uint16_t>());
 
     const json& ground = data.at("ground");
     if (ground.size() != zone.get_height()) {
@@ -102,9 +107,10 @@ Zone json_to_zone(const json& data) {
     return zone;
 }
 
-}
+}  // namespace
 
 std::string map_to_json(const Map& map) {
+    // podria sacar la cueva pero es pequeño
     json cave = json::array();
     for (const Zone& level: map.cave) {
         cave.push_back(zone_to_json(level));
@@ -115,19 +121,21 @@ std::string map_to_json(const Map& map) {
                        {"farm", zone_to_json(map.farm)},
                        {"town", zone_to_json(map.town)},
                        {"cave", cave}};
-    return data.dump(2);
+    return data.dump(); // toma el json y lo convierte a string
 }
 
 Map json_to_map(const std::string& text) {
-    const json data = json::parse(text);
+    const json data = json::parse(text); // toma el string y lo convierte a json
     if (data.at("version").get<int>() != FORMAT_VERSION) {
         throw std::invalid_argument("Versión de mapa no soportada");
     }
 
-    Map map{data.at("name").get<std::string>(), json_to_zone(data.at("farm")),
-            json_to_zone(data.at("town")), {}};
+    Map map{data.at("name").get<std::string>(),
+            json_to_zone(data.at("farm"), ZoneKind::FARM),
+            json_to_zone(data.at("town"), ZoneKind::TOWN),
+            {}};
     for (const json& level: data.at("cave")) {
-        map.cave.push_back(json_to_zone(level));
+        map.cave.push_back(json_to_zone(level, ZoneKind::CAVE));
     }
     return map;
 }
