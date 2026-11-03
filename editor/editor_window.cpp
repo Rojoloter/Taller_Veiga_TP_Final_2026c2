@@ -292,7 +292,7 @@ bool EditorWindow::confirm_save_with_errors(const std::vector<std::string>& erro
     box.setText(QString("El mundo tiene %1 errores de validación.").arg(errors.size()));
     box.setInformativeText(list);
     box.addButton("Volver a editar", QMessageBox::RejectRole);
-    const sQPushButton* draft =
+    const QPushButton* draft =
             box.addButton("Guardar igual como borrador", QMessageBox::AcceptRole);
     box.exec();
     return box.clickedButton() == draft;
