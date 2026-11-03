@@ -2,7 +2,7 @@
 
 #include <utility>
 
-#include "server_error.h"
+#include "../server_error.h"
 
 Game::Game(const std::string& game_name, uint8_t max_players, int farm_width, int farm_height):
         game_name(game_name), max_players(max_players),farm(farm_width, farm_height) {}

@@ -1,9 +1,7 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 
-#include <utility>
-
-#include "../common/protocol.h"
+#include "../../common/protocol.h"
 
 class Player {
     PlayerId player_id;

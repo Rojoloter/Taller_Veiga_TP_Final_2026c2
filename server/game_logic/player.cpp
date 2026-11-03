@@ -1,6 +1,6 @@
 #include "player.h"
 
-#include "server_error.h"
+#include "../server_error.h"
 
 Player::Player(PlayerId player_id, Position initial_position):
         player_id(player_id), player_position(initial_position) {}

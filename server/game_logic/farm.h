@@ -1,14 +1,22 @@
 #ifndef  FARM_H
 #define FARM_H
+#include <cstdint>
 #include <vector>
 
+#include "chicken.h"
+#include "cow.h"
 #include "soil.h"
 
 
 class Farm {
+    static constexpr int MAX_COWS_ALLOWED = 5;
+    static constexpr int MAX_CHICKENS_ALLOWED = 10;
+
     int width;
     int height;
     std::vector<std::vector<Soil>> soil_blocks;
+    std::vector<Chicken> chickens;
+    std::vector<Cow> cows;
 
     void check_valid_coordinates(int x, int y) const;
 
@@ -27,7 +35,7 @@ public:
     //Cosecha el cultivo de un bloque de tierra
     void harvest_soil_block(int x, int y);
 
-    //Avanza el tiempo para todos los bloques de tierra
+    //Avanza el tiempo para todos los bloques de tierra y animales
     void add_time(int time);
 
     //Avisa si el bloque de tierra (x, y) está tratado
@@ -41,6 +49,24 @@ public:
 
     //Avisa si el bloque de tierra (x, y) ya puede ser cosechado (en caso de tener cultivo)
     bool is_ready_to_harvest(int x, int y) const;
+
+    //Si hay lugar en la granja, agrega una vaca
+    void add_cow();
+
+    //Si hay lugar en la granja, agregar una gallina
+    void add_chicken();
+
+    //Devuelve la cantidad de huevos que hay disponibles de cierta gallina
+    int get_available_eggs(uint8_t index) const;
+
+    //Retira todos los huevos disponibles y devuelve la cantidad retirada de cierta gallina
+    int collect_chicken_eggs(uint8_t index);
+
+    //Avisa si cierta vaca ya se puede ordeñar
+    bool is_cow_ready_to_milk(uint8_t index) const;
+
+    //Retira la leche disponible (0 o 1) y ordeña cierta vaca
+    int collect_cow_milk(uint8_t index);
 
     // Deshabilito copia
     Farm(const Farm&) = delete;
