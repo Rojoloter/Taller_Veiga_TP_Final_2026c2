@@ -72,6 +72,11 @@ public:
     InvalidTimeError(): GameLogicError("Error: tiempo inválido") {}
 };
 
+class InvalidHpError: public GameLogicError {
+public:
+    InvalidHpError(): GameLogicError("Error: HP inválido") {}
+};
+
 class InvalidPositionError: public GameLogicError {
 public:
     InvalidPositionError(): GameLogicError("Error: posición inválida") {}
@@ -80,6 +85,11 @@ public:
 class InvalidCropError: public GameLogicError {
 public:
     InvalidCropError(): GameLogicError("Error: cultivo inválido") {}
+};
+
+class InvalidMineralError: public GameLogicError {
+public:
+    InvalidMineralError(): GameLogicError("Error: mineral inválido") {}
 };
 
 class MaxAnimalsError: public GameLogicError {
