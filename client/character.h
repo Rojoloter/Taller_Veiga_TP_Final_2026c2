@@ -4,7 +4,7 @@
 #include <array>
 #include <string>
 
-// Peinados disponibles en los sprites de client/resources/characters. BALD es
+// Peinados disponibles en los sprites de assets/Characters/Generic. BALD es
 // el cuerpo base, sin capa de pelo.
 enum class Hairstyle { BALD, BOWL, CURLY, LONG, MOP, SHORT, SPIKEY };
 

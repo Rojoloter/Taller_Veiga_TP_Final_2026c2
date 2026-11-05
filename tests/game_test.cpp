@@ -1,11 +1,18 @@
-#include "server/game.h"
+#include "server/game_logic/game.h"
 
 #include <gtest/gtest.h>
 
 #include "server/server_error.h"
 
+namespace {
+
+// Tamaño de la granja: estos tests solo prueban jugadores, alcanza con una chica.
+constexpr int FARM_SIZE = 10;
+
+}  // namespace
+
 TEST(GameTest, AddedPlayersHaveTheirInitialPosition) {
-    Game game("test", 2);
+    Game game("test", 2, FARM_SIZE, FARM_SIZE);
     game.add_player(1, Position{0, 0});
     game.add_player(2, Position{5, 5});
 
@@ -19,7 +26,7 @@ TEST(GameTest, AddedPlayersHaveTheirInitialPosition) {
 }
 
 TEST(GameTest, MovingOnePlayerDoesNotMoveTheOther) {
-    Game game("test", 2);
+    Game game("test", 2, FARM_SIZE, FARM_SIZE);
     game.add_player(1, Position{0, 0});
     game.add_player(2, Position{5, 5});
 
@@ -35,7 +42,7 @@ TEST(GameTest, MovingOnePlayerDoesNotMoveTheOther) {
 }
 
 TEST(GameTest, CannotExceedMaxPlayers) {
-    Game game("test", 2);
+    Game game("test", 2, FARM_SIZE, FARM_SIZE);
     game.add_player(1, Position{0, 0});
     game.add_player(2, Position{1, 1});
 

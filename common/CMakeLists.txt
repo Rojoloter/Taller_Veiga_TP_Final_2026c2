@@ -9,6 +9,7 @@ target_sources(taller_common
     socket.cpp
     map.cpp
     map_file.cpp
+    resources_path.cpp
     PUBLIC
     # .h files
     byte_io.h
@@ -22,4 +23,5 @@ target_sources(taller_common
     thread.h
     map.h
     map_file.h
+    resources_path.h
     )

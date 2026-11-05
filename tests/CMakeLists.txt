@@ -12,8 +12,13 @@ target_sources(taller_tests
     server_lobby_test.cpp
     map_test.cpp
     map_file_test.cpp
-    ../server/game.cpp
-    ../server/player.cpp
+    ../server/game_logic/game.cpp
+    ../server/game_logic/player.cpp
+    ../server/game_logic/farm.cpp
+    ../server/game_logic/soil.cpp
+    ../server/game_logic/crop.cpp
+    ../server/game_logic/cow.cpp
+    ../server/game_logic/chicken.cpp
     ../server/match.cpp
     ../server/broadcaster.cpp
     ../server/server_protocol.cpp

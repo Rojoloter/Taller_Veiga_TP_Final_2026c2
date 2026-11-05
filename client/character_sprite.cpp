@@ -5,7 +5,7 @@
 #include <QString>
 #include <string>
 
-#include "resources_path.h"
+#include "../common/resources_path.h"
 
 namespace {
 
@@ -17,22 +17,22 @@ const QRect CHARACTER_AREA(36, 16, 24, 24);
 
 // Strip del cuerpo base y de cada capa de peinado, relativos a la carpeta de
 // assets.
-const char* const BASE_STRIP = "characters/idle/base_idle_strip9.png";
+const char* const BASE_STRIP = "Characters/Generic/IDLE/base_idle_strip9.png";
 
 std::string hairstyle_layer(Hairstyle peinado) {
     switch (peinado) {
         case Hairstyle::BOWL:
-            return "characters/idle/bowlhair_idle_strip9.png";
+            return "Characters/Generic/IDLE/bowlhair_idle_strip9.png";
         case Hairstyle::CURLY:
-            return "characters/idle/curlyhair_idle_strip9.png";
+            return "Characters/Generic/IDLE/curlyhair_idle_strip9.png";
         case Hairstyle::LONG:
-            return "characters/idle/longhair_idle_strip9.png";
+            return "Characters/Generic/IDLE/longhair_idle_strip9.png";
         case Hairstyle::MOP:
-            return "characters/idle/mophair_idle_strip9.png";
+            return "Characters/Generic/IDLE/mophair_idle_strip9.png";
         case Hairstyle::SHORT:
-            return "characters/idle/shorthair_idle_strip9.png";
+            return "Characters/Generic/IDLE/shorthair_idle_strip9.png";
         case Hairstyle::SPIKEY:
-            return "characters/idle/spikeyhair_idle_strip9.png";
+            return "Characters/Generic/IDLE/spikeyhair_idle_strip9.png";
         case Hairstyle::BALD:
             break;
     }

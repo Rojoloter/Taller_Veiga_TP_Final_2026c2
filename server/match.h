@@ -7,9 +7,9 @@
 
 #include "../common/queue.h"
 #include "../common/thread.h"
+#include "game_logic/game.h"
 
 #include "broadcaster.h"
-#include "game.h"
 
 class Match;
 
