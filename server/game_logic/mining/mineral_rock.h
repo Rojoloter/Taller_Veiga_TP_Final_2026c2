@@ -1,6 +1,6 @@
 #ifndef MINERAL_ROCK_H
 #define MINERAL_ROCK_H
-#include "../../common/mineral_type.h"
+#include "../../../common/mineral_type.h"
 
 
 class MineralRock {

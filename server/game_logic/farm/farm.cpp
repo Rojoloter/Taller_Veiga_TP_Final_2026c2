@@ -1,6 +1,6 @@
 #include "farm.h"
 
-#include "../server_error.h"
+#include "../../server_error.h"
 
 Farm::Farm(int width, int height): width(width), height(height) {
     if (width <= 0 || height <= 0) {

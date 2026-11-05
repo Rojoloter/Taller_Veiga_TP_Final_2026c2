@@ -1,5 +1,5 @@
 #include "cow.h"
-#include "../server_error.h"
+#include "../../server_error.h"
 
 Cow::Cow(): time_since_last_production(0) {}
 

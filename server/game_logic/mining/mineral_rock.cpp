@@ -1,6 +1,6 @@
 #include "mineral_rock.h"
 
-#include "../server_error.h"
+#include "../../server_error.h"
 
 MineralRock::MineralRock(const MineralType type): type(type), mining_progress(0) {
     configure_type();

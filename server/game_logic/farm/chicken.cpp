@@ -1,5 +1,5 @@
 #include "chicken.h"
-#include "../server_error.h"
+#include "../../server_error.h"
 
 Chicken::Chicken(): time_since_last_production(0), available_eggs(0) {}
 

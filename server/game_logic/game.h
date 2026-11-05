@@ -6,7 +6,7 @@
 #include "../../common/protocol.h"
 
 #include "player.h"
-#include "farm.h"
+#include "farm/farm.h"
 
 
 class Game {

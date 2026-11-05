@@ -1,6 +1,6 @@
 #include "enemy.h"
 
-#include "../server_error.h"
+#include "../../server_error.h"
 
 Enemy::Enemy(const int total_hp): total_hp(total_hp), current_hp(total_hp) {
     if (total_hp < 0) {
