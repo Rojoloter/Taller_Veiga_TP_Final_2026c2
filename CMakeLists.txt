@@ -47,6 +47,19 @@ set_project_warnings(taller_common ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
 # location (so our dependants will not have to explicitly request this)
 target_include_directories(taller_common PUBLIC .)
 
+# Dónde se buscan los assets (ver common/resources_path.h): instalados en
+# ~/.local/share/<GAME_NAME>/ o, si no, en assets/ del repo. Lo usan el
+# cliente y el editor.
+target_compile_definitions(taller_common PRIVATE
+    GAME_NAME="${GAME_NAME}"
+    DEV_ASSETS_DIR="${CMAKE_SOURCE_DIR}/assets/")
+
+# `make install` (o `cmake --install build`) copia los assets a
+# ~/.local/share/<GAME_NAME>/, sin los archivos que no son assets del juego.
+install(DIRECTORY ${CMAKE_SOURCE_DIR}/assets/ DESTINATION ${GAME_DATA_DIR}
+    PATTERN ".DS_Store" EXCLUDE
+    PATTERN "*.psd" EXCLUDE)
+
 find_package(Threads REQUIRED)
 
 include(FetchContent)
@@ -137,13 +150,6 @@ if(TALLER_CLIENT)
         AUTOMOC ON
         AUTOUIC ON
         AUTOUIC_SEARCH_PATHS ${CMAKE_SOURCE_DIR}/client/windows/ui)
-    # Dónde busca el cliente sus assets (ver client/resources_path.h): instalado
-    # en ~/.local/share/<GAME_NAME>/ o, si no, en client/resources/ del repo.
-    target_compile_definitions(taller_client PRIVATE
-        GAME_NAME="${GAME_NAME}"
-        DEV_RESOURCES_DIR="${CMAKE_SOURCE_DIR}/client/resources/")
-    # `make install` (o `cmake --install build`) copia los assets del cliente.
-    install(DIRECTORY ${CMAKE_SOURCE_DIR}/client/resources/ DESTINATION ${GAME_DATA_DIR})
     # add libSDL2pp's headers
     target_include_directories(taller_client PRIVATE ${libSDL2pp_SOURCE_DIR})
  
@@ -192,9 +198,6 @@ if(TALLER_EDITOR)
 
     # Link the taller_common lib target
     target_link_libraries(taller_editor taller_common Qt${QT_VERSION_MAJOR}::Widgets)
-
-    # Carpeta de assets en desarrollo
-    target_compile_definitions(taller_editor PRIVATE ASSETS_DIR="${CMAKE_SOURCE_DIR}/assets")
 endif()
 
 

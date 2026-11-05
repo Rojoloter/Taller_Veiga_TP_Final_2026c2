@@ -6,9 +6,7 @@
 #include <tuple>
 #include <utility>
 
-#ifndef ASSETS_DIR
-#define ASSETS_DIR "assets"
-#endif
+#include "../common/resources_path.h"
 
 // TODO: constantes de rutas.
 
@@ -85,7 +83,7 @@ const QPixmap& load(const QString& file) {
     static std::map<QString, QPixmap> cache;
     auto it = cache.find(file);
     if (it == cache.end()) {
-        it = cache.emplace(file, QPixmap(QString(ASSETS_DIR) + "/" + file)).first;
+        it = cache.emplace(file, QPixmap(QString::fromStdString(resources_path()) + file)).first;
     }
     return it->second;
 }

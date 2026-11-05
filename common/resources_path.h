@@ -3,13 +3,14 @@
 
 #include <string>
 
-// Carpeta donde están los assets del cliente (imágenes, y más adelante audios),
-// terminada en '/'. La usan tanto Qt como SDL: los assets son archivos comunes.
+// Carpeta donde están los assets del juego (imágenes, y más adelante audios),
+// terminada en '/'. La usan el cliente y el editor, con Qt o con SDL: los
+// assets son archivos comunes.
 //
 //   1. Si el juego está instalado: ~/.local/share/<GAME_NAME>/ (ahí los copia
 //      el instalador, como pide el enunciado).
-//   2. Si no: client/resources/ del repo, para poder correr el cliente desde
-//      build/ mientras se desarrolla, sin instalar.
+//   2. Si no: assets/ del repo, para poder correr los programas desde build/
+//      mientras se desarrolla, sin instalar.
 //
 // GAME_NAME y la carpeta del repo los define CMake.
 std::string resources_path();

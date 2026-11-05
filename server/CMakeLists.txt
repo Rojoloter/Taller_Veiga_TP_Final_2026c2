@@ -2,8 +2,13 @@ target_sources(taller_server
     PRIVATE
     # .cpp files
     main.cpp
-    game.cpp
-    player.cpp
+    game_logic/game.cpp
+    game_logic/player.cpp
+    game_logic/farm.cpp
+    game_logic/soil.cpp
+    game_logic/crop.cpp
+    game_logic/cow.cpp
+    game_logic/chicken.cpp
     server_protocol.cpp
     match.cpp
     game_manager.cpp
@@ -14,8 +19,13 @@ target_sources(taller_server
     broadcaster.cpp
     PUBLIC
     # .h files
-    game.h
-    player.h
+    game_logic/game.h
+    game_logic/player.h
+    game_logic/farm.h
+    game_logic/soil.h
+    game_logic/crop.h
+    game_logic/cow.h
+    game_logic/chicken.h
     server_protocol.h
     match.h
     game_manager.h

@@ -16,7 +16,6 @@ target_sources(taller_client
     windows/character_window.cpp
     windows/resume_window.cpp
     saved_games.cpp
-    resources_path.cpp
     game_loop.cpp
     game_state.cpp
     game_view.cpp
@@ -37,7 +36,6 @@ target_sources(taller_client
     windows/character_window.h
     windows/resume_window.h
     saved_games.h
-    resources_path.h
     game_loop.h
     game_state.h
     game_view.h

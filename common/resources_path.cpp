@@ -7,8 +7,8 @@
 #ifndef GAME_NAME
 #error "CMake tiene que definir GAME_NAME (el nombre de la carpeta de instalación)"
 #endif
-#ifndef DEV_RESOURCES_DIR
-#error "CMake tiene que definir DEV_RESOURCES_DIR (client/resources/ del repo)"
+#ifndef DEV_ASSETS_DIR
+#error "CMake tiene que definir DEV_ASSETS_DIR (assets/ del repo)"
 #endif
 
 std::string resources_path() {
@@ -19,7 +19,7 @@ std::string resources_path() {
             return instalada;
         }
     }
-    return DEV_RESOURCES_DIR;
+    return DEV_ASSETS_DIR;
 }
 
 std::string resource(const std::string& relativa) {
