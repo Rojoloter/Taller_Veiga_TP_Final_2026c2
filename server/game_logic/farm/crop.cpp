@@ -24,7 +24,7 @@ void Crop::configure_type() {
         }
         case CropType::STRAWBERRY: {
             water_per_day = 2;
-            crop_growth_days = 4; //TODO: cosecha extra
+            crop_growth_days = 4;
             base_gold_price = 25;
             break;
         }
@@ -70,6 +70,18 @@ bool Crop::needs_watering() const {
 
 bool Crop::is_ready_to_harvest() const {
     return crop_age >= crop_growth_days * MINUTES_PER_DAY;
+}
+
+bool Crop::harvest_and_remove() {
+    if (!is_ready_to_harvest()) {
+        return false;
+    }
+    if (type == CropType::STRAWBERRY) {
+        crop_growth_days = 2;
+        crop_age = 0;
+        return false;
+    }
+    return true;
 }
 
 CropType Crop::get_type() const{

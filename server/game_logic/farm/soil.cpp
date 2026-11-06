@@ -24,10 +24,16 @@ void Soil::add_time(int time) {
     }
 }
 
-void Soil::harvest() {
+std::optional<CropType> Soil::harvest() {
     if (planted_crop.has_value() && planted_crop->is_ready_to_harvest()) {
-        planted_crop.reset();
+        CropType crop = planted_crop->get_type();
+        if (planted_crop->harvest_and_remove()) {
+            planted_crop.reset();
+        }
+        return crop;
     }
+    return std::nullopt;
+
 }
 
 bool Soil::is_soil_treated() const {

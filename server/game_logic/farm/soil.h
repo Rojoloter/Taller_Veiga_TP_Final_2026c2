@@ -25,7 +25,7 @@ public:
     void add_time(int time);
 
     //Cosecha el cultivo
-    void harvest();
+    std::optional<CropType> harvest();
 
     //Avisa si la tierra ya está tratada
     bool is_soil_treated() const;

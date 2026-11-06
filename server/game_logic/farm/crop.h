@@ -30,6 +30,9 @@ public:
     // Avisa si está listo para ser cosechado
     bool is_ready_to_harvest() const;
 
+    //Cosecha el cultivo e indica si se debe remover el cultivo
+    bool harvest_and_remove();
+
     CropType get_type() const;
 };
 

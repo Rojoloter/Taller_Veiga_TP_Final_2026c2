@@ -30,9 +30,9 @@ void Farm::water_soil_block(int x, int y) {
     soil_blocks[y][x].water();
 }
 
-void Farm::harvest_soil_block(int x, int y) {
+std::optional<CropType> Farm::harvest_soil_block(int x, int y) {
     check_valid_coordinates(x, y);
-    soil_blocks[y][x].harvest();
+    return soil_blocks[y][x].harvest();
 }
 
 void Farm::add_time(int time) {

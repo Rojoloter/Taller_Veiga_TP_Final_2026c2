@@ -33,7 +33,7 @@ public:
     void water_soil_block(int x, int y);
 
     //Cosecha el cultivo de un bloque de tierra
-    void harvest_soil_block(int x, int y);
+    std::optional<CropType> harvest_soil_block(int x, int y);
 
     //Avanza el tiempo para todos los bloques de tierra y animales
     void add_time(int time);
