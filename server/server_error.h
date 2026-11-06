@@ -77,6 +77,22 @@ public:
     InvalidHpError(): GameLogicError("Error: HP inválido") {}
 };
 
+class InvalidSpeedError: public GameLogicError {
+public:
+    InvalidSpeedError(): GameLogicError("Error: Velocidad inválida") {}
+};
+
+class InvalidVampireTypeError: public GameLogicError {
+public:
+    InvalidVampireTypeError(): GameLogicError("Error: Tipo de vampiro inválido") {}
+};
+
+class InvalidFlameTypeError: public GameLogicError {
+public:
+    InvalidFlameTypeError(): GameLogicError("Error: Tipo de flama inválida") {}
+};
+
+
 class InvalidPositionError: public GameLogicError {
 public:
     InvalidPositionError(): GameLogicError("Error: posición inválida") {}

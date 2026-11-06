@@ -3,14 +3,16 @@
 
 
 class Enemy {
+protected:
+    int damage_hp;
     int total_hp;
     int current_hp;
 
 public:
-    explicit Enemy(int total_hp);
+    explicit Enemy(int damage_hp, int total_hp);
 
-    //Hace que el enemigo ataque, y devuelve la cantidad de daño
-    virtual int attack() = 0;
+    //Hace que el enemigo ataque, y devuelve la cantidad de daño que produce
+    virtual int attack();
 
     //Le quita vida al enemigo
     virtual void receive_damage(int damage_hp);

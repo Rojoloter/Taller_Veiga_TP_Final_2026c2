@@ -4,11 +4,11 @@ target_sources(taller_server
     main.cpp
     game_logic/game.cpp
     game_logic/player.cpp
-    game_logic/farm.cpp
-    game_logic/soil.cpp
-    game_logic/crop.cpp
-    game_logic/cow.cpp
-    game_logic/chicken.cpp
+    game_logic/farm/farm.cpp
+    game_logic/farm/soil.cpp
+    game_logic/farm/crop.cpp
+    game_logic/farm/cow.cpp
+    game_logic/farm/chicken.cpp
     server_protocol.cpp
     match.cpp
     game_manager.cpp
@@ -21,11 +21,11 @@ target_sources(taller_server
     # .h files
     game_logic/game.h
     game_logic/player.h
-    game_logic/farm.h
-    game_logic/soil.h
-    game_logic/crop.h
-    game_logic/cow.h
-    game_logic/chicken.h
+    game_logic/farm/farm.h
+    game_logic/farm/soil.h
+    game_logic/farm/crop.h
+    game_logic/farm/cow.h
+    game_logic/farm/chicken.h
     server_protocol.h
     match.h
     game_manager.h

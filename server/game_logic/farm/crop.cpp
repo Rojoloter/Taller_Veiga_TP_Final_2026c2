@@ -65,11 +65,11 @@ void Crop::add_time(int time) {
 }
 
 bool Crop::needs_watering() const {
-    return time_from_last_water >= water_per_day;
+    return time_from_last_water >= MINUTES_PER_DAY / water_per_day;
 }
 
 bool Crop::is_ready_to_harvest() const {
-    return crop_age >= crop_growth_days;
+    return crop_age >= crop_growth_days * MINUTES_PER_DAY;
 }
 
 CropType Crop::get_type() const{
