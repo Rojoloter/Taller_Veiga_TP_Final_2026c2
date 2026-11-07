@@ -1,6 +1,6 @@
 #ifndef MATCH_H
 #define MATCH_H
-
+#include <map>
 #include <mutex>
 #include <string>
 #include <vector>
@@ -44,7 +44,7 @@ class Match: public Thread {
     // TODO: como el id es un uint8_t, cuando se llega a 255 y se suma 1 vuelve a 0 y se podria
     // repetir el id
     PlayerId next_id = 0;
-
+    std::map<PlayerId, HairstyleId> hairstyles;
     // Un tick del loop: procesa los comandos y envía los eventos del tick.
     void tick();
     // Saca con try_pop todos los comandos pendientes y los ejecuta.
@@ -62,7 +62,7 @@ public:
     // Lanza error si la partida ya está llena
     // TODO: Más adelante: rechazar si la partida no es multiplayer, e identificar al jugador
     // por su personaje para que al retomar recupere su estado.
-    JoinResult add_player(Queue<ServerMessage>& event_queue);
+    JoinResult add_player(Queue<ServerMessage>& event_queue, HairstyleId hairstyle);
 
     // La llama el cliente antes de destruir su cola de eventos. Al volver,
     // Match ya no va a usar esa cola. Encola un DisconnectCommand para

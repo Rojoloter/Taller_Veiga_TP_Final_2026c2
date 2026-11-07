@@ -17,7 +17,8 @@ Encoder encode(const PlayerJoinedEvent& event) {
     message.put_u8(static_cast<uint8_t>(Event::PLAYER_JOINED))
             .put_u8(event.id)
             .put_i16(event.pos.x)
-            .put_i16(event.pos.y);
+            .put_i16(event.pos.y)
+            .put_u8(event.hairstyle);
     return message;
 }
 
@@ -59,13 +60,15 @@ bool ServerProtocol::try_receive_lobby_command(LobbyCommand& command) {
         case Operation::JOIN: {
             std::string inv_code = recv_string(socket);
             std::string player_name = recv_string(socket);
-            command = JoinCommand{std::move(inv_code), std::move(player_name)};
+            const HairstyleId hairstyle = recv_u8(socket);
+            command = JoinCommand{std::move(inv_code), std::move(player_name),hairstyle};
             return true;
         }
         case Operation::CREATE: {
             std::string game_name = recv_string(socket);
             std::string player_name = recv_string(socket);
-            command = CreateCommand{std::move(game_name), std::move(player_name)};
+             const HairstyleId hairstyle = recv_u8(socket);
+            command = CreateCommand{std::move(game_name), std::move(player_name),hairstyle};
             return true;
         }
         default:

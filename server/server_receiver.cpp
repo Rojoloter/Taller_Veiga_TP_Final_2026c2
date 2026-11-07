@@ -80,8 +80,8 @@ void ServerReceiver::close_event_queue() {
 
 JoinResult ServerReceiver::execute(const LobbyCommand& command) {
     if (const CreateCommand* create = std::get_if<CreateCommand>(&command)) {
-        return manager.create_game(create->game_name, event_queue);
+        return manager.create_game(create->game_name, create->hairstyle, event_queue);
     }
     const JoinCommand& join = std::get<JoinCommand>(command);
-    return manager.join_game(join.inv_code, event_queue);
+    return manager.join_game(join.inv_code, join.hairstyle,event_queue);
 }

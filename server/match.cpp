@@ -52,21 +52,21 @@ void Match::process_commands() {
     }
 }
 
-void Match::handle(PlayerId id, const JoinCommand&) {
+void Match::handle(PlayerId id, const JoinCommand& cmd) {
     // TODO: la posición inicial sale del mapa (la cama del jugador).
     const Position initial{0, 0};
     game.add_player(id, initial);
-
+    hairstyles[id] = cmd.hairstyle;
     // al nuevo jugador: la posición de todos los jugadores ya presentes.
     // (Su propio id ya lo conoce: le llegó en el JoinedEvent del lobby.)
     for (const auto& [other_id, pos]: game.get_players_positions()) {
         if (other_id != id) {
-            broadcaster.send_to(id, PlayerJoinedEvent{other_id, pos});
+            broadcaster.send_to(id, PlayerJoinedEvent{other_id, pos, hairstyles[other_id]});
         }
     }
 
     // a todos los jugadores: el nuevo jugador y su posición inicial.
-    pending.push_back(PlayerJoinedEvent{id, initial});
+    pending.push_back(PlayerJoinedEvent{id, initial, cmd.hairstyle});
 }
 
 void Match::handle(PlayerId id, const MoveCommand& cmd) {
@@ -83,13 +83,14 @@ void Match::handle(PlayerId id, const MoveCommand& cmd) {
 
 void Match::handle(PlayerId id, const DisconnectCommand&) {
     game.remove_player(id);
+    hairstyles.erase(id);
     // a todos los jugadores: el jugador se fue de la partida.
     pending.push_back(PlayerLeftEvent{id});
 }
 
 // Llamados desde el hilo de cada ClientHandler
 
-JoinResult Match::add_player(Queue<ServerMessage>& event_queue) {
+JoinResult Match::add_player(Queue<ServerMessage>& event_queue, HairstyleId hairstyle) {
     std::lock_guard<std::mutex> lock(mutex);
     // pequeño TODO: chequear con connected_players
     if (broadcaster.size() >= max_players) {
@@ -97,7 +98,7 @@ JoinResult Match::add_player(Queue<ServerMessage>& event_queue) {
     }
     const PlayerId id = next_id++;
     broadcaster.add(id, event_queue);
-    command_queue.push(PlayerCommand{id, JoinCommand{}});
+    command_queue.push(PlayerCommand{id, JoinCommand{"", "", hairstyle}});
     return {id, command_queue, *this};
 }
 

@@ -37,14 +37,13 @@ LobbyWindow::LobbyWindow(Lobby& lobby_, LobbyMode modo_, const Character& person
 LobbyWindow::~LobbyWindow() = default;
 
 void LobbyWindow::on_botonConfirmar_clicked() {
-    const std::string& nombre_personaje = personaje.nombre;
     try {
         if (modo == LobbyMode::CREATE) {
             handle_result(lobby.create_game(ui->inputPartida->text().trimmed().toStdString(),
-                                            nombre_personaje));
+                                            personaje));
         } else {
             handle_result(lobby.join_game(ui->inputCodigo->text().trimmed().toUpper().toStdString(),
-                                          nombre_personaje));
+                                          personaje));
         }
     } catch (const ConnectionClosed&) {
         QMessageBox::critical(this, "Error", "Se perdió la conexión con el servidor.");

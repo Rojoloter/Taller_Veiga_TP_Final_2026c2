@@ -4,9 +4,7 @@
 #include <QPixmap>
 
 #include "character.h"
-
-// Cantidad de frames de la animación de reposo (IDLE).
-constexpr int CHARACTER_IDLE_FRAMES = 9;
+#include "character_strips.h"
 
 // Arma un frame de la animación de reposo de un personaje: dibuja el cuerpo
 // base y encima la capa del peinado. Lo recorta al personaje (el frame

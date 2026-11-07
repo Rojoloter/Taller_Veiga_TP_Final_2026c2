@@ -19,3 +19,13 @@ const char* hairstyle_name(Hairstyle peinado) {
     }
     return "";
 }
+HairstyleId hairstyle_to_id(Hairstyle peinado) { return static_cast<HairstyleId>(peinado); }
+
+Hairstyle hairstyle_from_id(HairstyleId id) {
+    for (const Hairstyle peinado: ALL_HAIRSTYLES) {
+        if (hairstyle_to_id(peinado) == id) {
+            return peinado;
+        }
+    }
+    return Hairstyle::BALD;
+}

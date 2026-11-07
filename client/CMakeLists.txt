@@ -7,6 +7,8 @@ target_sources(taller_client
     client_sender.cpp
     client_receiver.cpp
     connection.cpp
+    character_strips.cpp
+    character_paint.cpp
     windows/connection_window.cpp
     lobby.cpp
     windows/lobby_menu.cpp
@@ -27,6 +29,8 @@ target_sources(taller_client
     client_sender.h
     client_receiver.h
     connection.h
+    character_strips.h
+    character_paint.h
     windows/connection_window.h
     lobby.h
     windows/lobby_menu.h

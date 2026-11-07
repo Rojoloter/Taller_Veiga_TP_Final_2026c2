@@ -15,7 +15,8 @@ Encoder encode(const JoinCommand& command) {
     Encoder message;
     message.put_u8(static_cast<uint8_t>(Operation::JOIN))
             .put_string(command.inv_code)
-            .put_string(command.player_name);
+            .put_string(command.player_name)
+            .put_u8(command.hairstyle);
     return message;
 }
 
@@ -23,7 +24,8 @@ Encoder encode(const CreateCommand& command) {
     Encoder message;
     message.put_u8(static_cast<uint8_t>(Operation::CREATE))
             .put_string(command.game_name)
-            .put_string(command.player_name);
+            .put_string(command.player_name)
+            .put_u8(command.hairstyle);
     return message;
 }
 
@@ -69,7 +71,8 @@ ServerMessage ClientProtocol::receive_event_from_server() {
             const PlayerId id = recv_u8(socket);
             const int16_t x = recv_i16(socket);
             const int16_t y = recv_i16(socket);
-            return PlayerJoinedEvent{id, {x, y}};
+            const HairstyleId hairstyle = recv_u8(socket);
+            return PlayerJoinedEvent{id, {x, y},hairstyle};
         }
         case Event::PLAYER_MOVED: {
             const PlayerId id = recv_u8(socket);

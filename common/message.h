@@ -17,7 +17,7 @@
 // al variant que corresponda y serializarlo en ClientProtocol/ServerProtocol.
 
 using PlayerId = uint8_t;
-
+using HairstyleId = uint8_t;
 enum class Direction : uint8_t {
     UP = 0,
     DOWN = 1,
@@ -45,6 +45,7 @@ enum class Operation : uint8_t {
 struct JoinCommand {
     std::string inv_code;
     std::string player_name;
+    HairstyleId hairstyle;
 };
 
 // Lobby: crear una partida. El código de invitación lo genera el server y
@@ -52,6 +53,7 @@ struct JoinCommand {
 struct CreateCommand {
     std::string game_name;
     std::string player_name;
+    HairstyleId hairstyle;
 };
 
 struct MoveCommand {
@@ -95,6 +97,7 @@ enum class Event : uint8_t {
 struct PlayerJoinedEvent {
     PlayerId id;
     Position pos;
+    HairstyleId hairstyle;
 };
 
 struct PlayerMovedEvent {

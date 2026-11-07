@@ -22,7 +22,8 @@ std::string GameManager::generate_code() {
     return code;
 }
 
-JoinResult GameManager::create_game(const std::string& name, Queue<ServerMessage>& event_queue) {
+JoinResult GameManager::create_game(const std::string& name, HairstyleId hairstyle,
+                                   Queue<ServerMessage>& event_queue) {
     if (name.empty()) {
         throw InvalidNameLenError();
     }
@@ -34,19 +35,20 @@ JoinResult GameManager::create_game(const std::string& name, Queue<ServerMessage
     } while (matches.count(code) > 0);
 
     auto match = std::make_unique<Match>(code, name, max_players);
-    JoinResult result = match->add_player(event_queue);
+    JoinResult result = match->add_player(event_queue, hairstyle);
     match->start();
     matches.emplace(std::move(code), std::move(match));
     return result;
 }
 
-JoinResult GameManager::join_game(const std::string& code, Queue<ServerMessage>& event_queue) {
+JoinResult GameManager::join_game(const std::string& code, HairstyleId hairstyle,
+                                  Queue<ServerMessage>& event_queue) {
     std::lock_guard<std::mutex> lock(mutex);
     auto it = matches.find(code);
     if (it == matches.end()) {
         throw GameNotFoundError();
     }
-    return it->second->add_player(event_queue);
+    return it->second->add_player(event_queue,hairstyle);
 }
 
 void GameManager::stop_all() {

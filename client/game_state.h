@@ -4,12 +4,12 @@
 #include <map>
 
 #include "../common/message.h"
-
+#include "character.h"
 // Lo que el cliente sabe de la partida, armado solo con los eventos del server.
 class GameState {
     PlayerId mi_id_;
     std::map<PlayerId, Position> jugadores;
-
+    std::map<PlayerId, Hairstyle> peinados;
     void apply(const PlayerJoinedEvent& e);
     void apply(const PlayerMovedEvent& e);
     void apply(const PlayerLeftEvent& e);
@@ -22,6 +22,7 @@ public:
 
     const std::map<PlayerId, Position>& get_players() const { return jugadores; }
     PlayerId get_my_id() const { return mi_id_; }
+    Hairstyle get_hairstyle(PlayerId id) const;
 };
 
 #endif

@@ -25,6 +25,7 @@ target_sources(taller_tests
     ../server/server_sender.cpp
     ../client/client_protocol.cpp
     ../client/client_sender.cpp
+    ../client/character.cpp
     ../client/client_receiver.cpp
     ../client/lobby.cpp
     ../common/map.cpp

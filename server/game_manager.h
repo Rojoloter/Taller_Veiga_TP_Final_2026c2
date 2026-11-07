@@ -20,11 +20,13 @@ public:
 
     // Crea una partida con un código de invitación nuevo y une al cliente.
     // Lanza InvalidNameLenError si el nombre está vacío.
-    JoinResult create_game(const std::string& name, Queue<ServerMessage>& event_queue);
+    JoinResult create_game(const std::string& name,HairstyleId hairstyle, 
+        Queue<ServerMessage>& event_queue);
 
     // Une al cliente a la partida y registra su cola de eventos.
     // Lanza error si no fue posible unirse a la partida (no existe o ya esta llena)
-    JoinResult join_game(const std::string& code, Queue<ServerMessage>& event_queue);
+    JoinResult join_game(const std::string& code,HairstyleId hairstyle, 
+        Queue<ServerMessage>& event_queue);
 
     // Frena y joinea todas las partidas. Se llama al cerrar el server.
     void stop_all();
