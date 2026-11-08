@@ -54,7 +54,7 @@ TEST(Protocol, ServerSeesCleanCloseBetweenMessages) {
 TEST(Protocol, GameEventsRoundTrip) {
     Connection conn;
 
-    conn.server.send_event_to_client(PlayerJoinedEvent{1, Position{10, -20}});
+    conn.server.send_event_to_client(PlayerJoinedEvent{1, Position{10, -20}, 5});
     conn.server.send_event_to_client(PlayerMovedEvent{1, Position{11, -20}});
     conn.server.send_event_to_client(PlayerLeftEvent{1});
 
@@ -64,6 +64,7 @@ TEST(Protocol, GameEventsRoundTrip) {
     EXPECT_EQ(joined->id, 1);
     EXPECT_EQ(joined->pos.x, 10);
     EXPECT_EQ(joined->pos.y, -20);
+    EXPECT_EQ(joined->hairstyle, 5);
 
     const ServerMessage second = conn.client.receive_event_from_server();
     const PlayerMovedEvent* moved = std::get_if<PlayerMovedEvent>(&second);
@@ -83,13 +84,14 @@ TEST(Protocol, GameEventsRoundTrip) {
 TEST(Protocol, LobbyRoundTrip) {
     Connection conn;
 
-    conn.client.send_lobby_command(CreateCommand{"Mi granja", "dipa"});
+    conn.client.send_lobby_command(CreateCommand{"Mi granja", "dipa", 2});
     LobbyCommand command;
     ASSERT_TRUE(conn.server.try_receive_lobby_command(command));
     const CreateCommand* create = std::get_if<CreateCommand>(&command);
     ASSERT_NE(create, nullptr);
     EXPECT_EQ(create->game_name, "Mi granja");
     EXPECT_EQ(create->player_name, "dipa");
+    EXPECT_EQ(create->hairstyle, 2);
 
     conn.server.send_lobby_response(LobbyErrorEvent{"La partida está llena"});
     const LobbyResponse error_response = conn.client.receive_lobby_response();

@@ -31,6 +31,10 @@ bool wait_for_event(Queue<ServerMessage>& queue, Pred pred) {
     return false;
 }
 
+// Peinados de ejemplo (ids del protocolo) para los jugadores de los tests.
+constexpr HairstyleId PEINADO_1 = 1;
+constexpr HairstyleId PEINADO_2 = 2;
+
 }  // namespace
 
 // El jugador nuevo conoce su id por add_player (el lobby se lo manda en el
@@ -40,7 +44,7 @@ TEST(MatchTest, NewPlayerSeesItselfJoin) {
     match.start();
 
     Queue<ServerMessage> events;
-    JoinResult p1 = match.add_player(events);
+    JoinResult p1 = match.add_player(events, PEINADO_1);
 
     EXPECT_TRUE(wait_for_event<PlayerJoinedEvent>(
             events, [&](const PlayerJoinedEvent& e) { return e.id == p1.id; }));
@@ -55,11 +59,12 @@ TEST(MatchTest, LateJoinerSeesPlayersAlreadyInTheMatch) {
 
     Queue<ServerMessage> events1;
     Queue<ServerMessage> events2;
-    JoinResult p1 = match.add_player(events1);
-    match.add_player(events2);
+    JoinResult p1 = match.add_player(events1, PEINADO_1);
+    match.add_player(events2, PEINADO_2);
 
-    EXPECT_TRUE(wait_for_event<PlayerJoinedEvent>(
-            events2, [&](const PlayerJoinedEvent& e) { return e.id == p1.id; }));
+    EXPECT_TRUE(wait_for_event<PlayerJoinedEvent>(events2, [&](const PlayerJoinedEvent& e) {
+        return e.id == p1.id && e.hairstyle == PEINADO_1;
+    }));
 
     match.stop();
     match.join();
@@ -71,8 +76,8 @@ TEST(MatchTest, MoveIsBroadcastToAllPlayers) {
 
     Queue<ServerMessage> events1;
     Queue<ServerMessage> events2;
-    JoinResult p1 = match.add_player(events1);
-    match.add_player(events2);
+    JoinResult p1 = match.add_player(events1, PEINADO_1);
+    match.add_player(events2, PEINADO_2);
 
     p1.command_queue.push(PlayerCommand{p1.id, MoveCommand{Direction::RIGHT}});
 
@@ -92,8 +97,8 @@ TEST(MatchTest, RemovedPlayerIsAnnouncedToTheOthers) {
 
     Queue<ServerMessage> events1;
     Queue<ServerMessage> events2;
-    JoinResult p1 = match.add_player(events1);
-    match.add_player(events2);
+    JoinResult p1 = match.add_player(events1, PEINADO_1);
+    match.add_player(events2, PEINADO_2);
 
     match.remove_player(p1.id);
 
@@ -110,8 +115,8 @@ TEST(MatchTest, CannotJoinAFullMatch) {
     Queue<ServerMessage> events1;
     Queue<ServerMessage> events2;
     Queue<ServerMessage> events3;
-    match.add_player(events1);
-    match.add_player(events2);
+    match.add_player(events1, PEINADO_1);
+    match.add_player(events2, PEINADO_2);
 
-    EXPECT_THROW(match.add_player(events3), GameFullError);
+    EXPECT_THROW(match.add_player(events3, PEINADO_1), GameFullError);
 }

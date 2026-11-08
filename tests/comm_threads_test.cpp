@@ -58,7 +58,7 @@ TEST(CommThreads, ClientReceiverReceivesEventsFromServer) {
     ClientReceiver receiver(incoming, client);
     receiver.start();
 
-    server.send_event_to_client(PlayerJoinedEvent{3, Position{0, 0}});
+    server.send_event_to_client(PlayerJoinedEvent{3, Position{0, 0}, 0});
     server.send_event_to_client(PlayerMovedEvent{3, Position{4, 5}});
 
     const ServerMessage first = incoming.pop();

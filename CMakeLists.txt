@@ -124,6 +124,14 @@ if(TALLER_CLIENT)
         URL https://github.com/libSDL2pp/libSDL2pp/archive/cc198c9a5657048bee67ece82de620b2d5661084.zip
     )
 
+    # SDL2pp, incluido como subproyecto, no activa por su cuenta el soporte de
+    # SDL_image, SDL_ttf ni SDL_mixer: hay que pedirlo desde acá. Sin SDL_image
+    # no existe SDL2pp::Texture(renderer, "archivo.png"), con el que el cliente
+    # carga los sprites.
+    set(SDL2PP_WITH_IMAGE ON)
+    set(SDL2PP_WITH_TTF ON)
+    set(SDL2PP_WITH_MIXER ON)
+
     FetchContent_MakeAvailable(SDL2 SDL2_image SDL2_mixer SDL2_ttf libSDL2pp)
 endif()
 

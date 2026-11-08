@@ -35,7 +35,8 @@ TEST(ServerProtocolLobby, ReceivesCreate) {
     Encoder message;
     message.put_u8(static_cast<uint8_t>(Operation::CREATE))
             .put_string("Mi granja")
-            .put_string("dipa");
+            .put_string("dipa")
+            .put_u8(3);
     send_message(conn.client, message);
 
     LobbyCommand command;
@@ -44,6 +45,7 @@ TEST(ServerProtocolLobby, ReceivesCreate) {
     ASSERT_NE(create, nullptr);
     EXPECT_EQ(create->game_name, "Mi granja");
     EXPECT_EQ(create->player_name, "dipa");
+    EXPECT_EQ(create->hairstyle, 3);
 }
 
 TEST(ServerProtocolLobby, ReceivesJoin) {
@@ -51,7 +53,8 @@ TEST(ServerProtocolLobby, ReceivesJoin) {
     Encoder message;
     message.put_u8(static_cast<uint8_t>(Operation::JOIN))
             .put_string("ABC123")
-            .put_string("Pandamos");
+            .put_string("Pandamos")
+            .put_u8(4);
     send_message(conn.client, message);
 
     LobbyCommand command;
@@ -60,6 +63,7 @@ TEST(ServerProtocolLobby, ReceivesJoin) {
     ASSERT_NE(join, nullptr);
     EXPECT_EQ(join->inv_code, "ABC123");
     EXPECT_EQ(join->player_name, "Pandamos");
+    EXPECT_EQ(join->hairstyle, 4);
 }
 
 TEST(ServerProtocolLobby, SendsJoined) {
