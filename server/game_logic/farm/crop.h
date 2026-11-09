@@ -42,6 +42,8 @@ public:
     //Devuelve la demora total desde que la planta estaba lista para ser cosechada, hasta su cosecha
     int get_harvest_delay() const;
 
+    int get_base_gold_price() const;
+
     //Destructor
     virtual ~Crop() = default;
 };

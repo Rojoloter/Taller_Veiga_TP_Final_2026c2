@@ -5,6 +5,7 @@
 #include "chicken.h"
 #include "cow.h"
 #include "soil.h"
+#include <random>
 
 
 class Farm {
@@ -16,6 +17,8 @@ class Farm {
     std::vector<std::vector<Soil>> soil_blocks;
     std::vector<Chicken> chickens;
     std::vector<Cow> cows;
+    std::mt19937 generator;
+    std::uniform_real_distribution<double> distribution;
 
     void check_valid_coordinates(int x, int y) const;
 

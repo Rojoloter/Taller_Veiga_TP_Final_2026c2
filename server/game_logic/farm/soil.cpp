@@ -5,11 +5,11 @@
 
 Soil::Soil(): is_treated(false) {}
 
-CropQuality Soil::calculate_quality() const {
+CropQuality Soil::calculate_quality(double random_mult) const {
     if (planted_crop == nullptr) {
         throw InvalidCropError();
     }
-    const int total_delay = planted_crop->get_harvest_delay() + planted_crop->get_watering_delay();
+    const double total_delay = (planted_crop->get_harvest_delay() + planted_crop->get_watering_delay()) * random_mult;
     if (total_delay <= 20) {
         return CropQuality::PERFECT;
     }
@@ -47,14 +47,15 @@ void Soil::add_time(const int time) {
     }
 }
 
-std::optional<HarvestedCrop> Soil::harvest() {
+std::optional<HarvestedCrop> Soil::harvest(double random_mult) {
     if (planted_crop != nullptr && planted_crop->is_ready_to_harvest()) {
         const CropType crop = planted_crop->get_type();
-        const CropQuality quality = calculate_quality();
+        const CropQuality quality = calculate_quality(random_mult);
+        const int crop_base_gold_price = planted_crop->get_base_gold_price();
         if (planted_crop->should_harvest_and_remove()) {
             planted_crop.reset();
         }
-        return HarvestedCrop{crop, quality};
+        return HarvestedCrop{crop, quality, crop_base_gold_price};
     }
     return std::nullopt;
 
@@ -80,4 +81,27 @@ bool Soil::is_ready_to_harvest() const {
         return planted_crop->is_ready_to_harvest();
     }
     return false;
+}
+
+int HarvestedCrop::get_sell_price() const {
+    switch (quality) {
+        case CropQuality::PERFECT: {
+            return crop_base_gold_price * 8;
+        }
+        case CropQuality::INCREDIBLE: {
+            return crop_base_gold_price * 4;
+        }
+        case CropQuality::EXCELLENT: {
+            return crop_base_gold_price * 2;
+        }
+        case CropQuality::GOOD: {
+            return crop_base_gold_price * 1.25;
+        }
+        case CropQuality::BASE: {
+            return crop_base_gold_price;
+        }
+        default: {
+            throw InvalidCropError();
+        }
+    }
 }

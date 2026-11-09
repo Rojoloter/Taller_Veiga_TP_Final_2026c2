@@ -3,7 +3,8 @@
 #include "../../server_error.h"
 #include <utility>
 
-Farm::Farm(const int width, const int height): width(width), height(height) {
+Farm::Farm(const int width, const int height):
+width(width), height(height), generator(std::random_device{}()), distribution(0.8, 1.2) {
     if (width <= 0 || height <= 0) {
         throw InvalidPositionError();
     }
@@ -13,33 +14,34 @@ Farm::Farm(const int width, const int height): width(width), height(height) {
     }
 }
 
-void Farm::check_valid_coordinates(int x, int y) const{
+void Farm::check_valid_coordinates(const int x, const int y) const{
     if (x < 0 || x >= width || y < 0 || y >= height) {
         throw InvalidPositionError();
     }
 }
 
-void Farm::treat_soil_block(int x, int y) {
+void Farm::treat_soil_block(const int x, const int y) {
     check_valid_coordinates(x, y);
     soil_blocks[y][x].treat_soil();
 }
 
-void Farm::plant_crop(int x, int y, std::unique_ptr<Crop> crop) {
+void Farm::plant_crop(const int x, const int y, std::unique_ptr<Crop> crop) {
     check_valid_coordinates(x, y);
     soil_blocks[y][x].plant(std::move(crop));
 }
 
-void Farm::water_soil_block(int x, int y) {
+void Farm::water_soil_block(const int x, const int y) {
     check_valid_coordinates(x, y);
     soil_blocks[y][x].water();
 }
 
-std::optional<HarvestedCrop> Farm::harvest_soil_block(int x, int y) {
+std::optional<HarvestedCrop> Farm::harvest_soil_block(const int x, const int y) {
     check_valid_coordinates(x, y);
-    return soil_blocks[y][x].harvest();
+    const double random_mult = distribution(generator);
+    return soil_blocks[y][x].harvest(random_mult);
 }
 
-void Farm::add_time(int time) {
+void Farm::add_time(const int time) {
     if (time < 0) {
         throw InvalidTimeError();
     }
@@ -56,22 +58,22 @@ void Farm::add_time(int time) {
     }
 }
 
-bool Farm::is_soil_treated(int x, int y) const {
+bool Farm::is_soil_treated(const int x, const int y) const {
     check_valid_coordinates(x, y);
     return soil_blocks[y][x].is_soil_treated();
 }
 
-bool Farm::has_crop(int x, int y) const {
+bool Farm::has_crop(const int x, const int y) const {
     check_valid_coordinates(x, y);
     return soil_blocks[y][x].has_crop();
 }
 
-bool Farm::needs_watering(int x, int y) const {
+bool Farm::needs_watering(const int x, const int y) const {
     check_valid_coordinates(x, y);
     return soil_blocks[y][x].needs_watering();
 }
 
-bool Farm::is_ready_to_harvest(int x, int y) const {
+bool Farm::is_ready_to_harvest(const int x, const int y) const {
     check_valid_coordinates(x, y);
     return soil_blocks[y][x].is_ready_to_harvest();
 }
@@ -92,28 +94,28 @@ void Farm::add_chicken() {
     chickens.push_back(new_chicken);
 }
 
-int Farm::get_available_eggs(uint8_t index) const {
+int Farm::get_available_eggs(const uint8_t index) const {
     if (index >= chickens.size()) {
         throw InvalidIndexError();
     }
     return chickens[index].get_available_eggs();
 }
 
-int Farm::collect_chicken_eggs(uint8_t index) {
+int Farm::collect_chicken_eggs(const uint8_t index) {
     if (index >= chickens.size()) {
         throw InvalidIndexError();
     }
     return chickens[index].collect_eggs();
 }
 
-bool Farm::is_cow_ready_to_milk(uint8_t index) const {
+bool Farm::is_cow_ready_to_milk(const uint8_t index) const {
     if (index >= cows.size()) {
         throw InvalidIndexError();
     }
     return cows[index].is_ready_to_milk();
 }
 
-int Farm::collect_cow_milk(uint8_t index) {
+int Farm::collect_cow_milk(const uint8_t index) {
     if (index >= cows.size()) {
         throw InvalidIndexError();
     }

@@ -69,3 +69,7 @@ int Crop::get_harvest_delay() const {
     }
     return crop_age - crop_growth_days * MINUTES_PER_DAY;
 }
+
+int Crop::get_base_gold_price() const {
+    return base_gold_price;
+}

@@ -16,6 +16,9 @@ enum class CropQuality {
 struct HarvestedCrop {
     CropType type;
     CropQuality quality;
+    int crop_base_gold_price;
+
+    int get_sell_price() const;
 };
 
 class Soil {
@@ -23,7 +26,7 @@ class Soil {
     std::unique_ptr<Crop> planted_crop;
 
     //Calcula la calidad de su cultivo
-    CropQuality calculate_quality() const;
+    CropQuality calculate_quality(double random_mult) const;
 
 public:
     Soil();
@@ -41,7 +44,7 @@ public:
     void add_time(int time);
 
     //Cosecha el cultivo
-    std::optional<HarvestedCrop> harvest();
+    std::optional<HarvestedCrop> harvest(double random_mult);
 
     //Avisa si la tierra ya está tratada
     bool is_soil_treated() const;
