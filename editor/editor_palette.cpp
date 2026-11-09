@@ -113,7 +113,7 @@ Palette::Palette(QWidget* parent): QWidget(parent) {
               ObjectType::MINE_ENTRANCE}},
             {"Caverna",
              {ObjectType::STAIRS, ObjectType::CAVE_EXIT, ObjectType::SPIKES,
-              ObjectType::FLAMETHROWER}},
+              ObjectType::FLAMETHROWER, ObjectType::ENEMY_SPAWN, ObjectType::ORE_SPAWN}},
     };
     for (const auto& [title, types]: groups) {
         layout->addWidget(section_title(title, content));

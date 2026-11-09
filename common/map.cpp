@@ -32,6 +32,8 @@ ObjectSize object_size(ObjectType type) {
         case ObjectType::CAVE_EXIT:
         case ObjectType::SPIKES:
         case ObjectType::FLAMETHROWER:
+        case ObjectType::ENEMY_SPAWN:
+        case ObjectType::ORE_SPAWN:
             return {1, 1};
     }
     return {1, 1};
@@ -55,6 +57,8 @@ bool allowed_in(ObjectType type, ZoneKind kind) {
         case ObjectType::CAVE_EXIT:
         case ObjectType::SPIKES:
         case ObjectType::FLAMETHROWER:
+        case ObjectType::ENEMY_SPAWN:
+        case ObjectType::ORE_SPAWN:
             return kind == ZoneKind::CAVE;
         case ObjectType::TREE:
             return kind != ZoneKind::CAVE;
@@ -70,6 +74,8 @@ size_t max_count(ObjectType type) {
         case ObjectType::ROCK:
         case ObjectType::SPIKES:
         case ObjectType::FLAMETHROWER:
+        case ObjectType::ENEMY_SPAWN:
+        case ObjectType::ORE_SPAWN:
             return std::numeric_limits<size_t>::max();  // sin límite
         default:
             return 1;  // edificios, comerciantes y la escalera de cada nivel
@@ -223,6 +229,13 @@ ValidationCheck require_one(const Zone& zone, ObjectType type, const std::string
     return {where + ": " + what, error};
 }
 
+// Regla: tiene que haber al menos un `type` en la zona.
+ValidationCheck require_some(const Zone& zone, ObjectType type, const std::string& where,
+    const std::string& what) {
+    const bool ok = zone.count(type) > 0;
+    return {where + ": " + what, ok ? "" : where + ": falta " + what};
+}
+
 }  // namespace
 
 std::vector<ValidationCheck> check_map(const Map& map) {
@@ -260,6 +273,10 @@ std::vector<ValidationCheck> check_map(const Map& map) {
         }
         checks.push_back(
                 require_one(map.cave[i], ObjectType::CAVE_EXIT, level, "la salida de la mazmorra"));
+                checks.push_back(require_some(map.cave[i], ObjectType::ENEMY_SPAWN, level,
+                    "un spawn de enemigos"));
+        checks.push_back(require_some(map.cave[i], ObjectType::ORE_SPAWN, level,
+                    "un spawn de minerales"));
     }
 
     return checks;

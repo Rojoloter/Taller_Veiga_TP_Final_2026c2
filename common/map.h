@@ -33,6 +33,8 @@ enum class ObjectType : uint8_t {
     CAVE_EXIT,      // cualquier nivel -> pueblo
     SPIKES,
     FLAMETHROWER,
+    ENEMY_SPAWN,
+    ORE_SPAWN,
 };
 
 // Qué parte del mundo es una zona.

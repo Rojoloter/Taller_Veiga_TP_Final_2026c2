@@ -71,6 +71,10 @@ SpriteRef object_ref(ObjectType type) {
             return {"Caverns/items and trap_animation/peaks/peaks_1.png", QRect()};
         case ObjectType::FLAMETHROWER:
             return {"Caverns/items and trap_animation/flamethrower/flamethrower_1_1.png", QRect()};
+        case ObjectType::ENEMY_SPAWN:
+            return {"Caverns/Enemies/Skull/Idle/v1/skull_v1_1.png", QRect()};
+        case ObjectType::ORE_SPAWN:
+            return {"Caverns/Mining/ore.png", QRect(3, 33, 28, 28)};
         case ObjectType::FARM_GATE:
         case ObjectType::TOWN_GATE:
             return {};  // sin sprite: se dibuja el recuadro con el nombre

@@ -78,6 +78,10 @@ QString object_name(ObjectType type) {
             return "Pinches";
         case ObjectType::FLAMETHROWER:
             return "Lanzallamas";
+        case ObjectType::ENEMY_SPAWN:
+            return "Spawn de enemigos";
+        case ObjectType::ORE_SPAWN:
+            return "Spawn de minerales";
     }
     return "?";
 }

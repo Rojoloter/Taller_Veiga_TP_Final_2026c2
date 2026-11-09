@@ -40,6 +40,8 @@ const std::vector<std::pair<ObjectType, std::string>> OBJECT_NAMES = {
         {ObjectType::CAVE_EXIT, "cave_exit"},
         {ObjectType::SPIKES, "spikes"},
         {ObjectType::FLAMETHROWER, "flamethrower"},
+        {ObjectType::ENEMY_SPAWN, "enemy_spawn"},
+        {ObjectType::ORE_SPAWN, "ore_spawn"},
 };
 
 template <typename T>
