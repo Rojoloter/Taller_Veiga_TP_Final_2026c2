@@ -3,41 +3,15 @@
 #include "../../server_error.h"
 #include <algorithm>
 
-void Crop::configure_type() {
-    switch (type) {
-        case CropType::GREEN_ONION: {
-            water_per_day = 3;
-            crop_growth_days = 2;
-            base_gold_price = 12;
-            break;
-        }
-        case CropType::POTATO: {
-            water_per_day = 2; //TODO: Tolera saltar algun riego
-            crop_growth_days = 3;
-            base_gold_price = 18;
-            break;
-        }
-        case CropType::PUMPKIN: {
-            water_per_day = 1;
-            crop_growth_days = 7;
-            base_gold_price = 50;
-            break;
-        }
-        case CropType::STRAWBERRY: {
-            water_per_day = 2;
-            crop_growth_days = 4;
-            base_gold_price = 25;
-            break;
-        }
-        default:
-            throw InvalidCropError();
-    }
-}
 
-Crop::Crop(CropType type) :
-type(type), crop_age(0), time_from_last_water(0), accumulated_watering_delay(0) {
-    configure_type();
-}
+Crop::Crop(const CropType type, const int growth_days, const int water_per_day, const int base_gold_price):
+        type(type),
+        water_per_day(water_per_day),
+        time_from_last_water(0),
+        base_gold_price(base_gold_price),
+        crop_growth_days(growth_days),
+        crop_age(0),
+        accumulated_watering_delay(0) {}
 
 void Crop::water() {
     if (needs_watering()) {
@@ -45,7 +19,7 @@ void Crop::water() {
     }
 }
 
-void Crop::add_time(int time) {
+void Crop::add_time(const int time) {
     if (time < 0) {
         throw InvalidTimeError();
     }
@@ -78,19 +52,10 @@ bool Crop::is_ready_to_harvest() const {
 }
 
 bool Crop::should_harvest_and_remove() {
-    if (!is_ready_to_harvest()) {
-        return false;
-    }
-    if (type == CropType::STRAWBERRY) {
-        crop_growth_days = 2;
-        crop_age = 0;
-        accumulated_watering_delay = 0;
-        return false;
-    }
-    return true;
+    return is_ready_to_harvest();
 }
 
-CropType Crop::get_type() const{
+CropType Crop::get_type() const {
     return type;
 }
 
