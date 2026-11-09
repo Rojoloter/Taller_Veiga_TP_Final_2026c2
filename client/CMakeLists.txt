@@ -21,6 +21,9 @@ target_sources(taller_client
     game_loop.cpp
     game_state.cpp
     game_view.cpp
+    camera.cpp
+    map_renderer.cpp
+    map_sprites.cpp
     input_handler.cpp
     PUBLIC
     # .h files
@@ -43,5 +46,8 @@ target_sources(taller_client
     game_loop.h
     game_state.h
     game_view.h
+    camera.h
+    map_renderer.h
+    map_sprites.h
     input_handler.h
     )
