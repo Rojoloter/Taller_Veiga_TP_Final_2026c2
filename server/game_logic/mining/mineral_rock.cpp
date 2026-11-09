@@ -2,33 +2,8 @@
 
 #include "../../server_error.h"
 
-MineralRock::MineralRock(const MineralType type): type(type), mining_progress(0) {
-    configure_type();
-}
-
-void MineralRock::configure_type() {
-    switch (type) {
-        case MineralType::COAL: {
-            required_mining_time = COAL_MINING_TIME_MS;
-            break;
-        }
-        case MineralType::LAPIS_LAZULI: {
-            required_mining_time = LAPIS_MINING_TIME_MS;
-            break;
-        }
-        case MineralType::SILVER: {
-            required_mining_time = SILVER_MINING_TIME_MS;
-            break;
-        }
-        case MineralType::GOLD: {
-            required_mining_time = GOLD_MINING_TIME_MS;
-            break;
-        }
-        default: {
-            throw InvalidMineralError();
-        }
-    }
-}
+MineralRock::MineralRock(const MineralType type, const int required_mining_time):
+type(type), mining_progress(0), required_mining_time(required_mining_time) {}
 
 void MineralRock::mine(int mine_duration) {
     if (mine_duration < 0) {
@@ -39,6 +14,13 @@ void MineralRock::mine(int mine_duration) {
     } else {
         mining_progress += mine_duration;
     }
+}
+
+MiningResult MineralRock::extract() {
+    if (!is_mined()) {
+        throw RockNotMinedError();
+    }
+    return MiningResult{type, false};
 }
 
 bool MineralRock::is_mined() const {

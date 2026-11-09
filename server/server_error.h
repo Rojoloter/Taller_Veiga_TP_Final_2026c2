@@ -92,7 +92,6 @@ public:
     InvalidFlameTypeError(): GameLogicError("Error: Tipo de flama inválida") {}
 };
 
-
 class InvalidPositionError: public GameLogicError {
 public:
     InvalidPositionError(): GameLogicError("Error: posición inválida") {}
@@ -106,6 +105,11 @@ public:
 class InvalidMineralError: public GameLogicError {
 public:
     InvalidMineralError(): GameLogicError("Error: mineral inválido") {}
+};
+
+class RockNotMinedError: public GameLogicError {
+public:
+    RockNotMinedError(): GameLogicError("Error: el mineral no terminó de minarse") {}
 };
 
 class MaxAnimalsError: public GameLogicError {
