@@ -1,6 +1,7 @@
 #include "crop.h"
 
 #include "../../server_error.h"
+#include <algorithm>
 
 void Crop::configure_type() {
     switch (type) {
@@ -34,7 +35,7 @@ void Crop::configure_type() {
 }
 
 Crop::Crop(CropType type) :
-type(type), crop_age(0), time_from_last_water(0) {
+type(type), crop_age(0), time_from_last_water(0), accumulated_watering_delay(0) {
     configure_type();
 }
 
@@ -48,17 +49,21 @@ void Crop::add_time(int time) {
     if (time < 0) {
         throw InvalidTimeError();
     }
-    const int growth_minutes = crop_growth_days * MINUTES_PER_DAY;
-    const int remaining_minutes = growth_minutes - crop_age;
-    if (time >= remaining_minutes) {
-        crop_age = growth_minutes;
+    const int interval = MINUTES_PER_DAY / water_per_day;
+    int delay = time;
+    if (!needs_watering()) {
+        delay = std::max(0, time - (interval - time_from_last_water));
+    }
+    accumulated_watering_delay +=
+        std::min(delay, MAX_TRACKED_MINUTES - accumulated_watering_delay);
+
+    if (time >= MAX_TRACKED_MINUTES - crop_age) {
+        crop_age = MAX_TRACKED_MINUTES;
     } else {
         crop_age += time;
     }
-    const int watering_interval = MINUTES_PER_DAY / water_per_day;
-    const int remaining_to_water = watering_interval - time_from_last_water;
-    if (time >= remaining_to_water) {
-        time_from_last_water = watering_interval;
+    if (time >= MAX_TRACKED_MINUTES - time_from_last_water) {
+        time_from_last_water = MAX_TRACKED_MINUTES;
     } else {
         time_from_last_water += time;
     }
@@ -72,13 +77,14 @@ bool Crop::is_ready_to_harvest() const {
     return crop_age >= crop_growth_days * MINUTES_PER_DAY;
 }
 
-bool Crop::harvest_and_remove() {
+bool Crop::should_harvest_and_remove() {
     if (!is_ready_to_harvest()) {
         return false;
     }
     if (type == CropType::STRAWBERRY) {
         crop_growth_days = 2;
         crop_age = 0;
+        accumulated_watering_delay = 0;
         return false;
     }
     return true;
@@ -86,4 +92,15 @@ bool Crop::harvest_and_remove() {
 
 CropType Crop::get_type() const{
     return type;
+}
+
+int Crop::get_watering_delay() const {
+    return accumulated_watering_delay;
+}
+
+int Crop::get_harvest_delay() const {
+    if (!is_ready_to_harvest()) {
+        return 0;
+    }
+    return crop_age - crop_growth_days * MINUTES_PER_DAY;
 }

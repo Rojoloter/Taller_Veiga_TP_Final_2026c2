@@ -4,6 +4,7 @@
 
 class Crop {
     static constexpr int MINUTES_PER_DAY = 1200;
+    static constexpr int MAX_TRACKED_MINUTES = 30 * MINUTES_PER_DAY; //Se pone un limite de 30 dias (en minutos) para que no siga sumando indefinidamente
 
     CropType type;
     int crop_growth_days;
@@ -11,6 +12,7 @@ class Crop {
     int crop_age;
     int time_from_last_water;
     int base_gold_price;
+    int accumulated_watering_delay;
 
     // Metodo privado para asignar los valores del cultivo segun el tipo
     void configure_type();
@@ -31,9 +33,15 @@ public:
     bool is_ready_to_harvest() const;
 
     //Cosecha el cultivo e indica si se debe remover el cultivo
-    bool harvest_and_remove();
+    bool should_harvest_and_remove();
 
     CropType get_type() const;
+
+    //Devuelve la demora total que se tuvo al regar el cultivo
+    int get_watering_delay() const;
+
+    //Devuelve la demora total desde que la planta estaba lista para ser cosechada, hasta su cosecha
+    int get_harvest_delay() const;
 };
 
 

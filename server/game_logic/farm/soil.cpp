@@ -1,6 +1,28 @@
 #include "soil.h"
 
+#include "../../server_error.h"
+
 Soil::Soil(): is_treated(false) {}
+
+CropQuality Soil::calculate_quality() const {
+    if (!planted_crop.has_value()) {
+        throw InvalidCropError();
+    }
+    const int total_delay = planted_crop->get_harvest_delay() + planted_crop->get_watering_delay();
+    if (total_delay <= 20) {
+        return CropQuality::PERFECT;
+    }
+    if (total_delay <= 60) {
+        return CropQuality::INCREDIBLE;
+    }
+    if (total_delay <= 120) {
+        return CropQuality::EXCELLENT;
+    }
+    if (total_delay <= 240) {
+        return CropQuality::GOOD;
+    }
+    return CropQuality::BASE;
+}
 
 void Soil::treat_soil() {
     is_treated = true;
@@ -24,13 +46,14 @@ void Soil::add_time(int time) {
     }
 }
 
-std::optional<CropType> Soil::harvest() {
+std::optional<HarvestedCrop> Soil::harvest() {
     if (planted_crop.has_value() && planted_crop->is_ready_to_harvest()) {
-        CropType crop = planted_crop->get_type();
-        if (planted_crop->harvest_and_remove()) {
+        const CropType crop = planted_crop->get_type();
+        const CropQuality quality = calculate_quality();
+        if (planted_crop->should_harvest_and_remove()) {
             planted_crop.reset();
         }
-        return crop;
+        return HarvestedCrop{crop, quality};
     }
     return std::nullopt;
 

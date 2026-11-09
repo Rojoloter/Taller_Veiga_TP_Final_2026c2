@@ -4,10 +4,25 @@
 
 #include "crop.h"
 
+enum class CropQuality {
+    BASE,
+    GOOD,
+    EXCELLENT,
+    INCREDIBLE,
+    PERFECT
+};
+
+struct HarvestedCrop {
+    CropType type;
+    CropQuality quality;
+};
 
 class Soil {
     bool is_treated;
     std::optional<Crop> planted_crop;
+
+    //Calcula la calidad de su cultivo
+    CropQuality calculate_quality() const;
 
 public:
     Soil();
@@ -25,7 +40,7 @@ public:
     void add_time(int time);
 
     //Cosecha el cultivo
-    std::optional<CropType> harvest();
+    std::optional<HarvestedCrop> harvest();
 
     //Avisa si la tierra ya está tratada
     bool is_soil_treated() const;
