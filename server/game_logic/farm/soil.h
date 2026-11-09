@@ -1,5 +1,6 @@
 #ifndef SOIL_H
 #define SOIL_H
+#include <memory>
 #include <optional>
 
 #include "crop.h"
@@ -19,7 +20,7 @@ struct HarvestedCrop {
 
 class Soil {
     bool is_treated;
-    std::optional<Crop> planted_crop;
+    std::unique_ptr<Crop> planted_crop;
 
     //Calcula la calidad de su cultivo
     CropQuality calculate_quality() const;
@@ -31,7 +32,7 @@ public:
     void treat_soil();
 
     //Planta un cultivo en la tierra
-    void plant(Crop crop);
+    void plant(std::unique_ptr<Crop> crop);
 
     //Riega el cultivo presente en la tierra
     void water();

@@ -1,6 +1,5 @@
 #ifndef  FARM_H
 #define FARM_H
-#include <cstdint>
 #include <vector>
 
 #include "chicken.h"
@@ -27,7 +26,7 @@ public:
     void treat_soil_block(int x, int y);
 
     //Planta un cultivo en un bloque de tierra determinado
-    void plant_crop(int x, int y, Crop crop);
+    void plant_crop(int x, int y, std::unique_ptr<Crop> crop);
 
     //Riega el cultivo de un bloque de tierra
     void water_soil_block(int x, int y);

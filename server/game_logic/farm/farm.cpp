@@ -1,12 +1,16 @@
 #include "farm.h"
 
 #include "../../server_error.h"
+#include <utility>
 
-Farm::Farm(int width, int height): width(width), height(height) {
+Farm::Farm(const int width, const int height): width(width), height(height) {
     if (width <= 0 || height <= 0) {
         throw InvalidPositionError();
     }
-    soil_blocks = std::vector(height, std::vector(width, Soil()));
+    soil_blocks.resize(height);
+    for (auto& row : soil_blocks) {
+        row.resize(width);
+    }
 }
 
 void Farm::check_valid_coordinates(int x, int y) const{
@@ -20,9 +24,9 @@ void Farm::treat_soil_block(int x, int y) {
     soil_blocks[y][x].treat_soil();
 }
 
-void Farm::plant_crop(int x, int y, Crop crop) {
+void Farm::plant_crop(int x, int y, std::unique_ptr<Crop> crop) {
     check_valid_coordinates(x, y);
-    soil_blocks[y][x].plant(crop);
+    soil_blocks[y][x].plant(std::move(crop));
 }
 
 void Farm::water_soil_block(int x, int y) {
@@ -76,7 +80,7 @@ void Farm::add_cow() {
     if (cows.size() >= MAX_COWS_ALLOWED) {
         throw MaxAnimalsError();
     }
-    Cow new_cow = Cow();
+    const Cow new_cow = Cow();
     cows.push_back(new_cow);
 }
 
@@ -84,7 +88,7 @@ void Farm::add_chicken() {
     if (chickens.size() >= MAX_CHICKENS_ALLOWED) {
         throw MaxAnimalsError();
     }
-    Chicken new_chicken = Chicken();
+    const Chicken new_chicken = Chicken();
     chickens.push_back(new_chicken);
 }
 
