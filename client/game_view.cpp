@@ -11,7 +11,8 @@ GameView::GameView(const std::string& title):
         renderer(window, -1, SDL_RENDERER_ACCELERATED),
         pintor(renderer),
         camara(ANCHO, ALTO, TAM_JUGADOR),
-        mapa(renderer) {
+        mapa(renderer),
+        vista_panel(renderer) {
     renderer.SetLogicalSize(ANCHO, ALTO);
 }
 
@@ -57,7 +58,7 @@ void GameView::draw_player(const GameState& partida, PlayerId id, const Position
         renderer.DrawRect(baldosa);
     }
 }
-void GameView::render(const GameState& partida) {
+void GameView::render(const GameState& partida, const SettingsPanel& panel) {
     renderer.SetDrawColor(30, 34, 40, 255);
     renderer.Clear();
 
@@ -80,6 +81,7 @@ void GameView::render(const GameState& partida) {
     for (const auto& [id, pos]: jugadores) {
         draw_player(partida, id, pos, ahora);
     }
+    vista_panel.draw(panel, ANCHO, ALTO);
     renderer.Present();
 }
 

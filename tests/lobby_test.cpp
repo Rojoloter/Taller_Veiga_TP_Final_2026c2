@@ -45,8 +45,8 @@ void answer_error(Socket& server, const std::string& motivo) {
     send_message(server, message);
 }
 
-const Character DIPA{"dipa", Hairstyle::LONG};
-const Character PANDAMOS{"Pandamos", Hairstyle::SPIKEY};
+const Character PERSONAJE_1{"personaje1", Hairstyle::SPIKEY};
+const Character PERSONAJE_2{"personaje2", Hairstyle::LONG};
 
 }  // namespace
 
@@ -55,7 +55,7 @@ TEST(Lobby, CreateGameSendsCreateAndReturnsTheInviteCode) {
     Lobby lobby(conn.client);
     answer_joined(conn.server, 0, "ABC123");
 
-    const LobbyResult resultado = lobby.create_game("Mi granja", DIPA);
+    const LobbyResult resultado = lobby.create_game("Mi granja", PERSONAJE_2);
 
     EXPECT_TRUE(resultado.ok);
     EXPECT_EQ(resultado.mi_id, 0);
@@ -64,7 +64,7 @@ TEST(Lobby, CreateGameSendsCreateAndReturnsTheInviteCode) {
     // Lo que llegó al server es un CREATE con los dos nombres y el peinado.
     EXPECT_EQ(recv_u8(conn.server), static_cast<uint8_t>(Operation::CREATE));
     EXPECT_EQ(recv_string(conn.server), "Mi granja");
-    EXPECT_EQ(recv_string(conn.server), "dipa");
+    EXPECT_EQ(recv_string(conn.server), "personaje2");
     EXPECT_EQ(recv_u8(conn.server), hairstyle_to_id(Hairstyle::LONG));
 }
 
@@ -73,7 +73,7 @@ TEST(Lobby, JoinGameSendsJoinAndReturnsThePlayerId) {
     Lobby lobby(conn.client);
     answer_joined(conn.server, 3, "ABC123");
 
-    const LobbyResult resultado = lobby.join_game("ABC123", PANDAMOS);
+    const LobbyResult resultado = lobby.join_game("ABC123", PERSONAJE_1);
 
     EXPECT_TRUE(resultado.ok);
     EXPECT_EQ(resultado.mi_id, 3);
@@ -81,7 +81,7 @@ TEST(Lobby, JoinGameSendsJoinAndReturnsThePlayerId) {
 
     EXPECT_EQ(recv_u8(conn.server), static_cast<uint8_t>(Operation::JOIN));
     EXPECT_EQ(recv_string(conn.server), "ABC123");
-    EXPECT_EQ(recv_string(conn.server), "Pandamos");
+    EXPECT_EQ(recv_string(conn.server), "personaje1");
     EXPECT_EQ(recv_u8(conn.server), hairstyle_to_id(Hairstyle::SPIKEY));
 }
 
@@ -90,7 +90,7 @@ TEST(Lobby, ServerErrorIsReturnedWithItsReason) {
     Lobby lobby(conn.client);
     answer_error(conn.server, "No existe una partida con ese código");
 
-    const LobbyResult resultado = lobby.join_game("XXXXXX", PANDAMOS);
+    const LobbyResult resultado = lobby.join_game("XXXXXX", PERSONAJE_1);
 
     EXPECT_FALSE(resultado.ok);
     EXPECT_EQ(resultado.error, "No existe una partida con ese código");
@@ -103,8 +103,8 @@ TEST(Lobby, CanRetryAfterAnError) {
     answer_error(conn.server, "La partida está llena");
     answer_joined(conn.server, 1, "OTRA01");
 
-    EXPECT_FALSE(lobby.join_game("LLENA1", DIPA).ok);
-    const LobbyResult segundo = lobby.join_game("OTRA01", DIPA);
+    EXPECT_FALSE(lobby.join_game("LLENA1", PERSONAJE_2).ok);
+    const LobbyResult segundo = lobby.join_game("OTRA01", PERSONAJE_2);
 
     EXPECT_TRUE(segundo.ok);
     EXPECT_EQ(segundo.codigo, "OTRA01");
@@ -115,5 +115,5 @@ TEST(Lobby, ThrowsConnectionClosedIfTheServerLeaves) {
     Lobby lobby(conn.client);
     conn.server.shutdown(SHUT_RDWR);
 
-    EXPECT_THROW(lobby.create_game("Mi granja", DIPA), ConnectionClosed);
+    EXPECT_THROW(lobby.create_game("Mi granja", PERSONAJE_2), ConnectionClosed);
 }

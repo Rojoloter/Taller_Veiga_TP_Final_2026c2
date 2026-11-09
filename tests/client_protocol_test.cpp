@@ -39,22 +39,22 @@ struct Connection {
 TEST(ClientProtocolLobby, JoinIsSentAsCodePlayerNameAndHairstyle) {
     Connection conn;
 
-    conn.client.send_lobby_command(JoinCommand{"ABC123", "Pandamos", 4});
+    conn.client.send_lobby_command(JoinCommand{"ABC123", "personaje1", 4});
 
     EXPECT_EQ(recv_u8(conn.server), static_cast<uint8_t>(Operation::JOIN));
     EXPECT_EQ(recv_string(conn.server), "ABC123");
-    EXPECT_EQ(recv_string(conn.server), "Pandamos");
+    EXPECT_EQ(recv_string(conn.server), "personaje1");
     EXPECT_EQ(recv_u8(conn.server), 4);
 }
 
 TEST(ClientProtocolLobby, CreateIsSentAsGameNamePlayerNameAndHairstyle) {
     Connection conn;
 
-    conn.client.send_lobby_command(CreateCommand{"Mi granja", "dipa", 3});
+    conn.client.send_lobby_command(CreateCommand{"Mi granja", "personaje2", 3});
 
     EXPECT_EQ(recv_u8(conn.server), static_cast<uint8_t>(Operation::CREATE));
     EXPECT_EQ(recv_string(conn.server), "Mi granja");
-    EXPECT_EQ(recv_string(conn.server), "dipa");
+    EXPECT_EQ(recv_string(conn.server), "personaje2");
     EXPECT_EQ(recv_u8(conn.server), 3);
 }
 

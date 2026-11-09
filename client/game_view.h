@@ -7,6 +7,9 @@
 #include <SDL2/SDL.h>
 #include <SDL2pp/SDL2pp.hh>
 
+#include "settings/settings_panel.h"
+#include "settings/settings_panel_view.h"
+
 #include "camera.h"
 #include "character_paint.h"
 #include "game_state.h"
@@ -28,11 +31,13 @@ class GameView {
     };
 
     SDL2pp::SDL sdl;
+    SDL2pp::SDLTTF ttf;  // Para los textos; tiene que vivir más que las fuentes.
     SDL2pp::Window window;
     SDL2pp::Renderer renderer;
     CharacterPainter pintor;
     Camera camara;
     MapRenderer mapa;
+    SettingsPanelView vista_panel;
     std::map<PlayerId, Pose> poses;
 
     // Olvida la pose de los jugadores que ya no están en la partida.
@@ -50,7 +55,8 @@ public:
 
     explicit GameView(const std::string& title);
 
-    void render(const GameState& partida);
+    // Dibuja la partida y, encima, el panel de configuración si está abierto.
+    void render(const GameState& partida, const SettingsPanel& panel);
 
     // Muestra un cuadro de mensaje modal sobre la ventana del juego.
     void show_message(const std::string& title, const std::string& text);

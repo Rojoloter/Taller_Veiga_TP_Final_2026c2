@@ -84,13 +84,13 @@ TEST(Protocol, GameEventsRoundTrip) {
 TEST(Protocol, LobbyRoundTrip) {
     Connection conn;
 
-    conn.client.send_lobby_command(CreateCommand{"Mi granja", "dipa", 2});
+    conn.client.send_lobby_command(CreateCommand{"Mi granja", "personaje2", 2});
     LobbyCommand command;
     ASSERT_TRUE(conn.server.try_receive_lobby_command(command));
     const CreateCommand* create = std::get_if<CreateCommand>(&command);
     ASSERT_NE(create, nullptr);
     EXPECT_EQ(create->game_name, "Mi granja");
-    EXPECT_EQ(create->player_name, "dipa");
+    EXPECT_EQ(create->player_name, "personaje2");
     EXPECT_EQ(create->hairstyle, 2);
 
     conn.server.send_lobby_response(LobbyErrorEvent{"La partida está llena"});

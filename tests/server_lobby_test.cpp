@@ -35,7 +35,7 @@ TEST(ServerProtocolLobby, ReceivesCreate) {
     Encoder message;
     message.put_u8(static_cast<uint8_t>(Operation::CREATE))
             .put_string("Mi granja")
-            .put_string("dipa")
+            .put_string("personaje2")
             .put_u8(3);
     send_message(conn.client, message);
 
@@ -44,7 +44,7 @@ TEST(ServerProtocolLobby, ReceivesCreate) {
     const CreateCommand* create = std::get_if<CreateCommand>(&command);
     ASSERT_NE(create, nullptr);
     EXPECT_EQ(create->game_name, "Mi granja");
-    EXPECT_EQ(create->player_name, "dipa");
+    EXPECT_EQ(create->player_name, "personaje2");
     EXPECT_EQ(create->hairstyle, 3);
 }
 
@@ -53,7 +53,7 @@ TEST(ServerProtocolLobby, ReceivesJoin) {
     Encoder message;
     message.put_u8(static_cast<uint8_t>(Operation::JOIN))
             .put_string("ABC123")
-            .put_string("Pandamos")
+            .put_string("personaje1")
             .put_u8(4);
     send_message(conn.client, message);
 
@@ -62,7 +62,7 @@ TEST(ServerProtocolLobby, ReceivesJoin) {
     const JoinCommand* join = std::get_if<JoinCommand>(&command);
     ASSERT_NE(join, nullptr);
     EXPECT_EQ(join->inv_code, "ABC123");
-    EXPECT_EQ(join->player_name, "Pandamos");
+    EXPECT_EQ(join->player_name, "personaje1");
     EXPECT_EQ(join->hairstyle, 4);
 }
 
