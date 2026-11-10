@@ -18,10 +18,12 @@ void Match::run() {
     using clock = std::chrono::steady_clock;
     const auto rate = std::chrono::nanoseconds(1'000'000'000 / TICKS_PER_SECOND);
     auto next_tick = clock::now();
-
+    auto last_tick = next_tick;
     while (should_keep_running()) {
-        tick();
-
+        const auto start = clock::now();
+        const auto dt = std::chrono::duration_cast<std::chrono::milliseconds>(start - last_tick);
+        last_tick = start;
+        tick(dt.count());
         next_tick += rate;
         const auto now = clock::now();
         if (next_tick < now) {
@@ -33,11 +35,13 @@ void Match::run() {
     }
 }
 
-void Match::tick() {
+void Match::tick(int64_t dt_ms) {
     process_commands();
+    const auto eventos = game.tick(dt_ms);
+    pending.insert(pending.end(), eventos.begin(), eventos.end());
     broadcaster.broadcast(pending);
     pending.clear();
-}
+ }
 
 void Match::process_commands() {
     PlayerCommand cmd;
@@ -64,8 +68,8 @@ void Match::handle(PlayerId id, const JoinCommand& cmd) {
             broadcaster.send_to(id, PlayerJoinedEvent{other_id, pos, hairstyles[other_id]});
         }
     }
-
-    // a todos los jugadores: el nuevo jugador y su posición inicial.
+    broadcaster.send_to(id, game.get_time());
+    broadcaster.send_to(id, InventoryUpdatedEvent{game.get_inventory(id)});
     pending.push_back(PlayerJoinedEvent{id, initial, cmd.hairstyle});
 }
 
@@ -84,10 +88,16 @@ void Match::handle(PlayerId id, const MoveCommand& cmd) {
 void Match::handle(PlayerId id, const DisconnectCommand&) {
     game.remove_player(id);
     hairstyles.erase(id);
+    const auto eventos = game.remove_player(id);
     // a todos los jugadores: el jugador se fue de la partida.
     pending.push_back(PlayerLeftEvent{id});
+    pending.insert(pending.end(), eventos.begin(), eventos.end());
 }
-
+void Match::handle(PlayerId id, const ConfirmNextDayCommand&) {
+    const auto eventos = game.confirm_next_day(id);
+    // a todos los jugadores: si confirmaron todos, empezó el día nuevo.
+    pending.insert(pending.end(), eventos.begin(), eventos.end());
+ }
 // Llamados desde el hilo de cada ClientHandler
 
 JoinResult Match::add_player(Queue<ServerMessage>& event_queue, HairstyleId hairstyle) {

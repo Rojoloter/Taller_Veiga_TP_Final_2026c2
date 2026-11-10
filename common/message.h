@@ -4,6 +4,8 @@
 #include <cstdint>
 #include <string>
 #include <variant>
+#include <array>
+#include <cstddef>
 
 // Mensajes entre cliente y servidor.
 //
@@ -24,6 +26,20 @@ enum class Direction : uint8_t {
     LEFT = 2,
     RIGHT = 3,
 };
+enum class ItemType : uint8_t {
+    NONE = 0,
+    PICKAXE = 1,
+    WATERING_CAN = 2,
+    SHOVEL = 3,
+    SWORD = 4,
+};
+
+struct InventorySlot {
+    ItemType item = ItemType::NONE;
+    uint8_t quantity = 0;
+};
+
+constexpr size_t INVENTORY_SLOTS = 9;
 
 // Posición en baldosas (no en píxeles): el cliente la convierte al dibujar.
 struct Position {
@@ -39,6 +55,7 @@ enum class Operation : uint8_t {
     JOIN = 1,    // El cliente quiere unirse a una partida existente.
     MOVE = 2,    // El cliente quiere moverse en una dirección.
     CREATE = 3,  // El cliente quiere crear una partida nueva.
+    CONFIRM_NEXT_DAY = 4,
 };
 
 // Lobby: unirse a una partida con su código de invitación.
@@ -59,10 +76,12 @@ struct CreateCommand {
 struct MoveCommand {
     Direction dir;
 };
-
+struct ConfirmNextDayCommand {};
 struct DisconnectCommand {};
 
-using ClientMessage = std::variant<JoinCommand, MoveCommand, DisconnectCommand>;
+using ClientMessage =
+        std::variant<JoinCommand, MoveCommand, ConfirmNextDayCommand, DisconnectCommand>;
+
 
 /*
  * Lo que el cliente puede mandar durante el lobby. El lobby es sincrónico
@@ -89,11 +108,14 @@ enum class Event : uint8_t {
     PLAYER_JOINED = 1,
     PLAYER_MOVED = 2,
     PLAYER_LEFT = 3,
-    // 4 queda reservado: era YOUR_ID. El id del jugador ahora llega en JOINED.
-    JOINED = 5,       // Lobby: el cliente entró a la partida.
-    LOBBY_ERROR = 6,  // Lobby: no se pudo crear o unirse.
+    JOINED = 4,       
+    LOBBY_ERROR = 5,  
+    TIME_UPDATED = 6,
+    INVENTORY_UPDATED = 7,
+    DAY_ENDED = 8,
+    NEW_DAY = 9,
 };
-
+enum class DayEndReason : uint8_t { CLOCK = 0, ALL_UNCONSCIOUS = 1 };
 struct PlayerJoinedEvent {
     PlayerId id;
     Position pos;
@@ -108,12 +130,34 @@ struct PlayerMovedEvent {
 struct PlayerLeftEvent {
     PlayerId id;
 };
+struct TimeUpdatedEvent {
+    uint16_t day;
+    uint16_t minute_of_day;
+};
+
+using Inventory = std::array<InventorySlot, INVENTORY_SLOTS>;
+
+struct InventoryUpdatedEvent {
+    Inventory inventory_slots;
+};
+
+// Terminó el día: el server espera que cada jugador confirme (ConfirmNextDayCommand).
+struct DayEndedEvent {
+    int dia;
+    DayEndReason reason;
+};
+
+struct NewDayEvent {
+    int dia;
+};
 
 /*
  * Lo que el game loop empuja a la cola de salida de cada cliente, y lo que
  * el cliente saca de su cola de entrada para dibujar.
  * */
-using ServerMessage = std::variant<PlayerJoinedEvent, PlayerMovedEvent, PlayerLeftEvent>;
+using ServerMessage = std::variant<PlayerJoinedEvent, PlayerMovedEvent, PlayerLeftEvent,
+                                   TimeUpdatedEvent, InventoryUpdatedEvent, DayEndedEvent,
+                                   NewDayEvent>;
 
 // Lobby: respuesta a un CreateCommand o JoinCommand exitoso.
 struct JoinedEvent {

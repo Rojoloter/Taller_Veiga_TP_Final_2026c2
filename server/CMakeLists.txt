@@ -6,6 +6,7 @@ target_sources(taller_server
     game_logic/player.cpp
     game_logic/farm.cpp
     game_logic/soil.cpp
+    ../server/game_logic/day_cycle.cpp
     game_logic/crop.cpp
     game_logic/cow.cpp
     game_logic/chicken.cpp
@@ -22,6 +23,7 @@ target_sources(taller_server
     game_logic/game.h
     game_logic/player.h
     game_logic/farm.h
+    ../server/game_logic/day_cycle.h
     game_logic/soil.h
     game_logic/crop.h
     game_logic/cow.h

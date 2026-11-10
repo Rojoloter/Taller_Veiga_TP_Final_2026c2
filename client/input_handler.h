@@ -15,7 +15,7 @@ public:
 
     // True si el evento pide cerrar el juego (cerrar la ventana).
     bool is_quit(const SDL_Event& event) const;
-
+    std::optional<size_t> slot_selected(const SDL_Event& event) const;
     // True si el evento abre o cierra el panel de configuración (Escape).
     bool is_settings_toggle(const SDL_Event& event) const;
 };

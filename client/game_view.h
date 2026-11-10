@@ -1,15 +1,17 @@
 #ifndef GAME_VIEW_H
 #define GAME_VIEW_H
 
-#include <map>
-#include <string>
+#include <cstddef>
+ #include <map>
+#include <optional>
+ #include <string>
 
 #include <SDL2/SDL.h>
 #include <SDL2pp/SDL2pp.hh>
 
 #include "settings/settings_panel.h"
 #include "settings/settings_panel_view.h"
-
+#include "../common/message.h"
 #include "camera.h"
 #include "character_paint.h"
 #include "game_state.h"
@@ -39,6 +41,16 @@ class GameView {
     MapRenderer mapa;
     SettingsPanelView vista_panel;
     std::map<PlayerId, Pose> poses;
+    std::map<ItemType, SDL2pp::Texture> iconos;
+
+    // HUD: reloj, oscurecimiento de la noche e inventario.
+    void draw_night(const GameState& partida);
+    void draw_clock(const GameState& partida);
+    void draw_hotbar(const GameState& partida);
+    void draw_item(const InventorySlot& slot, const SDL2pp::Rect& area);
+    // Posición en pantalla del slot `index` de la barra de inventario.
+    SDL2pp::Rect slot_rect(size_t index) const;
+
 
     // Olvida la pose de los jugadores que ya no están en la partida.
     void forget_missing_players(const GameState& partida);
@@ -53,8 +65,12 @@ public:
     // 16 px: se dibujan al doble).
     static constexpr int TAM_JUGADOR = 32;
 
-    explicit GameView(const std::string& title);
+    static constexpr int TAM_SLOT = 40;
+    static constexpr int SEPARACION_SLOTS = 4;
+    static constexpr int MARGEN_BARRA = 8;
 
+    explicit GameView(const std::string& title);
+    std::optional<size_t> slot_at(int x, int y) const;
     // Dibuja la partida y, encima, el panel de configuración si está abierto.
     void render(const GameState& partida, const SettingsPanel& panel);
 

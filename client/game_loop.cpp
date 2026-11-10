@@ -44,6 +44,12 @@ void GameLoop::handle_input() {
             panel.toggle();
         } else if (panel.is_open()) {
             handle_panel_event(event);
+        } else if (auto slot = parser.slot_selected(event)) {
+            partida.select_slot(*slot);
+        } else if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
+            if (auto clicked = imagen.slot_at(event.button.x, event.button.y)) {
+                partida.select_slot(*clicked);
+            }
         } else if (auto cmd = parser.to_command(event)) {
             conexion.send(*cmd);
         }
