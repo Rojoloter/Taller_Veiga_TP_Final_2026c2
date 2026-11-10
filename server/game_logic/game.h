@@ -16,6 +16,8 @@ class Game {
     std::string game_name;
     std::map<PlayerId, Player> players;
     uint8_t max_players;
+    int farm_width;
+    int farm_height;
     Farm farm;
     DayCycle day_cycle;
     // Milisegundos reales que dura un minuto de juego.

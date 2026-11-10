@@ -7,6 +7,8 @@
 Game::Game(const std::string& game_name, uint8_t max_players, int farm_width, int farm_height):
         game_name(game_name),
         max_players(max_players),
+        farm_width(farm_width),
+        farm_height(farm_height),
         farm(farm_width, farm_height),
         day_cycle(MS_POR_MINUTO_DEFAULT) {}
 
@@ -60,6 +62,24 @@ void Game::move_player(PlayerId player_id, Direction direction) {
         throw ClientNotInGameError();
     }
     if (day_cycle.is_waiting_ok() || player_it->second.is_unconscious()) {
+        return;
+    }
+    Position pos = player_it->second.get_position();
+    switch (direction) {
+        case Direction::UP:
+            pos.y--;
+            break;
+        case Direction::DOWN:
+            pos.y++;
+            break;
+        case Direction::LEFT:
+            pos.x--;
+            break;
+        case Direction::RIGHT:
+            pos.x++;
+            break;
+    }
+    if (pos.x < 0 || pos.y < 0 || pos.x >= farm_width || pos.y >= farm_height) {
         return;
     }
     player_it->second.move(direction);
