@@ -82,6 +82,8 @@ public:
     InvalidSpeedError(): GameLogicError("Error: Velocidad inválida") {}
 };
 
+//Errores de enemigos
+
 class InvalidVampireTypeError: public GameLogicError {
 public:
     InvalidVampireTypeError(): GameLogicError("Error: Tipo de vampiro inválido") {}
@@ -92,10 +94,17 @@ public:
     InvalidFlameTypeError(): GameLogicError("Error: Tipo de flama inválida") {}
 };
 
+class EnemyNotDeadError: public GameLogicError {
+public:
+    EnemyNotDeadError(): GameLogicError("Error: El enemigo no está muerto") {}
+};
+
 class InvalidPositionError: public GameLogicError {
 public:
     InvalidPositionError(): GameLogicError("Error: posición inválida") {}
 };
+
+//Errores de granja y minas
 
 class InvalidCropError: public GameLogicError {
 public:

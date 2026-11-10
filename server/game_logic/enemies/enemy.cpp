@@ -29,3 +29,11 @@ int Enemy::attack() {
     }
     return damage_hp;
 }
+
+EnemyLoot Enemy::generate_loot(std::mt19937 &generator) const {
+    if (current_hp > 0) {
+        throw EnemyNotDeadError();
+    }
+    std::uniform_int_distribution<int> distribution(MIN_GOLD_COINS_DROPPED,MAX_GOLD_COINS_DROPPED);
+    return EnemyLoot{distribution(generator), std::nullopt};
+}
