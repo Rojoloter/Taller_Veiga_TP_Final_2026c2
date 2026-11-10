@@ -132,6 +132,12 @@ public:
     MaxAnimalsError(): GameLogicError("Error: se llegó a la capacidad de animales máxima") {}
 };
 
+class InvalidAnimalProductError: public GameLogicError {
+public:
+    InvalidAnimalProductError(): GameLogicError("Error: el producto animal es inválido") {}
+};
+
+
 class InvalidIndexError: public GameLogicError {
 public:
     InvalidIndexError(): GameLogicError("Error: se intentó acceder a un animal inexistente") {}

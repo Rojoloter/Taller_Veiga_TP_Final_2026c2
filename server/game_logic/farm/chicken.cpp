@@ -22,3 +22,7 @@ int Chicken::collect_eggs() {
     available_eggs = 0;
     return eggs;
 }
+
+int Chicken::get_sell_price() {
+    return BASE_GOLD_PRICE;
+}

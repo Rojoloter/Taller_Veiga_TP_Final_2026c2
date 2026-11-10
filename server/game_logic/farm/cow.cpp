@@ -25,3 +25,7 @@ int Cow::collect_milk() {
     }
     return 0;
 }
+
+int Cow::get_sell_price() {
+    return BASE_GOLD_PRICE;
+}

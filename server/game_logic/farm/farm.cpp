@@ -101,11 +101,11 @@ int Farm::get_available_eggs(const uint8_t index) const {
     return chickens[index].get_available_eggs();
 }
 
-int Farm::collect_chicken_eggs(const uint8_t index) {
+AnimalProduct Farm::collect_chicken_eggs(const uint8_t index) {
     if (index >= chickens.size()) {
         throw InvalidIndexError();
     }
-    return chickens[index].collect_eggs();
+    return AnimalProduct{AnimalProductType::EGG, chickens[index].collect_eggs()};
 }
 
 bool Farm::is_cow_ready_to_milk(const uint8_t index) const {
@@ -115,9 +115,9 @@ bool Farm::is_cow_ready_to_milk(const uint8_t index) const {
     return cows[index].is_ready_to_milk();
 }
 
-int Farm::collect_cow_milk(const uint8_t index) {
+AnimalProduct Farm::collect_cow_milk(const uint8_t index) {
     if (index >= cows.size()) {
         throw InvalidIndexError();
     }
-    return cows[index].collect_milk();
+    return AnimalProduct{AnimalProductType::MILK, cows[index].collect_milk()};
 }

@@ -7,6 +7,8 @@
 #include "soil.h"
 #include <random>
 
+#include "animal_product.h"
+
 
 class Farm {
     static constexpr int MAX_COWS_ALLOWED = 5;
@@ -62,13 +64,13 @@ public:
     int get_available_eggs(uint8_t index) const;
 
     //Retira todos los huevos disponibles y devuelve la cantidad retirada de cierta gallina
-    int collect_chicken_eggs(uint8_t index);
+    AnimalProduct collect_chicken_eggs(uint8_t index);
 
     //Avisa si cierta vaca ya se puede ordeñar
     bool is_cow_ready_to_milk(uint8_t index) const;
 
     //Retira la leche disponible (0 o 1) y ordeña cierta vaca
-    int collect_cow_milk(uint8_t index);
+    AnimalProduct collect_cow_milk(uint8_t index);
 
     // Deshabilito copia
     Farm(const Farm&) = delete;
