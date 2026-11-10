@@ -6,6 +6,7 @@
 #include <variant>
 
 #include "../common/byte_io.h"
+#include "../common/zone_io.h"
 
 namespace {
 
@@ -82,6 +83,8 @@ ServerMessage ClientProtocol::receive_event_from_server() {
         }
         case Event::PLAYER_LEFT:
             return PlayerLeftEvent{recv_u8(socket)};
+        case Event::ZONE:
+            return ZoneEvent{recv_zone(socket)};
         default:
             throw std::invalid_argument("EVENTO DESCONOCIDO");
     }

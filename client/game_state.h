@@ -17,6 +17,7 @@ class GameState {
     void apply(const PlayerJoinedEvent& e);
     void apply(const PlayerMovedEvent& e);
     void apply(const PlayerLeftEvent& e);
+    void apply(const ZoneEvent& e);
 
 public:
     // `mi_id` es el id que asignó el server en el lobby (JoinedEvent).

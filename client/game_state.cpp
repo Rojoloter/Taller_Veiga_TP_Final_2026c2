@@ -27,6 +27,8 @@ void GameState::apply(const PlayerLeftEvent& e) {
     jugadores.erase(e.id);
     peinados.erase(e.id);
 }
+void GameState::apply(const ZoneEvent& e) { zona = e.zone; }
+
 Hairstyle GameState::get_hairstyle(PlayerId id) const {
     const auto it = peinados.find(id);
     return it == peinados.end() ? Hairstyle::BALD : it->second;

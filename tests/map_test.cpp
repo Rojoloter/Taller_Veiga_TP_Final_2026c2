@@ -1,6 +1,7 @@
 #include "../common/map.h"
 
 #include <stdexcept>
+#include <vector>
 
 #include <gtest/gtest.h>
 
@@ -22,9 +23,11 @@ Map valid_map() {
     for (size_t i = 0; i < CAVE_LEVELS; ++i) {
         Zone level(ZoneKind::CAVE, 10, 10);
         if (i + 1 < CAVE_LEVELS) {
-            level.add_object({ObjectType::STAIRS, 0, 0});
+            level.add_object({ObjectType::STAIRS, 0, 0});  // el último nivel no tiene
         }
         level.add_object({ObjectType::CAVE_EXIT, 9, 9});
+        level.add_object({ObjectType::ENEMY_SPAWN, 5, 5});
+        level.add_object({ObjectType::ORE_SPAWN, 3, 3});
         map.cave.push_back(level);
     }
     return map;
@@ -43,6 +46,11 @@ TEST(ZoneTest, StartsAsGrassWithNoObjects) {
     EXPECT_TRUE(zone.get_objects().empty());
 }
 
+TEST(ZoneTest, CaveStartsAsStone) {
+    Zone cave(ZoneKind::CAVE, 3, 3);
+    EXPECT_EQ(cave.get_ground(1, 1), GroundType::STONE);
+}
+
 TEST(ZoneTest, SetGroundChangesOnlyThatTile) {
     Zone zone(ZoneKind::FARM, 4, 3);
     zone.set_ground(2, 1, GroundType::WATER);
@@ -54,6 +62,40 @@ TEST(ZoneTest, GroundOutOfBoundsThrows) {
     Zone zone(ZoneKind::FARM, 4, 3);
     EXPECT_THROW(zone.get_ground(4, 0), std::out_of_range);
     EXPECT_THROW(zone.set_ground(-1, 0, GroundType::DIRT), std::out_of_range);
+}
+
+TEST(ZoneTest, FillPaintsEveryTileAndKeepsObjects) {
+    Zone zone(ZoneKind::FARM, 4, 3);
+    zone.add_object({ObjectType::ROCK, 1, 1});
+    zone.fill(GroundType::PATH);
+    EXPECT_EQ(zone.get_ground(0, 0), GroundType::PATH);
+    EXPECT_EQ(zone.get_ground(3, 2), GroundType::PATH);
+    EXPECT_EQ(zone.count(ObjectType::ROCK), 1u);
+}
+
+// --- Tamaño ---
+
+TEST(ZoneTest, ResizeKeepsGroundAndFillsWithDefault) {
+    Zone zone(ZoneKind::FARM, 4, 3);
+    zone.set_ground(3, 2, GroundType::WATER);
+    zone.resize(6, 5);
+    EXPECT_EQ(zone.get_width(), 6);
+    EXPECT_EQ(zone.get_height(), 5);
+    EXPECT_EQ(zone.get_ground(3, 2), GroundType::WATER);  // se conservó
+    EXPECT_EQ(zone.get_ground(5, 4), GroundType::GRASS);  // lo nuevo es el suelo por defecto
+}
+
+TEST(ZoneTest, ResizeFillsCaveWithStone) {
+    Zone cave(ZoneKind::CAVE, 2, 2);
+    cave.resize(4, 4);
+    EXPECT_EQ(cave.get_ground(3, 3), GroundType::STONE);
+}
+
+TEST(ZoneTest, ResizeCannotCutObjects) {
+    Zone zone(ZoneKind::FARM, 10, 10);
+    zone.add_object({ObjectType::ROCK, 8, 8});
+    EXPECT_THROW(zone.resize(8, 8), std::invalid_argument);
+    EXPECT_EQ(zone.get_width(), 10);  // no cambió nada
 }
 
 // --- Objetos ---
@@ -123,6 +165,45 @@ TEST(ZoneTest, MaxCountIsEnforced) {
     EXPECT_NO_THROW(farm.add_object({ObjectType::ROCK, 12, 12}));
 }
 
+// --- Paredes y trampas ---
+
+TEST(ZoneTest, FlamethrowerOnlyOnWall) {
+    Zone cave(ZoneKind::CAVE, 5, 5);
+    cave.set_ground(0, 0, GroundType::WALL);
+    EXPECT_THROW(cave.add_object({ObjectType::FLAMETHROWER, 1, 1}), std::invalid_argument);
+    EXPECT_NO_THROW(cave.add_object({ObjectType::FLAMETHROWER, 0, 0}));
+}
+
+TEST(ZoneTest, OtherObjectsNotOnWall) {
+    Zone cave(ZoneKind::CAVE, 5, 5);
+    cave.set_ground(0, 0, GroundType::WALL);
+    EXPECT_THROW(cave.add_object({ObjectType::SPIKES, 0, 0}), std::invalid_argument);
+    EXPECT_THROW(cave.add_object({ObjectType::STAIRS, 0, 0}), std::invalid_argument);
+    EXPECT_THROW(cave.add_object({ObjectType::ENEMY_SPAWN, 0, 0}), std::invalid_argument);
+    EXPECT_NO_THROW(cave.add_object({ObjectType::SPIKES, 1, 1}));
+}
+
+TEST(ZoneTest, TrapsOnlyInCaveAndUnlimited) {
+    Zone farm(ZoneKind::FARM, 5, 5);
+    Zone cave(ZoneKind::CAVE, 5, 5);
+    EXPECT_THROW(farm.add_object({ObjectType::SPIKES, 0, 0}), std::invalid_argument);
+    cave.add_object({ObjectType::SPIKES, 0, 0});
+    EXPECT_NO_THROW(cave.add_object({ObjectType::SPIKES, 1, 0}));
+}
+
+// --- Spawns ---
+
+TEST(ZoneTest, SpawnsOnlyInCaveAndUnlimited) {
+    Zone farm(ZoneKind::FARM, 5, 5);
+    Zone cave(ZoneKind::CAVE, 5, 5);
+    EXPECT_THROW(farm.add_object({ObjectType::ENEMY_SPAWN, 0, 0}), std::invalid_argument);
+    EXPECT_THROW(farm.add_object({ObjectType::ORE_SPAWN, 0, 0}), std::invalid_argument);
+    cave.add_object({ObjectType::ENEMY_SPAWN, 0, 0});
+    EXPECT_NO_THROW(cave.add_object({ObjectType::ENEMY_SPAWN, 1, 0}));
+    EXPECT_NO_THROW(cave.add_object({ObjectType::ORE_SPAWN, 2, 0}));
+    EXPECT_NO_THROW(cave.add_object({ObjectType::ORE_SPAWN, 3, 0}));
+}
+
 // --- Validación ---
 
 TEST(ValidateTest, ValidMapHasNoErrors) { EXPECT_TRUE(validate(valid_map()).empty()); }
@@ -169,40 +250,31 @@ TEST(ValidateTest, LevelWithoutExit) {
     EXPECT_EQ(validate(map).size(), 1u);
 }
 
+TEST(ValidateTest, LevelWithoutEnemySpawn) {
+    Map map = valid_map();
+    map.cave[3].remove_object(5, 5);
+    EXPECT_EQ(validate(map).size(), 1u);
+}
+
+TEST(ValidateTest, LevelWithoutOreSpawn) {
+    Map map = valid_map();
+    map.cave[3].remove_object(3, 3);
+    EXPECT_EQ(validate(map).size(), 1u);
+}
+
 TEST(ValidateTest, ReportsAllErrorsTogether) {
     Map map{"", Zone(ZoneKind::FARM, 10, 10), Zone(ZoneKind::TOWN, 10, 10), {}};
     // nombre + 2 de la granja + 8 del pueblo + cantidad de niveles
+    // (sin niveles no hay reglas por nivel)
     EXPECT_EQ(validate(map).size(), 12u);
 }
 
 TEST(ValidateTest, CheckMapListsEveryRule) {
     const std::vector<ValidationCheck> checks = check_map(valid_map());
     // nombre + 2 granja + 8 pueblo + cantidad de niveles + 9 escaleras + 10 salidas
-    EXPECT_EQ(checks.size(), 31u);
+    // + 10 spawns de enemigos + 10 spawns de minerales
+    EXPECT_EQ(checks.size(), 51u);
     for (const ValidationCheck& check: checks) {
         EXPECT_TRUE(check.ok()) << check.label;
     }
-}
-
-TEST(ZoneTest, FlamethrowerOnlyOnWall) {
-    Zone cave(ZoneKind::CAVE, 5, 5);
-    cave.set_ground(0, 0, GroundType::WALL);
-    EXPECT_THROW(cave.add_object({ObjectType::FLAMETHROWER, 1, 1}), std::invalid_argument);
-    EXPECT_NO_THROW(cave.add_object({ObjectType::FLAMETHROWER, 0, 0}));
-}
-
-TEST(ZoneTest, OtherObjectsNotOnWall) {
-    Zone cave(ZoneKind::CAVE, 5, 5);
-    cave.set_ground(0, 0, GroundType::WALL);
-    EXPECT_THROW(cave.add_object({ObjectType::SPIKES, 0, 0}), std::invalid_argument);
-    EXPECT_THROW(cave.add_object({ObjectType::STAIRS, 0, 0}), std::invalid_argument);
-    EXPECT_NO_THROW(cave.add_object({ObjectType::SPIKES, 1, 1}));
-}
-
-TEST(ZoneTest, TrapsOnlyInCaveAndUnlimited) {
-    Zone farm(ZoneKind::FARM, 5, 5);
-    Zone cave(ZoneKind::CAVE, 5, 5);
-    EXPECT_THROW(farm.add_object({ObjectType::SPIKES, 0, 0}), std::invalid_argument);
-    cave.add_object({ObjectType::SPIKES, 0, 0});
-    EXPECT_NO_THROW(cave.add_object({ObjectType::SPIKES, 1, 0}));
 }

@@ -5,6 +5,7 @@
 #include <variant>
 
 #include "../common/byte_io.h"
+#include "../common/zone_io.h"
 
 #include "server_error.h"
 
@@ -46,6 +47,13 @@ Encoder encode(const JoinedEvent& event) {
 Encoder encode(const LobbyErrorEvent& event) {
     Encoder message;
     message.put_u8(static_cast<uint8_t>(Event::LOBBY_ERROR)).put_string(event.reason);
+    return message;
+}
+
+Encoder encode(const ZoneEvent& event) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::ZONE));
+    put_zone(message, event.zone);
     return message;
 }
 

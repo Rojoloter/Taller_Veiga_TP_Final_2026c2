@@ -5,6 +5,8 @@
 #include <string>
 #include <variant>
 
+#include "map.h"
+
 // Mensajes entre cliente y servidor.
 //
 // Cada mensaje es un struct con solo los datos que necesita. Los mensajes de
@@ -92,6 +94,7 @@ enum class Event : uint8_t {
     // 4 queda reservado: era YOUR_ID. El id del jugador ahora llega en JOINED.
     JOINED = 5,       // Lobby: el cliente entró a la partida.
     LOBBY_ERROR = 6,  // Lobby: no se pudo crear o unirse.
+    ZONE = 7, // La zona del mapa donde esta el jugador
 };
 
 struct PlayerJoinedEvent {
@@ -109,11 +112,15 @@ struct PlayerLeftEvent {
     PlayerId id;
 };
 
+struct ZoneEvent {
+    Zone zone;
+};
+
 /*
  * Lo que el game loop empuja a la cola de salida de cada cliente, y lo que
  * el cliente saca de su cola de entrada para dibujar.
  * */
-using ServerMessage = std::variant<PlayerJoinedEvent, PlayerMovedEvent, PlayerLeftEvent>;
+using ServerMessage = std::variant<PlayerJoinedEvent, PlayerMovedEvent, PlayerLeftEvent, ZoneEvent>;
 
 // Lobby: respuesta a un CreateCommand o JoinCommand exitoso.
 struct JoinedEvent {
