@@ -4,6 +4,7 @@
 
 class GoldRock: public MineralRock{
     static constexpr int MINING_TIME_MS = 6000;
+    static constexpr int COIN_SELL_PRICE = 80;
 
 public:
     GoldRock();

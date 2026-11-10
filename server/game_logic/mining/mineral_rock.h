@@ -7,15 +7,17 @@
 struct MiningResult {
     std::optional<MineralType> mineral;
     bool spawn_orcs;
+    int coins_sell_price;
 };
 
 class MineralRock {
     MineralType type;
     int mining_progress;
     int required_mining_time;
+    int coins_sell_price;
 
 protected:
-    MineralRock(MineralType type, int required_mining_time);
+    MineralRock(MineralType type, int required_mining_time, int coins_sell_price);
 
 public:
 

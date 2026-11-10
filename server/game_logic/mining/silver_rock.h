@@ -6,6 +6,7 @@
 class SilverRock: public MineralRock {
     static constexpr int MINING_TIME_MS = 3000;
     static constexpr double ORC_SPAWN_PROB = 0.1; //TODO: Sacar esto a la futura mina
+    static constexpr int COIN_SELL_PRICE = 50;
 
     std::mt19937 generator;
     std::uniform_real_distribution<double> distribution;

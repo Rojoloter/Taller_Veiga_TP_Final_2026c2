@@ -112,6 +112,21 @@ public:
     RockNotMinedError(): GameLogicError("Error: el mineral no terminó de minarse") {}
 };
 
+class MineLevelNotExistentError: public GameLogicError {
+public:
+    MineLevelNotExistentError(): GameLogicError("Error: la sala de la mina no existe") {}
+};
+
+class MaxLevelsError: public GameLogicError {
+public:
+    MaxLevelsError(): GameLogicError("Error: ya se tienen 10 niveles en la mina") {}
+};
+
+class GoldBeforeLevelFiveError: public GameLogicError {
+public:
+    GoldBeforeLevelFiveError(): GameLogicError("Error: no puede haber oro antes de la sala 5") {}
+};
+
 class MaxAnimalsError: public GameLogicError {
 public:
     MaxAnimalsError(): GameLogicError("Error: se llegó a la capacidad de animales máxima") {}

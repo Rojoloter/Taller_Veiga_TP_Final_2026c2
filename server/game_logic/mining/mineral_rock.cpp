@@ -2,8 +2,8 @@
 
 #include "../../server_error.h"
 
-MineralRock::MineralRock(const MineralType type, const int required_mining_time):
-type(type), mining_progress(0), required_mining_time(required_mining_time) {}
+MineralRock::MineralRock(const MineralType type, const int required_mining_time, int coins_sell_price):
+type(type), mining_progress(0), required_mining_time(required_mining_time),coins_sell_price(coins_sell_price)  {}
 
 void MineralRock::mine(int mine_duration) {
     if (mine_duration < 0) {
@@ -20,7 +20,7 @@ MiningResult MineralRock::extract() {
     if (!is_mined()) {
         throw RockNotMinedError();
     }
-    return MiningResult{type, false};
+    return MiningResult{type, false, coins_sell_price};
 }
 
 bool MineralRock::is_mined() const {
