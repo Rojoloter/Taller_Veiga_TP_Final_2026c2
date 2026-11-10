@@ -21,6 +21,14 @@ target_sources(taller_client
     game_loop.cpp
     game_state.cpp
     game_view.cpp
+    camera.cpp
+    map_renderer.cpp
+    map_sprites.cpp
+    text_renderer.cpp
+    settings/audio_settings.cpp
+    settings/audio_mixer.cpp
+    settings/settings_panel.cpp
+    settings/settings_panel_view.cpp
     input_handler.cpp
     PUBLIC
     # .h files
@@ -43,5 +51,13 @@ target_sources(taller_client
     game_loop.h
     game_state.h
     game_view.h
+    camera.h
+    map_renderer.h
+    map_sprites.h
+    text_renderer.h
+    settings/audio_settings.h
+    settings/audio_mixer.h
+    settings/settings_panel.h
+    settings/settings_panel_view.h
     input_handler.h
     )

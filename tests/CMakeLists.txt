@@ -7,6 +7,8 @@ target_sources(taller_tests
     comm_threads_test.cpp
     protocol_test.cpp
     smoke_test.cpp
+    camera_test.cpp
+    settings_panel_test.cpp
     game_test.cpp
     match_test.cpp
     server_lobby_test.cpp
@@ -28,6 +30,9 @@ target_sources(taller_tests
     ../client/character.cpp
     ../client/client_receiver.cpp
     ../client/lobby.cpp
+    ../client/camera.cpp
+    ../client/settings/audio_settings.cpp
+    ../client/settings/settings_panel.cpp
     ../common/map.cpp
     PUBLIC
     # .h files

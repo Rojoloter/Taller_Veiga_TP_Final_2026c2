@@ -3,6 +3,9 @@
 
 #include <chrono>
 
+#include "settings/audio_settings.h"
+#include "settings/settings_panel.h"
+
 #include "client_protocol.h"
 #include "connection.h"
 #include "game_state.h"
@@ -16,6 +19,10 @@
 //   3. dibuja el GameState,
 //   4. espera hasta el próximo frame.
 // El cliente no toma decisiones de juego: solo dibuja lo que dice el server.
+//
+// ESC abre y cierra el panel de configuración. Mientras está abierto el
+// teclado y el mouse van al panel y el personaje no se mueve, pero la partida
+// sigue de fondo (es multijugador: el server no se pausa).
 class GameLoop {
     static constexpr std::chrono::milliseconds FRAME_DURATION{16};  // ~60 FPS
 
@@ -23,9 +30,14 @@ class GameLoop {
     GameState partida;
     GameView imagen;
     InputHandler parser;
+    AudioSettings audio;
+    SettingsPanel panel;
     bool running = true;
 
     void handle_input();
+    // Pasa al panel de configuración un evento del mouse y hace lo que pida.
+    void handle_panel_event(const SDL_Event& event);
+    void do_panel_action(PanelAction accion);
     void process_server_events();
 
 public:

@@ -2,10 +2,15 @@
 
 #include <thread>
 
+#include "settings/audio_mixer.h"
+
 GameLoop::GameLoop(ClientProtocol& protocol, const LobbyResult& resultado):
         conexion(protocol),
         partida(resultado.mi_id),
-        imagen("TP Final - Código de invitación: " + resultado.codigo) {}
+        imagen("TP Final - Código de invitación: " + resultado.codigo),
+        panel(GameView::ANCHO, GameView::ALTO, audio, resultado.codigo) {
+    apply_audio_settings(audio);
+}
 
 void GameLoop::run() {
     using clock = std::chrono::steady_clock;
@@ -14,7 +19,7 @@ void GameLoop::run() {
     while (running && conexion.is_connected()) {
         handle_input();
         process_server_events();
-        imagen.render(partida);
+        imagen.render(partida, panel);
 
         next_frame += FRAME_DURATION;
         const auto now = clock::now();
@@ -35,9 +40,41 @@ void GameLoop::handle_input() {
     while (SDL_PollEvent(&event)) {
         if (parser.is_quit(event)) {
             running = false;
+        } else if (parser.is_settings_toggle(event)) {
+            panel.toggle();
+        } else if (panel.is_open()) {
+            handle_panel_event(event);
         } else if (auto cmd = parser.to_command(event)) {
             conexion.send(*cmd);
         }
+    }
+}
+
+void GameLoop::handle_panel_event(const SDL_Event& event) {
+    // Con SetLogicalSize, SDL ya da las coordenadas del mouse en la vista lógica
+    // (aunque la ventana esté agrandada), que es en la que está el panel.
+    if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
+        do_panel_action(panel.mouse_down(event.button.x, event.button.y));
+    } else if (event.type == SDL_MOUSEMOTION) {
+        do_panel_action(panel.mouse_move(event.motion.x, event.motion.y));
+    } else if (event.type == SDL_MOUSEBUTTONUP && event.button.button == SDL_BUTTON_LEFT) {
+        panel.mouse_up();
+    }
+}
+
+void GameLoop::do_panel_action(PanelAction accion) {
+    switch (accion) {
+        case PanelAction::VOLUME_CHANGED:
+            apply_audio_settings(audio);
+            break;
+        case PanelAction::COPY_CODE:
+            SDL_SetClipboardText(panel.get_code().c_str());
+            break;
+        case PanelAction::QUIT:
+            running = false;  // Cierre prolijo: se corta la conexión y se joinean los hilos.
+            break;
+        case PanelAction::NONE:
+            break;
     }
 }
 

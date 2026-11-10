@@ -23,7 +23,8 @@ std::optional<ClientMessage> InputHandler::to_command(const SDL_Event& event) co
     }
 }
 
-bool InputHandler::is_quit(const SDL_Event& event) const {
-    return event.type == SDL_QUIT ||
-           (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE);
+bool InputHandler::is_quit(const SDL_Event& event) const { return event.type == SDL_QUIT; }
+
+bool InputHandler::is_settings_toggle(const SDL_Event& event) const {
+    return event.type == SDL_KEYDOWN && !event.key.repeat && event.key.keysym.sym == SDLK_ESCAPE;
 }
