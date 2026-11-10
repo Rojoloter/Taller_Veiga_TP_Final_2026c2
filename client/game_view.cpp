@@ -62,11 +62,7 @@ void GameView::draw_player(const GameState& partida, PlayerId id, const Position
     pintor.draw(partida.get_hairstyle(id), animacion, static_cast<int>(ahora / duracion_frame),
                 pies, pose.espejado, ESCALA_PERSONAJE);
 
-    if (id == partida.get_my_id()) {
-        SDL2pp::Rect baldosa(esquina.x, esquina.y, TAM_JUGADOR, TAM_JUGADOR);
-        renderer.SetDrawColor(255, 255, 255, 255);
-        renderer.DrawRect(baldosa);
-    }
+   
 }
 void GameView::render(const GameState& partida, const SettingsPanel& panel) {
     renderer.SetDrawColor(30, 34, 40, 255);

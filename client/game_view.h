@@ -60,7 +60,7 @@ class GameView {
 
 public:
     static constexpr int ANCHO = 640;
-    static constexpr int ALTO = 480;
+    static constexpr int ALTO = 640;
     // Píxeles que ocupa una baldosa en pantalla (los tiles de los assets miden
     // 16 px: se dibujan al doble).
     static constexpr int TAM_JUGADOR = 32;
