@@ -4,7 +4,7 @@
 #include <utility>
 
 Farm::Farm(const int width, const int height):
-width(width), height(height), generator(std::random_device{}()), distribution(0.8, 1.2) {
+width(width), height(height) {
     if (width <= 0 || height <= 0) {
         throw InvalidPositionError();
     }
@@ -35,8 +35,9 @@ void Farm::water_soil_block(const int x, const int y) {
     soil_blocks[y][x].water();
 }
 
-std::optional<HarvestedCrop> Farm::harvest_soil_block(const int x, const int y) {
+std::optional<HarvestedCrop> Farm::harvest_soil_block(const int x, const int y, std::mt19937& generator) {
     check_valid_coordinates(x, y);
+    std::uniform_real_distribution<double> distribution(0.8, 1.2);
     const double random_mult = distribution(generator);
     return soil_blocks[y][x].harvest(random_mult);
 }

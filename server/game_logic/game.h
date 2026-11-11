@@ -2,6 +2,7 @@
 #define GAME_H
 #include <map>
 #include <string>
+#include <random>
 
 #include "../../common/protocol.h"
 
@@ -14,6 +15,7 @@ class Game {
     std::map<PlayerId, Player> players;
     uint8_t max_players;
     Farm farm;
+    std::mt19937 generator;
 
 public:
     Game(const std::string& game_name, uint8_t max_players, int farm_width, int farm_height);

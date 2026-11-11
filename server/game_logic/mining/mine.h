@@ -4,6 +4,7 @@
 #include <optional>
 #include <memory>
 #include "mine_room.h"
+#include <random>
 
 
 class Mine {
@@ -22,7 +23,7 @@ public:
 
     //Permite minar una roca de una sala especifica.
     //Si no hay mineral en dicha roca, o si el mineral aun no se terminó de minar, devuelve nullopt
-    std::optional<MiningResult> mine_rock(int level, int x, int y, int duration);
+    std::optional<MiningResult> mine_rock(int level, int x, int y, int duration, std::mt19937& generator);
 };
 
 

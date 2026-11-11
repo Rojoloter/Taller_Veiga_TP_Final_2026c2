@@ -4,8 +4,9 @@
 
 #include "../server_error.h"
 
-Game::Game(const std::string& game_name, uint8_t max_players, int farm_width, int farm_height):
-        game_name(game_name), max_players(max_players),farm(farm_width, farm_height) {}
+Game::Game(const std::string& game_name, const uint8_t max_players, const int farm_width, const int farm_height):
+game_name(game_name), max_players(max_players),
+farm(farm_width, farm_height), generator(std::random_device{}()) {}
 
 void Game::add_player(PlayerId player_id, Position initial_position) {
     if (players.count(player_id) > 0) {

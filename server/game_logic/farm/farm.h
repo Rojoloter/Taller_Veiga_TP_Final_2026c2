@@ -19,8 +19,6 @@ class Farm {
     std::vector<std::vector<Soil>> soil_blocks;
     std::vector<Chicken> chickens;
     std::vector<Cow> cows;
-    std::mt19937 generator;
-    std::uniform_real_distribution<double> distribution;
 
     void check_valid_coordinates(int x, int y) const;
 
@@ -37,7 +35,7 @@ public:
     void water_soil_block(int x, int y);
 
     //Cosecha el cultivo de un bloque de tierra
-    std::optional<HarvestedCrop> harvest_soil_block(int x, int y);
+    std::optional<HarvestedCrop> harvest_soil_block(int x, int y, std::mt19937& generator);
 
     //Avanza el tiempo para todos los bloques de tierra y animales
     void add_time(int time);

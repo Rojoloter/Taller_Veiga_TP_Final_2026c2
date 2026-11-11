@@ -26,12 +26,12 @@ void MineRoom::place_mineral_rock(const int x, const int y, std::unique_ptr<Mine
     }
 }
 
-std::optional<MiningResult> MineRoom::mine_rock(const int x, const int y, const int duration) {
+std::optional<MiningResult> MineRoom::mine_rock(const int x, const int y, const int duration, std::mt19937& generator) {
     check_valid_coordinates(x, y);
     if (mineral_rocks[y][x] != nullptr) {
         mineral_rocks[y][x]->mine(duration);
         if (mineral_rocks[y][x]->is_mined()) {
-            const MiningResult result = mineral_rocks[y][x]->extract();
+            const MiningResult result = mineral_rocks[y][x]->extract(generator);
             mineral_rocks[y][x].reset();
             return result;
         }

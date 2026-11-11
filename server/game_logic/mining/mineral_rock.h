@@ -1,6 +1,7 @@
 #ifndef MINERAL_ROCK_H
 #define MINERAL_ROCK_H
 #include <optional>
+#include <random>
 
 #include "../../../common/mineral_type.h"
 
@@ -25,7 +26,7 @@ public:
     void mine(int mine_duration);
 
     //Permite extraer el material de la roca
-    virtual MiningResult extract();
+    virtual MiningResult extract(std::mt19937& generator);
 
     //Indica si el mineral ya fue minado de la roca
     bool is_mined() const;

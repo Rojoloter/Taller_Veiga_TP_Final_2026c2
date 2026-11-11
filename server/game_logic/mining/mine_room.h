@@ -21,7 +21,7 @@ public:
 
     //Permite minar en una posición x y durante una duración determinada
     //(devuelve nullopt si no hay un mineral en esa posicion)
-    std::optional<MiningResult> mine_rock(int x, int y, int duration);
+    std::optional<MiningResult> mine_rock(int x, int y, int duration, std::mt19937& generator);
 
     //Indica si hay un mineral en la roca de la coordenada
     bool has_mineral_rock(int x, int y) const;

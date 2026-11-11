@@ -16,7 +16,7 @@ void MineralRock::mine(int mine_duration) {
     }
 }
 
-MiningResult MineralRock::extract() {
+MiningResult MineralRock::extract(std::mt19937&) {
     if (!is_mined()) {
         throw RockNotMinedError();
     }
