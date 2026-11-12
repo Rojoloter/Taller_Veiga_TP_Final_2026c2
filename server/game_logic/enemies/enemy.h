@@ -11,19 +11,25 @@ struct EnemyLoot {
     std::optional<MineralType> mineral; //El unico que droppea mineral es el orco, para el resto de enemigos esto es nullopt
 };
 
+struct EnemyStats {
+    int damage_hp;
+    int total_hp;
+    double base_speed;
+    double attack_range;
+    int attack_interval_ms;
+};
+
 class Enemy {
     static constexpr int MIN_GOLD_COINS_DROPPED = 0;
     static constexpr int MAX_GOLD_COINS_DROPPED = 8;
 
 protected:
-    int damage_hp;
-    int total_hp;
+    EnemyStats stats;
     int current_hp;
     WorldPosition position;
-    double base_speed;
 
 public:
-    explicit Enemy(int damage_hp, int total_hp, WorldPosition initial_position, double base_speed);
+    explicit Enemy(const EnemyStats& stats, WorldPosition initial_position);
 
     //Hace que el enemigo ataque, y devuelve la cantidad de daño que produce
     virtual int attack();

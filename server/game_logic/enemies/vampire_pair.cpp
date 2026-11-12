@@ -2,10 +2,9 @@
 
 #include "../../server_error.h"
 
-VampirePair::VampirePair(const double base_speed, const int damage_hp,
-    const int total_hp, WorldPosition woman_position, WorldPosition man_position):
-woman(VampireType::WOMAN, base_speed, damage_hp, total_hp, woman_position),
-man(VampireType::MAN, base_speed, damage_hp, total_hp, man_position) {}
+VampirePair::VampirePair(const EnemyStats& stats, const WorldPosition woman_position, const WorldPosition man_position):
+woman(stats, VampireType::WOMAN, woman_position),
+man(stats, VampireType::MAN, man_position) {}
 
 void VampirePair::receive_damage(const VampireType target, const int damage) {
     switch (target) {

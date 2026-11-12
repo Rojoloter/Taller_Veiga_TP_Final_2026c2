@@ -10,8 +10,7 @@ class Skull : public Enemy{
     double flame_speed;
 
 public:
-    Skull(FlameType flame_type, double flame_speed, int damage_hp, int total_hp,
-        WorldPosition initial_position, double base_speed);
+    Skull(const EnemyStats& stats, FlameType flame_type, double flame_speed, WorldPosition initial_position);
 
     //Sobreescribe el metodo de recibir daño de la clase Enemy para que no haga nada
     void receive_damage(int) override;

@@ -8,7 +8,7 @@ class VampirePair {
     Vampire man;
 
 public:
-    VampirePair(double base_speed, int damage_hp, int total_hp, WorldPosition woman_position, WorldPosition man_position);
+    VampirePair(const EnemyStats& stats, WorldPosition woman_position, WorldPosition man_position);
 
     //Hace que uno de los vampiros reciba daño
     void receive_damage(VampireType target, int damage);

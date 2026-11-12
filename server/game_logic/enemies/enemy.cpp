@@ -2,12 +2,12 @@
 #include <cmath>
 #include "../../server_error.h"
 
-Enemy::Enemy(const int damage_hp, const int total_hp, const WorldPosition initial_position, const double base_speed):
-damage_hp(damage_hp), total_hp(total_hp), current_hp(total_hp), position(initial_position), base_speed(base_speed) {
-    if (total_hp <= 0 || damage_hp < 0) {
+Enemy::Enemy(const EnemyStats& stats, const WorldPosition initial_position):
+stats(stats), current_hp(stats.total_hp), position(initial_position) {
+    if (stats.total_hp <= 0 || stats.damage_hp < 0) {
         throw InvalidHpError();
     }
-    if (base_speed <= 0.0) {
+    if (stats.base_speed <= 0.0) {
         throw InvalidSpeedError();
     }
 }
@@ -31,7 +31,7 @@ int Enemy::attack() {
     if (current_hp == 0) {
         return 0;
     }
-    return damage_hp;
+    return stats.damage_hp;
 }
 
 EnemyLoot Enemy::generate_loot(std::mt19937 &generator) const {
@@ -47,7 +47,7 @@ WorldPosition Enemy::get_position() const {
 }
 
 double Enemy::get_speed() const {
-    return base_speed;
+    return stats.base_speed;
 }
 
 void Enemy::move_towards(const WorldPosition target, const int time) {

@@ -2,15 +2,15 @@
 
 #include "../../server_error.h"
 
-Skull::Skull(const FlameType flame_type, const double flame_speed,
-    const int damage_hp, const int total_hp, WorldPosition initial_position, const double base_speed):
-Enemy(damage_hp, total_hp, initial_position, base_speed), flame_type(flame_type), flame_speed(flame_speed) {
+Skull::Skull(const EnemyStats& stats, const FlameType flame_type, const double flame_speed,
+    const WorldPosition initial_position):
+Enemy(stats, initial_position), flame_type(flame_type), flame_speed(flame_speed) {
     if (flame_speed <= 0) {
         throw InvalidSpeedError();
     }
     if (flame_type == FlameType::GREEN) {
         this->flame_speed *= 0.5;
-        this->damage_hp *= 2;
+        this->stats.damage_hp *= 2;
     } else if (flame_type != FlameType::BLUE) {
         throw InvalidFlameTypeError();
     }
@@ -36,6 +36,6 @@ Flame Skull::shoot(const WorldPosition target) const {
     target.x - position.x,
     target.y - position.y,
     flame_speed,
-    damage_hp
+    stats.damage_hp
     );
 }
