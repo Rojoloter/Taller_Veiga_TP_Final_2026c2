@@ -8,6 +8,7 @@ target_sources(taller_tests
     protocol_test.cpp
     smoke_test.cpp
     camera_test.cpp
+    movement_repeater_test.cpp
     settings_panel_test.cpp
     game_test.cpp
     match_test.cpp
@@ -51,6 +52,7 @@ target_sources(taller_tests
     ../client/client_receiver.cpp
     ../client/lobby.cpp
     ../client/camera.cpp
+    ../client/movement_repeater.cpp
     ../client/settings/audio_settings.cpp
     ../client/settings/settings_panel.cpp
     ../common/map.cpp

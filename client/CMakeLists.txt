@@ -31,6 +31,7 @@ target_sources(taller_client
     settings/settings_panel.cpp
     settings/settings_panel_view.cpp
     input_handler.cpp
+    movement_repeater.cpp
     PUBLIC
     # .h files
     client.h
@@ -63,4 +64,5 @@ target_sources(taller_client
     settings/settings_panel.h
     settings/settings_panel_view.h
     input_handler.h
+    movement_repeater.h
     )

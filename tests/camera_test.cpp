@@ -80,3 +80,27 @@ TEST(Camera, VisibleTilesNeverLeaveTheZone) {
     EXPECT_EQ(visibles.ultima_x, 9);
     EXPECT_EQ(visibles.ultima_y, 4);
 }
+
+// A mitad de camino entre dos baldosas, el jugador sigue centrado: la cámara
+// se mueve de a píxeles, no de a baldosas.
+TEST(Camera, FollowsAPointBetweenTwoTiles) {
+    Camera camara = nueva_camara();
+    const int mundo_x = 50 * TAM_BALDOSA + TAM_BALDOSA / 2;  // entre la 50 y la 51
+    const int mundo_y = 40 * TAM_BALDOSA;
+    camara.follow_point(mundo_x, mundo_y, 100, 100);
+
+    const ScreenPoint jugador = camara.world_to_screen(mundo_x, mundo_y);
+    EXPECT_EQ(jugador.x + TAM_BALDOSA / 2, ANCHO_VISTA / 2);
+    EXPECT_EQ(jugador.y + TAM_BALDOSA / 2, ALTO_VISTA / 2);
+}
+
+// Seguir una baldosa con follow o su esquina con follow_point es lo mismo.
+TEST(Camera, FollowAndFollowPointAgreeOnWholeTiles) {
+    Camera por_baldosa = nueva_camara();
+    Camera por_pixel = nueva_camara();
+    por_baldosa.follow(Position{30, 20}, 100, 100);
+    por_pixel.follow_point(30 * TAM_BALDOSA, 20 * TAM_BALDOSA, 100, 100);
+
+    EXPECT_EQ(por_baldosa.to_screen(0, 0).x, por_pixel.to_screen(0, 0).x);
+    EXPECT_EQ(por_baldosa.to_screen(0, 0).y, por_pixel.to_screen(0, 0).y);
+}

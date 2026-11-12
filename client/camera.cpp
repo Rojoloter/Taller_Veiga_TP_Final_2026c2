@@ -5,24 +5,32 @@
 Camera::Camera(int ancho_vista, int alto_vista, int tam_baldosa):
         ancho_vista(ancho_vista), alto_vista(alto_vista), tam_baldosa(tam_baldosa) {}
 
-int Camera::follow_axis(int baldosa, int baldosas_zona, int tam_vista) const {
+int Camera::follow_axis(int pixel, int baldosas_zona, int tam_vista) const {
     const int tam_zona = baldosas_zona * tam_baldosa;
     if (tam_zona <= tam_vista) {
         // La zona entra entera: se centra (queda margen a los costados).
         return -(tam_vista - tam_zona) / 2;
     }
-    // Centro de la baldosa en el centro de la vista, sin salirse de la zona.
-    const int centrada = baldosa * tam_baldosa + tam_baldosa / 2 - tam_vista / 2;
+    // Centro del objetivo en el centro de la vista, sin salirse de la zona.
+    const int centrada = pixel + tam_baldosa / 2 - tam_vista / 2;
     return std::clamp(centrada, 0, tam_zona - tam_vista);
 }
 
 void Camera::follow(const Position& objetivo, uint16_t ancho_zona, uint16_t alto_zona) {
-    x = follow_axis(objetivo.x, ancho_zona, ancho_vista);
-    y = follow_axis(objetivo.y, alto_zona, alto_vista);
+    follow_point(objetivo.x * tam_baldosa, objetivo.y * tam_baldosa, ancho_zona, alto_zona);
+}
+
+void Camera::follow_point(int mundo_x, int mundo_y, uint16_t ancho_zona, uint16_t alto_zona) {
+    x = follow_axis(mundo_x, ancho_zona, ancho_vista);
+    y = follow_axis(mundo_y, alto_zona, alto_vista);
 }
 
 ScreenPoint Camera::to_screen(int baldosa_x, int baldosa_y) const {
-    return ScreenPoint{baldosa_x * tam_baldosa - x, baldosa_y * tam_baldosa - y};
+    return world_to_screen(baldosa_x * tam_baldosa, baldosa_y * tam_baldosa);
+}
+
+ScreenPoint Camera::world_to_screen(int mundo_x, int mundo_y) const {
+    return ScreenPoint{mundo_x - x, mundo_y - y};
 }
 
 TileRange Camera::visible_tiles(uint16_t ancho_zona, uint16_t alto_zona) const {
