@@ -109,6 +109,11 @@ public:
     InvalidDirectionError(): GameLogicError("Error: dirección inválida") {}
 };
 
+class InvalidAttackRangeError: public GameLogicError {
+public:
+    InvalidAttackRangeError(): GameLogicError("Error: Rango de ataque inválido") {}
+};
+
 //Errores de granja y minas
 
 class InvalidCropError: public GameLogicError {

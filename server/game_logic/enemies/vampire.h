@@ -20,7 +20,7 @@ public:
     Vampire(const EnemyStats& stats, VampireType type, WorldPosition initial_position);
 
     //Permite atacar al vampiro. Duplica el ataque para el vampiro hombre si está en frenesí
-    int attack() override;
+    int attack(WorldPosition target) override;
 
     //Devuelve la velocidad del vampiro, doble si es mujer en frenesí
     double get_speed() const override;
@@ -32,7 +32,7 @@ public:
     void notify_blood();
 
     //Avanza el tiempo para el vampiro, en caso de que necesite revivir
-    void add_time(int time);
+    void add_time(int time) override;
 };
 
 

@@ -4,6 +4,7 @@
 #include "flame.h"
 #include "flame_type.h"
 #include "../world_position.h"
+#include <optional>
 
 class Skull : public Enemy{
     FlameType flame_type;
@@ -21,8 +22,11 @@ public:
     //Devuelve el tipo de flama
     FlameType get_flame() const;
 
-    //Dispara una llama al objetivo
-    Flame shoot(WorldPosition target) const;
+    //Dispara una llama al objetivo, siempre y cuando el objetivo sea alcanzable y la calavera pueda atacar
+    std::optional<Flame> shoot(WorldPosition target);
+
+    //Las calaveras atacan mediante proyectiles con el metodo shoot, por lo que esto devuelve siempre 0
+    int attack(WorldPosition target) override;
 };
 
 

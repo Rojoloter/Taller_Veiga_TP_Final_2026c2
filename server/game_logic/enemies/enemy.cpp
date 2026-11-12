@@ -3,13 +3,31 @@
 #include "../../server_error.h"
 
 Enemy::Enemy(const EnemyStats& stats, const WorldPosition initial_position):
-stats(stats), current_hp(stats.total_hp), position(initial_position) {
+attack_cooldown_ms(0), stats(stats), current_hp(stats.total_hp), position(initial_position) {
     if (stats.total_hp <= 0 || stats.damage_hp < 0) {
         throw InvalidHpError();
     }
     if (stats.base_speed <= 0.0) {
         throw InvalidSpeedError();
     }
+    if (stats.attack_range <= 0.0) {
+        throw InvalidAttackRangeError();
+    }
+    if (stats.attack_interval_ms <= 0) {
+        throw InvalidTimeError();
+    }
+}
+
+bool Enemy::try_start_attack(WorldPosition target) {
+    if (current_hp <= 0 || attack_cooldown_ms > 0) {
+        return false;
+    }
+    const double distance = std::hypot(target.x - position.x, target.y - position.y);
+    if (distance > stats.attack_range) {
+        return false;
+    }
+    attack_cooldown_ms = stats.attack_interval_ms;
+    return true;
 }
 
 void Enemy::receive_damage(const int damage) {
@@ -27,8 +45,8 @@ int Enemy::get_current_hp() const {
     return current_hp;
 }
 
-int Enemy::attack() {
-    if (current_hp == 0) {
+int Enemy::attack(const WorldPosition target) {
+    if (!try_start_attack(target)) {
         return 0;
     }
     return stats.damage_hp;
@@ -68,4 +86,15 @@ void Enemy::move_towards(const WorldPosition target, const int time) {
     }
     position.x += (dx / distance) * get_speed() * seconds;
     position.y += (dy / distance) * get_speed() * seconds;
+}
+
+void Enemy::add_time(const int time) {
+    if (time < 0) {
+        throw InvalidTimeError();
+    }
+    if (time >= attack_cooldown_ms) {
+        attack_cooldown_ms = 0;
+    } else {
+        attack_cooldown_ms -= time;
+    }
 }

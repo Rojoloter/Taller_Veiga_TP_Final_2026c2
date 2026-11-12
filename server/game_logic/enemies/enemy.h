@@ -22,17 +22,21 @@ struct EnemyStats {
 class Enemy {
     static constexpr int MIN_GOLD_COINS_DROPPED = 0;
     static constexpr int MAX_GOLD_COINS_DROPPED = 8;
+    int attack_cooldown_ms;
 
 protected:
     EnemyStats stats;
     int current_hp;
     WorldPosition position;
 
+    //Intenta iniciar un ataque al objetivo. Devuelve true si lo logró, false en caso contrario
+    bool try_start_attack(WorldPosition target);
+
 public:
     explicit Enemy(const EnemyStats& stats, WorldPosition initial_position);
 
-    //Hace que el enemigo ataque, y devuelve la cantidad de daño que produce
-    virtual int attack();
+    //Hace que el enemigo ataque a un objetivo, y devuelve la cantidad de daño que produce a dicho objetivo
+    virtual int attack(WorldPosition target);
 
     //Le quita vida al enemigo
     virtual void receive_damage(int damage);
@@ -51,6 +55,8 @@ public:
 
     //Desplaza al enemigo hacia el objetivo. Se mueve una cantidad dependiente del tiempo transcurrido (en ms)
     void move_towards(WorldPosition target, int time);
+
+    virtual void add_time(int time);
 
     virtual ~Enemy() = default;
 };

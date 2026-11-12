@@ -11,7 +11,7 @@ public:
     Skeleton(const EnemyStats& stats, int resurrection_time_needed, WorldPosition initial_position);
 
     //Pasa el tiempo para el esqueleto, en caso de que necesite revivir
-    void add_time(int time);
+    void add_time(int time) override;
 };
 
 

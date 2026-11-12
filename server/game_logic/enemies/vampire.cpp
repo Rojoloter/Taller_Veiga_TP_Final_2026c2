@@ -17,8 +17,8 @@ time_since_blood(0), resurrection_pending(false) {
     }
 }
 
-int Vampire::attack() {
-    const int base_damage = Enemy::attack();
+int Vampire::attack(const WorldPosition target) {
+    const int base_damage = Enemy::attack(target);
     if (type == VampireType::MAN && is_frenzy) {
         return base_damage * 2;
     }
@@ -43,9 +43,7 @@ void Vampire::notify_blood() {
 }
 
 void Vampire::add_time(const int time) {
-     if (time < 0) {
-         throw InvalidTimeError();
-     }
+     Enemy::add_time(time);
     if (resurrection_pending) {
         if (time >= RESURRECTION_TIME_MS - time_since_blood) {
             time_since_blood = 0;

@@ -14,7 +14,7 @@ public:
     void receive_damage(VampireType target, int damage);
 
     //Hace que uno de los vampiros ataque
-    int attack(VampireType type);
+    int attack(VampireType type, WorldPosition target);
 
     //Devuelve la vida de uno de los dos vampiros
     int get_current_hp(VampireType type) const;

@@ -28,7 +28,13 @@ FlameType Skull::get_flame() const {
     return flame_type;
 }
 
-Flame Skull::shoot(const WorldPosition target) const {
+std::optional<Flame> Skull::shoot(const WorldPosition target) {
+    if (target.x == position.x && target.y == position.y) {
+        return std::nullopt;
+    }
+    if (!try_start_attack(target)) {
+        return std::nullopt;
+    }
     return Flame (
     flame_type,
     position.x,
@@ -38,4 +44,8 @@ Flame Skull::shoot(const WorldPosition target) const {
     flame_speed,
     stats.damage_hp
     );
+}
+
+int Skull::attack(WorldPosition) {
+    return 0;
 }

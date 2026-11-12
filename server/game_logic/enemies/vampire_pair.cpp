@@ -30,12 +30,12 @@ void VampirePair::receive_damage(const VampireType target, const int damage) {
     }
 }
 
-int VampirePair::attack(const VampireType type) {
+int VampirePair::attack(const VampireType type, const WorldPosition target) {
     if (type == VampireType::MAN) {
-        return man.attack();
+        return man.attack(target);
     }
     if (type == VampireType::WOMAN) {
-        return woman.attack();
+        return woman.attack(target);
     }
     throw InvalidVampireTypeError();
 }
