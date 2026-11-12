@@ -18,7 +18,7 @@ class Vampire: public Enemy {
     bool resurrection_pending;
 
 public:
-    Vampire(VampireType type, double base_speed, int damage_hp, int total_hp);
+    Vampire(VampireType type, double base_speed, int damage_hp, int total_hp, WorldPosition initial_position);
 
     //Permite atacar al vampiro. Duplica el ataque para el vampiro hombre si está en frenesí
     int attack() override;

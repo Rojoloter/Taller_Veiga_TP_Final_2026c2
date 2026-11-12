@@ -2,14 +2,15 @@
 
 #include "../../server_error.h"
 
-Skeleton::Skeleton(const int damage_hp, const int total_hp, const int resurrection_time_needed):
-Enemy(damage_hp, total_hp), resurrection_time_needed(resurrection_time_needed), current_death_time(0) {
+Skeleton::Skeleton(const int damage_hp, const int total_hp,
+    const int resurrection_time_needed, WorldPosition initial_position):
+Enemy(damage_hp, total_hp, initial_position), resurrection_time_needed(resurrection_time_needed), current_death_time(0) {
     if (resurrection_time_needed <= 0) {
         throw InvalidTimeError();
     }
 }
 
-void Skeleton::add_time(int time) {
+void Skeleton::add_time(const int time) {
     if (time < 0) {
         throw InvalidTimeError();
     }

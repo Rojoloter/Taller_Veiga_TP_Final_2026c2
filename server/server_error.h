@@ -104,6 +104,11 @@ public:
     InvalidPositionError(): GameLogicError("Error: posición inválida") {}
 };
 
+class InvalidDirectionError: public GameLogicError {
+public:
+    InvalidDirectionError(): GameLogicError("Error: dirección inválida") {}
+};
+
 //Errores de granja y minas
 
 class InvalidCropError: public GameLogicError {

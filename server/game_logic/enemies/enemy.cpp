@@ -2,7 +2,8 @@
 
 #include "../../server_error.h"
 
-Enemy::Enemy(const int damage_hp, const int total_hp): damage_hp(damage_hp), total_hp(total_hp), current_hp(total_hp) {
+Enemy::Enemy(const int damage_hp, const int total_hp, const WorldPosition initial_position):
+damage_hp(damage_hp), total_hp(total_hp), current_hp(total_hp), position(initial_position) {
     if (total_hp <= 0 || damage_hp < 0) {
         throw InvalidHpError();
     }
@@ -36,4 +37,8 @@ EnemyLoot Enemy::generate_loot(std::mt19937 &generator) const {
     }
     std::uniform_int_distribution<int> distribution(MIN_GOLD_COINS_DROPPED,MAX_GOLD_COINS_DROPPED);
     return EnemyLoot{distribution(generator), std::nullopt};
+}
+
+WorldPosition Enemy::get_position() const {
+    return position;
 }

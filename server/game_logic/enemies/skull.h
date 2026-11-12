@@ -1,18 +1,16 @@
 #ifndef SKULL_H
 #define SKULL_H
 #include "enemy.h"
-
-enum class FlameType {
-    BLUE,
-    GREEN
-};
+#include "flame.h"
+#include "flame_type.h"
+#include "../world_position.h"
 
 class Skull : public Enemy{
     FlameType flame_type;
     double flame_speed;
 
 public:
-    Skull(FlameType flame_type, double flame_speed, int damage_hp, int total_hp);
+    Skull(FlameType flame_type, double flame_speed, int damage_hp, int total_hp, WorldPosition initial_position);
 
     //Sobreescribe el metodo de recibir daño de la clase Enemy para que no haga nada
     void receive_damage(int) override;
@@ -22,6 +20,9 @@ public:
 
     //Devuelve el tipo de flama
     FlameType get_flame() const;
+
+    //Dispara una llama al objetivo
+    Flame shoot(WorldPosition target) const;
 };
 
 

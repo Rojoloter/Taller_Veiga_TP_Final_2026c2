@@ -4,6 +4,8 @@
 #include "../../../common/mineral_type.h"
 #include <random>
 
+#include "../world_position.h"
+
 struct EnemyLoot {
     int gold_coins;
     std::optional<MineralType> mineral; //El unico que droppea mineral es el orco, para el resto de enemigos esto es nullopt
@@ -17,21 +19,25 @@ protected:
     int damage_hp;
     int total_hp;
     int current_hp;
+    WorldPosition position;
 
 public:
-    explicit Enemy(int damage_hp, int total_hp);
+    explicit Enemy(int damage_hp, int total_hp, WorldPosition initial_position);
 
     //Hace que el enemigo ataque, y devuelve la cantidad de daño que produce
     virtual int attack();
 
     //Le quita vida al enemigo
-    virtual void receive_damage(int damage_hp);
+    virtual void receive_damage(int damage);
 
     //Devuelve la vida actual del enemigo
     int get_current_hp() const;
 
     //Genera el loot que droppea el enemigo muerto
     virtual EnemyLoot generate_loot(std::mt19937& generator) const;
+
+    //Devuelve la posicion actual del enemigo
+    WorldPosition get_position() const;
 
     virtual ~Enemy() = default;
 };

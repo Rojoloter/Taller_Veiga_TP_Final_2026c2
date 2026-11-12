@@ -2,8 +2,9 @@
 
 #include "../../server_error.h"
 
-Vampire::Vampire(const VampireType type, const double base_speed, const int damage_hp, const int total_hp):
-Enemy(damage_hp, total_hp), type(type), base_speed(base_speed), is_frenzy(false),
+Vampire::Vampire(const VampireType type, const double base_speed,
+    const int damage_hp, const int total_hp, WorldPosition initial_position):
+Enemy(damage_hp, total_hp, initial_position), type(type), base_speed(base_speed), is_frenzy(false),
 time_since_blood(0), resurrection_pending(false) {
     if (base_speed <= 0) {
         throw InvalidSpeedError();
