@@ -3,8 +3,8 @@
 #include "../../server_error.h"
 
 Skull::Skull(const FlameType flame_type, const double flame_speed,
-    const int damage_hp, const int total_hp, WorldPosition initial_position):
-Enemy(damage_hp, total_hp, initial_position), flame_type(flame_type), flame_speed(flame_speed) {
+    const int damage_hp, const int total_hp, WorldPosition initial_position, const double base_speed):
+Enemy(damage_hp, total_hp, initial_position, base_speed), flame_type(flame_type), flame_speed(flame_speed) {
     if (flame_speed <= 0) {
         throw InvalidSpeedError();
     }

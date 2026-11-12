@@ -12,7 +12,6 @@ class Vampire: public Enemy {
     static constexpr int RESURRECTION_TIME_MS = 3000;
 
     VampireType type;
-    double base_speed;
     bool is_frenzy;
     int time_since_blood;
     bool resurrection_pending;
@@ -24,7 +23,7 @@ public:
     int attack() override;
 
     //Devuelve la velocidad del vampiro, doble si es mujer en frenesí
-    double get_speed() const;
+    double get_speed() const override;
 
     //Pone al vampiro en modo frenesí
     void enter_frenzy();

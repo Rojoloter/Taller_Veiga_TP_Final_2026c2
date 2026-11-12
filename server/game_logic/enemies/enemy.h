@@ -20,9 +20,10 @@ protected:
     int total_hp;
     int current_hp;
     WorldPosition position;
+    double base_speed;
 
 public:
-    explicit Enemy(int damage_hp, int total_hp, WorldPosition initial_position);
+    explicit Enemy(int damage_hp, int total_hp, WorldPosition initial_position, double base_speed);
 
     //Hace que el enemigo ataque, y devuelve la cantidad de daño que produce
     virtual int attack();
@@ -38,6 +39,12 @@ public:
 
     //Devuelve la posicion actual del enemigo
     WorldPosition get_position() const;
+
+    //Devuelve la velocidad del enemigo
+    virtual double get_speed() const;
+
+    //Desplaza al enemigo hacia el objetivo. Se mueve una cantidad dependiente del tiempo transcurrido (en ms)
+    void move_towards(WorldPosition target, int time);
 
     virtual ~Enemy() = default;
 };
