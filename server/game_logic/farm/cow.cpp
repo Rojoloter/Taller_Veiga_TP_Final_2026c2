@@ -1,5 +1,5 @@
 #include "cow.h"
-#include "../server_error.h"
+#include "../../server_error.h"
 
 Cow::Cow(): time_since_last_production(0) {}
 
@@ -24,4 +24,8 @@ int Cow::collect_milk() {
         return 1;
     }
     return 0;
+}
+
+int Cow::get_sell_price() {
+    return BASE_GOLD_PRICE;
 }

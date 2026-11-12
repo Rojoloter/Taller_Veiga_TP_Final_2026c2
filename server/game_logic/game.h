@@ -46,7 +46,7 @@ public:
 
     // Un jugador confirma que quiere pasar al día siguiente.
     std::vector<ServerMessage> confirm_next_day(PlayerId player_id);
-    
+
     // Devuelve un mapa con las posiciones de todos los jugadores de la partida
     std::map<PlayerId, Position> get_players_positions() const;
 

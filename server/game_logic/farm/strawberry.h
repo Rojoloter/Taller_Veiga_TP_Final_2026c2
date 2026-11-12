@@ -1,0 +1,14 @@
+#ifndef STRAWBERRY_H
+#define STRAWBERRY_H
+
+#include "crop.h"
+
+class Strawberry : public Crop {
+public:
+    Strawberry();
+
+    //Reinicia el ciclo de producción y conserva la planta
+    bool should_harvest_and_remove() override;
+};
+
+#endif

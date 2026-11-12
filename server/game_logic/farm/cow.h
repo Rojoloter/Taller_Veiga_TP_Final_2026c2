@@ -4,6 +4,7 @@
 
 class Cow {
     static constexpr int MINUTES_PER_DAY = 1200;
+    static constexpr int BASE_GOLD_PRICE = 80;
 
     int time_since_last_production;
 
@@ -18,6 +19,9 @@ public:
 
     //Retira la leche disponible (0 o 1) y ordeña a la vaca
     int collect_milk();
+
+    //Devuelve el precio de venta de la vaca
+    static int get_sell_price();
 };
 
 

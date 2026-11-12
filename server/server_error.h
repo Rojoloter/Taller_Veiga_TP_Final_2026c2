@@ -72,20 +72,85 @@ public:
     InvalidTimeError(): GameLogicError("Error: tiempo inválido") {}
 };
 
+class InvalidHpError: public GameLogicError {
+public:
+    InvalidHpError(): GameLogicError("Error: HP inválido") {}
+};
+
+class InvalidSpeedError: public GameLogicError {
+public:
+    InvalidSpeedError(): GameLogicError("Error: Velocidad inválida") {}
+};
+
+//Errores de enemigos
+
+class InvalidVampireTypeError: public GameLogicError {
+public:
+    InvalidVampireTypeError(): GameLogicError("Error: Tipo de vampiro inválido") {}
+};
+
+class InvalidFlameTypeError: public GameLogicError {
+public:
+    InvalidFlameTypeError(): GameLogicError("Error: Tipo de flama inválida") {}
+};
+
+class EnemyNotDeadError: public GameLogicError {
+public:
+    EnemyNotDeadError(): GameLogicError("Error: El enemigo no está muerto") {}
+};
+
 class InvalidPositionError: public GameLogicError {
 public:
     InvalidPositionError(): GameLogicError("Error: posición inválida") {}
 };
+
+class InvalidDirectionError: public GameLogicError {
+public:
+    InvalidDirectionError(): GameLogicError("Error: dirección inválida") {}
+};
+
+//Errores de granja y minas
 
 class InvalidCropError: public GameLogicError {
 public:
     InvalidCropError(): GameLogicError("Error: cultivo inválido") {}
 };
 
+class InvalidMineralError: public GameLogicError {
+public:
+    InvalidMineralError(): GameLogicError("Error: mineral inválido") {}
+};
+
+class RockNotMinedError: public GameLogicError {
+public:
+    RockNotMinedError(): GameLogicError("Error: el mineral no terminó de minarse") {}
+};
+
+class MineLevelNotExistentError: public GameLogicError {
+public:
+    MineLevelNotExistentError(): GameLogicError("Error: la sala de la mina no existe") {}
+};
+
+class MaxLevelsError: public GameLogicError {
+public:
+    MaxLevelsError(): GameLogicError("Error: ya se tienen 10 niveles en la mina") {}
+};
+
+class GoldBeforeLevelFiveError: public GameLogicError {
+public:
+    GoldBeforeLevelFiveError(): GameLogicError("Error: no puede haber oro antes de la sala 5") {}
+};
+
 class MaxAnimalsError: public GameLogicError {
 public:
     MaxAnimalsError(): GameLogicError("Error: se llegó a la capacidad de animales máxima") {}
 };
+
+class InvalidAnimalProductError: public GameLogicError {
+public:
+    InvalidAnimalProductError(): GameLogicError("Error: el producto animal es inválido") {}
+};
+
 
 class InvalidIndexError: public GameLogicError {
 public:

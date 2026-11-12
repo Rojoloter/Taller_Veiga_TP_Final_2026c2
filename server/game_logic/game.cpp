@@ -54,7 +54,7 @@ std::vector<ServerMessage> Game::confirm_next_day(PlayerId player_id) {
 }
 
 std::vector<ServerMessage> Game::start_day() { return {NewDayEvent{day_cycle.get_day()}}; }
- 
+
 
 void Game::move_player(PlayerId player_id, Direction direction) {
     auto player_it = players.find(player_id);
