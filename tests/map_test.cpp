@@ -25,6 +25,8 @@ Map valid_map() {
             level.add_object({ObjectType::STAIRS, 0, 0});
         }
         level.add_object({ObjectType::CAVE_EXIT, 9, 9});
+        level.add_object({ObjectType::ENEMY_SPAWN, 5, 5});
+        level.add_object({ObjectType::ORE_SPAWN, 6, 6});
         map.cave.push_back(level);
     }
     return map;
@@ -169,6 +171,18 @@ TEST(ValidateTest, LevelWithoutExit) {
     EXPECT_EQ(validate(map).size(), 1u);
 }
 
+TEST(ValidateTest, LevelWithoutEnemySpawn) {
+    Map map = valid_map();
+    map.cave[2].remove_object(5, 5);
+    EXPECT_EQ(validate(map).size(), 1u);
+}
+
+TEST(ValidateTest, LevelWithoutOreSpawn) {
+    Map map = valid_map();
+    map.cave[2].remove_object(6, 6);
+    EXPECT_EQ(validate(map).size(), 1u);
+}
+
 TEST(ValidateTest, ReportsAllErrorsTogether) {
     Map map{"", Zone(ZoneKind::FARM, 10, 10), Zone(ZoneKind::TOWN, 10, 10), {}};
     // nombre + 2 de la granja + 8 del pueblo + cantidad de niveles
@@ -178,7 +192,8 @@ TEST(ValidateTest, ReportsAllErrorsTogether) {
 TEST(ValidateTest, CheckMapListsEveryRule) {
     const std::vector<ValidationCheck> checks = check_map(valid_map());
     // nombre + 2 granja + 8 pueblo + cantidad de niveles + 9 escaleras + 10 salidas
-    EXPECT_EQ(checks.size(), 31u);
+    // + 10 spawns de enemigos + 10 spawns de minerales
+    EXPECT_EQ(checks.size(), 51u);
     for (const ValidationCheck& check: checks) {
         EXPECT_TRUE(check.ok()) << check.label;
     }

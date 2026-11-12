@@ -1,15 +1,16 @@
 #ifndef GAME_H
 #define GAME_H
-#include <map>
-#include <string>
 #include <cstdint>
+#include <map>
+#include <random>
+#include <string>
 #include <vector>
 
 #include "../../common/protocol.h"
+#include "farm/farm.h"
 
 #include "day_cycle.h"
 #include "player.h"
-#include "farm.h"
 
 
 class Game {
@@ -19,6 +20,7 @@ class Game {
     int farm_width;
     int farm_height;
     Farm farm;
+    std::mt19937 generator;
     DayCycle day_cycle;
     // Milisegundos reales que dura un minuto de juego.
     static constexpr int64_t MS_POR_MINUTO_DEFAULT = 700;

@@ -16,11 +16,31 @@ target_sources(taller_tests
     map_file_test.cpp
     ../server/game_logic/game.cpp
     ../server/game_logic/player.cpp
-    ../server/game_logic/farm.cpp
-    ../server/game_logic/soil.cpp
-    ../server/game_logic/crop.cpp
-    ../server/game_logic/cow.cpp
-    ../server/game_logic/chicken.cpp
+    ../server/game_logic/day_cycle.cpp
+    ../server/game_logic/farm/farm.cpp
+    ../server/game_logic/farm/soil.cpp
+    ../server/game_logic/farm/crop.cpp
+    ../server/game_logic/farm/green_onion.cpp
+    ../server/game_logic/farm/potato.cpp
+    ../server/game_logic/farm/pumpkin.cpp
+    ../server/game_logic/farm/strawberry.cpp
+    ../server/game_logic/farm/cow.cpp
+    ../server/game_logic/farm/chicken.cpp
+    ../server/game_logic/farm/animal_product.cpp
+    ../server/game_logic/enemies/enemy.cpp
+    ../server/game_logic/enemies/flame.cpp
+    ../server/game_logic/enemies/orc.cpp
+    ../server/game_logic/enemies/skeleton.cpp
+    ../server/game_logic/enemies/skull.cpp
+    ../server/game_logic/enemies/vampire.cpp
+    ../server/game_logic/enemies/vampire_pair.cpp
+    ../server/game_logic/mining/mine.cpp
+    ../server/game_logic/mining/mine_room.cpp
+    ../server/game_logic/mining/mineral_rock.cpp
+    ../server/game_logic/mining/coal_rock.cpp
+    ../server/game_logic/mining/lapis_rock.cpp
+    ../server/game_logic/mining/silver_rock.cpp
+    ../server/game_logic/mining/gold_rock.cpp
     ../server/match.cpp
     ../server/broadcaster.cpp
     ../server/server_protocol.cpp

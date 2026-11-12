@@ -4,12 +4,31 @@ target_sources(taller_server
     main.cpp
     game_logic/game.cpp
     game_logic/player.cpp
-    game_logic/farm.cpp
-    game_logic/soil.cpp
-    ../server/game_logic/day_cycle.cpp
-    game_logic/crop.cpp
-    game_logic/cow.cpp
-    game_logic/chicken.cpp
+    game_logic/day_cycle.cpp
+    game_logic/farm/farm.cpp
+    game_logic/farm/soil.cpp
+    game_logic/farm/crop.cpp
+    game_logic/farm/green_onion.cpp
+    game_logic/farm/potato.cpp
+    game_logic/farm/pumpkin.cpp
+    game_logic/farm/strawberry.cpp
+    game_logic/farm/cow.cpp
+    game_logic/farm/chicken.cpp
+    game_logic/farm/animal_product.cpp
+    game_logic/enemies/enemy.cpp
+    game_logic/enemies/flame.cpp
+    game_logic/enemies/orc.cpp
+    game_logic/enemies/skeleton.cpp
+    game_logic/enemies/skull.cpp
+    game_logic/enemies/vampire.cpp
+    game_logic/enemies/vampire_pair.cpp
+    game_logic/mining/mine.cpp
+    game_logic/mining/mine_room.cpp
+    game_logic/mining/mineral_rock.cpp
+    game_logic/mining/coal_rock.cpp
+    game_logic/mining/lapis_rock.cpp
+    game_logic/mining/silver_rock.cpp
+    game_logic/mining/gold_rock.cpp
     server_protocol.cpp
     match.cpp
     game_manager.cpp
@@ -22,12 +41,33 @@ target_sources(taller_server
     # .h files
     game_logic/game.h
     game_logic/player.h
-    game_logic/farm.h
-    ../server/game_logic/day_cycle.h
-    game_logic/soil.h
-    game_logic/crop.h
-    game_logic/cow.h
-    game_logic/chicken.h
+    game_logic/day_cycle.h
+    game_logic/farm/farm.h
+    game_logic/farm/soil.h
+    game_logic/farm/crop.h
+    game_logic/farm/green_onion.h
+    game_logic/farm/potato.h
+    game_logic/farm/pumpkin.h
+    game_logic/farm/strawberry.h
+    game_logic/farm/cow.h
+    game_logic/farm/chicken.h
+    game_logic/farm/animal_product.h
+    game_logic/enemies/enemy.h
+    game_logic/enemies/flame.h
+    game_logic/enemies/orc.h
+    game_logic/enemies/skeleton.h
+    game_logic/enemies/skull.h
+    game_logic/enemies/vampire.h
+    game_logic/enemies/vampire_pair.h
+    game_logic/mining/mine.h
+    game_logic/mining/mine_room.h
+    game_logic/mining/mineral_rock.h
+    game_logic/mining/coal_rock.h
+    game_logic/mining/lapis_rock.h
+    game_logic/mining/silver_rock.h
+    game_logic/mining/gold_rock.h
+    game_logic/world_position.h
+    game_logic/enemies/flame_type.h
     server_protocol.h
     match.h
     game_manager.h

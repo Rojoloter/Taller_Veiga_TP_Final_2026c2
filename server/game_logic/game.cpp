@@ -10,6 +10,7 @@ Game::Game(const std::string& game_name, uint8_t max_players, int farm_width, in
         farm_width(farm_width),
         farm_height(farm_height),
         farm(farm_width, farm_height),
+        generator(std::random_device{}()),
         day_cycle(MS_POR_MINUTO_DEFAULT) {}
 
 void Game::add_player(PlayerId player_id, Position initial_position) {

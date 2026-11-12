@@ -231,7 +231,7 @@ ValidationCheck require_one(const Zone& zone, ObjectType type, const std::string
 
 // Regla: tiene que haber al menos un `type` en la zona.
 ValidationCheck require_some(const Zone& zone, ObjectType type, const std::string& where,
-    const std::string& what) {
+                             const std::string& what) {
     const bool ok = zone.count(type) > 0;
     return {where + ": " + what, ok ? "" : where + ": falta " + what};
 }
@@ -273,10 +273,10 @@ std::vector<ValidationCheck> check_map(const Map& map) {
         }
         checks.push_back(
                 require_one(map.cave[i], ObjectType::CAVE_EXIT, level, "la salida de la mazmorra"));
-                checks.push_back(require_some(map.cave[i], ObjectType::ENEMY_SPAWN, level,
-                    "un spawn de enemigos"));
-        checks.push_back(require_some(map.cave[i], ObjectType::ORE_SPAWN, level,
-                    "un spawn de minerales"));
+        checks.push_back(
+                require_some(map.cave[i], ObjectType::ENEMY_SPAWN, level, "un spawn de enemigos"));
+        checks.push_back(
+                require_some(map.cave[i], ObjectType::ORE_SPAWN, level, "un spawn de minerales"));
     }
 
     return checks;
