@@ -1,13 +1,32 @@
 #ifndef SOIL_H
 #define SOIL_H
+#include <memory>
 #include <optional>
 
 #include "crop.h"
 
+enum class CropQuality {
+    BASE,
+    GOOD,
+    EXCELLENT,
+    INCREDIBLE,
+    PERFECT
+};
+
+struct HarvestedCrop {
+    CropType type;
+    CropQuality quality;
+    int crop_base_gold_price;
+
+    int get_sell_price() const;
+};
 
 class Soil {
     bool is_treated;
-    std::optional<Crop> planted_crop;
+    std::unique_ptr<Crop> planted_crop;
+
+    //Calcula la calidad de su cultivo
+    CropQuality calculate_quality(double random_mult) const;
 
 public:
     Soil();
@@ -16,7 +35,7 @@ public:
     void treat_soil();
 
     //Planta un cultivo en la tierra
-    void plant(Crop crop);
+    void plant(std::unique_ptr<Crop> crop);
 
     //Riega el cultivo presente en la tierra
     void water();
@@ -25,7 +44,7 @@ public:
     void add_time(int time);
 
     //Cosecha el cultivo
-    void harvest();
+    std::optional<HarvestedCrop> harvest(double random_mult);
 
     //Avisa si la tierra ya está tratada
     bool is_soil_treated() const;

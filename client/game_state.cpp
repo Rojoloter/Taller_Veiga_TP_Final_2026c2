@@ -27,6 +27,26 @@ void GameState::apply(const PlayerLeftEvent& e) {
     jugadores.erase(e.id);
     peinados.erase(e.id);
 }
+void GameState::apply(const TimeUpdatedEvent& e) {
+    dia_ = e.day;
+    minuto_del_dia_ = e.minute_of_day;
+}
+void GameState::apply(const InventoryUpdatedEvent& e) { inventario_ = e.inventory_slots; }
+void GameState::apply(const DayEndedEvent& e) {
+    dia_ = static_cast<uint16_t>(e.dia);
+    esperando_ok_ = true;
+}
+void GameState::apply(const NewDayEvent& e) {
+    dia_ = static_cast<uint16_t>(e.dia);
+    minuto_del_dia_ = 0;
+    esperando_ok_ = false;
+}
+void GameState::select_slot(size_t slot) {
+    if (slot < inventario_.size()) {
+        slot_seleccionado_ = slot;
+    }
+}
+
 void GameState::apply(const ZoneEvent& e) { zona = e.zone; }
 
 Hairstyle GameState::get_hairstyle(PlayerId id) const {

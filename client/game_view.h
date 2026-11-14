@@ -1,12 +1,15 @@
 #ifndef GAME_VIEW_H
 #define GAME_VIEW_H
 
+#include <cstddef>
 #include <map>
+#include <optional>
 #include <string>
 
 #include <SDL2/SDL.h>
 #include <SDL2pp/SDL2pp.hh>
 
+#include "../common/message.h"
 #include "settings/settings_panel.h"
 #include "settings/settings_panel_view.h"
 
@@ -16,17 +19,28 @@
 #include "map_renderer.h"
 // Ventana SDL de la partida: dibuja el GameState.
 class GameView {
-    static constexpr Uint32 CORRER_MS = 250;
+    // Después de terminar un paso, el personaje sigue con la animación de
+    // correr un ratito más: si el próximo paso llega un poco tarde (la red), no
+    // parpadea entre correr y quieto mientras se mantiene la tecla.
+    static constexpr Uint32 MARGEN_CORRER_MS = 100;
     static constexpr Uint32 FRAME_REPOSO_MS = 120;
     static constexpr Uint32 FRAME_CORRER_MS = 80;
     // Los sprites se agrandan para que el personaje ocupe una baldosa.
     static constexpr int ESCALA_PERSONAJE = 2;
 
+    // Punto en píxeles del mundo (no de la pantalla).
+    struct WorldPixel {
+        int x;
+        int y;
+    };
+
     // Lo que hace falta recordar de cada jugador para animarlo: el server solo
-    // manda posiciones
+    // manda la baldosa en la que está. Cuando cambia, el personaje se desliza
+    // desde donde se lo estaba dibujando hasta la baldosa nueva.
     struct Pose {
-        Position ultima_pos;
-        Uint32 corre_hasta;
+        WorldPixel desde;
+        Position hasta;
+        Uint32 inicio_paso;
         bool espejado;
     };
 
@@ -39,22 +53,38 @@ class GameView {
     MapRenderer mapa;
     SettingsPanelView vista_panel;
     std::map<PlayerId, Pose> poses;
+    std::map<ItemType, SDL2pp::Texture> iconos;
+
+    // HUD: reloj, oscurecimiento de la noche e inventario.
+    void draw_night(const GameState& partida);
+    void draw_clock(const GameState& partida);
+    void draw_hotbar(const GameState& partida);
+    void draw_item(const InventorySlot& slot, const SDL2pp::Rect& area);
+    // Posición en pantalla del slot `index` de la barra de inventario.
+    SDL2pp::Rect slot_rect(size_t index) const;
+
 
     // Olvida la pose de los jugadores que ya no están en la partida.
     void forget_missing_players(const GameState& partida);
     // Actualiza y devuelve la pose del jugador según su posición actual.
     const Pose& update_pose(PlayerId id, const Position& pos, Uint32 ahora);
-    void draw_player(const GameState& partida, PlayerId id, const Position& pos, Uint32 ahora);
+    // Dónde se dibuja el jugador ahora: a mitad de camino si está dando un paso.
+    WorldPixel pixel_of(const Pose& pose, Uint32 ahora) const;
+    void draw_player(const GameState& partida, PlayerId id, const Pose& pose, Uint32 ahora);
 
 public:
     static constexpr int ANCHO = 640;
-    static constexpr int ALTO = 480;
+    static constexpr int ALTO = 640;
     // Píxeles que ocupa una baldosa en pantalla (los tiles de los assets miden
     // 16 px: se dibujan al doble).
     static constexpr int TAM_JUGADOR = 32;
 
-    explicit GameView(const std::string& title);
+    static constexpr int TAM_SLOT = 40;
+    static constexpr int SEPARACION_SLOTS = 4;
+    static constexpr int MARGEN_BARRA = 8;
 
+    explicit GameView(const std::string& title);
+    std::optional<size_t> slot_at(int x, int y) const;
     // Dibuja la partida y, encima, el panel de configuración si está abierto.
     void render(const GameState& partida, const SettingsPanel& panel);
 

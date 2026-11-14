@@ -49,6 +49,37 @@ Encoder encode(const LobbyErrorEvent& event) {
     message.put_u8(static_cast<uint8_t>(Event::LOBBY_ERROR)).put_string(event.reason);
     return message;
 }
+Encoder encode(const TimeUpdatedEvent& event) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::TIME_UPDATED))
+            .put_u16(event.day)
+            .put_u16(event.minute_of_day);
+    return message;
+}
+
+// [opcode][item u8, cantidad u8] x INVENTORY_SLOTS
+Encoder encode(const InventoryUpdatedEvent& event) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::INVENTORY_UPDATED));
+    for (const InventorySlot& slot: event.inventory_slots) {
+        message.put_u8(static_cast<uint8_t>(slot.item)).put_u8(slot.quantity);
+    }
+    return message;
+}
+
+Encoder encode(const DayEndedEvent& event) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::DAY_ENDED))
+            .put_u16(static_cast<uint16_t>(event.dia))
+            .put_u8(static_cast<uint8_t>(event.reason));
+    return message;
+}
+
+Encoder encode(const NewDayEvent& event) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::NEW_DAY)).put_u16(static_cast<uint16_t>(event.dia));
+    return message;
+}
 
 Encoder encode(const ZoneEvent& event) {
     Encoder message;
@@ -75,7 +106,7 @@ bool ServerProtocol::try_receive_lobby_command(LobbyCommand& command) {
         case Operation::CREATE: {
             std::string game_name = recv_string(socket);
             std::string player_name = recv_string(socket);
-             const HairstyleId hairstyle = recv_u8(socket);
+            const HairstyleId hairstyle = recv_u8(socket);
             command = CreateCommand{std::move(game_name), std::move(player_name),hairstyle};
             return true;
         }
@@ -103,6 +134,8 @@ ClientMessage ServerProtocol::receive_message_body(Operation operation) {
                     throw InvalidMovementError();
             }
         }
+        case Operation::CONFIRM_NEXT_DAY:
+           return ConfirmNextDayCommand{};
         default:
             throw InvalidOperationError();
     }

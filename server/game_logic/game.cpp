@@ -1,7 +1,9 @@
 #include "game.h"
 
 #include <algorithm>
+#include <optional>
 #include <utility>
+#include <vector>
 
 #include "../server_error.h"
 
@@ -9,7 +11,9 @@ Game::Game(const std::string& game_name, uint8_t max_players, Map game_map):
         game_name(game_name),
         max_players(max_players),
         map(std::move(game_map)),
-        farm(map.farm.get_width(), map.farm.get_height()) {}
+        farm(map.farm.get_width(), map.farm.get_height()),
+        generator(std::random_device{}()),
+        day_cycle(MS_POR_MINUTO_DEFAULT) {}
 
 Position Game::spawn_position() const {
     const Zone& zone = map.farm;
@@ -48,7 +52,37 @@ Position Game::add_player(PlayerId player_id) {
     return spawn;
 }
 
-void Game::remove_player(PlayerId player_id) { players.erase(player_id); }
+std::vector<ServerMessage> Game::remove_player(PlayerId player_id) {
+    players.erase(player_id);
+    if (day_cycle.on_player_left(player_id)) {
+        return start_day();
+    }
+    return {};
+}
+
+std::vector<ServerMessage> Game::tick(int64_t dt_ms) {
+    const DayTick tick_dia = day_cycle.tick(dt_ms, players);
+    std::vector<ServerMessage> eventos;
+    if (tick_dia.minutos > 0) {
+        eventos.push_back(get_time());
+    }
+    if (tick_dia.fin_de_dia) {
+        eventos.push_back(*tick_dia.fin_de_dia);
+    }
+    return eventos;
+}
+
+std::vector<ServerMessage> Game::confirm_next_day(PlayerId player_id) {
+    if (players.count(player_id) == 0) {
+        throw ClientNotInGameError();
+    }
+    if (!day_cycle.confirm(player_id)) {
+        return {};
+    }
+    return start_day();
+}
+
+std::vector<ServerMessage> Game::start_day() { return {NewDayEvent{day_cycle.get_day()}}; }
 
 MoveResult Game::move_player(PlayerId player_id, Direction direction) {
     auto player_it = players.find(player_id);
@@ -56,6 +90,10 @@ MoveResult Game::move_player(PlayerId player_id, Direction direction) {
         throw ClientNotInGameError();
     }
     Player& player = player_it->second;
+    // Al terminar el día (esperando confirmación) o desmayado, no se mueve.
+    if (day_cycle.is_waiting_ok() || player.is_unconscious()) {
+        return MoveResult::BLOCKED;
+    }
     const Zone& zone = get_zone(map, player.get_zone());
     const Position target = player.position_after(direction);
     if (!zone.can_walk(target.x, target.y)) {
@@ -87,7 +125,18 @@ const Zone& Game::get_player_zone(PlayerId player_id) const {
     }
     return get_zone(map, it->second.get_zone());
 }
+TimeUpdatedEvent Game::get_time() const {
+    return TimeUpdatedEvent{static_cast<uint16_t>(day_cycle.get_day()),
+                            static_cast<uint16_t>(day_cycle.get_minute_of_day())};
+}
 
+const Inventory& Game::get_inventory(PlayerId player_id) const {
+    const auto player_it = players.find(player_id);
+    if (player_it == players.end()) {
+        throw ClientNotInGameError();
+    }
+    return player_it->second.get_inventory();
+}
 std::map<PlayerId, Position> Game::get_players_positions() const {
     std::map<PlayerId, Position> positions;
     for (const auto& pair: players) {

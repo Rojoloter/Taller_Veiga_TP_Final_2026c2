@@ -274,6 +274,8 @@ TEST(ValidateTest, CheckMapListsEveryRule) {
     // nombre + 2 granja + 8 pueblo + cantidad de niveles + 9 escaleras + 10 salidas
     // + 10 spawns de enemigos + 10 spawns de minerales
     EXPECT_EQ(checks.size(), 51u);
+    // + 10 spawns de enemigos + 10 spawns de minerales
+    EXPECT_EQ(checks.size(), 51u);
     for (const ValidationCheck& check: checks) {
         EXPECT_TRUE(check.ok()) << check.label;
     }

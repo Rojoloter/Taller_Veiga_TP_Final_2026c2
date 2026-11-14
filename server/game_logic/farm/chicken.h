@@ -4,6 +4,7 @@
 
 class Chicken {
     static constexpr int MINUTES_PER_DAY = 1200;
+    static constexpr int BASE_GOLD_PRICE = 20;
 
     int time_since_last_production;
     int available_eggs;
@@ -19,6 +20,9 @@ public:
 
     //Retira todos los huevos disponibles y devuelve la cantidad retirada
     int collect_eggs();
+
+    //Devuelve el precio de venta de la gallina
+    static int get_sell_price();
 };
 
 

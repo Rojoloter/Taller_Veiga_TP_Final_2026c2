@@ -46,14 +46,14 @@ class Match: public Thread {
     PlayerId next_id = 0;
     std::map<PlayerId, HairstyleId> hairstyles;
     // Un tick del loop: procesa los comandos y envía los eventos del tick.
-    void tick();
+    void tick(int64_t dt_ms);
     // Saca con try_pop todos los comandos pendientes y los ejecuta.
     void process_commands();
 
     void handle(PlayerId id, const JoinCommand& cmd);
     void handle(PlayerId id, const MoveCommand& cmd);
     void handle(PlayerId id, const DisconnectCommand& cmd);
-
+    void handle(PlayerId id, const ConfirmNextDayCommand& cmd);
 public:
     Match(const std::string& code, const std::string& name, uint8_t max_players, Map map);
 

@@ -35,6 +35,12 @@ Encoder encode(const MoveCommand& command) {
     message.put_u8(static_cast<uint8_t>(Operation::MOVE)).put_u8(static_cast<uint8_t>(command.dir));
     return message;
 }
+Encoder encode(const ConfirmNextDayCommand&) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Operation::CONFIRM_NEXT_DAY));
+    return message;
+}
+
 
 // El DisconnectCommand lo genera el server cuando un cliente se va: nunca
 // viaja por el socket.
@@ -73,7 +79,7 @@ ServerMessage ClientProtocol::receive_event_from_server() {
             const int16_t x = recv_i16(socket);
             const int16_t y = recv_i16(socket);
             const HairstyleId hairstyle = recv_u8(socket);
-            return PlayerJoinedEvent{id, {x, y},hairstyle};
+            return PlayerJoinedEvent{id, {x, y}, hairstyle};
         }
         case Event::PLAYER_MOVED: {
             const PlayerId id = recv_u8(socket);
@@ -83,6 +89,33 @@ ServerMessage ClientProtocol::receive_event_from_server() {
         }
         case Event::PLAYER_LEFT:
             return PlayerLeftEvent{recv_u8(socket)};
+        case Event::TIME_UPDATED: {
+            const uint16_t day = recv_u16(socket);
+            const uint16_t minute_of_day = recv_u16(socket);
+            return TimeUpdatedEvent{day, minute_of_day};
+        }
+        case Event::INVENTORY_UPDATED: {
+            InventoryUpdatedEvent inventory;
+            for (InventorySlot& slot: inventory.inventory_slots) {
+                const uint8_t item = recv_u8(socket);
+                if (item > static_cast<uint8_t>(ItemType::SWORD)) {
+                    throw std::invalid_argument("OBJETO DESCONOCIDO");
+                }
+                slot.item = static_cast<ItemType>(item);
+                slot.quantity = recv_u8(socket);
+            }
+            return inventory;
+        }
+        case Event::DAY_ENDED: {
+            const uint16_t dia = recv_u16(socket);
+            const uint8_t motivo = recv_u8(socket);
+            if (motivo > static_cast<uint8_t>(DayEndReason::ALL_UNCONSCIOUS)) {
+                throw std::invalid_argument("MOTIVO DE FIN DE DIA DESCONOCIDO");
+            }
+            return DayEndedEvent{dia, static_cast<DayEndReason>(motivo)};
+        }
+        case Event::NEW_DAY:
+            return NewDayEvent{recv_u16(socket)};
         case Event::ZONE:
             return ZoneEvent{recv_zone(socket)};
         default:

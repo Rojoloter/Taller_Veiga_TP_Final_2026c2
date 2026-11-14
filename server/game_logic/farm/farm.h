@@ -1,11 +1,13 @@
 #ifndef  FARM_H
 #define FARM_H
-#include <cstdint>
 #include <vector>
 
 #include "chicken.h"
 #include "cow.h"
 #include "soil.h"
+#include <random>
+
+#include "animal_product.h"
 
 
 class Farm {
@@ -27,13 +29,13 @@ public:
     void treat_soil_block(int x, int y);
 
     //Planta un cultivo en un bloque de tierra determinado
-    void plant_crop(int x, int y, Crop crop);
+    void plant_crop(int x, int y, std::unique_ptr<Crop> crop);
 
     //Riega el cultivo de un bloque de tierra
     void water_soil_block(int x, int y);
 
     //Cosecha el cultivo de un bloque de tierra
-    void harvest_soil_block(int x, int y);
+    std::optional<HarvestedCrop> harvest_soil_block(int x, int y, std::mt19937& generator);
 
     //Avanza el tiempo para todos los bloques de tierra y animales
     void add_time(int time);
@@ -60,13 +62,13 @@ public:
     int get_available_eggs(uint8_t index) const;
 
     //Retira todos los huevos disponibles y devuelve la cantidad retirada de cierta gallina
-    int collect_chicken_eggs(uint8_t index);
+    AnimalProduct collect_chicken_eggs(uint8_t index);
 
     //Avisa si cierta vaca ya se puede ordeñar
     bool is_cow_ready_to_milk(uint8_t index) const;
 
     //Retira la leche disponible (0 o 1) y ordeña cierta vaca
-    int collect_cow_milk(uint8_t index);
+    AnimalProduct collect_cow_milk(uint8_t index);
 
     // Deshabilito copia
     Farm(const Farm&) = delete;

@@ -18,6 +18,7 @@ void GameLoop::run() {
 
     while (running && conexion.is_connected()) {
         handle_input();
+        send_movement();
         process_server_events();
         imagen.render(partida, panel);
 
@@ -42,11 +43,30 @@ void GameLoop::handle_input() {
             running = false;
         } else if (parser.is_settings_toggle(event)) {
             panel.toggle();
+            // Con el panel abierto no llegan las teclas soltadas: si no se
+            // olvidan ahora, el personaje seguiría caminando solo.
+            caminata.clear();
         } else if (panel.is_open()) {
             handle_panel_event(event);
+        } else if (auto direccion = parser.pressed_direction(event)) {
+            caminata.press(*direccion);
+        } else if (auto soltada = parser.released_direction(event)) {
+            caminata.release(*soltada);
+        } else if (auto slot = parser.slot_selected(event)) {
+            partida.select_slot(*slot);
+        } else if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
+            if (auto clicked = imagen.slot_at(event.button.x, event.button.y)) {
+                partida.select_slot(*clicked);
+            }
         } else if (auto cmd = parser.to_command(event)) {
             conexion.send(*cmd);
         }
+    }
+}
+
+void GameLoop::send_movement() {
+    if (auto direccion = caminata.update(SDL_GetTicks())) {
+        conexion.send(MoveCommand{*direccion});
     }
 }
 
