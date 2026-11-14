@@ -119,15 +119,19 @@ enum class Event : uint8_t {
     ZONE = 10,  // La zona del mapa donde está el jugador (al entrar y al cambiar de zona).
 };
 enum class DayEndReason : uint8_t { CLOCK = 0, ALL_UNCONSCIOUS = 1 };
+// La posición de un jugador viaja con su zona: el server manda las de todos,
+// y cada cliente dibuja solo a los que están en su misma zona.
 struct PlayerJoinedEvent {
     PlayerId id;
     Position pos;
+    ZoneId zone;
     HairstyleId hairstyle;
 };
 
 struct PlayerMovedEvent {
     PlayerId id;
     Position pos;
+    ZoneId zone;
 };
 
 struct PlayerLeftEvent {
@@ -162,9 +166,9 @@ struct ZoneEvent {
  * Lo que el game loop empuja a la cola de salida de cada cliente, y lo que
  * el cliente saca de su cola de entrada para dibujar.
  * */
-using ServerMessage = std::variant<PlayerJoinedEvent, PlayerMovedEvent, PlayerLeftEvent,
-                                   TimeUpdatedEvent, InventoryUpdatedEvent, DayEndedEvent,
-                                   NewDayEvent, ZoneEvent>;
+using ServerMessage =
+        std::variant<PlayerJoinedEvent, PlayerMovedEvent, PlayerLeftEvent, TimeUpdatedEvent,
+                     InventoryUpdatedEvent, DayEndedEvent, NewDayEvent, ZoneEvent>;
 
 // Lobby: respuesta a un CreateCommand o JoinCommand exitoso.
 struct JoinedEvent {

@@ -2,17 +2,9 @@
 
 #include <variant>
 
-namespace {
-
-// TODO: provisorio hasta que el server mande el mapa (un mensaje ZONE al
-// entrar a la partida y al cambiar de zona). 20 es el tamaño de la granja que
-// hoy usa el server (HARDCODED_FARM_DIMENSIONS en server/match.cpp).
-constexpr uint16_t TAM_ZONA_PROVISORIA = 20;
-
-}  // namespace
-
-GameState::GameState(PlayerId mi_id):
-        mi_id_(mi_id), zona(ZoneKind::FARM, TAM_ZONA_PROVISORIA, TAM_ZONA_PROVISORIA) {}
+// Arranca con una zona vacía: no se dibuja mapa hasta que llega la real (el
+// server la manda apenas se entra a la partida, con un mensaje ZONE).
+GameState::GameState(PlayerId mi_id): mi_id_(mi_id), zona(ZoneKind::FARM, 0, 0) {}
 
 void GameState::update(const ServerMessage& msg) {
     std::visit([this](const auto& evento) { apply(evento); }, msg);
@@ -20,12 +12,24 @@ void GameState::update(const ServerMessage& msg) {
 
 void GameState::apply(const PlayerJoinedEvent& e) {
     jugadores[e.id] = e.pos;
+    zonas_jugadores[e.id] = e.zone;
     peinados[e.id] = hairstyle_from_id(e.hairstyle);
 }
-void GameState::apply(const PlayerMovedEvent& e) { jugadores[e.id] = e.pos; }
+void GameState::apply(const PlayerMovedEvent& e) {
+    jugadores[e.id] = e.pos;
+    zonas_jugadores[e.id] = e.zone;
+}
 void GameState::apply(const PlayerLeftEvent& e) {
     jugadores.erase(e.id);
+    zonas_jugadores.erase(e.id);
     peinados.erase(e.id);
+}
+
+bool GameState::is_in_my_zone(PlayerId id) const {
+    const auto mia = zonas_jugadores.find(mi_id_);
+    const auto suya = zonas_jugadores.find(id);
+    return mia != zonas_jugadores.end() && suya != zonas_jugadores.end() &&
+           mia->second == suya->second;
 }
 void GameState::apply(const TimeUpdatedEvent& e) {
     dia_ = e.day;

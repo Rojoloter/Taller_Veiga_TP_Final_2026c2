@@ -18,9 +18,8 @@ Game::Game(const std::string& game_name, uint8_t max_players, Map game_map):
 Position Game::spawn_position() const {
     const Zone& zone = map.farm;
     const std::vector<MapObject>& objects = zone.get_objects();
-    const auto cabin = std::find_if(objects.begin(), objects.end(), [](const MapObject& o) {
-        return o.type == ObjectType::CABIN;
-    });
+    const auto cabin = std::find_if(objects.begin(), objects.end(),
+                                    [](const MapObject& o) { return o.type == ObjectType::CABIN; });
     if (cabin != objects.end()) {
         const ObjectSize size = object_size(ObjectType::CABIN);
         const Position door{static_cast<int16_t>(cabin->x + size.width / 2),
@@ -124,6 +123,14 @@ const Zone& Game::get_player_zone(PlayerId player_id) const {
         throw ClientNotInGameError();
     }
     return get_zone(map, it->second.get_zone());
+}
+
+ZoneId Game::get_player_zone_id(PlayerId player_id) const {
+    auto it = players.find(player_id);
+    if (it == players.end()) {
+        throw ClientNotInGameError();
+    }
+    return it->second.get_zone();
 }
 TimeUpdatedEvent Game::get_time() const {
     return TimeUpdatedEvent{static_cast<uint16_t>(day_cycle.get_day()),

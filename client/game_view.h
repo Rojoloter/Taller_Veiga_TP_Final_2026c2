@@ -64,7 +64,8 @@ class GameView {
     SDL2pp::Rect slot_rect(size_t index) const;
 
 
-    // Olvida la pose de los jugadores que ya no están en la partida.
+    // Olvida la pose de los jugadores que ya no están en la partida o en mi
+    // zona: si vuelven, aparecen de golpe en vez de deslizarse desde otra zona.
     void forget_missing_players(const GameState& partida);
     // Actualiza y devuelve la pose del jugador según su posición actual.
     const Pose& update_pose(PlayerId id, const Position& pos, Uint32 ahora);

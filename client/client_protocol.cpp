@@ -78,14 +78,16 @@ ServerMessage ClientProtocol::receive_event_from_server() {
             const PlayerId id = recv_u8(socket);
             const int16_t x = recv_i16(socket);
             const int16_t y = recv_i16(socket);
+            const ZoneId zone = recv_zone_id(socket);
             const HairstyleId hairstyle = recv_u8(socket);
-            return PlayerJoinedEvent{id, {x, y}, hairstyle};
+            return PlayerJoinedEvent{id, {x, y}, zone, hairstyle};
         }
         case Event::PLAYER_MOVED: {
             const PlayerId id = recv_u8(socket);
             const int16_t x = recv_i16(socket);
             const int16_t y = recv_i16(socket);
-            return PlayerMovedEvent{id, {x, y}};
+            const ZoneId zone = recv_zone_id(socket);
+            return PlayerMovedEvent{id, {x, y}, zone};
         }
         case Event::PLAYER_LEFT:
             return PlayerLeftEvent{recv_u8(socket)};

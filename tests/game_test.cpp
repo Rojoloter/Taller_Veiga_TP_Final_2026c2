@@ -142,6 +142,27 @@ TEST(GameTest, MineAndStairsTakeYouDownTheCave) {
     walk(game, 1, Direction::UP, 8);    // (0, 1)
     EXPECT_EQ(game.move_player(1, Direction::UP), MoveResult::CHANGED_ZONE);
     EXPECT_EQ(game.get_player_zone(1).get_kind(), ZoneKind::CAVE);  // nivel 2
-    EXPECT_EQ(game.get_players_positions().at(1).x, 9);              // sobre su CAVE_EXIT
+    EXPECT_EQ(game.get_players_positions().at(1).x, 9);             // sobre su CAVE_EXIT
     EXPECT_EQ(game.get_players_positions().at(1).y, 9);
+}
+
+// La zona de cada jugador (la que viaja en PLAYER_JOINED y PLAYER_MOVED)
+// distingue los niveles de la caverna, y cada jugador tiene la suya.
+TEST(GameTest, EachPlayerKnowsItsZoneId) {
+    Game game("test", 2, test_map());
+    game.add_player(1);
+    game.add_player(2);
+    EXPECT_EQ(game.get_player_zone_id(1), (ZoneId{ZoneKind::FARM}));
+
+    walk(game, 1, Direction::RIGHT, 6);
+    walk(game, 1, Direction::DOWN, 2);  // al pueblo
+    walk(game, 1, Direction::LEFT, 4);  // a la caverna, nivel 1
+    EXPECT_EQ(game.get_player_zone_id(1), (ZoneId{ZoneKind::CAVE, 0}));
+
+    walk(game, 1, Direction::LEFT, 9);
+    walk(game, 1, Direction::UP, 9);  // por la escalera, al nivel 2
+    EXPECT_EQ(game.get_player_zone_id(1), (ZoneId{ZoneKind::CAVE, 1}));
+
+    EXPECT_EQ(game.get_player_zone_id(2), (ZoneId{ZoneKind::FARM}));
+    EXPECT_THROW(game.get_player_zone_id(3), ClientNotInGameError);
 }

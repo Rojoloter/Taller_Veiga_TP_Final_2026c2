@@ -9,8 +9,7 @@
 #include "server_error.h"
 
 Match::Match(const std::string& code, const std::string& name, uint8_t max_players, Map map):
-        code(code), name(name), max_players(max_players),
-        game(name, max_players, std::move(map)) {}
+        code(code), name(name), max_players(max_players), game(name, max_players, std::move(map)) {}
 
 
 void Match::run() {
@@ -66,12 +65,14 @@ void Match::handle(PlayerId id, const JoinCommand& cmd) {
     // (Su propio id ya lo conoce: le llegó en el JoinedEvent del lobby.)
     for (const auto& [other_id, pos]: game.get_players_positions()) {
         if (other_id != id) {
-            broadcaster.send_to(id, PlayerJoinedEvent{other_id, pos, hairstyles[other_id]});
+            broadcaster.send_to(id,
+                                PlayerJoinedEvent{other_id, pos, game.get_player_zone_id(other_id),
+                                                  hairstyles[other_id]});
         }
     }
     broadcaster.send_to(id, game.get_time());
     broadcaster.send_to(id, InventoryUpdatedEvent{game.get_inventory(id)});
-    pending.push_back(PlayerJoinedEvent{id, initial, cmd.hairstyle});
+    pending.push_back(PlayerJoinedEvent{id, initial, game.get_player_zone_id(id), cmd.hairstyle});
 }
 
 void Match::handle(PlayerId id, const MoveCommand& cmd) {
@@ -90,7 +91,7 @@ void Match::handle(PlayerId id, const MoveCommand& cmd) {
         return;
     }
     // a todos los jugadores: la nueva posición del jugador que se movió.
-    pending.push_back(PlayerMovedEvent{id, it->second});
+    pending.push_back(PlayerMovedEvent{id, it->second, game.get_player_zone_id(id)});
 }
 
 void Match::handle(PlayerId id, const DisconnectCommand&) {

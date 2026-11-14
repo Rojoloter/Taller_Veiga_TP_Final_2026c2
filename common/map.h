@@ -118,7 +118,9 @@ struct Map {
 // Para identificar en que zona estamos
 struct ZoneId {
     ZoneKind kind;
-    uint8_t level = 0;
+    uint8_t level = 0;  // Solo importa en la caverna.
+
+    bool operator==(const ZoneId& otra) const = default;
 };
 
 // La zona del mapa

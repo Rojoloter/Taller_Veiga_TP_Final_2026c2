@@ -32,6 +32,19 @@ void put_zone(Encoder& message, const Zone& zone) {
     }
 }
 
+void put_zone_id(Encoder& message, ZoneId id) {
+    message.put_u8(static_cast<uint8_t>(id.kind)).put_u8(id.level);
+}
+
+ZoneId recv_zone_id(Socket& socket) {
+    const uint8_t kind = recv_u8(socket);
+    const uint8_t level = recv_u8(socket);
+    if (kind > LAST_ZONE_KIND) {
+        throw std::runtime_error("tipo de zona inválido");
+    }
+    return ZoneId{static_cast<ZoneKind>(kind), level};
+}
+
 Zone recv_zone(Socket& socket) {
     const uint8_t kind = recv_u8(socket);
     const uint16_t width = recv_u16(socket);

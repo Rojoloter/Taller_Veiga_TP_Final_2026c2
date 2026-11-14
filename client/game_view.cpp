@@ -30,7 +30,7 @@ GameView::GameView(const std::string& title):
 
 void GameView::forget_missing_players(const GameState& partida) {
     for (auto it = poses.begin(); it != poses.end();) {
-        if (partida.get_players().count(it->first) == 0) {
+        if (partida.get_players().count(it->first) == 0 || !partida.is_in_my_zone(it->first)) {
             it = poses.erase(it);
         } else {
             ++it;
@@ -98,7 +98,9 @@ void GameView::render(const GameState& partida, const SettingsPanel& panel) {
     forget_missing_players(partida);
     std::vector<std::pair<PlayerId, const Pose*>> jugadores;
     for (const auto& [id, pos]: partida.get_players()) {
-        jugadores.emplace_back(id, &update_pose(id, pos, ahora));
+        if (partida.is_in_my_zone(id)) {
+            jugadores.emplace_back(id, &update_pose(id, pos, ahora));
+        }
     }
 
     // La cámara sigue a mi jugador (también a mitad de un paso); el mapa se

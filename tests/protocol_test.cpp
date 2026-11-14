@@ -54,8 +54,10 @@ TEST(Protocol, ServerSeesCleanCloseBetweenMessages) {
 TEST(Protocol, GameEventsRoundTrip) {
     Connection conn;
 
-    conn.server.send_event_to_client(PlayerJoinedEvent{1, Position{10, -20}, 5});
-    conn.server.send_event_to_client(PlayerMovedEvent{1, Position{11, -20}});
+    conn.server.send_event_to_client(
+            PlayerJoinedEvent{1, Position{10, -20}, ZoneId{ZoneKind::TOWN}, 5});
+    conn.server.send_event_to_client(
+            PlayerMovedEvent{1, Position{11, -20}, ZoneId{ZoneKind::CAVE, 7}});
     conn.server.send_event_to_client(PlayerLeftEvent{1});
 
     const ServerMessage first = conn.client.receive_event_from_server();
@@ -64,6 +66,7 @@ TEST(Protocol, GameEventsRoundTrip) {
     EXPECT_EQ(joined->id, 1);
     EXPECT_EQ(joined->pos.x, 10);
     EXPECT_EQ(joined->pos.y, -20);
+    EXPECT_EQ(joined->zone, (ZoneId{ZoneKind::TOWN}));
     EXPECT_EQ(joined->hairstyle, 5);
 
     const ServerMessage second = conn.client.receive_event_from_server();
@@ -72,6 +75,7 @@ TEST(Protocol, GameEventsRoundTrip) {
     EXPECT_EQ(moved->id, 1);
     EXPECT_EQ(moved->pos.x, 11);
     EXPECT_EQ(moved->pos.y, -20);
+    EXPECT_EQ(moved->zone, (ZoneId{ZoneKind::CAVE, 7}));
 
     const ServerMessage third = conn.client.receive_event_from_server();
     const PlayerLeftEvent* left = std::get_if<PlayerLeftEvent>(&third);

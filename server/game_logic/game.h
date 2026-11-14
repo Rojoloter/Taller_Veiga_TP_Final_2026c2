@@ -42,7 +42,7 @@ public:
     // Agrega un jugador en la granja, al lado de la cabaña, y devuelve su posicion.
     Position add_player(PlayerId player_id);
 
-    // Mueve al jugador si la baldosa de destino se puede caminar. 
+    // Mueve al jugador si la baldosa de destino se puede caminar.
     // Si es una salida, lo pasa a la zona a la que lleva.
     MoveResult move_player(PlayerId player_id, Direction direction);
 
@@ -62,6 +62,9 @@ public:
 
     // La zona del mapa donde esta el jugador.
     const Zone& get_player_zone(PlayerId player_id) const;
+
+    // Qué zona es (tipo y nivel), para avisarle a los clientes dónde está.
+    ZoneId get_player_zone_id(PlayerId player_id) const;
 
     // Día y hora actuales de la partida.
     TimeUpdatedEvent get_time() const;
