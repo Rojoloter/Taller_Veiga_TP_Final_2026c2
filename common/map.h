@@ -120,7 +120,8 @@ struct ZoneId {
     ZoneKind kind;
     uint8_t level = 0;  // Solo importa en la caverna.
 
-    bool operator==(const ZoneId& otra) const = default;
+    // Escrito a mano: g++ 9 no soporta `= default` en comparaciones.
+    bool operator==(const ZoneId& otra) const { return kind == otra.kind && level == otra.level; }
 };
 
 // La zona del mapa

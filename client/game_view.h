@@ -17,6 +17,7 @@
 #include "character_paint.h"
 #include "game_state.h"
 #include "map_renderer.h"
+#include "text_renderer.h"
 // Ventana SDL de la partida: dibuja el GameState.
 class GameView {
     // Después de terminar un paso, el personaje sigue con la animación de
@@ -27,6 +28,8 @@ class GameView {
     static constexpr Uint32 FRAME_CORRER_MS = 80;
     // Los sprites se agrandan para que el personaje ocupe una baldosa.
     static constexpr int ESCALA_PERSONAJE = 2;
+    static constexpr int TAM_TEXTO_RELOJ = 16;
+    static constexpr int TAM_TEXTO_SLOT = 10;
 
     // Punto en píxeles del mundo (no de la pantalla).
     struct WorldPixel {
@@ -52,6 +55,9 @@ class GameView {
     Camera camara;
     MapRenderer mapa;
     SettingsPanelView vista_panel;
+    // Textos del HUD, con la misma fuente que el panel de configuración.
+    TextRenderer texto_reloj;
+    TextRenderer texto_slot;  // Más chico: número y cantidad de cada slot.
     std::map<PlayerId, Pose> poses;
     std::map<ItemType, SDL2pp::Texture> iconos;
 

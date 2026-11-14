@@ -10,7 +10,6 @@
 
 #include "game_clock.h"
 #include "movement_repeater.h"
-#include "pixel_font.h"
 
 GameView::GameView(const std::string& title):
         sdl(SDL_INIT_VIDEO),
@@ -20,7 +19,9 @@ GameView::GameView(const std::string& title):
         pintor(renderer),
         camara(ANCHO, ALTO, TAM_JUGADOR),
         mapa(renderer),
-        vista_panel(renderer) {
+        vista_panel(renderer),
+        texto_reloj(renderer, TAM_TEXTO_RELOJ),
+        texto_slot(renderer, TAM_TEXTO_SLOT) {
     renderer.SetLogicalSize(ANCHO, ALTO);
     SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "0");
     iconos.emplace(ItemType::PICKAXE, SDL2pp::Texture(renderer, resource("Misc/pickaxe.png")));
@@ -145,17 +146,18 @@ void GameView::draw_night(const GameState& partida) {
 }
 
 void GameView::draw_clock(const GameState& partida) {
-    constexpr int ESCALA = 2;
     constexpr int MARGEN = 8;
     constexpr int PADDING = 8;
-    constexpr int LINEA = (PixelFont::GLYPH_HEIGHT + 2) * ESCALA;
+    constexpr int ENTRE_LINEAS = 2;
 
     const std::string dia = game_clock::format_day(partida.get_day());
     const std::string hora = game_clock::format_time(partida.get_minute_of_day());
-    const int ancho_texto =
-            std::max(PixelFont::text_width(dia, ESCALA), PixelFont::text_width(hora, ESCALA));
+    const SDL2pp::Point tam_dia = texto_reloj.measure(dia);
+    const SDL2pp::Point tam_hora = texto_reloj.measure(hora);
+    const int ancho_texto = std::max(tam_dia.x, tam_hora.x);
+    const int alto_texto = tam_dia.y + ENTRE_LINEAS + tam_hora.y;
 
-    const SDL2pp::Rect panel(MARGEN, MARGEN, ancho_texto + 2 * PADDING, 2 * LINEA + 2 * PADDING);
+    const SDL2pp::Rect panel(MARGEN, MARGEN, ancho_texto + 2 * PADDING, alto_texto + 2 * PADDING);
 
     renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
     renderer.SetDrawColor(20, 20, 20, 190);
@@ -165,9 +167,8 @@ void GameView::draw_clock(const GameState& partida) {
     renderer.DrawRect(panel);
 
     const SDL_Color BLANCO{255, 255, 255, 255};
-    PixelFont::draw_text(renderer, dia, panel.x + PADDING, panel.y + PADDING, ESCALA, BLANCO);
-    PixelFont::draw_text(renderer, hora, panel.x + PADDING, panel.y + PADDING + LINEA, ESCALA,
-                         BLANCO);
+    texto_reloj.draw(dia, panel.x + PADDING, panel.y + PADDING, BLANCO);
+    texto_reloj.draw(hora, panel.x + PADDING, panel.y + PADDING + tam_dia.y + ENTRE_LINEAS, BLANCO);
 }
 
 // --------------------------------------------------
@@ -224,14 +225,13 @@ void GameView::draw_hotbar(const GameState& partida) {
                   SDL2pp::Rect(rect.x + MARGEN_ICONO, rect.y + MARGEN_ICONO,
                                rect.w - 2 * MARGEN_ICONO, rect.h - 2 * MARGEN_ICONO));
 
-        PixelFont::draw_text(renderer, std::to_string(i + 1), rect.x + 3, rect.y + 3, 1,
-                             GRIS_CLARO);
+        texto_slot.draw(std::to_string(i + 1), rect.x + 3, rect.y + 1, GRIS_CLARO);
 
         if (inventario[i].quantity > 1) {
             const std::string cantidad = std::to_string(inventario[i].quantity);
-            const int ancho = PixelFont::text_width(cantidad, 1);
-            PixelFont::draw_text(renderer, cantidad, rect.x + rect.w - ancho - 3,
-                                 rect.y + rect.h - PixelFont::GLYPH_HEIGHT - 3, 1, BLANCO);
+            const SDL2pp::Point tam = texto_slot.measure(cantidad);
+            texto_slot.draw(cantidad, rect.x + rect.w - tam.x - 3, rect.y + rect.h - tam.y - 1,
+                            BLANCO);
         }
     }
 }
