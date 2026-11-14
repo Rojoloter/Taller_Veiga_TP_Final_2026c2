@@ -1,31 +1,75 @@
 #include "game.h"
 
+#include <algorithm>
 #include <utility>
 
 #include "../server_error.h"
 
-Game::Game(const std::string& game_name, uint8_t max_players, int farm_width, int farm_height):
-        game_name(game_name), max_players(max_players),farm(farm_width, farm_height) {}
+Game::Game(const std::string& game_name, uint8_t max_players, Map game_map):
+        game_name(game_name),
+        max_players(max_players),
+        map(std::move(game_map)),
+        farm(map.farm.get_width(), map.farm.get_height()) {}
 
-void Game::add_player(PlayerId player_id, Position initial_position) {
+Position Game::spawn_position() const {
+    const Zone& zone = map.farm;
+    const std::vector<MapObject>& objects = zone.get_objects();
+    const auto cabin = std::find_if(objects.begin(), objects.end(), [](const MapObject& o) {
+        return o.type == ObjectType::CABIN;
+    });
+    if (cabin != objects.end()) {
+        const ObjectSize size = object_size(ObjectType::CABIN);
+        const Position door{static_cast<int16_t>(cabin->x + size.width / 2),
+                            static_cast<int16_t>(cabin->y + size.height)};
+        if (zone.can_walk(door.x, door.y)) {
+            return door;
+        }
+    }
+    // La puerta da al borde o a algo que no se camina: la primera baldosa libre.
+    for (int16_t y = 0; y < zone.get_height(); ++y) {
+        for (int16_t x = 0; x < zone.get_width(); ++x) {
+            if (zone.can_walk(x, y)) {
+                return {x, y};
+            }
+        }
+    }
+    throw InvalidPositionError();
+}
+
+Position Game::add_player(PlayerId player_id) {
     if (players.count(player_id) > 0) {
         throw ClientAlreadyInGameError();
     }
     if (players.size() >= max_players) {
         throw GameFullError();
     }
-    Player new_player = Player(player_id, initial_position);
-    players.emplace(player_id, std::move(new_player));
+    const Position spawn = spawn_position();
+    players.emplace(player_id, Player(player_id, spawn, ZoneId{ZoneKind::FARM}));
+    return spawn;
 }
 
 void Game::remove_player(PlayerId player_id) { players.erase(player_id); }
 
-void Game::move_player(PlayerId player_id, Direction direction) {
+bool Game::move_player(PlayerId player_id, Direction direction) {
     auto player_it = players.find(player_id);
     if (player_it == players.end()) {
         throw ClientNotInGameError();
     }
-    player_it->second.move(direction);
+    Player& player = player_it->second;
+    const Position target = player.position_after(direction);
+    if (!get_zone(map, player.get_zone()).can_walk(target.x, target.y)) {
+        return false;
+    }
+    player.move(direction);
+    return true;
+}
+
+const Zone& Game::get_player_zone(PlayerId player_id) const {
+    auto it = players.find(player_id);
+    if (it == players.end()) {
+        throw ClientNotInGameError();
+    }
+    return get_zone(map, it->second.get_zone());
 }
 
 std::map<PlayerId, Position> Game::get_players_positions() const {

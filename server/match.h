@@ -55,7 +55,7 @@ class Match: public Thread {
     void handle(PlayerId id, const DisconnectCommand& cmd);
 
 public:
-    Match(const std::string& code, const std::string& name, uint8_t max_players);
+    Match(const std::string& code, const std::string& name, uint8_t max_players, Map map);
 
     // Registra la cola de eventos del cliente, le asigna un id y encola un
     // JoinCommand para que el loop lo agregue al Game.

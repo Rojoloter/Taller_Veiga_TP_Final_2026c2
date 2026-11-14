@@ -53,6 +53,8 @@ struct ObjectSize {
 ObjectSize object_size(ObjectType type);
 bool allowed_in(ObjectType type, ZoneKind kind);
 size_t max_count(ObjectType type);
+bool is_walkable(GroundType ground);
+bool blocks_movement(ObjectType type);
 
 // Un objeto colocado en la grilla. La posición es la esquina superior izquierda.
 struct MapObject {
@@ -99,6 +101,9 @@ public:
     // Cambia el tamaño. El suelo que queda adentro se conserva.
     // Lanza si algún objeto quedaría afuera: hay que moverlo o borrarlo antes.
     void resize(uint16_t new_width, uint16_t new_height);
+    // Si un jugador puede pararse en la baldosa: dentro de la zona, con suelo
+    // caminable y sin un objeto que bloquee. Fuera de la zona da false.
+    bool can_walk(int16_t x, int16_t y) const;
 };
 
 struct Map {
@@ -107,6 +112,15 @@ struct Map {
     Zone town;
     std::vector<Zone> cave;  // la cueva tiene varios niveles
 };
+
+// Para identificar en que zona estamos
+struct ZoneId {
+    ZoneKind kind;
+    uint8_t level = 0;
+};
+
+// La zona del mapa
+const Zone& get_zone(const Map& map, ZoneId id);
 
 // Una de las reglas que tiene que cumplir el mapa.
 struct ValidationCheck {

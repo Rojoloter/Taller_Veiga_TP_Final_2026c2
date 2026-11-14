@@ -2,31 +2,32 @@
 
 #include "../server_error.h"
 
-Player::Player(PlayerId player_id, Position initial_position):
-        player_id(player_id), player_position(initial_position) {}
+Player::Player(PlayerId player_id, Position initial_position, ZoneId zone):
+        player_id(player_id), player_position(initial_position), zone(zone) {}
 
 Position Player::get_position() const { return player_position; }
 
-void Player::move(Direction direction) {
+ZoneId Player::get_zone() const { return zone; }
+
+Position Player::position_after(Direction direction) const {
+    Position next = player_position;
     switch (direction) {
-        case Direction::UP: {
-            player_position.y--;
+        case Direction::UP:
+            next.y--;
             break;
-        }
-        case Direction::DOWN: {
-            player_position.y++;
+        case Direction::DOWN:
+            next.y++;
             break;
-        }
-        case Direction::LEFT: {
-            player_position.x--;
+        case Direction::LEFT:
+            next.x--;
             break;
-        }
-        case Direction::RIGHT: {
-            player_position.x++;
+        case Direction::RIGHT:
+            next.x++;
             break;
-        }
-        default: {
+        default:
             throw InvalidMovementError();
-        }
     }
+    return next;
 }
+
+void Player::move(Direction direction) { player_position = position_after(direction); }

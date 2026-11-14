@@ -3,15 +3,14 @@
 #include <chrono>
 #include <iostream>
 #include <thread>
+#include <utility>
 #include <variant>
 
 #include "server_error.h"
-//TODO: Cambiar por dimensiones no hardcodeadas
-#define HARDCODED_FARM_DIMENSIONS 20
 
-Match::Match(const std::string& code, const std::string& name, uint8_t max_players):
+Match::Match(const std::string& code, const std::string& name, uint8_t max_players, Map map):
         code(code), name(name), max_players(max_players),
-        game(name, max_players, HARDCODED_FARM_DIMENSIONS, HARDCODED_FARM_DIMENSIONS) {}
+        game(name, max_players, std::move(map)) {}
 
 
 void Match::run() {
@@ -53,10 +52,12 @@ void Match::process_commands() {
 }
 
 void Match::handle(PlayerId id, const JoinCommand& cmd) {
-    // TODO: la posición inicial sale del mapa (la cama del jugador).
-    const Position initial{0, 0};
-    game.add_player(id, initial);
+    // El Game lo ubica al lado de la cabaña.
+    const Position initial = game.add_player(id);
     hairstyles[id] = cmd.hairstyle;
+
+    // al nuevo jugador: primero la zona, para que la tenga antes de dibujar a los jugadores.
+    broadcaster.send_to(id, ZoneEvent{game.get_player_zone(id)});
     // al nuevo jugador: la posición de todos los jugadores ya presentes.
     // (Su propio id ya lo conoce: le llegó en el JoinedEvent del lobby.)
     for (const auto& [other_id, pos]: game.get_players_positions()) {
@@ -70,7 +71,9 @@ void Match::handle(PlayerId id, const JoinCommand& cmd) {
 }
 
 void Match::handle(PlayerId id, const MoveCommand& cmd) {
-    game.move_player(id, cmd.dir);
+    if (!game.move_player(id, cmd.dir)) {
+        return;  // chocó: no cambió nada, no hay que avisar
+    }
 
     const auto positions = game.get_players_positions();
     const auto it = positions.find(id);

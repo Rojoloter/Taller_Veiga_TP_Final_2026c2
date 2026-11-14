@@ -278,3 +278,42 @@ TEST(ValidateTest, CheckMapListsEveryRule) {
         EXPECT_TRUE(check.ok()) << check.label;
     }
 }
+
+// --- Movimiento ---
+
+TEST(ZoneTest, CanWalkOnWalkableGround) {
+    Zone zone(ZoneKind::FARM, 5, 5);
+    zone.set_ground(1, 0, GroundType::PATH);
+    zone.set_ground(2, 0, GroundType::WATER);
+    EXPECT_TRUE(zone.can_walk(0, 0));   // pasto
+    EXPECT_TRUE(zone.can_walk(1, 0));   // camino
+    EXPECT_FALSE(zone.can_walk(2, 0));  // agua
+}
+
+TEST(ZoneTest, CannotWalkOnWallsOrOutside) {
+    Zone cave(ZoneKind::CAVE, 5, 5);
+    cave.set_ground(0, 0, GroundType::WALL);
+    EXPECT_FALSE(cave.can_walk(0, 0));
+    EXPECT_FALSE(cave.can_walk(-1, 0));
+    EXPECT_FALSE(cave.can_walk(5, 0));
+}
+
+TEST(ZoneTest, BigObjectsBlockEveryTile) {
+    Zone zone(ZoneKind::FARM, 10, 10);
+    zone.add_object({ObjectType::CABIN, 0, 0});  // 5x6
+    EXPECT_FALSE(zone.can_walk(0, 0));
+    EXPECT_FALSE(zone.can_walk(4, 5));  // la otra esquina
+    EXPECT_TRUE(zone.can_walk(5, 0));   // al lado
+}
+
+TEST(ZoneTest, ExitsTrapsAndSpawnsCanBeStepped) {
+    Zone cave(ZoneKind::CAVE, 5, 5);
+    cave.add_object({ObjectType::STAIRS, 0, 0});
+    cave.add_object({ObjectType::CAVE_EXIT, 1, 0});
+    cave.add_object({ObjectType::SPIKES, 2, 0});
+    cave.add_object({ObjectType::ENEMY_SPAWN, 3, 0});
+    EXPECT_TRUE(cave.can_walk(0, 0));
+    EXPECT_TRUE(cave.can_walk(1, 0));
+    EXPECT_TRUE(cave.can_walk(2, 0));
+    EXPECT_TRUE(cave.can_walk(3, 0));
+}

@@ -82,6 +82,46 @@ size_t max_count(ObjectType type) {
     }
 }
 
+bool is_walkable(GroundType ground) {
+    switch (ground) {
+        case GroundType::GRASS:
+        case GroundType::DIRT:
+        case GroundType::STONE:
+        case GroundType::PATH:
+            return true;
+        case GroundType::WATER:
+        case GroundType::WALL:
+            return false;
+    }
+    return false;
+}
+
+bool blocks_movement(ObjectType type) {
+    switch (type) {
+        case ObjectType::CABIN:
+        case ObjectType::MARKET:
+        case ObjectType::COMMUNITY_CENTER:
+        case ObjectType::PIERRE:
+        case ObjectType::MARNIE:
+        case ObjectType::CLINT:
+        case ObjectType::ROBIN:
+        case ObjectType::TREE:
+        case ObjectType::ROCK:
+        case ObjectType::FLAMETHROWER:
+            return true;
+        case ObjectType::STAIRS:
+        case ObjectType::FARM_GATE:
+        case ObjectType::TOWN_GATE:
+        case ObjectType::MINE_ENTRANCE:
+        case ObjectType::CAVE_EXIT:
+        case ObjectType::SPIKES:  // se pisan; el daño lo aplica el Game
+        case ObjectType::ENEMY_SPAWN:
+        case ObjectType::ORE_SPAWN:
+            return false;
+    }
+    return true;
+}
+
 namespace {
 
 // True si el objeto ocupa la casilla (x, y).
@@ -212,6 +252,26 @@ void Zone::resize(uint16_t new_width, uint16_t new_height) {
     ground = std::move(resized);
     width = new_width;
     height = new_height;
+}
+
+bool Zone::can_walk(int16_t x, int16_t y) const {
+    if (!in_bounds(x, y) || !is_walkable(get_ground(x, y))) {
+        return false;
+    }
+    const std::optional<MapObject> object = object_at(x, y);
+    return !object || !blocks_movement(object->type);
+}
+
+const Zone& get_zone(const Map& map, ZoneId id) {
+    switch (id.kind) {
+        case ZoneKind::FARM:
+            return map.farm;
+        case ZoneKind::TOWN:
+            return map.town;
+        case ZoneKind::CAVE:
+            return map.cave.at(id.level);
+    }
+    throw std::invalid_argument("zona inválida");
 }
 
 namespace {

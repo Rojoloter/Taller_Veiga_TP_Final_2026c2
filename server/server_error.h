@@ -46,6 +46,11 @@ public:
     ClientDisconnectError(): std::runtime_error("El cliente cerró la conexión") {}
 };
 
+class InvalidMapError: public ServerError {
+    public:
+        InvalidMapError(): ServerError("Error: El mapa de la partida no es válido") {}
+    };
+
 // Errores por un mensaje o estado inválido.
 class GameLogicError: public std::logic_error {
 public:
