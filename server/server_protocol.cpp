@@ -5,6 +5,7 @@
 #include <variant>
 
 #include "../common/byte_io.h"
+#include "../common/zone_io.h"
 
 #include "server_error.h"
 
@@ -79,6 +80,14 @@ Encoder encode(const NewDayEvent& event) {
     message.put_u8(static_cast<uint8_t>(Event::NEW_DAY)).put_u16(static_cast<uint16_t>(event.dia));
     return message;
 }
+
+Encoder encode(const ZoneEvent& event) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::ZONE));
+    put_zone(message, event.zone);
+    return message;
+}
+
 }  // namespace
 
 bool ServerProtocol::try_receive_lobby_command(LobbyCommand& command) {

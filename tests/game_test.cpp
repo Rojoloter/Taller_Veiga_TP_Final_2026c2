@@ -1,54 +1,147 @@
 #include "server/game_logic/game.h"
 
+#include <utility>
+
 #include <gtest/gtest.h>
 
 #include "server/server_error.h"
+#include "tests/test_maps.h"
 
 namespace {
 
-// Tamaño de la granja: estos tests solo prueban jugadores, alcanza con una chica.
-constexpr int FARM_SIZE = 10;
+// Mueve al jugador `steps` veces en esa dirección; falla si alguna vez choca.
+void walk(Game& game, PlayerId id, Direction direction, int steps) {
+    for (int i = 0; i < steps; ++i) {
+        ASSERT_NE(game.move_player(id, direction), MoveResult::BLOCKED);
+    }
+}
 
 }  // namespace
 
-TEST(GameTest, AddedPlayersHaveTheirInitialPosition) {
-    Game game("test", 2, FARM_SIZE, FARM_SIZE);
-    game.add_player(1, Position{0, 0});
-    game.add_player(2, Position{5, 5});
+// --- Entrar a la partida ---
+
+TEST(GameTest, PlayersSpawnBelowTheCabinDoor) {
+    Game game("test", 2, test_map());
+    const Position spawn = game.add_player(1);
+    EXPECT_EQ(spawn.x, SPAWN_X);
+    EXPECT_EQ(spawn.y, SPAWN_Y);
+    game.add_player(2);
 
     auto positions = game.get_players_positions();
-
     ASSERT_EQ(positions.size(), 2u);
-    EXPECT_EQ(positions.at(1).x, 0);
-    EXPECT_EQ(positions.at(1).y, 0);
-    EXPECT_EQ(positions.at(2).x, 5);
-    EXPECT_EQ(positions.at(2).y, 5);
+    EXPECT_EQ(positions.at(1).x, SPAWN_X);
+    EXPECT_EQ(positions.at(1).y, SPAWN_Y);
+    EXPECT_EQ(positions.at(2).x, SPAWN_X);
+    EXPECT_EQ(positions.at(2).y, SPAWN_Y);
 }
 
-TEST(GameTest, MovingOnePlayerDoesNotMoveTheOther) {
-    Game game("test", 2, FARM_SIZE, FARM_SIZE);
-    game.add_player(1, Position{0, 0});
-    game.add_player(2, Position{5, 5});
-
-    game.move_player(1, Direction::RIGHT);
-    game.move_player(1, Direction::DOWN);
-
-    auto positions = game.get_players_positions();
-
-    EXPECT_EQ(positions.at(1).x, 1);
-    EXPECT_EQ(positions.at(1).y, 1);
-    EXPECT_EQ(positions.at(2).x, 5);
-    EXPECT_EQ(positions.at(2).y, 5);
+TEST(GameTest, PlayersStartInTheFarm) {
+    Game game("test", 2, test_map());
+    game.add_player(1);
+    EXPECT_EQ(game.get_player_zone(1).get_kind(), ZoneKind::FARM);
 }
 
 TEST(GameTest, CannotExceedMaxPlayers) {
-    Game game("test", 2, FARM_SIZE, FARM_SIZE);
-    game.add_player(1, Position{0, 0});
-    game.add_player(2, Position{1, 1});
+    Game game("test", 2, test_map());
+    game.add_player(1);
+    game.add_player(2);
 
-    EXPECT_THROW(game.add_player(3, Position{2, 2}), GameFullError);
+    EXPECT_THROW(game.add_player(3), GameFullError);
 
     auto positions = game.get_players_positions();
     EXPECT_EQ(positions.size(), 2u);
     EXPECT_EQ(positions.count(3), 0u);
+}
+
+// --- Movimiento ---
+
+TEST(GameTest, MovingOnePlayerDoesNotMoveTheOther) {
+    Game game("test", 2, test_map());
+    game.add_player(1);
+    game.add_player(2);
+
+    EXPECT_EQ(game.move_player(1, Direction::RIGHT), MoveResult::MOVED);
+    EXPECT_EQ(game.move_player(1, Direction::DOWN), MoveResult::MOVED);
+
+    auto positions = game.get_players_positions();
+    EXPECT_EQ(positions.at(1).x, SPAWN_X + 1);
+    EXPECT_EQ(positions.at(1).y, SPAWN_Y + 1);
+    EXPECT_EQ(positions.at(2).x, SPAWN_X);
+    EXPECT_EQ(positions.at(2).y, SPAWN_Y);
+}
+
+TEST(GameTest, CannotWalkIntoObjects) {
+    Game game("test", 1, test_map());
+    game.add_player(1);
+
+    EXPECT_EQ(game.move_player(1, Direction::UP), MoveResult::BLOCKED);  // arriba está la cabaña
+    EXPECT_EQ(game.get_players_positions().at(1).y, SPAWN_Y);
+}
+
+TEST(GameTest, CannotWalkOnWater) {
+    Map map = test_map();
+    map.farm.set_ground(SPAWN_X + 1, SPAWN_Y, GroundType::WATER);
+    Game game("test", 1, std::move(map));
+    game.add_player(1);
+
+    EXPECT_EQ(game.move_player(1, Direction::RIGHT), MoveResult::BLOCKED);
+    EXPECT_EQ(game.get_players_positions().at(1).x, SPAWN_X);
+}
+
+TEST(GameTest, CannotLeaveTheZone) {
+    Game game("test", 1, test_map());
+    game.add_player(1);
+    EXPECT_EQ(game.move_player(1, Direction::DOWN), MoveResult::MOVED);  // y = 8
+    EXPECT_EQ(game.move_player(1, Direction::DOWN), MoveResult::MOVED);  // y = 9, el borde
+
+    EXPECT_EQ(game.move_player(1, Direction::DOWN), MoveResult::BLOCKED);
+    EXPECT_EQ(game.get_players_positions().at(1).y, 9);
+}
+
+// --- Salidas ---
+// En test_map(): la puerta de la granja está en (9, 9), la del pueblo en
+// (29, 14) y la entrada a la mina en (25, 14). En cada nivel de la caverna la
+// salida está en (9, 9) y la escalera en (0, 0).
+
+TEST(GameTest, FarmGateTakesYouToTown) {
+    Game game("test", 1, test_map());
+    game.add_player(1);                  // (3, 7)
+    walk(game, 1, Direction::RIGHT, 6);  // (9, 7)
+    walk(game, 1, Direction::DOWN, 1);   // (9, 8)
+
+    EXPECT_EQ(game.move_player(1, Direction::DOWN), MoveResult::CHANGED_ZONE);
+    EXPECT_EQ(game.get_player_zone(1).get_kind(), ZoneKind::TOWN);
+    EXPECT_EQ(game.get_players_positions().at(1).x, 29);  // sobre la TOWN_GATE
+    EXPECT_EQ(game.get_players_positions().at(1).y, 14);
+}
+
+TEST(GameTest, TownGateTakesYouBackToTheFarm) {
+    Game game("test", 1, test_map());
+    game.add_player(1);
+    walk(game, 1, Direction::RIGHT, 6);
+    walk(game, 1, Direction::DOWN, 2);  // al pueblo, en (29, 14)
+    walk(game, 1, Direction::LEFT, 1);  // se baja de la puerta
+
+    EXPECT_EQ(game.move_player(1, Direction::RIGHT), MoveResult::CHANGED_ZONE);
+    EXPECT_EQ(game.get_player_zone(1).get_kind(), ZoneKind::FARM);
+    EXPECT_EQ(game.get_players_positions().at(1).x, 9);  // sobre la FARM_GATE
+    EXPECT_EQ(game.get_players_positions().at(1).y, 9);
+}
+
+TEST(GameTest, MineAndStairsTakeYouDownTheCave) {
+    Game game("test", 1, test_map());
+    game.add_player(1);
+    walk(game, 1, Direction::RIGHT, 6);
+    walk(game, 1, Direction::DOWN, 2);  // al pueblo, en (29, 14)
+    walk(game, 1, Direction::LEFT, 3);  // (26, 14)
+
+    EXPECT_EQ(game.move_player(1, Direction::LEFT), MoveResult::CHANGED_ZONE);
+    EXPECT_EQ(game.get_player_zone(1).get_kind(), ZoneKind::CAVE);  // nivel 1, en (9, 9)
+
+    walk(game, 1, Direction::LEFT, 9);  // (0, 9)
+    walk(game, 1, Direction::UP, 8);    // (0, 1)
+    EXPECT_EQ(game.move_player(1, Direction::UP), MoveResult::CHANGED_ZONE);
+    EXPECT_EQ(game.get_player_zone(1).get_kind(), ZoneKind::CAVE);  // nivel 2
+    EXPECT_EQ(game.get_players_positions().at(1).x, 9);              // sobre su CAVE_EXIT
+    EXPECT_EQ(game.get_players_positions().at(1).y, 9);
 }

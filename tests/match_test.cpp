@@ -7,6 +7,7 @@
 #include <gtest/gtest.h>
 
 #include "server/server_error.h"
+#include "tests/test_maps.h"
 
 namespace {
 
@@ -40,7 +41,7 @@ constexpr HairstyleId PEINADO_2 = 2;
 // El jugador nuevo conoce su id por add_player (el lobby se lo manda en el
 // JoinedEvent) y después se ve a sí mismo entrar a la partida.
 TEST(MatchTest, NewPlayerSeesItselfJoin) {
-    Match match("CODE01", "test", 2);
+    Match match("CODE01", "test", 2, test_map());
     match.start();
 
     Queue<ServerMessage> events;
@@ -53,8 +54,24 @@ TEST(MatchTest, NewPlayerSeesItselfJoin) {
     match.join();
 }
 
+// Al entrar, el jugador recibe la zona donde aparece (la granja del mapa).
+TEST(MatchTest, NewPlayerReceivesItsZone) {
+    Match match("CODE01", "test", 2, test_map());
+    match.start();
+
+    Queue<ServerMessage> events;
+    match.add_player(events, PEINADO_1);
+
+    EXPECT_TRUE(wait_for_event<ZoneEvent>(events, [](const ZoneEvent& e) {
+        return e.zone.get_kind() == ZoneKind::FARM && e.zone.count(ObjectType::CABIN) == 1;
+    }));
+
+    match.stop();
+    match.join();
+}
+
 TEST(MatchTest, LateJoinerSeesPlayersAlreadyInTheMatch) {
-    Match match("CODE01", "test", 2);
+    Match match("CODE01", "test", 2, test_map());
     match.start();
 
     Queue<ServerMessage> events1;
@@ -71,7 +88,7 @@ TEST(MatchTest, LateJoinerSeesPlayersAlreadyInTheMatch) {
 }
 
 TEST(MatchTest, MoveIsBroadcastToAllPlayers) {
-    Match match("CODE01", "test", 2);
+    Match match("CODE01", "test", 2, test_map());
     match.start();
 
     Queue<ServerMessage> events1;
@@ -82,7 +99,7 @@ TEST(MatchTest, MoveIsBroadcastToAllPlayers) {
     p1.command_queue.push(PlayerCommand{p1.id, MoveCommand{Direction::RIGHT}});
 
     auto moved_right = [&](const PlayerMovedEvent& e) {
-        return e.id == p1.id && e.pos.x == 1 && e.pos.y == 0;
+        return e.id == p1.id && e.pos.x == SPAWN_X + 1 && e.pos.y == SPAWN_Y;
     };
     EXPECT_TRUE(wait_for_event<PlayerMovedEvent>(events1, moved_right));
     EXPECT_TRUE(wait_for_event<PlayerMovedEvent>(events2, moved_right));
@@ -92,7 +109,7 @@ TEST(MatchTest, MoveIsBroadcastToAllPlayers) {
 }
 
 TEST(MatchTest, RemovedPlayerIsAnnouncedToTheOthers) {
-    Match match("CODE01", "test", 2);
+    Match match("CODE01", "test", 2, test_map());
     match.start();
 
     Queue<ServerMessage> events1;
@@ -110,7 +127,7 @@ TEST(MatchTest, RemovedPlayerIsAnnouncedToTheOthers) {
 }
 
 TEST(MatchTest, CannotJoinAFullMatch) {
-    Match match("CODE01", "test", 2);
+    Match match("CODE01", "test", 2, test_map());
 
     Queue<ServerMessage> events1;
     Queue<ServerMessage> events2;

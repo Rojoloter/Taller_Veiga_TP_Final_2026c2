@@ -6,6 +6,7 @@
 #include <variant>
 
 #include "../common/byte_io.h"
+#include "../common/zone_io.h"
 
 namespace {
 
@@ -115,6 +116,8 @@ ServerMessage ClientProtocol::receive_event_from_server() {
         }
         case Event::NEW_DAY:
             return NewDayEvent{recv_u16(socket)};
+        case Event::ZONE:
+            return ZoneEvent{recv_zone(socket)};
         default:
             throw std::invalid_argument("EVENTO DESCONOCIDO");
     }

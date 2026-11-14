@@ -10,6 +10,7 @@ target_sources(taller_common
     map.cpp
     map_file.cpp
     resources_path.cpp
+    zone_io.cpp
     PUBLIC
     # .h files
     byte_io.h
@@ -24,4 +25,5 @@ target_sources(taller_common
     map.h
     map_file.h
     resources_path.h
+    zone_io.h
     )

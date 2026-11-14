@@ -29,6 +29,7 @@ class GameState {
     void apply(const InventoryUpdatedEvent& e);
     void apply(const DayEndedEvent& e);
     void apply(const NewDayEvent& e);
+    void apply(const ZoneEvent& e);
 
 public:
     // `mi_id` es el id que asignó el server en el lobby (JoinedEvent).
