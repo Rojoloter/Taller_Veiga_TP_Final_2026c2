@@ -50,18 +50,34 @@ Position Game::add_player(PlayerId player_id) {
 
 void Game::remove_player(PlayerId player_id) { players.erase(player_id); }
 
-bool Game::move_player(PlayerId player_id, Direction direction) {
+MoveResult Game::move_player(PlayerId player_id, Direction direction) {
     auto player_it = players.find(player_id);
     if (player_it == players.end()) {
         throw ClientNotInGameError();
     }
     Player& player = player_it->second;
+    const Zone& zone = get_zone(map, player.get_zone());
     const Position target = player.position_after(direction);
-    if (!get_zone(map, player.get_zone()).can_walk(target.x, target.y)) {
-        return false;
+    if (!zone.can_walk(target.x, target.y)) {
+        return MoveResult::BLOCKED;
     }
     player.move(direction);
-    return true;
+
+    const std::optional<MapObject> object = zone.object_at(target.x, target.y);
+    if (!object) {
+        return MoveResult::MOVED;
+    }
+    const std::optional<ExitDestination> exit = exit_destination(object->type, player.get_zone());
+    if (!exit) {
+        return MoveResult::MOVED;
+    }
+    // El mapa está validado: la salida de destino siempre existe.
+    const std::optional<MapObject> arrival = get_zone(map, exit->zone).find_object(exit->arrival);
+    if (!arrival) {
+        return MoveResult::MOVED;
+    }
+    player.teleport(exit->zone, Position{arrival->x, arrival->y});
+    return MoveResult::CHANGED_ZONE;
 }
 
 const Zone& Game::get_player_zone(PlayerId player_id) const {

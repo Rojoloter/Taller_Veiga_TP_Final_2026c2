@@ -31,3 +31,8 @@ Position Player::position_after(Direction direction) const {
 }
 
 void Player::move(Direction direction) { player_position = position_after(direction); }
+
+void Player::teleport(ZoneId new_zone, Position position) {
+    zone = new_zone;
+    player_position = position;
+}

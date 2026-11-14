@@ -71,8 +71,13 @@ void Match::handle(PlayerId id, const JoinCommand& cmd) {
 }
 
 void Match::handle(PlayerId id, const MoveCommand& cmd) {
-    if (!game.move_player(id, cmd.dir)) {
+    const MoveResult result = game.move_player(id, cmd.dir);
+    if (result == MoveResult::BLOCKED) {
         return;  // chocó: no cambió nada, no hay que avisar
+    }
+    if (result == MoveResult::CHANGED_ZONE) {
+        // al jugador: la zona nueva, antes que su posición nueva.
+        broadcaster.send_to(id, ZoneEvent{game.get_player_zone(id)});
     }
 
     const auto positions = game.get_players_positions();

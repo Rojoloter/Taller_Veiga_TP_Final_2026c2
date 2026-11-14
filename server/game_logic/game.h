@@ -9,6 +9,12 @@
 #include "player.h"
 #include "farm.h"
 
+// Qué pasó al intentar mover a un jugador.
+enum class MoveResult {
+    BLOCKED,       // no se movió
+    MOVED,         // se movió dentro de la misma zona
+    CHANGED_ZONE,  // cambió de zona
+};
 
 class Game {
     std::string game_name;
@@ -25,9 +31,9 @@ public:
     // Agrega un jugador en la granja, al lado de la cabaña, y devuelve su posicion.
     Position add_player(PlayerId player_id);
 
-    // Mueve al jugador si la baldosa de destino se puede caminar.
-    // Devuelve false si no se movio (choco con algo o con el borde).
-    bool move_player(PlayerId player_id, Direction direction);
+    // Mueve al jugador si la baldosa de destino se puede caminar. 
+    //Si es una salida, lo pasa a la zona a la que lleva.
+    MoveResult move_player(PlayerId player_id, Direction direction);
 
     // Elimina a un jugador de la partida
     void remove_player(PlayerId player_id);

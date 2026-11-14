@@ -274,6 +274,49 @@ const Zone& get_zone(const Map& map, ZoneId id) {
     throw std::invalid_argument("zona inválida");
 }
 
+std::optional<MapObject> Zone::find_object(ObjectType type) const {
+    const auto it = std::find_if(objects.begin(), objects.end(),
+                                 [type](const MapObject& object) { return object.type == type; });
+    if (it == objects.end()) {
+        return std::nullopt;
+    }
+    return *it;
+}
+
+std::optional<ExitDestination> exit_destination(ObjectType type, ZoneId from) {
+    switch (type) {
+        case ObjectType::FARM_GATE:
+            return ExitDestination{{ZoneKind::TOWN}, ObjectType::TOWN_GATE};
+        case ObjectType::TOWN_GATE:
+            return ExitDestination{{ZoneKind::FARM}, ObjectType::FARM_GATE};
+        case ObjectType::MINE_ENTRANCE:
+            return ExitDestination{{ZoneKind::CAVE, 0}, ObjectType::CAVE_EXIT};
+        case ObjectType::CAVE_EXIT:
+            return ExitDestination{{ZoneKind::TOWN}, ObjectType::MINE_ENTRANCE};
+        case ObjectType::STAIRS:
+            if (from.level + 1u >= CAVE_LEVELS) {
+                return std::nullopt;
+            }
+            return ExitDestination{{ZoneKind::CAVE, static_cast<uint8_t>(from.level + 1)},
+                                   ObjectType::CAVE_EXIT};
+        case ObjectType::CABIN:
+        case ObjectType::MARKET:
+        case ObjectType::COMMUNITY_CENTER:
+        case ObjectType::PIERRE:
+        case ObjectType::MARNIE:
+        case ObjectType::CLINT:
+        case ObjectType::ROBIN:
+        case ObjectType::TREE:
+        case ObjectType::ROCK:
+        case ObjectType::SPIKES:
+        case ObjectType::FLAMETHROWER:
+        case ObjectType::ENEMY_SPAWN:
+        case ObjectType::ORE_SPAWN:
+            return std::nullopt;
+    }
+    return std::nullopt;
+}
+
 namespace {
 
 // Regla: `type` tiene que aparecer exactamente una vez en la zona.

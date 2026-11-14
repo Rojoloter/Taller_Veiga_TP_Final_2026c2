@@ -24,6 +24,9 @@ public:
     // Mueve al jugador en la direccion indicada
     void move(Direction direction);
 
+    // Lo pasa a otra zona, en esa posición.
+    void teleport(ZoneId new_zone, Position position);
+
     // Deshabilito copia
     Player(const Player&) = delete;
     Player& operator=(const Player&) = delete;
