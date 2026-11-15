@@ -32,8 +32,8 @@ protected:
     //Intenta iniciar un ataque al objetivo. Devuelve true si lo logró, false en caso contrario
     bool try_start_attack(WorldPosition target);
 
-public:
     explicit Enemy(const EnemyStats& stats, WorldPosition initial_position);
+public:
 
     //Hace que el enemigo ataque a un objetivo, y devuelve la cantidad de daño que produce a dicho objetivo
     virtual int attack(WorldPosition target);
