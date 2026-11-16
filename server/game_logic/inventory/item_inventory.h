@@ -27,6 +27,13 @@ public:
 
     //Devuelve la capacidad del inventario
     int get_capacity() const;
+
+    //Transfiere una cantidad de items de un determinado slot a otro inventario.
+    //No permite transferir al mismo inventario
+    void transfer_to(ItemInventory& destination, int slot, int quantity);
+
+    //Indica si el inventario está vacío
+    bool is_empty() const;
 };
 
 

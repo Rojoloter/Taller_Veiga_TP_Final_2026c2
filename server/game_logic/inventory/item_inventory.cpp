@@ -90,3 +90,33 @@ const std::optional<ItemStack> &ItemInventory::get_slot(const int slot) const {
 int ItemInventory::get_capacity() const {
     return static_cast<int>(slots.size());
 }
+
+void ItemInventory::transfer_to(ItemInventory &destination, const int slot, const int quantity) {
+    if (&destination == this) {
+        throw SameInventoryError();
+    }
+    if (slot < 0 || slot >= get_capacity()) {
+        throw InvalidIndexError();
+    }
+    if (quantity <= 0) {
+        throw InvalidQuantityError();
+    }
+    if (!slots[slot].has_value()) {
+        throw EmptySlotError();
+    }
+    if (quantity > slots[slot]->quantity) {
+        throw InsufficientItemsError();
+    }
+    const Item item = slots[slot]->item;
+    destination.add_item(item, quantity);
+    remove_item(slot, quantity);
+}
+
+bool ItemInventory::is_empty() const {
+    for (const std::optional<ItemStack>& slot : slots) {
+        if (slot.has_value()) {
+            return false;
+        }
+    }
+    return true;
+}

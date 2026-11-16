@@ -183,6 +183,11 @@ public:
     InvalidItemError(): GameLogicError("Error: Item inválido") {}
 };
 
+class SameInventoryError: public GameLogicError {
+public:
+    SameInventoryError(): GameLogicError("Error: No se puede transferir al mismo inventario") {}
+};
+
 class InvalidIndexError: public GameLogicError {
 public:
     InvalidIndexError(): GameLogicError("Error: se intentó acceder a un animal inexistente") {}
