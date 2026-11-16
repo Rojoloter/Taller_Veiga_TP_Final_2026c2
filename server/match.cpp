@@ -106,6 +106,11 @@ void Match::handle(PlayerId id, const ConfirmNextDayCommand&) {
     // a todos los jugadores: si confirmaron todos, empezó el día nuevo.
     pending.insert(pending.end(), eventos.begin(), eventos.end());
 }
+
+void Match::handle(PlayerId, const UseItemCommand&) {
+    // TODO: pasárselo al ActionHandler.
+}
+
 // Llamados desde el hilo de cada ClientHandler
 
 JoinResult Match::add_player(Queue<ServerMessage>& event_queue, HairstyleId hairstyle) {

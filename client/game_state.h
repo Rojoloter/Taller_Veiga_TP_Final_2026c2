@@ -4,18 +4,23 @@
 #include <cstddef>
 #include <cstdint>
 #include <map>
+#include <utility>
 
 #include "../common/map.h"
 #include "../common/message.h"
 
 #include "character.h"
 // Lo que el cliente sabe de la partida, armado solo con los eventos del server.
+
+// TODO: cambiar a ingles
 class GameState {
     PlayerId mi_id_;
     std::map<PlayerId, Position> jugadores;
     // En qué zona está cada jugador (la posición solo vale dentro de su zona).
     std::map<PlayerId, ZoneId> zonas_jugadores;
     std::map<PlayerId, Hairstyle> peinados;
+    // Baldosas de cultivo de la granja que cambiaron (arada, plantada...)
+    std::map<std::pair<int16_t, int16_t>, SoilUpdatedEvent> soil_tiles;
     // Zona del mapa donde está el jugador.
     Zone zona;
     uint16_t dia_ = 1;
@@ -32,6 +37,7 @@ class GameState {
     void apply(const DayEndedEvent& e);
     void apply(const NewDayEvent& e);
     void apply(const ZoneEvent& e);
+    void apply(const SoilUpdatedEvent& e);
 
 public:
     // `mi_id` es el id que asignó el server en el lobby (JoinedEvent).
@@ -54,6 +60,9 @@ public:
     void select_slot(size_t slot);
     // True si terminó el día y el server espera mi confirmación.
     bool is_waiting_ok() const { return esperando_ok_; }
+    const std::map<std::pair<int16_t, int16_t>, SoilUpdatedEvent>& get_soil() const {
+        return soil_tiles;
+    }
 };
 
 #endif

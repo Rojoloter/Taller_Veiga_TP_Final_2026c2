@@ -127,6 +127,10 @@ struct ZoneId {
 // La zona del mapa
 const Zone& get_zone(const Map& map, ZoneId id);
 
+// Si se puede tratar la tierra en esa baldosa (para cultivar): solo en la
+// granja, sobre pasto o tierra y sin objetos encima. Fuera de la zona da false.
+bool can_till(const Zone& zone, int16_t x, int16_t y);
+
 // A dónde lleva pisar una salida.
 struct ExitDestination {
     ZoneId zone;         // zona a la que se pasa

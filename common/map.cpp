@@ -262,6 +262,15 @@ bool Zone::can_walk(int16_t x, int16_t y) const {
     return !object || !blocks_movement(object->type);
 }
 
+bool can_till(const Zone& zone, int16_t x, int16_t y) {
+    if (zone.get_kind() != ZoneKind::FARM || !zone.can_walk(x, y)) {
+        return false;  // can_walk ya chequea los límites
+    }
+    const GroundType ground = zone.get_ground(x, y);
+    return (ground == GroundType::GRASS || ground == GroundType::DIRT) &&
+           !zone.object_at(x, y).has_value();
+}
+
 const Zone& get_zone(const Map& map, ZoneId id) {
     switch (id.kind) {
         case ZoneKind::FARM:

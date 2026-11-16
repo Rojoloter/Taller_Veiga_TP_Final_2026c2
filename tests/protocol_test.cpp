@@ -135,3 +135,32 @@ TEST(Protocol, ZoneEventRoundTrip) {
     EXPECT_EQ(received.count(ObjectType::CABIN), 1u);
     EXPECT_EQ(received.count(ObjectType::TREE), 1u);
 }
+
+TEST(Protocol, UseItemCommandRoundTrip) {
+    Connection conn;
+
+    conn.client.send_command_to_server(UseItemCommand{2, Position{7, -3}});
+    const ClientMessage message = conn.server.receive_message_from_client();
+
+    const UseItemCommand* use = std::get_if<UseItemCommand>(&message);
+    ASSERT_NE(use, nullptr);
+    EXPECT_EQ(use->slot, 2);
+    EXPECT_EQ(use->target.x, 7);
+    EXPECT_EQ(use->target.y, -3);
+}
+
+TEST(Protocol, SoilUpdatedEventRoundTrip) {
+    Connection conn;
+
+    conn.server.send_event_to_client(SoilUpdatedEvent{{4, 6}, true, true, false, true});
+    const ServerMessage message = conn.client.receive_event_from_server();
+
+    const SoilUpdatedEvent* soil = std::get_if<SoilUpdatedEvent>(&message);
+    ASSERT_NE(soil, nullptr);
+    EXPECT_EQ(soil->pos.x, 4);
+    EXPECT_EQ(soil->pos.y, 6);
+    EXPECT_TRUE(soil->treated);
+    EXPECT_TRUE(soil->has_crop);
+    EXPECT_FALSE(soil->needs_watering);
+    EXPECT_TRUE(soil->ready);
+}
