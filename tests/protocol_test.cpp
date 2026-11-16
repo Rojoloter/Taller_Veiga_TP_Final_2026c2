@@ -54,8 +54,10 @@ TEST(Protocol, ServerSeesCleanCloseBetweenMessages) {
 TEST(Protocol, GameEventsRoundTrip) {
     Connection conn;
 
-    conn.server.send_event_to_client(PlayerJoinedEvent{1, Position{10, -20}, 5});
-    conn.server.send_event_to_client(PlayerMovedEvent{1, Position{11, -20}});
+    conn.server.send_event_to_client(
+            PlayerJoinedEvent{1, Position{10, -20}, ZoneId{ZoneKind::TOWN}, 5});
+    conn.server.send_event_to_client(
+            PlayerMovedEvent{1, Position{11, -20}, ZoneId{ZoneKind::CAVE, 7}});
     conn.server.send_event_to_client(PlayerLeftEvent{1});
 
     const ServerMessage first = conn.client.receive_event_from_server();
@@ -64,6 +66,7 @@ TEST(Protocol, GameEventsRoundTrip) {
     EXPECT_EQ(joined->id, 1);
     EXPECT_EQ(joined->pos.x, 10);
     EXPECT_EQ(joined->pos.y, -20);
+    EXPECT_EQ(joined->zone, (ZoneId{ZoneKind::TOWN}));
     EXPECT_EQ(joined->hairstyle, 5);
 
     const ServerMessage second = conn.client.receive_event_from_server();
@@ -72,6 +75,7 @@ TEST(Protocol, GameEventsRoundTrip) {
     EXPECT_EQ(moved->id, 1);
     EXPECT_EQ(moved->pos.x, 11);
     EXPECT_EQ(moved->pos.y, -20);
+    EXPECT_EQ(moved->zone, (ZoneId{ZoneKind::CAVE, 7}));
 
     const ServerMessage third = conn.client.receive_event_from_server();
     const PlayerLeftEvent* left = std::get_if<PlayerLeftEvent>(&third);
@@ -105,4 +109,29 @@ TEST(Protocol, LobbyRoundTrip) {
     ASSERT_NE(joined, nullptr);
     EXPECT_EQ(joined->id, 0);
     EXPECT_EQ(joined->inv_code, "ABC123");
+}
+
+TEST(Protocol, ZoneEventRoundTrip) {
+    Connection conn;
+    Zone zone(ZoneKind::FARM, 12, 8);
+    zone.set_ground(3, 2, GroundType::WATER);
+    zone.set_ground(11, 7, GroundType::PATH);
+    zone.add_object({ObjectType::CABIN, 0, 0});  // 5x6
+    zone.add_object({ObjectType::TREE, 8, 1});
+
+    conn.server.send_event_to_client(ZoneEvent{zone});
+    const ServerMessage message = conn.client.receive_event_from_server();
+
+    const ZoneEvent* event = std::get_if<ZoneEvent>(&message);
+    ASSERT_NE(event, nullptr);
+    const Zone& received = event->zone;
+    EXPECT_EQ(received.get_kind(), ZoneKind::FARM);
+    EXPECT_EQ(received.get_width(), 12);
+    EXPECT_EQ(received.get_height(), 8);
+    EXPECT_EQ(received.get_ground(3, 2), GroundType::WATER);
+    EXPECT_EQ(received.get_ground(11, 7), GroundType::PATH);
+    EXPECT_EQ(received.get_ground(0, 7), GroundType::GRASS);
+    EXPECT_EQ(received.get_objects().size(), 2u);
+    EXPECT_EQ(received.count(ObjectType::CABIN), 1u);
+    EXPECT_EQ(received.count(ObjectType::TREE), 1u);
 }

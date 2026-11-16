@@ -6,6 +6,7 @@
 #include <variant>
 
 #include "../common/byte_io.h"
+#include "../common/zone_io.h"
 
 namespace {
 
@@ -77,14 +78,16 @@ ServerMessage ClientProtocol::receive_event_from_server() {
             const PlayerId id = recv_u8(socket);
             const int16_t x = recv_i16(socket);
             const int16_t y = recv_i16(socket);
+            const ZoneId zone = recv_zone_id(socket);
             const HairstyleId hairstyle = recv_u8(socket);
-            return PlayerJoinedEvent{id, {x, y}, hairstyle};
+            return PlayerJoinedEvent{id, {x, y}, zone, hairstyle};
         }
         case Event::PLAYER_MOVED: {
             const PlayerId id = recv_u8(socket);
             const int16_t x = recv_i16(socket);
             const int16_t y = recv_i16(socket);
-            return PlayerMovedEvent{id, {x, y}};
+            const ZoneId zone = recv_zone_id(socket);
+            return PlayerMovedEvent{id, {x, y}, zone};
         }
         case Event::PLAYER_LEFT:
             return PlayerLeftEvent{recv_u8(socket)};
@@ -115,6 +118,8 @@ ServerMessage ClientProtocol::receive_event_from_server() {
         }
         case Event::NEW_DAY:
             return NewDayEvent{recv_u16(socket)};
+        case Event::ZONE:
+            return ZoneEvent{recv_zone(socket)};
         default:
             throw std::invalid_argument("EVENTO DESCONOCIDO");
     }

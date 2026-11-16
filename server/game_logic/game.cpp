@@ -1,26 +1,54 @@
 #include "game.h"
 
+#include <algorithm>
+#include <optional>
 #include <utility>
+#include <vector>
 
 #include "../server_error.h"
 
-Game::Game(const std::string& game_name, uint8_t max_players, int farm_width, int farm_height):
+Game::Game(const std::string& game_name, uint8_t max_players, Map game_map):
         game_name(game_name),
         max_players(max_players),
-        farm_width(farm_width),
-        farm_height(farm_height),
-        farm(farm_width, farm_height),
+        map(std::move(game_map)),
+        farm(map.farm.get_width(), map.farm.get_height()),
+        generator(std::random_device{}()),
         day_cycle(MS_POR_MINUTO_DEFAULT) {}
 
-void Game::add_player(PlayerId player_id, Position initial_position) {
+Position Game::spawn_position() const {
+    const Zone& zone = map.farm;
+    const std::vector<MapObject>& objects = zone.get_objects();
+    const auto cabin = std::find_if(objects.begin(), objects.end(),
+                                    [](const MapObject& o) { return o.type == ObjectType::CABIN; });
+    if (cabin != objects.end()) {
+        const ObjectSize size = object_size(ObjectType::CABIN);
+        const Position door{static_cast<int16_t>(cabin->x + size.width / 2),
+                            static_cast<int16_t>(cabin->y + size.height)};
+        if (zone.can_walk(door.x, door.y)) {
+            return door;
+        }
+    }
+    // La puerta da al borde o a algo que no se camina: la primera baldosa libre.
+    for (int16_t y = 0; y < zone.get_height(); ++y) {
+        for (int16_t x = 0; x < zone.get_width(); ++x) {
+            if (zone.can_walk(x, y)) {
+                return {x, y};
+            }
+        }
+    }
+    throw InvalidPositionError();
+}
+
+Position Game::add_player(PlayerId player_id) {
     if (players.count(player_id) > 0) {
         throw ClientAlreadyInGameError();
     }
     if (players.size() >= max_players) {
         throw GameFullError();
     }
-    Player new_player = Player(player_id, initial_position);
-    players.emplace(player_id, std::move(new_player));
+    const Position spawn = spawn_position();
+    players.emplace(player_id, Player(player_id, spawn, ZoneId{ZoneKind::FARM}));
+    return spawn;
 }
 
 std::vector<ServerMessage> Game::remove_player(PlayerId player_id) {
@@ -55,34 +83,54 @@ std::vector<ServerMessage> Game::confirm_next_day(PlayerId player_id) {
 
 std::vector<ServerMessage> Game::start_day() { return {NewDayEvent{day_cycle.get_day()}}; }
 
-
-void Game::move_player(PlayerId player_id, Direction direction) {
+MoveResult Game::move_player(PlayerId player_id, Direction direction) {
     auto player_it = players.find(player_id);
     if (player_it == players.end()) {
         throw ClientNotInGameError();
     }
-    if (day_cycle.is_waiting_ok() || player_it->second.is_unconscious()) {
-        return;
+    Player& player = player_it->second;
+    // Al terminar el día (esperando confirmación) o desmayado, no se mueve.
+    if (day_cycle.is_waiting_ok() || player.is_unconscious()) {
+        return MoveResult::BLOCKED;
     }
-    Position pos = player_it->second.get_position();
-    switch (direction) {
-        case Direction::UP:
-            pos.y--;
-            break;
-        case Direction::DOWN:
-            pos.y++;
-            break;
-        case Direction::LEFT:
-            pos.x--;
-            break;
-        case Direction::RIGHT:
-            pos.x++;
-            break;
+    const Zone& zone = get_zone(map, player.get_zone());
+    const Position target = player.position_after(direction);
+    if (!zone.can_walk(target.x, target.y)) {
+        return MoveResult::BLOCKED;
     }
-    if (pos.x < 0 || pos.y < 0 || pos.x >= farm_width || pos.y >= farm_height) {
-        return;
+    player.move(direction);
+
+    const std::optional<MapObject> object = zone.object_at(target.x, target.y);
+    if (!object) {
+        return MoveResult::MOVED;
     }
-    player_it->second.move(direction);
+    const std::optional<ExitDestination> exit = exit_destination(object->type, player.get_zone());
+    if (!exit) {
+        return MoveResult::MOVED;
+    }
+    // El mapa está validado: la salida de destino siempre existe.
+    const std::optional<MapObject> arrival = get_zone(map, exit->zone).find_object(exit->arrival);
+    if (!arrival) {
+        return MoveResult::MOVED;
+    }
+    player.teleport(exit->zone, Position{arrival->x, arrival->y});
+    return MoveResult::CHANGED_ZONE;
+}
+
+const Zone& Game::get_player_zone(PlayerId player_id) const {
+    auto it = players.find(player_id);
+    if (it == players.end()) {
+        throw ClientNotInGameError();
+    }
+    return get_zone(map, it->second.get_zone());
+}
+
+ZoneId Game::get_player_zone_id(PlayerId player_id) const {
+    auto it = players.find(player_id);
+    if (it == players.end()) {
+        throw ClientNotInGameError();
+    }
+    return it->second.get_zone();
 }
 TimeUpdatedEvent Game::get_time() const {
     return TimeUpdatedEvent{static_cast<uint16_t>(day_cycle.get_day()),

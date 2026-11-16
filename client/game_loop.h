@@ -12,6 +12,7 @@
 #include "game_view.h"
 #include "input_handler.h"
 #include "lobby.h"
+#include "movement_repeater.h"
 
 // Fase de partida del cliente. En cada frame:
 //   1. traduce el parser del jugador a comandos para el server,
@@ -30,11 +31,14 @@ class GameLoop {
     GameState partida;
     GameView imagen;
     InputHandler parser;
+    MovementRepeater caminata;
     AudioSettings audio;
     SettingsPanel panel;
     bool running = true;
 
     void handle_input();
+    // Manda el próximo paso si hay una dirección apretada y ya toca.
+    void send_movement();
     // Pasa al panel de configuración un evento del mouse y hace lo que pida.
     void handle_panel_event(const SDL_Event& event);
     void do_panel_action(PanelAction accion);

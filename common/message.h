@@ -1,11 +1,13 @@
 #ifndef MESSAGE_H
 #define MESSAGE_H
 
+#include <array>
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <variant>
-#include <array>
-#include <cstddef>
+
+#include "map.h"
 
 // Mensajes entre cliente y servidor.
 //
@@ -128,23 +130,28 @@ enum class Event : uint8_t {
     PLAYER_JOINED = 1,
     PLAYER_MOVED = 2,
     PLAYER_LEFT = 3,
-    JOINED = 4,       
-    LOBBY_ERROR = 5,  
+    JOINED = 4,
+    LOBBY_ERROR = 5,
     TIME_UPDATED = 6,
     INVENTORY_UPDATED = 7,
     DAY_ENDED = 8,
     NEW_DAY = 9,
+    ZONE = 10,  // La zona del mapa donde está el jugador (al entrar y al cambiar de zona).
 };
 enum class DayEndReason : uint8_t { CLOCK = 0, ALL_UNCONSCIOUS = 1 };
+// La posición de un jugador viaja con su zona: el server manda las de todos,
+// y cada cliente dibuja solo a los que están en su misma zona.
 struct PlayerJoinedEvent {
     PlayerId id;
     Position pos;
+    ZoneId zone;
     HairstyleId hairstyle;
 };
 
 struct PlayerMovedEvent {
     PlayerId id;
     Position pos;
+    ZoneId zone;
 };
 
 struct PlayerLeftEvent {
@@ -171,13 +178,17 @@ struct NewDayEvent {
     int dia;
 };
 
+struct ZoneEvent {
+    Zone zone;
+};
+
 /*
  * Lo que el game loop empuja a la cola de salida de cada cliente, y lo que
  * el cliente saca de su cola de entrada para dibujar.
  * */
-using ServerMessage = std::variant<PlayerJoinedEvent, PlayerMovedEvent, PlayerLeftEvent,
-                                   TimeUpdatedEvent, InventoryUpdatedEvent, DayEndedEvent,
-                                   NewDayEvent>;
+using ServerMessage =
+        std::variant<PlayerJoinedEvent, PlayerMovedEvent, PlayerLeftEvent, TimeUpdatedEvent,
+                     InventoryUpdatedEvent, DayEndedEvent, NewDayEvent, ZoneEvent>;
 
 // Lobby: respuesta a un CreateCommand o JoinCommand exitoso.
 struct JoinedEvent {

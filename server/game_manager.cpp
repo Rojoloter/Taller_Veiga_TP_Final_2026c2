@@ -2,12 +2,35 @@
 
 #include <algorithm>
 #include <random>
+#include <string>
 #include <utility>
+#include <vector>
+
+#include "../common/map_file.h"
+#include "../common/resources_path.h"
 
 #include "server_error.h"
 
 namespace {
 constexpr int CODE_LENGTH = 6;
+// TODO: cuando el CREATE traiga el nombre del mapa, la ruta se arma con él.
+const char* const DEFAULT_MAP = "Maps/default.json";
+
+// Carga el mapa y lo valida. Lanza InvalidMapError si no existe, no se puede
+// leer o le falta algo obligatorio.
+Map load_valid_map(const std::string& file) {
+    Map map = [&file]() {
+        try {
+            return load_map(resource(file));
+        } catch (const std::exception&) {
+            throw InvalidMapError();
+        }
+    }();
+    if (!validate(map).empty()) {
+        throw InvalidMapError();
+    }
+    return map;
+}
 }
 
 GameManager::GameManager(uint8_t max_players): max_players(max_players) {}
@@ -27,6 +50,9 @@ JoinResult GameManager::create_game(const std::string& name, HairstyleId hairsty
     if (name.empty()) {
         throw InvalidNameLenError();
     }
+
+    Map map = load_valid_map(DEFAULT_MAP);
+
     std::lock_guard<std::mutex> lock(mutex);
 
     std::string code;
@@ -34,7 +60,7 @@ JoinResult GameManager::create_game(const std::string& name, HairstyleId hairsty
         code = generate_code();
     } while (matches.count(code) > 0);
 
-    auto match = std::make_unique<Match>(code, name, max_players);
+    auto match = std::make_unique<Match>(code, name, max_players, std::move(map));
     JoinResult result = match->add_player(event_queue, hairstyle);
     match->start();
     matches.emplace(std::move(code), std::move(match));

@@ -1,24 +1,32 @@
 #ifndef GAME_H
 #define GAME_H
-#include <map>
-#include <string>
 #include <cstdint>
+#include <map>
+#include <random>
+#include <string>
 #include <vector>
 
+#include "../../common/map.h"
 #include "../../common/protocol.h"
+#include "farm/farm.h"
 
 #include "day_cycle.h"
 #include "player.h"
-#include "farm.h"
 
+// Qué pasó al intentar mover a un jugador.
+enum class MoveResult {
+    BLOCKED,       // no se movió
+    MOVED,         // se movió dentro de la misma zona
+    CHANGED_ZONE,  // cambió de zona
+};
 
 class Game {
     std::string game_name;
     std::map<PlayerId, Player> players;
     uint8_t max_players;
-    int farm_width;
-    int farm_height;
+    Map map;
     Farm farm;
+    std::mt19937 generator;
     DayCycle day_cycle;
     // Milisegundos reales que dura un minuto de juego.
     static constexpr int64_t MS_POR_MINUTO_DEFAULT = 700;
@@ -26,15 +34,17 @@ class Game {
     // Pasa al día siguiente. Devuelve el evento para avisarle a los jugadores.
     std::vector<ServerMessage> start_day();
 
+    Position spawn_position() const;
+
 public:
-    Game(const std::string& game_name, uint8_t max_players, int farm_width, int farm_height);
+    Game(const std::string& game_name, uint8_t max_players, Map game_map);
 
-    // Agrega un jugador a la partida, si no pertenece ya y si no supera la cantidad maxima
-    // permitida
-    void add_player(PlayerId player_id, Position initial_position);
+    // Agrega un jugador en la granja, al lado de la cabaña, y devuelve su posicion.
+    Position add_player(PlayerId player_id);
 
-    // Mueve un jugador de la partida segun su PlayerId
-    void move_player(PlayerId player_id, Direction direction);
+    // Mueve al jugador si la baldosa de destino se puede caminar.
+    // Si es una salida, lo pasa a la zona a la que lleva.
+    MoveResult move_player(PlayerId player_id, Direction direction);
 
     // Elimina a un jugador de la partida. Devuelve los eventos que eso provoque
     // (si era el último que faltaba confirmar, arranca el día nuevo).
@@ -49,6 +59,12 @@ public:
 
     // Devuelve un mapa con las posiciones de todos los jugadores de la partida
     std::map<PlayerId, Position> get_players_positions() const;
+
+    // La zona del mapa donde esta el jugador.
+    const Zone& get_player_zone(PlayerId player_id) const;
+
+    // Qué zona es (tipo y nivel), para avisarle a los clientes dónde está.
+    ZoneId get_player_zone_id(PlayerId player_id) const;
 
     // Día y hora actuales de la partida.
     TimeUpdatedEvent get_time() const;

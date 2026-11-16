@@ -2,33 +2,48 @@
 #define GAME_VIEW_H
 
 #include <cstddef>
- #include <map>
+#include <map>
 #include <optional>
- #include <string>
+#include <string>
 
 #include <SDL2/SDL.h>
 #include <SDL2pp/SDL2pp.hh>
 
+#include "../common/message.h"
 #include "settings/settings_panel.h"
 #include "settings/settings_panel_view.h"
-#include "../common/message.h"
+
 #include "camera.h"
 #include "character_paint.h"
 #include "game_state.h"
 #include "map_renderer.h"
+#include "text_renderer.h"
 // Ventana SDL de la partida: dibuja el GameState.
 class GameView {
-    static constexpr Uint32 CORRER_MS = 250;
+    // Después de terminar un paso, el personaje sigue con la animación de
+    // correr un ratito más: si el próximo paso llega un poco tarde (la red), no
+    // parpadea entre correr y quieto mientras se mantiene la tecla.
+    static constexpr Uint32 MARGEN_CORRER_MS = 100;
     static constexpr Uint32 FRAME_REPOSO_MS = 120;
     static constexpr Uint32 FRAME_CORRER_MS = 80;
     // Los sprites se agrandan para que el personaje ocupe una baldosa.
     static constexpr int ESCALA_PERSONAJE = 2;
+    static constexpr int TAM_TEXTO_RELOJ = 16;
+    static constexpr int TAM_TEXTO_SLOT = 10;
+
+    // Punto en píxeles del mundo (no de la pantalla).
+    struct WorldPixel {
+        int x;
+        int y;
+    };
 
     // Lo que hace falta recordar de cada jugador para animarlo: el server solo
-    // manda posiciones
+    // manda la baldosa en la que está. Cuando cambia, el personaje se desliza
+    // desde donde se lo estaba dibujando hasta la baldosa nueva.
     struct Pose {
-        Position ultima_pos;
-        Uint32 corre_hasta;
+        WorldPixel desde;
+        Position hasta;
+        Uint32 inicio_paso;
         bool espejado;
     };
 
@@ -40,6 +55,9 @@ class GameView {
     Camera camara;
     MapRenderer mapa;
     SettingsPanelView vista_panel;
+    // Textos del HUD, con la misma fuente que el panel de configuración.
+    TextRenderer texto_reloj;
+    TextRenderer texto_slot;  // Más chico: número y cantidad de cada slot.
     std::map<PlayerId, Pose> poses;
     std::map<ItemType, SDL2pp::Texture> iconos;
 
@@ -52,11 +70,14 @@ class GameView {
     SDL2pp::Rect slot_rect(size_t index) const;
 
 
-    // Olvida la pose de los jugadores que ya no están en la partida.
+    // Olvida la pose de los jugadores que ya no están en la partida o en mi
+    // zona: si vuelven, aparecen de golpe en vez de deslizarse desde otra zona.
     void forget_missing_players(const GameState& partida);
     // Actualiza y devuelve la pose del jugador según su posición actual.
     const Pose& update_pose(PlayerId id, const Position& pos, Uint32 ahora);
-    void draw_player(const GameState& partida, PlayerId id, const Position& pos, Uint32 ahora);
+    // Dónde se dibuja el jugador ahora: a mitad de camino si está dando un paso.
+    WorldPixel pixel_of(const Pose& pose, Uint32 ahora) const;
+    void draw_player(const GameState& partida, PlayerId id, const Pose& pose, Uint32 ahora);
 
 public:
     static constexpr int ANCHO = 640;

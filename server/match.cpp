@@ -3,15 +3,13 @@
 #include <chrono>
 #include <iostream>
 #include <thread>
+#include <utility>
 #include <variant>
 
 #include "server_error.h"
-//TODO: Cambiar por dimensiones no hardcodeadas
-#define HARDCODED_FARM_DIMENSIONS 20
 
-Match::Match(const std::string& code, const std::string& name, uint8_t max_players):
-        code(code), name(name), max_players(max_players),
-        game(name, max_players, HARDCODED_FARM_DIMENSIONS, HARDCODED_FARM_DIMENSIONS) {}
+Match::Match(const std::string& code, const std::string& name, uint8_t max_players, Map map):
+        code(code), name(name), max_players(max_players), game(name, max_players, std::move(map)) {}
 
 
 void Match::run() {
@@ -41,7 +39,7 @@ void Match::tick(int64_t dt_ms) {
     pending.insert(pending.end(), eventos.begin(), eventos.end());
     broadcaster.broadcast(pending);
     pending.clear();
- }
+}
 
 void Match::process_commands() {
     PlayerCommand cmd;
@@ -57,24 +55,35 @@ void Match::process_commands() {
 }
 
 void Match::handle(PlayerId id, const JoinCommand& cmd) {
-    // TODO: la posición inicial sale del mapa (la cama del jugador).
-    const Position initial{0, 0};
-    game.add_player(id, initial);
+    // El Game lo ubica al lado de la cabaña.
+    const Position initial = game.add_player(id);
     hairstyles[id] = cmd.hairstyle;
+
+    // al nuevo jugador: primero la zona, para que la tenga antes de dibujar a los jugadores.
+    broadcaster.send_to(id, ZoneEvent{game.get_player_zone(id)});
     // al nuevo jugador: la posición de todos los jugadores ya presentes.
     // (Su propio id ya lo conoce: le llegó en el JoinedEvent del lobby.)
     for (const auto& [other_id, pos]: game.get_players_positions()) {
         if (other_id != id) {
-            broadcaster.send_to(id, PlayerJoinedEvent{other_id, pos, hairstyles[other_id]});
+            broadcaster.send_to(id,
+                                PlayerJoinedEvent{other_id, pos, game.get_player_zone_id(other_id),
+                                                  hairstyles[other_id]});
         }
     }
     broadcaster.send_to(id, game.get_time());
     broadcaster.send_to(id, InventoryUpdatedEvent{game.get_inventory(id)});
-    pending.push_back(PlayerJoinedEvent{id, initial, cmd.hairstyle});
+    pending.push_back(PlayerJoinedEvent{id, initial, game.get_player_zone_id(id), cmd.hairstyle});
 }
 
 void Match::handle(PlayerId id, const MoveCommand& cmd) {
-    game.move_player(id, cmd.dir);
+    const MoveResult result = game.move_player(id, cmd.dir);
+    if (result == MoveResult::BLOCKED) {
+        return;  // chocó: no cambió nada, no hay que avisar
+    }
+    if (result == MoveResult::CHANGED_ZONE) {
+        // al jugador: la zona nueva, antes que su posición nueva.
+        broadcaster.send_to(id, ZoneEvent{game.get_player_zone(id)});
+    }
 
     const auto positions = game.get_players_positions();
     const auto it = positions.find(id);
@@ -82,11 +91,10 @@ void Match::handle(PlayerId id, const MoveCommand& cmd) {
         return;
     }
     // a todos los jugadores: la nueva posición del jugador que se movió.
-    pending.push_back(PlayerMovedEvent{id, it->second});
+    pending.push_back(PlayerMovedEvent{id, it->second, game.get_player_zone_id(id)});
 }
 
 void Match::handle(PlayerId id, const DisconnectCommand&) {
-    game.remove_player(id);
     hairstyles.erase(id);
     const auto eventos = game.remove_player(id);
     // a todos los jugadores: el jugador se fue de la partida.
@@ -97,7 +105,7 @@ void Match::handle(PlayerId id, const ConfirmNextDayCommand&) {
     const auto eventos = game.confirm_next_day(id);
     // a todos los jugadores: si confirmaron todos, empezó el día nuevo.
     pending.insert(pending.end(), eventos.begin(), eventos.end());
- }
+}
 // Llamados desde el hilo de cada ClientHandler
 
 JoinResult Match::add_player(Queue<ServerMessage>& event_queue, HairstyleId hairstyle) {

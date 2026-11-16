@@ -7,7 +7,6 @@ target_sources(taller_client
     client_sender.cpp
     client_receiver.cpp
     connection.cpp
-    pixel_font.cpp
     character_strips.cpp
     character_paint.cpp
     windows/connection_window.cpp
@@ -31,6 +30,7 @@ target_sources(taller_client
     settings/settings_panel.cpp
     settings/settings_panel_view.cpp
     input_handler.cpp
+    movement_repeater.cpp
     PUBLIC
     # .h files
     client.h
@@ -56,11 +56,11 @@ target_sources(taller_client
     map_renderer.h
     map_sprites.h
     text_renderer.h
-    pixel_font.h
     game_clock.h
     settings/audio_settings.h
     settings/audio_mixer.h
     settings/settings_panel.h
     settings/settings_panel_view.h
     input_handler.h
+    movement_repeater.h
     )

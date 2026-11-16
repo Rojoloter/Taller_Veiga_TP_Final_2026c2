@@ -1,13 +1,15 @@
 #include "game_view.h"
 
 #include <algorithm>
+#include <cstdlib>
+#include <string>
 #include <utility>
 #include <vector>
-#include <string>
 
 #include "../common/resources_path.h"
+
 #include "game_clock.h"
-#include "pixel_font.h"
+#include "movement_repeater.h"
 
 GameView::GameView(const std::string& title):
         sdl(SDL_INIT_VIDEO),
@@ -17,18 +19,19 @@ GameView::GameView(const std::string& title):
         pintor(renderer),
         camara(ANCHO, ALTO, TAM_JUGADOR),
         mapa(renderer),
-        vista_panel(renderer) {
+        vista_panel(renderer),
+        texto_reloj(renderer, TAM_TEXTO_RELOJ),
+        texto_slot(renderer, TAM_TEXTO_SLOT) {
     renderer.SetLogicalSize(ANCHO, ALTO);
     SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "0");
     iconos.emplace(ItemType::PICKAXE, SDL2pp::Texture(renderer, resource("Misc/pickaxe.png")));
     iconos.emplace(ItemType::SHOVEL, SDL2pp::Texture(renderer, resource("Misc/shovel.png")));
     iconos.emplace(ItemType::SWORD, SDL2pp::Texture(renderer, resource("Misc/sword.png")));
-
 }
 
 void GameView::forget_missing_players(const GameState& partida) {
     for (auto it = poses.begin(); it != poses.end();) {
-        if (partida.get_players().count(it->first) == 0) {
+        if (partida.get_players().count(it->first) == 0 || !partida.is_in_my_zone(it->first)) {
             it = poses.erase(it);
         } else {
             ++it;
@@ -37,55 +40,88 @@ void GameView::forget_missing_players(const GameState& partida) {
 }
 
 const GameView::Pose& GameView::update_pose(PlayerId id, const Position& pos, Uint32 ahora) {
-    const auto [it, nuevo] = poses.try_emplace(id, Pose{pos, 0, false});
+    const WorldPixel destino{pos.x * TAM_JUGADOR, pos.y * TAM_JUGADOR};
+    const auto [it, nuevo] = poses.try_emplace(id, Pose{destino, pos, 0, false});
     Pose& pose = it->second;
-    if (!nuevo && (pose.ultima_pos.x != pos.x || pose.ultima_pos.y != pos.y)) {
-        pose.corre_hasta = ahora + CORRER_MS;
-        if (pos.x != pose.ultima_pos.x) {
-            pose.espejado = pos.x < pose.ultima_pos.x;
-        }
-        pose.ultima_pos = pos;
+    if (nuevo || (pose.hasta.x == pos.x && pose.hasta.y == pos.y)) {
+        return pose;
     }
+
+    // Arranca desde donde se lo está dibujando: si el paso anterior no había
+    // terminado, sigue de ahí y no salta.
+    pose.desde = pixel_of(pose, ahora);
+    const int distancia = std::abs(pos.x - pose.hasta.x) + std::abs(pos.y - pose.hasta.y);
+    if (distancia > 1) {
+        // No es un paso (por ejemplo, apareció en otro lado): no se desliza.
+        pose.desde = destino;
+    }
+    if (pos.x != pose.hasta.x) {
+        pose.espejado = pos.x < pose.hasta.x;
+    }
+    pose.hasta = pos;
+    pose.inicio_paso = ahora;
     return pose;
 }
-void GameView::draw_player(const GameState& partida, PlayerId id, const Position& pos,
-                           Uint32 ahora) {
-    const Pose& pose = update_pose(id, pos, ahora);
-    const bool corriendo = ahora < pose.corre_hasta;
+
+GameView::WorldPixel GameView::pixel_of(const Pose& pose, Uint32 ahora) const {
+    const WorldPixel destino{pose.hasta.x * TAM_JUGADOR, pose.hasta.y * TAM_JUGADOR};
+    const Uint32 transcurrido = ahora - pose.inicio_paso;
+    if (transcurrido >= MovementRepeater::DURACION_PASO_MS) {
+        return destino;
+    }
+    const float avance = static_cast<float>(transcurrido) /
+                         static_cast<float>(MovementRepeater::DURACION_PASO_MS);
+    return WorldPixel{
+            pose.desde.x + static_cast<int>(static_cast<float>(destino.x - pose.desde.x) * avance),
+            pose.desde.y + static_cast<int>(static_cast<float>(destino.y - pose.desde.y) * avance)};
+}
+
+void GameView::draw_player(const GameState& partida, PlayerId id, const Pose& pose, Uint32 ahora) {
+    const bool corriendo =
+            ahora - pose.inicio_paso < MovementRepeater::DURACION_PASO_MS + MARGEN_CORRER_MS;
     const CharacterAnimation animacion =
             corriendo ? CharacterAnimation::RUN : CharacterAnimation::IDLE;
     const Uint32 duracion_frame = corriendo ? FRAME_CORRER_MS : FRAME_REPOSO_MS;
 
     // Los pies apoyan en el centro del borde inferior de la baldosa.
-    const ScreenPoint esquina = camara.to_screen(pos.x, pos.y);
+    const WorldPixel lugar = pixel_of(pose, ahora);
+    const ScreenPoint esquina = camara.world_to_screen(lugar.x, lugar.y);
     const SDL2pp::Point pies(esquina.x + TAM_JUGADOR / 2, esquina.y + TAM_JUGADOR);
     pintor.draw(partida.get_hairstyle(id), animacion, static_cast<int>(ahora / duracion_frame),
                 pies, pose.espejado, ESCALA_PERSONAJE);
-
-   
 }
+
 void GameView::render(const GameState& partida, const SettingsPanel& panel) {
     renderer.SetDrawColor(30, 34, 40, 255);
     renderer.Clear();
 
-    // La cámara sigue a mi jugador; el mapa se dibuja antes que los personajes.
+    const Uint32 ahora = SDL_GetTicks();
+    forget_missing_players(partida);
+    std::vector<std::pair<PlayerId, const Pose*>> jugadores;
+    for (const auto& [id, pos]: partida.get_players()) {
+        if (partida.is_in_my_zone(id)) {
+            jugadores.emplace_back(id, &update_pose(id, pos, ahora));
+        }
+    }
+
+    // La cámara sigue a mi jugador (también a mitad de un paso); el mapa se
+    // dibuja antes que los personajes.
     const Zone& zona = partida.get_zone();
-    const auto yo = partida.get_players().find(partida.get_my_id());
-    if (yo != partida.get_players().end()) {
-        camara.follow(yo->second, zona.get_width(), zona.get_height());
+    const auto yo = poses.find(partida.get_my_id());
+    if (yo != poses.end()) {
+        const WorldPixel lugar = pixel_of(yo->second, ahora);
+        camara.follow_point(lugar.x, lugar.y, zona.get_width(), zona.get_height());
     }
     mapa.render(zona, camara);
 
-    forget_missing_players(partida);
-    std::vector<std::pair<PlayerId, Position>> jugadores(partida.get_players().begin(),
-                                                         partida.get_players().end());
-    std::sort(jugadores.begin(), jugadores.end(), [](const auto& a, const auto& b) {
-        return a.second.y < b.second.y || (a.second.y == b.second.y && a.first < b.first);
+    // Los de más abajo se dibujan después, así quedan por delante.
+    std::sort(jugadores.begin(), jugadores.end(), [&](const auto& a, const auto& b) {
+        const int ya = pixel_of(*a.second, ahora).y;
+        const int yb = pixel_of(*b.second, ahora).y;
+        return ya < yb || (ya == yb && a.first < b.first);
     });
-
-    const Uint32 ahora = SDL_GetTicks();
-    for (const auto& [id, pos]: jugadores) {
-        draw_player(partida, id, pos, ahora);
+    for (const auto& [id, pose]: jugadores) {
+        draw_player(partida, id, *pose, ahora);
     }
     draw_night(partida);
     draw_clock(partida);
@@ -110,17 +146,18 @@ void GameView::draw_night(const GameState& partida) {
 }
 
 void GameView::draw_clock(const GameState& partida) {
-    constexpr int ESCALA = 2;
     constexpr int MARGEN = 8;
     constexpr int PADDING = 8;
-    constexpr int LINEA = (PixelFont::GLYPH_HEIGHT + 2) * ESCALA;
+    constexpr int ENTRE_LINEAS = 2;
 
     const std::string dia = game_clock::format_day(partida.get_day());
     const std::string hora = game_clock::format_time(partida.get_minute_of_day());
-    const int ancho_texto =
-            std::max(PixelFont::text_width(dia, ESCALA), PixelFont::text_width(hora, ESCALA));
+    const SDL2pp::Point tam_dia = texto_reloj.measure(dia);
+    const SDL2pp::Point tam_hora = texto_reloj.measure(hora);
+    const int ancho_texto = std::max(tam_dia.x, tam_hora.x);
+    const int alto_texto = tam_dia.y + ENTRE_LINEAS + tam_hora.y;
 
-    const SDL2pp::Rect panel(MARGEN, MARGEN, ancho_texto + 2 * PADDING, 2 * LINEA + 2 * PADDING);
+    const SDL2pp::Rect panel(MARGEN, MARGEN, ancho_texto + 2 * PADDING, alto_texto + 2 * PADDING);
 
     renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
     renderer.SetDrawColor(20, 20, 20, 190);
@@ -130,9 +167,8 @@ void GameView::draw_clock(const GameState& partida) {
     renderer.DrawRect(panel);
 
     const SDL_Color BLANCO{255, 255, 255, 255};
-    PixelFont::draw_text(renderer, dia, panel.x + PADDING, panel.y + PADDING, ESCALA, BLANCO);
-    PixelFont::draw_text(renderer, hora, panel.x + PADDING, panel.y + PADDING + LINEA, ESCALA,
-                         BLANCO);
+    texto_reloj.draw(dia, panel.x + PADDING, panel.y + PADDING, BLANCO);
+    texto_reloj.draw(hora, panel.x + PADDING, panel.y + PADDING + tam_dia.y + ENTRE_LINEAS, BLANCO);
 }
 
 // --------------------------------------------------
@@ -185,18 +221,17 @@ void GameView::draw_hotbar(const GameState& partida) {
             renderer.DrawRect(rect);
         }
 
-        draw_item(inventario[i], SDL2pp::Rect(rect.x + MARGEN_ICONO, rect.y + MARGEN_ICONO,
-                                              rect.w - 2 * MARGEN_ICONO,
-                                              rect.h - 2 * MARGEN_ICONO));
+        draw_item(inventario[i],
+                  SDL2pp::Rect(rect.x + MARGEN_ICONO, rect.y + MARGEN_ICONO,
+                               rect.w - 2 * MARGEN_ICONO, rect.h - 2 * MARGEN_ICONO));
 
-        PixelFont::draw_text(renderer, std::to_string(i + 1), rect.x + 3, rect.y + 3, 1,
-                             GRIS_CLARO);
+        texto_slot.draw(std::to_string(i + 1), rect.x + 3, rect.y + 1, GRIS_CLARO);
 
         if (inventario[i].quantity > 1) {
             const std::string cantidad = std::to_string(inventario[i].quantity);
-            const int ancho = PixelFont::text_width(cantidad, 1);
-            PixelFont::draw_text(renderer, cantidad, rect.x + rect.w - ancho - 3,
-                                 rect.y + rect.h - PixelFont::GLYPH_HEIGHT - 3, 1, BLANCO);
+            const SDL2pp::Point tam = texto_slot.measure(cantidad);
+            texto_slot.draw(cantidad, rect.x + rect.w - tam.x - 3, rect.y + rect.h - tam.y - 1,
+                            BLANCO);
         }
     }
 }
@@ -228,9 +263,9 @@ void GameView::draw_item(const InventorySlot& slot, const SDL2pp::Rect& area) {
     SDL2pp::Texture& textura = it->second;
     const int ancho = textura.GetWidth() * ESCALA_ICONO;
     const int alto = textura.GetHeight() * ESCALA_ICONO;
-    renderer.Copy(textura, SDL2pp::NullOpt,
-                  SDL2pp::Rect(area.x + (area.w - ancho) / 2, area.y + (area.h - alto) / 2, ancho,
-                               alto));
+    renderer.Copy(
+            textura, SDL2pp::NullOpt,
+            SDL2pp::Rect(area.x + (area.w - ancho) / 2, area.y + (area.h - alto) / 2, ancho, alto));
 }
 
 

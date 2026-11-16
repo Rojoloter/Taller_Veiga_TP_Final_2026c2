@@ -35,8 +35,9 @@ class Camera {
     int x = 0;
     int y = 0;
 
-    // Calcula la posición de la vista en un eje.
-    int follow_axis(int baldosa, int baldosas_zona, int tam_vista) const;
+    // Calcula la posición de la vista en un eje, para seguir al objeto cuya
+    // esquina está en el píxel del mundo `pixel`.
+    int follow_axis(int pixel, int baldosas_zona, int tam_vista) const;
 
 public:
     Camera(int ancho_vista, int alto_vista, int tam_baldosa);
@@ -45,8 +46,16 @@ public:
     // `ancho_zona` x `alto_zona` baldosas.
     void follow(const Position& objetivo, uint16_t ancho_zona, uint16_t alto_zona);
 
+    // Igual que follow, pero el objetivo es un objeto del tamaño de una baldosa
+    // con la esquina en el píxel del mundo (`mundo_x`, `mundo_y`). Sirve para
+    // seguir a un jugador que está a mitad de camino entre dos baldosas.
+    void follow_point(int mundo_x, int mundo_y, uint16_t ancho_zona, uint16_t alto_zona);
+
     // Píxel de la pantalla donde va la esquina superior izquierda de una baldosa.
     ScreenPoint to_screen(int baldosa_x, int baldosa_y) const;
+
+    // Píxel de la pantalla que corresponde a un píxel del mundo.
+    ScreenPoint world_to_screen(int mundo_x, int mundo_y) const;
 
     // Baldosas de la zona que entran (aunque sea en parte) en la vista.
     TileRange visible_tiles(uint16_t ancho_zona, uint16_t alto_zona) const;

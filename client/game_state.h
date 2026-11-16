@@ -1,9 +1,9 @@
 #ifndef GAME_STATE_H
 #define GAME_STATE_H
 
-#include <map>
 #include <cstddef>
 #include <cstdint>
+#include <map>
 
 #include "../common/map.h"
 #include "../common/message.h"
@@ -13,6 +13,8 @@
 class GameState {
     PlayerId mi_id_;
     std::map<PlayerId, Position> jugadores;
+    // En qué zona está cada jugador (la posición solo vale dentro de su zona).
+    std::map<PlayerId, ZoneId> zonas_jugadores;
     std::map<PlayerId, Hairstyle> peinados;
     // Zona del mapa donde está el jugador.
     Zone zona;
@@ -29,6 +31,7 @@ class GameState {
     void apply(const InventoryUpdatedEvent& e);
     void apply(const DayEndedEvent& e);
     void apply(const NewDayEvent& e);
+    void apply(const ZoneEvent& e);
 
 public:
     // `mi_id` es el id que asignó el server en el lobby (JoinedEvent).
@@ -38,9 +41,12 @@ public:
 
     const std::map<PlayerId, Position>& get_players() const { return jugadores; }
     PlayerId get_my_id() const { return mi_id_; }
+    // True si el jugador está en la misma zona que yo (los demás no se dibujan:
+    // su posición es de otra zona). Mientras no sé dónde estoy, da false.
+    bool is_in_my_zone(PlayerId id) const;
     Hairstyle get_hairstyle(PlayerId id) const;
     const Zone& get_zone() const { return zona; }
-     uint16_t get_day() const { return dia_; }
+    uint16_t get_day() const { return dia_; }
     uint16_t get_minute_of_day() const { return minuto_del_dia_; }
     const Inventory& get_inventory() const { return inventario_; }
     size_t get_selected_slot() const { return slot_seleccionado_; }
@@ -48,7 +54,6 @@ public:
     void select_slot(size_t slot);
     // True si terminó el día y el server espera mi confirmación.
     bool is_waiting_ok() const { return esperando_ok_; }
-
 };
 
 #endif

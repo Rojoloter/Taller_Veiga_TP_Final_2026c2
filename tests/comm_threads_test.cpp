@@ -58,8 +58,8 @@ TEST(CommThreads, ClientReceiverReceivesEventsFromServer) {
     ClientReceiver receiver(incoming, client);
     receiver.start();
 
-    server.send_event_to_client(PlayerJoinedEvent{3, Position{0, 0}, 0});
-    server.send_event_to_client(PlayerMovedEvent{3, Position{4, 5}});
+    server.send_event_to_client(PlayerJoinedEvent{3, Position{0, 0}, ZoneId{ZoneKind::FARM}, 0});
+    server.send_event_to_client(PlayerMovedEvent{3, Position{4, 5}, ZoneId{ZoneKind::FARM}});
 
     const ServerMessage first = incoming.pop();
     const PlayerJoinedEvent* joined = std::get_if<PlayerJoinedEvent>(&first);

@@ -35,18 +35,19 @@ inline std::string format_time(uint16_t minute_of_day) {
     return text;
 }
 
-inline std::string format_day(uint16_t day) { return "DIA " + std::to_string(day); }
+// "Día 1", "Día 2"...
+inline std::string format_day(uint16_t day) { return "Día " + std::to_string(day); }
 
 // Opacidad (0-255) de la capa oscura que se dibuja sobre el mundo: 0 de día,
 // crece linealmente desde las 6:00 pm hasta MAX_NIGHT_ALPHA a las 2:00 am.
 inline uint8_t night_alpha(uint16_t minute_of_day) {
-   const int minutes = std::min<int>(minute_of_day, MINUTES_PER_DAY);
-   if (minutes <= NIGHT_FALLS_AT) {
-            return 0;
+    const int minutes = std::min<int>(minute_of_day, MINUTES_PER_DAY);
+    if (minutes <= NIGHT_FALLS_AT) {
+        return 0;
     }
     const int progress = minutes - NIGHT_FALLS_AT;
     const int span = MINUTES_PER_DAY - NIGHT_FALLS_AT;
-   return static_cast<uint8_t>(MAX_NIGHT_ALPHA * progress / span);
+    return static_cast<uint8_t>(MAX_NIGHT_ALPHA * progress / span);
 }
 
 }  // namespace game_clock
