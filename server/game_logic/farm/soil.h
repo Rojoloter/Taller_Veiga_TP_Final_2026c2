@@ -4,14 +4,7 @@
 #include <optional>
 
 #include "crop.h"
-
-enum class CropQuality {
-    BASE,
-    GOOD,
-    EXCELLENT,
-    INCREDIBLE,
-    PERFECT
-};
+#include "crop_quality.h"
 
 struct HarvestedCrop {
     CropType type;

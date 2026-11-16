@@ -156,6 +156,32 @@ public:
     InvalidAnimalProductError(): GameLogicError("Error: el producto animal es inválido") {}
 };
 
+//Errores de inventario e items
+
+class InvalidQuantityError: public GameLogicError {
+public:
+    InvalidQuantityError(): GameLogicError("Error: la cantidad de items es inválida") {}
+};
+
+class EmptySlotError: public GameLogicError {
+public:
+    EmptySlotError(): GameLogicError("Error: el slot está vacío") {}
+};
+
+class InsufficientItemsError: public GameLogicError {
+public:
+    InsufficientItemsError(): GameLogicError("Error: no hay suficientes items para borrar") {}
+};
+
+class FullInventoryError: public GameLogicError {
+public:
+    FullInventoryError(): GameLogicError("Error: el inventario está lleno") {}
+};
+
+class InvalidItemError: public GameLogicError {
+public:
+    InvalidItemError(): GameLogicError("Error: Item inválido") {}
+};
 
 class InvalidIndexError: public GameLogicError {
 public:
