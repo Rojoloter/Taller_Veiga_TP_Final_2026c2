@@ -1,11 +1,11 @@
-#include "shop.h"
+#include "item_shop.h"
 
 #include "../../server_error.h"
 
-Shop::Shop(const ShopCatalog& selling_catalog, const ShopCatalog& buying_catalog):
+ItemShop::ItemShop(const ShopCatalog& selling_catalog, const ShopCatalog& buying_catalog):
 selling_catalog(selling_catalog), buying_catalog(buying_catalog) {}
 
-int Shop::get_buying_price(const Item &item) const {
+int ItemShop::get_buying_price(const Item &item) const {
     const int price = buying_catalog.get_item_price(item.get_type());
     if (!item.get_quality().has_value()) {
         return price;
@@ -32,16 +32,16 @@ int Shop::get_buying_price(const Item &item) const {
     }
 }
 
-const ShopCatalog &Shop::get_catalog() const {
+const ShopCatalog &ItemShop::get_catalog() const {
     return selling_catalog;
 }
 
-void Shop::sell_to(Player &player, const ItemType item, const int quantity) const {
+void ItemShop::sell_to(Player &player, const ItemType item, const int quantity) const {
     const int price = selling_catalog.get_item_price(item);
     player.buy_item(Item(item), quantity, price);
 }
 
-void Shop::buy_from(Player &player, const int slot, const int quantity) const {
+void ItemShop::buy_from(Player &player, const int slot, const int quantity) const {
     const std::optional<ItemStack>& stack = player.get_inventory().get_slot(slot);
     if (!stack.has_value()) {
         throw EmptySlotError();

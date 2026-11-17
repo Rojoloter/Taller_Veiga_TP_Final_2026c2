@@ -1,17 +1,17 @@
-#ifndef SHOP_H
-#define SHOP_H
+#ifndef ITEM_SHOP_H
+#define ITEM_SHOP_H
 #include "shop_catalog.h"
 #include "../player.h"
 
 
-class Shop {
+class ItemShop {
     ShopCatalog selling_catalog;
     ShopCatalog buying_catalog;
 
     int get_buying_price(const Item& item) const;
 
 public:
-    explicit Shop(const ShopCatalog& selling_catalog, const ShopCatalog& buying_catalog);
+    explicit ItemShop(const ShopCatalog& selling_catalog, const ShopCatalog& buying_catalog);
 
     //Devuelve el catalogo de la tienda
     const ShopCatalog& get_catalog() const;

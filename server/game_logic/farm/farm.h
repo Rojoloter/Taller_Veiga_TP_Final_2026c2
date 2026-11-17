@@ -70,6 +70,12 @@ public:
     //Retira la leche disponible (0 o 1) y ordeña cierta vaca
     AnimalProduct collect_cow_milk(uint8_t index);
 
+    //Retira la vaca de un indice específico de la granja
+    void remove_cow(int index);
+
+    //Retira la gallina de un indice específico de la granja
+    void remove_chicken(int index);
+
     // Deshabilito copia
     Farm(const Farm&) = delete;
     Farm& operator=(const Farm&) = delete;

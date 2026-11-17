@@ -122,3 +122,17 @@ AnimalProduct Farm::collect_cow_milk(const uint8_t index) {
     }
     return AnimalProduct{AnimalProductType::MILK, cows[index].collect_milk()};
 }
+
+void Farm::remove_cow(const int index) {
+    if (index < 0 || static_cast<std::size_t>(index) >= cows.size()) {
+        throw InvalidIndexError();
+    }
+    cows.erase(cows.begin() + index);
+}
+
+void Farm::remove_chicken(const int index) {
+    if (index < 0 || static_cast<std::size_t>(index) >= chickens.size()) {
+        throw InvalidIndexError();
+    }
+    chickens.erase(chickens.begin() + index);
+}
