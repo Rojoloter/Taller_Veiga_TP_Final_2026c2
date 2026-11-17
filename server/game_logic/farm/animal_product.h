@@ -2,10 +2,7 @@
 #define ANIMAL_PRODUCT_H
 
 
-enum class AnimalProductType {
-    MILK,
-    EGG
-};
+enum class AnimalProductType { MILK, EGG };
 
 struct AnimalProduct {
     AnimalProductType type;

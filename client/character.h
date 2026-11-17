@@ -3,6 +3,7 @@
 
 #include <array>
 #include <string>
+
 #include "../common/message.h"
 // Peinados disponibles en los sprites de assets/Characters/Generic. BALD es
 // el cuerpo base, sin capa de pelo.

@@ -13,7 +13,7 @@
 enum class CharacterAnimation { IDLE, RUN };
 
 constexpr std::array<CharacterAnimation, 2> ALL_CHARACTER_ANIMATIONS = {CharacterAnimation::IDLE,
-                                                                         CharacterAnimation::RUN};
+                                                                        CharacterAnimation::RUN};
 
 // Cantidad de frames de cada animación.
 constexpr int CHARACTER_IDLE_FRAMES = 9;

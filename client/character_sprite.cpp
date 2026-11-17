@@ -23,10 +23,10 @@ QPixmap character_frame(Hairstyle peinado, int frame, int escala) {
         QPainter pintor(&personaje);
         // QPixmap guarda en caché las imágenes ya cargadas, así que pedirlas en
         // cada frame no vuelve a leer el archivo.
-        pintor.drawPixmap(personaje.rect(), 
-                            QPixmap(QString::fromStdString(
-                            resource(character_body_strip(CharacterAnimation::IDLE)))),
-                            origen);
+        pintor.drawPixmap(personaje.rect(),
+                          QPixmap(QString::fromStdString(
+                                  resource(character_body_strip(CharacterAnimation::IDLE)))),
+                          origen);
         const std::string capa = character_hair_strip(peinado, CharacterAnimation::IDLE);
         if (!capa.empty()) {
             pintor.drawPixmap(personaje.rect(), QPixmap(QString::fromStdString(resource(capa))),

@@ -47,9 +47,9 @@ public:
 };
 
 class InvalidMapError: public ServerError {
-    public:
-        InvalidMapError(): ServerError("Error: El mapa de la partida no es válido") {}
-    };
+public:
+    InvalidMapError(): ServerError("Error: El mapa de la partida no es válido") {}
+};
 
 // Errores por un mensaje o estado inválido.
 class GameLogicError: public std::logic_error {
@@ -87,7 +87,7 @@ public:
     InvalidSpeedError(): GameLogicError("Error: Velocidad inválida") {}
 };
 
-//Errores de enemigos
+// Errores de enemigos
 
 class InvalidVampireTypeError: public GameLogicError {
 public:
@@ -114,7 +114,7 @@ public:
     InvalidDirectionError(): GameLogicError("Error: dirección inválida") {}
 };
 
-//Errores de granja y minas
+// Errores de granja y minas
 
 class InvalidCropError: public GameLogicError {
 public:

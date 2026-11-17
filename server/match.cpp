@@ -9,7 +9,11 @@
 #include "server_error.h"
 
 Match::Match(const std::string& code, const std::string& name, uint8_t max_players, Map map):
-        code(code), name(name), max_players(max_players), game(name, max_players, std::move(map)), action_handler(game) {}
+        code(code),
+        name(name),
+        max_players(max_players),
+        game(name, max_players, std::move(map)),
+        action_handler(game) {}
 
 
 void Match::run() {

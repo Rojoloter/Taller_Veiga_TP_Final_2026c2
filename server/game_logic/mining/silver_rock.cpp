@@ -2,8 +2,7 @@
 
 #include "../../server_error.h"
 
-SilverRock::SilverRock():
-MineralRock(MineralType::SILVER, MINING_TIME_MS, COIN_SELL_PRICE) {}
+SilverRock::SilverRock(): MineralRock(MineralType::SILVER, MINING_TIME_MS, COIN_SELL_PRICE) {}
 
 MiningResult SilverRock::extract(std::mt19937& generator) {
     if (!is_mined()) {

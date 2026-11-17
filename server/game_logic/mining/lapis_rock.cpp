@@ -2,8 +2,7 @@
 
 #include "../../server_error.h"
 
-LapisRock::LapisRock():
-MineralRock(MineralType::LAPIS_LAZULI, MINING_TIME_MS, COIN_SELL_PRICE) {}
+LapisRock::LapisRock(): MineralRock(MineralType::LAPIS_LAZULI, MINING_TIME_MS, COIN_SELL_PRICE) {}
 
 MiningResult LapisRock::extract(std::mt19937& generator) {
     if (!is_mined()) {

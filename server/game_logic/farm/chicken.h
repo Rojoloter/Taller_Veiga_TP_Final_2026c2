@@ -12,16 +12,16 @@ class Chicken {
 public:
     Chicken();
 
-    //Avanza el tiempo en minutos del juego para que se produzcan huevos automaticamente
+    // Avanza el tiempo en minutos del juego para que se produzcan huevos automaticamente
     void add_time(int time);
 
-    //Devuelve la cantidad de huevos disponibles
+    // Devuelve la cantidad de huevos disponibles
     int get_available_eggs() const;
 
-    //Retira todos los huevos disponibles y devuelve la cantidad retirada
+    // Retira todos los huevos disponibles y devuelve la cantidad retirada
     int collect_eggs();
 
-    //Devuelve el precio de venta de la gallina
+    // Devuelve el precio de venta de la gallina
     static int get_sell_price();
 };
 

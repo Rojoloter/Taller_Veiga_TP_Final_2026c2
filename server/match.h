@@ -8,6 +8,7 @@
 #include "../common/queue.h"
 #include "../common/thread.h"
 #include "game_logic/game.h"
+
 #include "action_handler.h"
 #include "broadcaster.h"
 
@@ -56,6 +57,7 @@ class Match: public Thread {
     void handle(PlayerId id, const DisconnectCommand& cmd);
     void handle(PlayerId id, const ConfirmNextDayCommand& cmd);
     void handle(PlayerId id, const UseItemCommand& cmd);
+
 public:
     Match(const std::string& code, const std::string& name, uint8_t max_players, Map map);
 

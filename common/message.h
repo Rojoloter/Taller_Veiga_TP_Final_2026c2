@@ -87,8 +87,8 @@ struct UseItemCommand {
     Position target;  // baldosa a la que apuntó, en la zona donde está el jugador
 };
 
-using ClientMessage =
-        std::variant<JoinCommand, MoveCommand, ConfirmNextDayCommand, DisconnectCommand, UseItemCommand>;
+using ClientMessage = std::variant<JoinCommand, MoveCommand, ConfirmNextDayCommand,
+                                   DisconnectCommand, UseItemCommand>;
 
 
 /*
@@ -172,19 +172,19 @@ struct ZoneEvent {
 // TODO: sumar el tipo de cultivo cuando se pueda plantar.
 struct SoilUpdatedEvent {
     Position pos;
-    bool treated;         // tierra tratada (arada)
+    bool treated;  // tierra tratada (arada)
     bool has_crop;
     bool needs_watering;
-    bool ready; 
+    bool ready;
 };
 
 /*
  * Lo que el game loop empuja a la cola de salida de cada cliente, y lo que
  * el cliente saca de su cola de entrada para dibujar.
  * */
-using ServerMessage =
-        std::variant<PlayerJoinedEvent, PlayerMovedEvent, PlayerLeftEvent, TimeUpdatedEvent,
-                     InventoryUpdatedEvent, DayEndedEvent, NewDayEvent, ZoneEvent, SoilUpdatedEvent>;
+using ServerMessage = std::variant<PlayerJoinedEvent, PlayerMovedEvent, PlayerLeftEvent,
+                                   TimeUpdatedEvent, InventoryUpdatedEvent, DayEndedEvent,
+                                   NewDayEvent, ZoneEvent, SoilUpdatedEvent>;
 
 // Lobby: respuesta a un CreateCommand o JoinCommand exitoso.
 struct JoinedEvent {

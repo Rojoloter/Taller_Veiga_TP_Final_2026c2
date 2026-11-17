@@ -1,7 +1,8 @@
 #include "soil.h"
 
-#include "../../server_error.h"
 #include <utility>
+
+#include "../../server_error.h"
 
 Soil::Soil(): is_treated(false) {}
 
@@ -9,7 +10,8 @@ CropQuality Soil::calculate_quality(double random_mult) const {
     if (planted_crop == nullptr) {
         throw InvalidCropError();
     }
-    const double total_delay = (planted_crop->get_harvest_delay() + planted_crop->get_watering_delay()) * random_mult;
+    const double total_delay =
+            (planted_crop->get_harvest_delay() + planted_crop->get_watering_delay()) * random_mult;
     if (total_delay <= 20) {
         return CropQuality::PERFECT;
     }
@@ -25,9 +27,7 @@ CropQuality Soil::calculate_quality(double random_mult) const {
     return CropQuality::BASE;
 }
 
-void Soil::treat_soil() {
-    is_treated = true;
-}
+void Soil::treat_soil() { is_treated = true; }
 
 void Soil::plant(std::unique_ptr<Crop> crop) {
     if (!planted_crop && is_treated) {
@@ -58,16 +58,11 @@ std::optional<HarvestedCrop> Soil::harvest(double random_mult) {
         return HarvestedCrop{crop, quality, crop_base_gold_price};
     }
     return std::nullopt;
-
 }
 
-bool Soil::is_soil_treated() const {
-    return is_treated;
-}
+bool Soil::is_soil_treated() const { return is_treated; }
 
-bool Soil::has_crop() const {
-    return planted_crop != nullptr;
-}
+bool Soil::has_crop() const { return planted_crop != nullptr; }
 
 bool Soil::needs_watering() const {
     if (planted_crop != nullptr) {

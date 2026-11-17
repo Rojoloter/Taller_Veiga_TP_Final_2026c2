@@ -1,13 +1,13 @@
-#ifndef  FARM_H
+#ifndef FARM_H
 #define FARM_H
+#include <memory>
+#include <random>
 #include <vector>
 
+#include "animal_product.h"
 #include "chicken.h"
 #include "cow.h"
 #include "soil.h"
-#include <random>
-
-#include "animal_product.h"
 
 
 class Farm {
@@ -25,49 +25,49 @@ class Farm {
 public:
     Farm(int width, int height);
 
-    //Trata un bloque de tierra para permitir su cultivo
+    // Trata un bloque de tierra para permitir su cultivo
     void treat_soil_block(int x, int y);
 
-    //Planta un cultivo en un bloque de tierra determinado
+    // Planta un cultivo en un bloque de tierra determinado
     void plant_crop(int x, int y, std::unique_ptr<Crop> crop);
 
-    //Riega el cultivo de un bloque de tierra
+    // Riega el cultivo de un bloque de tierra
     void water_soil_block(int x, int y);
 
-    //Cosecha el cultivo de un bloque de tierra
+    // Cosecha el cultivo de un bloque de tierra
     std::optional<HarvestedCrop> harvest_soil_block(int x, int y, std::mt19937& generator);
 
-    //Avanza el tiempo para todos los bloques de tierra y animales
+    // Avanza el tiempo para todos los bloques de tierra y animales
     void add_time(int time);
 
-    //Avisa si el bloque de tierra (x, y) está tratado
+    // Avisa si el bloque de tierra (x, y) está tratado
     bool is_soil_treated(int x, int y) const;
 
-    //Avisa si el bloque de tierra (x, y) tiene un cultivo
+    // Avisa si el bloque de tierra (x, y) tiene un cultivo
     bool has_crop(int x, int y) const;
 
-    //Avisa si el bloque de tierra (x, y) necesita agua (en caso de tener cultivo)
+    // Avisa si el bloque de tierra (x, y) necesita agua (en caso de tener cultivo)
     bool needs_watering(int x, int y) const;
 
-    //Avisa si el bloque de tierra (x, y) ya puede ser cosechado (en caso de tener cultivo)
+    // Avisa si el bloque de tierra (x, y) ya puede ser cosechado (en caso de tener cultivo)
     bool is_ready_to_harvest(int x, int y) const;
 
-    //Si hay lugar en la granja, agrega una vaca
+    // Si hay lugar en la granja, agrega una vaca
     void add_cow();
 
-    //Si hay lugar en la granja, agregar una gallina
+    // Si hay lugar en la granja, agregar una gallina
     void add_chicken();
 
-    //Devuelve la cantidad de huevos que hay disponibles de cierta gallina
+    // Devuelve la cantidad de huevos que hay disponibles de cierta gallina
     int get_available_eggs(uint8_t index) const;
 
-    //Retira todos los huevos disponibles y devuelve la cantidad retirada de cierta gallina
+    // Retira todos los huevos disponibles y devuelve la cantidad retirada de cierta gallina
     AnimalProduct collect_chicken_eggs(uint8_t index);
 
-    //Avisa si cierta vaca ya se puede ordeñar
+    // Avisa si cierta vaca ya se puede ordeñar
     bool is_cow_ready_to_milk(uint8_t index) const;
 
-    //Retira la leche disponible (0 o 1) y ordeña cierta vaca
+    // Retira la leche disponible (0 o 1) y ordeña cierta vaca
     AnimalProduct collect_cow_milk(uint8_t index);
 
     // Deshabilito copia

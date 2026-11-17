@@ -24,8 +24,8 @@ public:
     explicit CharacterPainter(SDL2pp::Renderer& renderer);
 
     // Dibuja el frame de la animación. Los sprites miran a la derecha, espejado los da vuelta.
-    void draw(Hairstyle peinado, CharacterAnimation animacion, int frame,
-              const SDL2pp::Point& pies, bool espejado, int escala);
+    void draw(Hairstyle peinado, CharacterAnimation animacion, int frame, const SDL2pp::Point& pies,
+              bool espejado, int escala);
 
     CharacterPainter(const CharacterPainter&) = delete;
     CharacterPainter& operator=(const CharacterPainter&) = delete;

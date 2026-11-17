@@ -1,6 +1,8 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 
+#include <utility>
+
 #include "../../common/map.h"
 #include "../../common/protocol.h"
 
@@ -9,7 +11,7 @@ class Player {
     Position player_position;
     int health = 100;
     int energy = 100;
-    Inventory inventory{};    
+    Inventory inventory{};
     ZoneId zone;
 
 public:

@@ -1,5 +1,7 @@
 #include "mine.h"
+
 #include <utility>
+
 #include "../../server_error.h"
 
 void Mine::check_valid_level(const int level) const {
@@ -15,7 +17,8 @@ void Mine::add_room(int width, int height) {
     rooms.emplace_back(width, height);
 }
 
-void Mine::place_mineral_rock(const int level, const int x, const int y, std::unique_ptr<MineralRock> rock) {
+void Mine::place_mineral_rock(const int level, const int x, const int y,
+                              std::unique_ptr<MineralRock> rock) {
     check_valid_level(level);
     if (rock != nullptr) {
         if (rock->get_type() == MineralType::GOLD && level < 5) {
@@ -25,7 +28,8 @@ void Mine::place_mineral_rock(const int level, const int x, const int y, std::un
     }
 }
 
-std::optional<MiningResult> Mine::mine_rock(const int level, const int x, const int y, const int duration, std::mt19937& generator) {
+std::optional<MiningResult> Mine::mine_rock(const int level, const int x, const int y,
+                                            const int duration, std::mt19937& generator) {
     check_valid_level(level);
     return rooms[level - 1].mine_rock(x, y, duration, generator);
 }

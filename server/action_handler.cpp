@@ -58,8 +58,7 @@ std::vector<ServerMessage> ActionHandler::water(PlayerId id, Position target) {
 
 SoilUpdatedEvent ActionHandler::soil_state(Position target) const {
     const Farm& farm = game.get_farm();
-    return SoilUpdatedEvent{target, farm.is_soil_treated(target.x, target.y),
-                            farm.has_crop(target.x, target.y),
-                            farm.needs_watering(target.x, target.y),
-                            farm.is_ready_to_harvest(target.x, target.y)};
+    return SoilUpdatedEvent{
+            target, farm.is_soil_treated(target.x, target.y), farm.has_crop(target.x, target.y),
+            farm.needs_watering(target.x, target.y), farm.is_ready_to_harvest(target.x, target.y)};
 }

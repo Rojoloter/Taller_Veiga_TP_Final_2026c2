@@ -2,10 +2,13 @@
 
 #include "../../server_error.h"
 
-Vampire::Vampire(const VampireType type, const double base_speed,
-    const int damage_hp, const int total_hp, WorldPosition initial_position):
-Enemy(damage_hp, total_hp, initial_position, base_speed), type(type), is_frenzy(false),
-time_since_blood(0), resurrection_pending(false) {
+Vampire::Vampire(const VampireType type, const double base_speed, const int damage_hp,
+                 const int total_hp, WorldPosition initial_position):
+        Enemy(damage_hp, total_hp, initial_position, base_speed),
+        type(type),
+        is_frenzy(false),
+        time_since_blood(0),
+        resurrection_pending(false) {
     if (base_speed <= 0) {
         throw InvalidSpeedError();
     }
@@ -33,9 +36,7 @@ double Vampire::get_speed() const {
     return base_speed;
 }
 
-void Vampire::enter_frenzy() {
-    is_frenzy = true;
-}
+void Vampire::enter_frenzy() { is_frenzy = true; }
 
 void Vampire::notify_blood() {
     if (current_hp <= 0) {
@@ -44,9 +45,9 @@ void Vampire::notify_blood() {
 }
 
 void Vampire::add_time(const int time) {
-     if (time < 0) {
-         throw InvalidTimeError();
-     }
+    if (time < 0) {
+        throw InvalidTimeError();
+    }
     if (resurrection_pending) {
         if (time >= RESURRECTION_TIME_MS - time_since_blood) {
             time_since_blood = 0;
