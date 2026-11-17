@@ -29,6 +29,8 @@ target_sources(taller_client
     settings/audio_mixer.cpp
     settings/settings_panel.cpp
     settings/settings_panel_view.cpp
+    day_end/day_end_panel.cpp
+    day_end/day_end_panel_view.cpp
     input_handler.cpp
     movement_repeater.cpp
     PUBLIC
@@ -61,6 +63,8 @@ target_sources(taller_client
     settings/audio_mixer.h
     settings/settings_panel.h
     settings/settings_panel_view.h
+    day_end/day_end_panel.h
+    day_end/day_end_panel_view.h
     input_handler.h
     movement_repeater.h
     )

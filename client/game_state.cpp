@@ -39,11 +39,21 @@ void GameState::apply(const InventoryUpdatedEvent& e) { inventario_ = e.inventor
 void GameState::apply(const DayEndedEvent& e) {
     dia_ = static_cast<uint16_t>(e.dia);
     esperando_ok_ = true;
+    motivo_fin_dia_ = e.reason;
+    ok_confirmado_ = false;
 }
 void GameState::apply(const NewDayEvent& e) {
     dia_ = static_cast<uint16_t>(e.dia);
     minuto_del_dia_ = 0;
     esperando_ok_ = false;
+    ok_confirmado_ = false;
+}
+bool GameState::confirm_ok() {
+    if (!esperando_ok_ || ok_confirmado_) {
+        return false;
+    }
+    ok_confirmado_ = true;
+    return true;
 }
 void GameState::select_slot(size_t slot) {
     if (slot < inventario_.size()) {

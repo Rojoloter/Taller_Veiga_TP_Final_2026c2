@@ -60,3 +60,46 @@ TEST(GameState, PlayerThatLeftIsNotVisible) {
     EXPECT_FALSE(partida.is_in_my_zone(OTRO));
     EXPECT_EQ(partida.get_players().count(OTRO), 0u);
 }
+
+// --- Fin del día ---
+
+TEST(GameState, DayEndedWaitsForMyOk) {
+    GameState partida(YO);
+    partida.update(DayEndedEvent{3, DayEndReason::ALL_UNCONSCIOUS});
+
+    EXPECT_TRUE(partida.is_waiting_ok());
+    EXPECT_EQ(partida.get_day(), 3);
+    EXPECT_EQ(partida.get_day_end_reason(), DayEndReason::ALL_UNCONSCIOUS);
+    EXPECT_FALSE(partida.has_confirmed_ok());
+}
+
+// El Ok se le manda al server una sola vez, aunque se aprete varias veces.
+TEST(GameState, OkIsConfirmedOnlyOnce) {
+    GameState partida(YO);
+    partida.update(DayEndedEvent{3, DayEndReason::CLOCK});
+
+    EXPECT_TRUE(partida.confirm_ok());
+    EXPECT_TRUE(partida.has_confirmed_ok());
+    EXPECT_FALSE(partida.confirm_ok());
+}
+
+// Antes de que termine el día no hay Ok que dar.
+TEST(GameState, NoOkWhileTheDayIsRunning) {
+    GameState partida(YO);
+    EXPECT_FALSE(partida.confirm_ok());
+}
+
+// Con el día nuevo se cierra el cartel, y el próximo fin de día pide otro Ok.
+TEST(GameState, NewDayClosesTheDayEnd) {
+    GameState partida(YO);
+    partida.update(DayEndedEvent{3, DayEndReason::CLOCK});
+    partida.confirm_ok();
+
+    partida.update(NewDayEvent{4});
+    EXPECT_FALSE(partida.is_waiting_ok());
+    EXPECT_EQ(partida.get_day(), 4);
+    EXPECT_EQ(partida.get_minute_of_day(), 0);
+
+    partida.update(DayEndedEvent{4, DayEndReason::CLOCK});
+    EXPECT_TRUE(partida.confirm_ok());
+}

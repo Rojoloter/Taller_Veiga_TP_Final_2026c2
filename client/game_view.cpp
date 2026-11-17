@@ -20,6 +20,7 @@ GameView::GameView(const std::string& title):
         camara(ANCHO, ALTO, TAM_JUGADOR),
         mapa(renderer),
         vista_panel(renderer),
+        vista_fin_dia(renderer),
         texto_reloj(renderer, TAM_TEXTO_RELOJ),
         texto_slot(renderer, TAM_TEXTO_SLOT) {
     renderer.SetLogicalSize(ANCHO, ALTO);
@@ -91,7 +92,8 @@ void GameView::draw_player(const GameState& partida, PlayerId id, const Pose& po
                 pies, pose.espejado, ESCALA_PERSONAJE);
 }
 
-void GameView::render(const GameState& partida, const SettingsPanel& panel) {
+void GameView::render(const GameState& partida, const SettingsPanel& panel,
+                      const DayEndPanel& fin_dia) {
     renderer.SetDrawColor(30, 34, 40, 255);
     renderer.Clear();
 
@@ -113,7 +115,7 @@ void GameView::render(const GameState& partida, const SettingsPanel& panel) {
         camara.follow_point(lugar.x, lugar.y, zona.get_width(), zona.get_height());
     }
     mapa.render(zona, partida.get_soil(), camara);
-    if (!panel.is_open()) {
+    if (!panel.is_open() && !partida.is_waiting_ok()) {
         draw_hovered_tile(zona);
     }
 
@@ -130,6 +132,7 @@ void GameView::render(const GameState& partida, const SettingsPanel& panel) {
     draw_clock(partida);
     draw_hotbar(partida);
 
+    vista_fin_dia.draw(fin_dia, partida, ANCHO, ALTO);
     vista_panel.draw(panel, ANCHO, ALTO);
     renderer.Present();
 }
