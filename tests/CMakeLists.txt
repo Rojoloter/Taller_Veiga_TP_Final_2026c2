@@ -12,6 +12,7 @@ target_sources(taller_tests
     game_state_test.cpp
     settings_panel_test.cpp
     day_end_panel_test.cpp
+    item_sprites_test.cpp
     game_test.cpp
     match_test.cpp
     server_lobby_test.cpp
@@ -67,6 +68,7 @@ target_sources(taller_tests
     ../client/settings/audio_settings.cpp
     ../client/settings/settings_panel.cpp
     ../client/day_end/day_end_panel.cpp
+    ../client/item_sprites.cpp
     ../common/map.cpp
     ../server/action_handler.cpp
     PUBLIC

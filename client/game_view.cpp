@@ -6,9 +6,8 @@
 #include <utility>
 #include <vector>
 
-#include "../common/resources_path.h"
-
 #include "game_clock.h"
+#include "item_sprites.h"
 #include "movement_repeater.h"
 
 GameView::GameView(const std::string& title):
@@ -22,12 +21,10 @@ GameView::GameView(const std::string& title):
         vista_panel(renderer),
         vista_fin_dia(renderer),
         texto_reloj(renderer, TAM_TEXTO_RELOJ),
-        texto_slot(renderer, TAM_TEXTO_SLOT) {
+        texto_slot(renderer, TAM_TEXTO_SLOT),
+        texturas(renderer) {
     renderer.SetLogicalSize(ANCHO, ALTO);
     SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "0");
-    iconos.emplace(ItemType::PICKAXE, SDL2pp::Texture(renderer, resource("Misc/pickaxe.png")));
-    iconos.emplace(ItemType::SHOVEL, SDL2pp::Texture(renderer, resource("Misc/shovel.png")));
-    iconos.emplace(ItemType::SWORD, SDL2pp::Texture(renderer, resource("Misc/sword.png")));
 }
 
 void GameView::forget_missing_players(const GameState& partida) {
@@ -271,8 +268,6 @@ void GameView::draw_hotbar(const GameState& partida) {
 }
 
 void GameView::draw_item(const InventorySlot& slot, const SDL2pp::Rect& area) {
-    constexpr int ESCALA_ICONO = 2;
-
     if (slot.item == ItemType::NONE) {
         return;
     }
@@ -290,15 +285,23 @@ void GameView::draw_item(const InventorySlot& slot, const SDL2pp::Rect& area) {
         return;
     }
 
-    const auto it = iconos.find(slot.item);
-    if (it == iconos.end()) {
+    const std::optional<SpriteRef> sprite = item_sprite_ref(slot.item, slot.quality);
+    if (!sprite) {
         return;
     }
-    SDL2pp::Texture& textura = it->second;
-    const int ancho = textura.GetWidth() * ESCALA_ICONO;
-    const int alto = textura.GetHeight() * ESCALA_ICONO;
+    SDL2pp::Texture& textura = texturas.get(sprite->archivo);
+    // Ancho 0: el ícono es la imagen entera.
+    const SDL2pp::Rect origen =
+            sprite->ancho == 0 ? SDL2pp::Rect(0, 0, textura.GetWidth(), textura.GetHeight()) :
+                                 SDL2pp::Rect(sprite->x, sprite->y, sprite->ancho, sprite->alto);
+
+    // Lo más grande que entre en el slot sin deformarse.
+    const float escala = std::min(static_cast<float>(area.w) / static_cast<float>(origen.w),
+                                  static_cast<float>(area.h) / static_cast<float>(origen.h));
+    const int ancho = static_cast<int>(static_cast<float>(origen.w) * escala);
+    const int alto = static_cast<int>(static_cast<float>(origen.h) * escala);
     renderer.Copy(
-            textura, SDL2pp::NullOpt,
+            textura, origen,
             SDL2pp::Rect(area.x + (area.w - ancho) / 2, area.y + (area.h - alto) / 2, ancho, alto));
 }
 

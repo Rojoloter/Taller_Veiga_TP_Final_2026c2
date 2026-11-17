@@ -20,6 +20,7 @@
 #include "game_state.h"
 #include "map_renderer.h"
 #include "text_renderer.h"
+#include "texture_cache.h"
 // Ventana SDL de la partida: dibuja el GameState.
 class GameView {
     // Después de terminar un paso, el personaje sigue con la animación de
@@ -62,7 +63,8 @@ class GameView {
     TextRenderer texto_reloj;
     TextRenderer texto_slot;  // Más chico: número y cantidad de cada slot.
     std::map<PlayerId, Pose> poses;
-    std::map<ItemType, SDL2pp::Texture> iconos;
+    // Íconos de los objetos del inventario, cargados la primera vez que aparecen.
+    TextureCache texturas;
 
     // HUD: reloj, oscurecimiento de la noche e inventario.
     void draw_night(const GameState& partida);

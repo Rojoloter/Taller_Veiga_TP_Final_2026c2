@@ -113,6 +113,11 @@ ServerMessage ClientProtocol::receive_event_from_server() {
                 }
                 slot.item = static_cast<ItemType>(item);
                 slot.quantity = recv_u8(socket);
+                const uint8_t calidad = recv_u8(socket);
+                if (calidad > static_cast<uint8_t>(ItemQuality::PERFECT)) {
+                    throw std::invalid_argument("CALIDAD DESCONOCIDA");
+                }
+                slot.quality = static_cast<ItemQuality>(calidad);
             }
             return inventory;
         }

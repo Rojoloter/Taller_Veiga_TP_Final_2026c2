@@ -56,9 +56,21 @@ enum class ItemType : uint8_t {
     CHEST
 };
 
+// Calidad de un objeto. Solo los cultivos cosechados tienen calidad; el resto
+// (herramientas, semillas, minerales...) va con NONE.
+enum class ItemQuality : uint8_t {
+    NONE = 0,
+    BASE = 1,        // sin particularidad visual
+    GOOD = 2,        // símbolo plateado
+    EXCELLENT = 3,   // símbolo dorado
+    INCREDIBLE = 4,  // símbolo violeta
+    PERFECT = 5,     // contorno blanco
+};
+
 struct InventorySlot {
     ItemType item = ItemType::NONE;
     uint8_t quantity = 0;
+    ItemQuality quality = ItemQuality::NONE;
 };
 
 constexpr size_t INVENTORY_SLOTS = 9;

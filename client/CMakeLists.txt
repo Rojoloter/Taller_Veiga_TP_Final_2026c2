@@ -23,6 +23,8 @@ target_sources(taller_client
     game_view.cpp
     camera.cpp
     map_renderer.cpp
+    texture_cache.cpp
+    item_sprites.cpp
     map_sprites.cpp
     text_renderer.cpp
     settings/audio_settings.cpp
@@ -56,6 +58,8 @@ target_sources(taller_client
     game_view.h
     camera.h
     map_renderer.h
+    texture_cache.h
+    item_sprites.h
     map_sprites.h
     text_renderer.h
     game_clock.h

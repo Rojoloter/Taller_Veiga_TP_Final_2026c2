@@ -10,35 +10,55 @@
 
 namespace {
 
-    // TODO: sacar del .toml (vida, energía, velocidad en baldosas por segundo, daño).
-    constexpr PlayerStats DEFAULT_PLAYER_STATS{100, 100, 4.0, 10};
-    constexpr int MAX_INITIAL_GOLD = 100;
-    
-    // Las posiciones del mundo están en baldosas: (3.5, 7.5) es el centro de la
-    // baldosa (3, 7).
-    WorldPosition to_world(Position tile) { return {tile.x + 0.5, tile.y + 0.5}; }
-    
-    Position to_tile(WorldPosition pos) {
-        return {static_cast<int16_t>(std::floor(pos.x)), static_cast<int16_t>(std::floor(pos.y))};
+// TODO: sacar del .toml (vida, energía, velocidad en baldosas por segundo, daño).
+constexpr PlayerStats DEFAULT_PLAYER_STATS{100, 100, 4.0, 10};
+constexpr int MAX_INITIAL_GOLD = 100;
+
+// Las posiciones del mundo están en baldosas: (3.5, 7.5) es el centro de la
+// baldosa (3, 7).
+WorldPosition to_world(Position tile) { return {tile.x + 0.5, tile.y + 0.5}; }
+
+Position to_tile(WorldPosition pos) {
+    return {static_cast<int16_t>(std::floor(pos.x)), static_cast<int16_t>(std::floor(pos.y))};
+}
+// La calidad de un objeto, como viaja al cliente.
+ItemQuality to_item_quality(const std::optional<CropQuality>& quality) {
+    if (!quality) {
+        return ItemQuality::NONE;
     }
-    // La baldosa vecina en esa dirección.
-    Position step(Position tile, Direction direction) {
-        switch (direction) {
-            case Direction::UP:
-                --tile.y;
-                break;
-            case Direction::DOWN:
-                ++tile.y;
-                break;
-            case Direction::LEFT:
-                --tile.x;
-                break;
-            case Direction::RIGHT:
-                ++tile.x;
-                break;
-        }
-        return tile;
+    switch (*quality) {
+        case CropQuality::BASE:
+            return ItemQuality::BASE;
+        case CropQuality::GOOD:
+            return ItemQuality::GOOD;
+        case CropQuality::EXCELLENT:
+            return ItemQuality::EXCELLENT;
+        case CropQuality::INCREDIBLE:
+            return ItemQuality::INCREDIBLE;
+        case CropQuality::PERFECT:
+            return ItemQuality::PERFECT;
     }
+    return ItemQuality::NONE;
+}
+
+// La baldosa vecina en esa dirección.
+Position step(Position tile, Direction direction) {
+    switch (direction) {
+        case Direction::UP:
+            --tile.y;
+            break;
+        case Direction::DOWN:
+            ++tile.y;
+            break;
+        case Direction::LEFT:
+            --tile.x;
+            break;
+        case Direction::RIGHT:
+            ++tile.x;
+            break;
+    }
+    return tile;
+}
 
 }  // namespace
 
@@ -186,7 +206,8 @@ Inventory Game::get_inventory(PlayerId player_id) const {
     for (int i = 0; i < items.get_capacity() && i < static_cast<int>(slots.size()); ++i) {
         const std::optional<ItemStack>& stack = items.get_slot(i);
         if (stack) {
-            slots[i] = InventorySlot{stack->item.get_type(), static_cast<uint8_t>(stack->quantity)};
+            slots[i] = InventorySlot{stack->item.get_type(), static_cast<uint8_t>(stack->quantity),
+                                     to_item_quality(stack->item.get_quality())};
         }
     }
     return slots;
