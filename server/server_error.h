@@ -87,6 +87,21 @@ public:
     InvalidSpeedError(): GameLogicError("Error: Velocidad inválida") {}
 };
 
+class InvalidEnergyError: public GameLogicError {
+public:
+    InvalidEnergyError(): GameLogicError("Error: Energía inválida") {}
+};
+
+class InvalidGoldError: public GameLogicError {
+public:
+    InvalidGoldError(): GameLogicError("Error: Cantidad de oro inválida") {}
+};
+
+class InsufficientGoldError: public GameLogicError {
+public:
+    InsufficientGoldError(): GameLogicError("Error: Oro insuficiente") {}
+};
+
 //Errores de enemigos
 
 class InvalidVampireTypeError: public GameLogicError {
