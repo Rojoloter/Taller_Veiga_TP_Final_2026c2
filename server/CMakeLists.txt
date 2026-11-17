@@ -37,6 +37,7 @@ target_sources(taller_server
     server_sender.cpp
     acceptor.cpp
     broadcaster.cpp
+    action_handler.cpp
     PUBLIC
     # .h files
     game_logic/game.h
@@ -77,4 +78,5 @@ target_sources(taller_server
     acceptor.h
     server_error.h
     broadcaster.h
+    action_handler.h
     )

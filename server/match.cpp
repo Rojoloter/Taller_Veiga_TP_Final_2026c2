@@ -9,7 +9,7 @@
 #include "server_error.h"
 
 Match::Match(const std::string& code, const std::string& name, uint8_t max_players, Map map):
-        code(code), name(name), max_players(max_players), game(name, max_players, std::move(map)) {}
+        code(code), name(name), max_players(max_players), game(name, max_players, std::move(map)), action_handler(game) {}
 
 
 void Match::run() {
@@ -75,6 +75,7 @@ void Match::handle(PlayerId id, const JoinCommand& cmd) {
     pending.push_back(PlayerJoinedEvent{id, initial, game.get_player_zone_id(id), cmd.hairstyle});
 }
 
+// TODO: pasarlo al action_hanlder
 void Match::handle(PlayerId id, const MoveCommand& cmd) {
     const MoveResult result = game.move_player(id, cmd.dir);
     if (result == MoveResult::BLOCKED) {
@@ -101,14 +102,18 @@ void Match::handle(PlayerId id, const DisconnectCommand&) {
     pending.push_back(PlayerLeftEvent{id});
     pending.insert(pending.end(), eventos.begin(), eventos.end());
 }
+
+// TODO: pasarlo al action_hanlder
 void Match::handle(PlayerId id, const ConfirmNextDayCommand&) {
     const auto eventos = game.confirm_next_day(id);
     // a todos los jugadores: si confirmaron todos, empezó el día nuevo.
     pending.insert(pending.end(), eventos.begin(), eventos.end());
 }
 
-void Match::handle(PlayerId, const UseItemCommand&) {
-    // TODO: pasárselo al ActionHandler.
+void Match::handle(PlayerId id, const UseItemCommand& cmd) {
+    const auto eventos = action_handler.use_item(id, cmd);
+    // a todos: la tierra es de la granja (que es compartida entre los jugadores).
+    pending.insert(pending.end(), eventos.begin(), eventos.end());
 }
 
 // Llamados desde el hilo de cada ClientHandler

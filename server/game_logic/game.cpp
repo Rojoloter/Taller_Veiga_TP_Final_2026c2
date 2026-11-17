@@ -151,3 +151,19 @@ std::map<PlayerId, Position> Game::get_players_positions() const {
     }
     return positions;
 }
+
+bool Game::can_act(PlayerId player_id) const {
+    const auto it = players.find(player_id);
+    if (it == players.end()) {
+        throw ClientNotInGameError();
+    }
+    return !day_cycle.is_waiting_ok() && !it->second.is_unconscious();
+}
+
+Position Game::get_player_position(PlayerId player_id) const {
+    const auto it = players.find(player_id);
+    if (it == players.end()) {
+        throw ClientNotInGameError();
+    }
+    return it->second.get_position();
+}

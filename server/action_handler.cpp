@@ -1,0 +1,65 @@
+#include "action_handler.h"
+
+#include <cstdlib>
+
+namespace {
+
+// Distancia máxima (en baldosas, también en diagonal) a la que se puede usar un objeto
+constexpr int MAX_REACH = 1;
+
+bool in_reach(Position from, Position to) {
+    return std::abs(from.x - to.x) <= MAX_REACH && std::abs(from.y - to.y) <= MAX_REACH;
+}
+
+}  // namespace
+
+ActionHandler::ActionHandler(Game& game): game(game) {}
+
+std::vector<ServerMessage> ActionHandler::use_item(PlayerId id, const UseItemCommand& command) {
+    if (!game.can_act(id) || !in_reach(game.get_player_position(id), command.target)) {
+        return {};
+    }
+    const InventorySlot& slot = game.get_inventory(id).at(command.slot);
+    switch (slot.item) {
+        case ItemType::SHOVEL:
+            return till(id, command.target);
+        case ItemType::WATERING_CAN:
+            return water(id, command.target);
+        case ItemType::PICKAXE:  // TODO: picar rocas en la caverna
+        case ItemType::SWORD:    // TODO: atacar enemigos
+        case ItemType::NONE:
+            return {};
+    }
+    return {};
+}
+
+std::vector<ServerMessage> ActionHandler::till(PlayerId id, Position target) {
+    const Zone& zone = game.get_player_zone(id);
+    Farm& farm = game.get_farm();
+    if (!can_till(zone, target.x, target.y) || farm.is_soil_treated(target.x, target.y)) {
+        return {};
+    }
+    farm.treat_soil_block(target.x, target.y);
+    // TODO: descontar energía al jugador.
+    return {soil_state(target)};
+}
+
+std::vector<ServerMessage> ActionHandler::water(PlayerId id, Position target) {
+    const Zone& zone = game.get_player_zone(id);
+    Farm& farm = game.get_farm();
+    if (zone.get_kind() != ZoneKind::FARM || !zone.can_walk(target.x, target.y) ||
+        !farm.has_crop(target.x, target.y)) {
+        return {};
+    }
+    farm.water_soil_block(target.x, target.y);
+    // TODO: descontar energía al jugador.
+    return {soil_state(target)};
+}
+
+SoilUpdatedEvent ActionHandler::soil_state(Position target) const {
+    const Farm& farm = game.get_farm();
+    return SoilUpdatedEvent{target, farm.is_soil_treated(target.x, target.y),
+                            farm.has_crop(target.x, target.y),
+                            farm.needs_watering(target.x, target.y),
+                            farm.is_ready_to_harvest(target.x, target.y)};
+}
