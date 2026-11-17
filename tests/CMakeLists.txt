@@ -44,6 +44,13 @@ target_sources(taller_tests
     ../server/game_logic/mining/lapis_rock.cpp
     ../server/game_logic/mining/silver_rock.cpp
     ../server/game_logic/mining/gold_rock.cpp
+    ../server/game_logic/inventory/item.cpp
+    ../server/game_logic/inventory/item_inventory.cpp
+    ../server/game_logic/inventory/chest.cpp
+    ../server/game_logic/traps/trap.cpp
+    ../server/game_logic/traps/spike_trap.cpp
+    ../server/game_logic/traps/flamethrower_trap.cpp
+    ../server/game_logic/market/shop_catalog.cpp
     ../server/match.cpp
     ../server/broadcaster.cpp
     ../server/server_protocol.cpp

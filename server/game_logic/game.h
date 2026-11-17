@@ -73,7 +73,7 @@ public:
     TimeUpdatedEvent get_time() const;
 
     // Inventario de un jugador. Lanza ClientNotInGameError si no está en la partida.
-    const Inventory& get_inventory(PlayerId player_id) const;
+    Inventory get_inventory(PlayerId player_id) const;
 
     // Si el jugador puede hacer acciones: no terminó el día y no está desmayado.
     bool can_act(PlayerId player_id) const;

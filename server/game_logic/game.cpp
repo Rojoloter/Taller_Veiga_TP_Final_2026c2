@@ -1,11 +1,46 @@
 #include "game.h"
 
 #include <algorithm>
+#include <cmath>
 #include <optional>
 #include <utility>
 #include <vector>
 
 #include "../server_error.h"
+
+namespace {
+
+    // TODO: sacar del .toml (vida, energía, velocidad en baldosas por segundo, daño).
+    constexpr PlayerStats DEFAULT_PLAYER_STATS{100, 100, 4.0, 10};
+    constexpr int MAX_INITIAL_GOLD = 100;
+    
+    // Las posiciones del mundo están en baldosas: (3.5, 7.5) es el centro de la
+    // baldosa (3, 7).
+    WorldPosition to_world(Position tile) { return {tile.x + 0.5, tile.y + 0.5}; }
+    
+    Position to_tile(WorldPosition pos) {
+        return {static_cast<int16_t>(std::floor(pos.x)), static_cast<int16_t>(std::floor(pos.y))};
+    }
+    // La baldosa vecina en esa dirección.
+    Position step(Position tile, Direction direction) {
+        switch (direction) {
+            case Direction::UP:
+                --tile.y;
+                break;
+            case Direction::DOWN:
+                ++tile.y;
+                break;
+            case Direction::LEFT:
+                --tile.x;
+                break;
+            case Direction::RIGHT:
+                ++tile.x;
+                break;
+        }
+        return tile;
+    }
+
+}  // namespace
 
 Game::Game(const std::string& game_name, uint8_t max_players, Map game_map):
         game_name(game_name),
@@ -47,7 +82,9 @@ Position Game::add_player(PlayerId player_id) {
         throw GameFullError();
     }
     const Position spawn = spawn_position();
-    players.emplace(player_id, Player(player_id, spawn, ZoneId{ZoneKind::FARM}));
+    std::uniform_int_distribution<int> initial_gold(0, MAX_INITIAL_GOLD);
+    players.emplace(player_id, Player(DEFAULT_PLAYER_STATS, player_id, to_world(spawn),
+                                      ZoneId{ZoneKind::FARM}, initial_gold(generator)));
     return spawn;
 }
 
@@ -94,12 +131,14 @@ MoveResult Game::move_player(PlayerId player_id, Direction direction) {
         return MoveResult::BLOCKED;
     }
     const Zone& zone = get_zone(map, player.get_zone());
-    const Position target = player.position_after(direction);
+    const Position target = step(to_tile(player.get_position()), direction);
     if (!zone.can_walk(target.x, target.y)) {
         return MoveResult::BLOCKED;
     }
-    player.move(direction);
-
+    // TODO: movimiento continuo (Player::move con la velocidad y el tiempo)
+    // cuando el protocolo mande posiciones continuas. Por ahora, una baldosa
+    // por comando.
+    player.teleport(player.get_zone(), to_world(target));
     const std::optional<MapObject> object = zone.object_at(target.x, target.y);
     if (!object) {
         return MoveResult::MOVED;
@@ -113,7 +152,7 @@ MoveResult Game::move_player(PlayerId player_id, Direction direction) {
     if (!arrival) {
         return MoveResult::MOVED;
     }
-    player.teleport(exit->zone, Position{arrival->x, arrival->y});
+    player.teleport(exit->zone, to_world(Position{arrival->x, arrival->y}));
     return MoveResult::CHANGED_ZONE;
 }
 
@@ -137,17 +176,25 @@ TimeUpdatedEvent Game::get_time() const {
                             static_cast<uint16_t>(day_cycle.get_minute_of_day())};
 }
 
-const Inventory& Game::get_inventory(PlayerId player_id) const {
+Inventory Game::get_inventory(PlayerId player_id) const {
     const auto player_it = players.find(player_id);
     if (player_it == players.end()) {
         throw ClientNotInGameError();
     }
-    return player_it->second.get_inventory();
+    const ItemInventory& items = player_it->second.get_inventory();
+    Inventory slots{};
+    for (int i = 0; i < items.get_capacity() && i < static_cast<int>(slots.size()); ++i) {
+        const std::optional<ItemStack>& stack = items.get_slot(i);
+        if (stack) {
+            slots[i] = InventorySlot{stack->item.get_type(), static_cast<uint8_t>(stack->quantity)};
+        }
+    }
+    return slots;
 }
 std::map<PlayerId, Position> Game::get_players_positions() const {
     std::map<PlayerId, Position> positions;
     for (const auto& pair: players) {
-        positions.emplace(pair.first, pair.second.get_position());
+        positions.emplace(pair.first, to_tile(pair.second.get_position()));
     }
     return positions;
 }
@@ -165,5 +212,5 @@ Position Game::get_player_position(PlayerId player_id) const {
     if (it == players.end()) {
         throw ClientNotInGameError();
     }
-    return it->second.get_position();
+    return to_tile(it->second.get_position());
 }

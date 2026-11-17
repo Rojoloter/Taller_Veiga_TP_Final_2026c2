@@ -19,14 +19,30 @@ std::vector<ServerMessage> ActionHandler::use_item(PlayerId id, const UseItemCom
     if (!game.can_act(id) || !in_reach(game.get_player_position(id), command.target)) {
         return {};
     }
-    const InventorySlot& slot = game.get_inventory(id).at(command.slot);
+    const InventorySlot slot = game.get_inventory(id).at(command.slot);
     switch (slot.item) {
         case ItemType::SHOVEL:
             return till(id, command.target);
         case ItemType::WATERING_CAN:
             return water(id, command.target);
+        case ItemType::STRAWBERRY_SEED:  // TODO: plantar
+        case ItemType::GREEN_ONION_SEED:
+        case ItemType::POTATO_SEED:
+        case ItemType::PUMPKIN_SEED:
         case ItemType::PICKAXE:  // TODO: picar rocas en la caverna
         case ItemType::SWORD:    // TODO: atacar enemigos
+        case ItemType::BED:      // TODO: colocar en la granja (decoración)
+        case ItemType::CHEST:
+        case ItemType::STRAWBERRY:  // productos: no se usan sobre baldosas
+        case ItemType::GREEN_ONION:
+        case ItemType::POTATO:
+        case ItemType::PUMPKIN:
+        case ItemType::COAL:
+        case ItemType::LAPIS_LAZULI:
+        case ItemType::SILVER:
+        case ItemType::GOLD:
+        case ItemType::MILK:
+        case ItemType::EGG:
         case ItemType::NONE:
             return {};
     }
