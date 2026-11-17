@@ -26,4 +26,7 @@ SpriteRef ground_sprite_ref(GroundType tipo);
 // (puntos de aparición de enemigos y minerales, y las salidas entre zonas).
 std::optional<SpriteRef> object_sprite_ref(ObjectType tipo);
 
+// Tierra arada de la granja: más oscura si el cultivo que tiene está regado.
+SpriteRef tilled_soil_sprite_ref(bool regada);
+
 #endif

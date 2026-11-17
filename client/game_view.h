@@ -66,6 +66,8 @@ class GameView {
     void draw_clock(const GameState& partida);
     void draw_hotbar(const GameState& partida);
     void draw_item(const InventorySlot& slot, const SDL2pp::Rect& area);
+    // Marca la baldosa que está bajo el mouse: es a la que apunta un click.
+    void draw_hovered_tile(const Zone& zona);
     // Posición en pantalla del slot `index` de la barra de inventario.
     SDL2pp::Rect slot_rect(size_t index) const;
 
@@ -91,7 +93,11 @@ public:
     static constexpr int MARGEN_BARRA = 8;
 
     explicit GameView(const std::string& title);
+    // El slot de la barra de inventario en ese punto de la vista lógica (las
+    // coordenadas de los eventos del mouse), o nullopt si no hay ninguno.
     std::optional<size_t> slot_at(int x, int y) const;
+    // La baldosa de la zona que se ve en ese punto de la vista lógica.
+    Position tile_at(int x, int y) const;
     // Dibuja la partida y, encima, el panel de configuración si está abierto.
     void render(const GameState& partida, const SettingsPanel& panel);
 

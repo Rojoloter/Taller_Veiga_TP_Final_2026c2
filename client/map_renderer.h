@@ -10,6 +10,7 @@
 #include "../common/map.h"
 
 #include "camera.h"
+#include "game_state.h"
 #include "map_sprites.h"
 
 // Dibuja una zona del mapa (suelo y objetos) en la ventana de SDL, a través de
@@ -26,12 +27,14 @@ class MapRenderer {
     void draw_sprite(const SpriteRef& sprite, const SDL2pp::Rect& destino);
 
     void draw_ground(const Zone& zona, const Camera& camara);
+    void draw_soil(const Zone& zona, const SoilTiles& tierra, const Camera& camara);
     void draw_objects(const Zone& zona, const Camera& camara);
 
 public:
     explicit MapRenderer(SDL2pp::Renderer& renderer);
 
-    void render(const Zone& zona, const Camera& camara);
+    // Dibuja el suelo, la tierra arada (solo en la granja) y los objetos.
+    void render(const Zone& zona, const SoilTiles& tierra, const Camera& camara);
 
     MapRenderer(const MapRenderer&) = delete;
     MapRenderer& operator=(const MapRenderer&) = delete;

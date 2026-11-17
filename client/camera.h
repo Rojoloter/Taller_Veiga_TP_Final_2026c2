@@ -57,6 +57,10 @@ public:
     // Píxel de la pantalla que corresponde a un píxel del mundo.
     ScreenPoint world_to_screen(int mundo_x, int mundo_y) const;
 
+    // La baldosa que se ve en ese píxel de la pantalla. Puede quedar fuera de
+    // la zona (por ejemplo, en el margen de una zona más chica que la vista).
+    Position to_tile(int pantalla_x, int pantalla_y) const;
+
     // Baldosas de la zona que entran (aunque sea en parte) en la vista.
     TileRange visible_tiles(uint16_t ancho_zona, uint16_t alto_zona) const;
 

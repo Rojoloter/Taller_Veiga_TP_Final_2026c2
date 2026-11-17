@@ -13,6 +13,12 @@ constexpr uint8_t WATERING_CAN_SLOT = 1;
 constexpr uint8_t SHOVEL_SLOT = 2;
 constexpr uint8_t PICKAXE_SLOT = 0;
 
+struct TwoPlayerGame {
+    Game game{"test", 2, test_map()};
+    ActionHandler actions{game};
+    TwoPlayerGame() { game.add_player(1); }
+};
+
 struct OnePlayerGame {
     Game game{"test", 1, test_map()};
     ActionHandler actions{game};
@@ -65,4 +71,26 @@ TEST(ActionHandlerTest, WateringWithoutCropDoesNothing) {
 TEST(ActionHandlerTest, PickaxeDoesNothingInTheFarm) {
     OnePlayerGame g;
     EXPECT_TRUE(g.actions.use_item(1, {PICKAXE_SLOT, {SPAWN_X + 1, SPAWN_Y}}).empty());
+}
+
+// Un jugador que entra después recibe la tierra que ya araron los demás.
+TEST(ActionHandlerTest, SnapshotHasTheTilledSoil) {
+    TwoPlayerGame g;
+    const Position arada{SPAWN_X + 1, SPAWN_Y};
+    g.actions.use_item(1, {SHOVEL_SLOT, arada});
+
+    g.game.add_player(2);
+    const std::vector<ServerMessage> eventos = g.actions.farm_soil_snapshot();
+
+    ASSERT_EQ(eventos.size(), 1u);
+    const auto* soil = std::get_if<SoilUpdatedEvent>(&eventos[0]);
+    ASSERT_NE(soil, nullptr);
+    EXPECT_EQ(soil->pos.x, arada.x);
+    EXPECT_EQ(soil->pos.y, arada.y);
+    EXPECT_TRUE(soil->treated);
+}
+
+TEST(ActionHandlerTest, SnapshotOfAnUntouchedFarmIsEmpty) {
+    OnePlayerGame g;
+    EXPECT_TRUE(g.actions.farm_soil_snapshot().empty());
 }

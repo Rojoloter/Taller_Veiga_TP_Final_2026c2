@@ -65,6 +65,10 @@ void Match::handle(PlayerId id, const JoinCommand& cmd) {
 
     // al nuevo jugador: primero la zona, para que la tenga antes de dibujar a los jugadores.
     broadcaster.send_to(id, ZoneEvent{game.get_player_zone(id)});
+    // al nuevo jugador: la tierra de la granja que ya trabajaron los demás.
+    for (const ServerMessage& baldosa: action_handler.farm_soil_snapshot()) {
+        broadcaster.send_to(id, baldosa);
+    }
     // al nuevo jugador: la posición de todos los jugadores ya presentes.
     // (Su propio id ya lo conoce: le llegó en el JoinedEvent del lobby.)
     for (const auto& [other_id, pos]: game.get_players_positions()) {

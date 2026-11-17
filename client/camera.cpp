@@ -33,6 +33,16 @@ ScreenPoint Camera::world_to_screen(int mundo_x, int mundo_y) const {
     return ScreenPoint{mundo_x - x, mundo_y - y};
 }
 
+Position Camera::to_tile(int pantalla_x, int pantalla_y) const {
+    // División hacia abajo: los píxeles a la izquierda de la zona (negativos)
+    // tienen que dar la baldosa -1, no la 0.
+    auto baldosa = [this](int pixel) {
+        const int division = pixel / tam_baldosa;
+        return static_cast<int16_t>(pixel % tam_baldosa < 0 ? division - 1 : division);
+    };
+    return Position{baldosa(pantalla_x + x), baldosa(pantalla_y + y)};
+}
+
 TileRange Camera::visible_tiles(uint16_t ancho_zona, uint16_t alto_zona) const {
     // Con x negativa (zona centrada) la división redondearía hacia 0: por eso
     // se recorta con max antes de dividir.

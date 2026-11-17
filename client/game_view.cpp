@@ -112,7 +112,10 @@ void GameView::render(const GameState& partida, const SettingsPanel& panel) {
         const WorldPixel lugar = pixel_of(yo->second, ahora);
         camara.follow_point(lugar.x, lugar.y, zona.get_width(), zona.get_height());
     }
-    mapa.render(zona, camara);
+    mapa.render(zona, partida.get_soil(), camara);
+    if (!panel.is_open()) {
+        draw_hovered_tile(zona);
+    }
 
     // Los de más abajo se dibujan después, así quedan por delante.
     std::sort(jugadores.begin(), jugadores.end(), [&](const auto& a, const auto& b) {
@@ -130,6 +133,36 @@ void GameView::render(const GameState& partida, const SettingsPanel& panel) {
     vista_panel.draw(panel, ANCHO, ALTO);
     renderer.Present();
 }
+Position GameView::tile_at(int x, int y) const { return camara.to_tile(x, y); }
+
+void GameView::draw_hovered_tile(const Zone& zona) {
+    // SDL_GetMouseState da coordenadas de la ventana (no de los eventos): hay
+    // que pasarlas a la vista lógica.
+    int ventana_x = 0;
+    int ventana_y = 0;
+    SDL_GetMouseState(&ventana_x, &ventana_y);
+    float logico_x = 0;
+    float logico_y = 0;
+    SDL_RenderWindowToLogical(renderer.Get(), ventana_x, ventana_y, &logico_x, &logico_y);
+
+    const int x = static_cast<int>(logico_x);
+    const int y = static_cast<int>(logico_y);
+    if (slot_at(x, y)) {
+        return;  // El mouse está sobre la barra de inventario, no sobre el mapa.
+    }
+    const Position baldosa = tile_at(x, y);
+    const bool en_la_zona = baldosa.x >= 0 && baldosa.y >= 0 && baldosa.x < zona.get_width() &&
+                            baldosa.y < zona.get_height();
+    if (!en_la_zona) {
+        return;
+    }
+    const ScreenPoint esquina = camara.to_screen(baldosa.x, baldosa.y);
+    renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
+    renderer.SetDrawColor(255, 255, 255, 140);
+    renderer.DrawRect(SDL2pp::Rect(esquina.x, esquina.y, TAM_JUGADOR, TAM_JUGADOR));
+    renderer.SetDrawBlendMode(SDL_BLENDMODE_NONE);
+}
+
 // --------------------------------------------------
 // Reloj y ciclo día/noche
 // --------------------------------------------------
@@ -185,14 +218,12 @@ SDL2pp::Rect GameView::slot_rect(size_t index) const {
 }
 
 std::optional<size_t> GameView::slot_at(int x, int y) const {
-    float logico_x = 0;
-    float logico_y = 0;
-    SDL_RenderWindowToLogical(renderer.Get(), x, y, &logico_x, &logico_y);
-
+    // (x, y) ya viene en la vista lógica: con SetLogicalSize, SDL convierte las
+    // coordenadas de los eventos del mouse.
     for (size_t i = 0; i < INVENTORY_SLOTS; ++i) {
         const SDL2pp::Rect rect = slot_rect(i);
-        const bool dentro_x = logico_x >= rect.x && logico_x < rect.x + rect.w;
-        const bool dentro_y = logico_y >= rect.y && logico_y < rect.y + rect.h;
+        const bool dentro_x = x >= rect.x && x < rect.x + rect.w;
+        const bool dentro_y = y >= rect.y && y < rect.y + rect.h;
         if (dentro_x && dentro_y) {
             return i;
         }

@@ -55,13 +55,22 @@ void GameLoop::handle_input() {
         } else if (auto slot = parser.slot_selected(event)) {
             partida.select_slot(*slot);
         } else if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
-            if (auto clicked = imagen.slot_at(event.button.x, event.button.y)) {
-                partida.select_slot(*clicked);
-            }
+            handle_click(event.button.x, event.button.y);
         } else if (auto cmd = parser.to_command(event)) {
             conexion.send(*cmd);
         }
     }
+}
+
+void GameLoop::handle_click(int x, int y) {
+    if (auto slot = imagen.slot_at(x, y)) {
+        partida.select_slot(*slot);
+        return;
+    }
+    // Click en el mapa: usar el objeto elegido sobre esa baldosa. Si está lejos
+    // o el objeto no sirve ahí, el server lo ignora.
+    const auto slot_elegido = static_cast<uint8_t>(partida.get_selected_slot());
+    conexion.send(UseItemCommand{slot_elegido, imagen.tile_at(x, y)});
 }
 
 void GameLoop::send_movement() {
