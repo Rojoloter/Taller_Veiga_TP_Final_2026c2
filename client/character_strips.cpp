@@ -10,9 +10,9 @@ std::string strip_path(CharacterAnimation animacion, const std::string& capa) {
     switch (animacion) {
         case CharacterAnimation::IDLE:
             break;
-       case CharacterAnimation::RUN:
-           carpeta = "RUN";
-           nombre = "run";
+        case CharacterAnimation::RUN:
+            carpeta = "RUN";
+            nombre = "run";
             break;
     }
     return std::string("Characters/Generic/") + carpeta + "/" + capa + "_" + nombre + "_strip" +
@@ -41,7 +41,7 @@ std::string character_hair_strip(Hairstyle peinado, CharacterAnimation animacion
             return strip_path(animacion, "mophair");
         case Hairstyle::SHORT:
             return strip_path(animacion, "shorthair");
-       case Hairstyle::SPIKEY:
+        case Hairstyle::SPIKEY:
             return strip_path(animacion, "spikeyhair");
         case Hairstyle::BALD:
             break;

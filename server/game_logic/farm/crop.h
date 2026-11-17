@@ -10,7 +10,9 @@ class Crop {
 
 protected:
     static constexpr int MINUTES_PER_DAY = 1200;
-    static constexpr int MAX_TRACKED_MINUTES = 30 * MINUTES_PER_DAY; //Se pone un limite de 30 dias (en minutos) para que no siga sumando indefinidamente
+    static constexpr int MAX_TRACKED_MINUTES =
+            30 * MINUTES_PER_DAY;  // Se pone un limite de 30 dias (en minutos) para que no siga
+                                   // sumando indefinidamente
 
     int crop_growth_days;
     int crop_age;
@@ -31,20 +33,21 @@ public:
     // Avisa si está listo para ser cosechado
     bool is_ready_to_harvest() const;
 
-    //Cosecha el cultivo e indica si se debe remover el cultivo
+    // Cosecha el cultivo e indica si se debe remover el cultivo
     virtual bool should_harvest_and_remove();
 
     CropType get_type() const;
 
-    //Devuelve el atraso de riego que afecta a la calidad
+    // Devuelve el atraso de riego que afecta a la calidad
     virtual int get_watering_delay() const;
 
-    //Devuelve la demora total desde que la planta estaba lista para ser cosechada, hasta su cosecha
+    // Devuelve la demora total desde que la planta estaba lista para ser cosechada, hasta su
+    // cosecha
     int get_harvest_delay() const;
 
     int get_base_gold_price() const;
 
-    //Destructor
+    // Destructor
     virtual ~Crop() = default;
 };
 

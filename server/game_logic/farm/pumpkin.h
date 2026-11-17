@@ -3,7 +3,7 @@
 
 #include "crop.h"
 
-class Pumpkin : public Crop {
+class Pumpkin: public Crop {
 public:
     Pumpkin();
 };

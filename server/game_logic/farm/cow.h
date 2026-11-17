@@ -11,16 +11,16 @@ class Cow {
 public:
     Cow();
 
-    //Avisa si la vaca ya se puede ordeñar
+    // Avisa si la vaca ya se puede ordeñar
     bool is_ready_to_milk() const;
 
-    //Avanza el tiempo en minutos del juego para que la vaca produzca leche
+    // Avanza el tiempo en minutos del juego para que la vaca produzca leche
     void add_time(int time);
 
-    //Retira la leche disponible (0 o 1) y ordeña a la vaca
+    // Retira la leche disponible (0 o 1) y ordeña a la vaca
     int collect_milk();
 
-    //Devuelve el precio de venta de la vaca
+    // Devuelve el precio de venta de la vaca
     static int get_sell_price();
 };
 

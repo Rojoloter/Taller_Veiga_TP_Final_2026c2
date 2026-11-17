@@ -90,6 +90,18 @@ Encoder encode(const ZoneEvent& event) {
     return message;
 }
 
+Encoder encode(const SoilUpdatedEvent& event) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::SOIL_UPDATED))
+            .put_i16(event.pos.x)
+            .put_i16(event.pos.y)
+            .put_u8(event.treated)
+            .put_u8(event.has_crop)
+            .put_u8(event.needs_watering)
+            .put_u8(event.ready);
+    return message;
+}
+
 }  // namespace
 
 bool ServerProtocol::try_receive_lobby_command(LobbyCommand& command) {
@@ -138,6 +150,15 @@ ClientMessage ServerProtocol::receive_message_body(Operation operation) {
         }
         case Operation::CONFIRM_NEXT_DAY:
             return ConfirmNextDayCommand{};
+        case Operation::USE_ITEM: {
+            const uint8_t slot = recv_u8(socket);
+            const int16_t x = recv_i16(socket);
+            const int16_t y = recv_i16(socket);
+            if (slot >= INVENTORY_SLOTS) {
+                throw InvalidOperationError();
+            }
+            return UseItemCommand{slot, {x, y}};
+        }
         default:
             throw InvalidOperationError();
     }

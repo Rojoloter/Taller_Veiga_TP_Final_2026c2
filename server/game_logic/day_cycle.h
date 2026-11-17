@@ -13,19 +13,19 @@
 enum class DayPhase { RUNNING, WAITING_OK };
 
 struct DayTick {
-    int minutos;                              
-    std::optional<DayEndedEvent> fin_de_dia;  
+    int minutos;
+    std::optional<DayEndedEvent> fin_de_dia;
 };
 
 class DayCycle {
-    static constexpr int MINUTOS_POR_DIA = 1200;  
+    static constexpr int MINUTOS_POR_DIA = 1200;
 
     DayPhase fase = DayPhase::RUNNING;
     int dia = 1;
-    int minuto_del_dia = 0;       // 0 = 6:00 am, 1200 = 2:00 am
-    int64_t ms_acumulados = 0;    
-    int64_t ms_por_minuto;        // .toml (lento/medio/rápido)
-    std::set<PlayerId> pendientes;  
+    int minuto_del_dia = 0;  // 0 = 6:00 am, 1200 = 2:00 am
+    int64_t ms_acumulados = 0;
+    int64_t ms_por_minuto;  // .toml (lento/medio/rápido)
+    std::set<PlayerId> pendientes;
 
     bool all_unconscious(const std::map<PlayerId, Player>& jugadores) const;
     // Saca al jugador de los pendientes; si era el último, arranca el día nuevo.

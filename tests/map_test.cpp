@@ -319,3 +319,30 @@ TEST(ZoneTest, ExitsTrapsAndSpawnsCanBeStepped) {
     EXPECT_TRUE(cave.can_walk(2, 0));
     EXPECT_TRUE(cave.can_walk(3, 0));
 }
+
+// --- Cultivo ---
+
+TEST(ZoneTest, CanTillGrassAndDirtInTheFarm) {
+    Zone farm(ZoneKind::FARM, 5, 5);
+    farm.set_ground(1, 0, GroundType::DIRT);
+    EXPECT_TRUE(can_till(farm, 0, 0));  // pasto
+    EXPECT_TRUE(can_till(farm, 1, 0));  // tierra
+}
+
+TEST(ZoneTest, CannotTillOtherGroundsOrObjects) {
+    Zone farm(ZoneKind::FARM, 5, 5);
+    farm.set_ground(0, 0, GroundType::PATH);
+    farm.set_ground(1, 0, GroundType::WATER);
+    farm.add_object({ObjectType::ROCK, 2, 0});
+    farm.add_object({ObjectType::FARM_GATE, 3, 0});  // se pisa, pero no se ara
+    EXPECT_FALSE(can_till(farm, 0, 0));
+    EXPECT_FALSE(can_till(farm, 1, 0));
+    EXPECT_FALSE(can_till(farm, 2, 0));
+    EXPECT_FALSE(can_till(farm, 3, 0));
+    EXPECT_FALSE(can_till(farm, 5, 0));  // afuera
+}
+
+TEST(ZoneTest, CannotTillOutsideTheFarm) {
+    Zone town(ZoneKind::TOWN, 5, 5);
+    EXPECT_FALSE(can_till(town, 0, 0));
+}

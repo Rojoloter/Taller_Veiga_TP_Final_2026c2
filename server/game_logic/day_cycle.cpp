@@ -5,7 +5,7 @@
 
 DayCycle::DayCycle(int64_t ms_por_minuto): ms_por_minuto(ms_por_minuto) {}
 
-bool DayCycle::all_unconscious(const std::map<PlayerId, Player>& jugadores) const{
+bool DayCycle::all_unconscious(const std::map<PlayerId, Player>& jugadores) const {
     return std::all_of(jugadores.begin(), jugadores.end(),
                        [](const auto& par) { return par.second.is_unconscious(); });
 }
@@ -42,8 +42,8 @@ DayTick DayCycle::tick(int64_t dt_ms, const std::map<PlayerId, Player>& jugadore
         for (const auto& [id, jugador]: jugadores) {
             pendientes.insert(id);
         }
-        return {minutos, DayEndedEvent{dia, por_reloj ? DayEndReason::CLOCK
-                                                       : DayEndReason::ALL_UNCONSCIOUS}};
+        return {minutos, DayEndedEvent{dia, por_reloj ? DayEndReason::CLOCK :
+                                                        DayEndReason::ALL_UNCONSCIOUS}};
     }
     return {minutos, std::nullopt};
 }
@@ -62,4 +62,3 @@ bool DayCycle::on_player_left(PlayerId id) {
     }
     return release(id);
 }
-

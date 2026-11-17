@@ -41,6 +41,14 @@ Encoder encode(const ConfirmNextDayCommand&) {
     return message;
 }
 
+Encoder encode(const UseItemCommand& command) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Operation::USE_ITEM))
+            .put_u8(command.slot)
+            .put_i16(command.target.x)
+            .put_i16(command.target.y);
+    return message;
+}
 
 // El DisconnectCommand lo genera el server cuando un cliente se va: nunca
 // viaja por el socket.
@@ -120,6 +128,15 @@ ServerMessage ClientProtocol::receive_event_from_server() {
             return NewDayEvent{recv_u16(socket)};
         case Event::ZONE:
             return ZoneEvent{recv_zone(socket)};
+        case Event::SOIL_UPDATED: {
+            const int16_t x = recv_i16(socket);
+            const int16_t y = recv_i16(socket);
+            const bool treated = recv_u8(socket) != 0;
+            const bool has_crop = recv_u8(socket) != 0;
+            const bool needs_watering = recv_u8(socket) != 0;
+            const bool ready = recv_u8(socket) != 0;
+            return SoilUpdatedEvent{{x, y}, treated, has_crop, needs_watering, ready};
+        }
         default:
             throw std::invalid_argument("EVENTO DESCONOCIDO");
     }

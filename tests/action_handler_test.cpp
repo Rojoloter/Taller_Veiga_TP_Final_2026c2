@@ -1,0 +1,68 @@
+#include "server/action_handler.h"
+
+#include <variant>
+#include <vector>
+
+#include <gtest/gtest.h>
+
+#include "tests/test_maps.h"
+
+namespace {
+
+constexpr uint8_t WATERING_CAN_SLOT = 1;
+constexpr uint8_t SHOVEL_SLOT = 2;
+constexpr uint8_t PICKAXE_SLOT = 0;
+
+struct OnePlayerGame {
+    Game game{"test", 1, test_map()};
+    ActionHandler actions{game};
+    OnePlayerGame() { game.add_player(1); }
+};
+
+}  // namespace
+
+TEST(ActionHandlerTest, ShovelTillsGrassNextToThePlayer) {
+    OnePlayerGame g;
+    const Position target{SPAWN_X + 1, SPAWN_Y};
+
+    const std::vector<ServerMessage> events = g.actions.use_item(1, {SHOVEL_SLOT, target});
+
+    ASSERT_EQ(events.size(), 1u);
+    const auto* soil = std::get_if<SoilUpdatedEvent>(&events[0]);
+    ASSERT_NE(soil, nullptr);
+    EXPECT_EQ(soil->pos.x, target.x);
+    EXPECT_TRUE(soil->treated);
+    EXPECT_TRUE(g.game.get_farm().is_soil_treated(target.x, target.y));
+}
+
+TEST(ActionHandlerTest, CannotTillTwice) {
+    OnePlayerGame g;
+    const Position target{SPAWN_X + 1, SPAWN_Y};
+    g.actions.use_item(1, {SHOVEL_SLOT, target});
+    EXPECT_TRUE(g.actions.use_item(1, {SHOVEL_SLOT, target}).empty());
+}
+
+TEST(ActionHandlerTest, CannotReachFarTiles) {
+    OnePlayerGame g;
+    const Position far{SPAWN_X + 2, SPAWN_Y};
+    EXPECT_TRUE(g.actions.use_item(1, {SHOVEL_SLOT, far}).empty());
+    EXPECT_FALSE(g.game.get_farm().is_soil_treated(far.x, far.y));
+}
+
+TEST(ActionHandlerTest, CannotTillUnderObjects) {
+    OnePlayerGame g;
+    const Position cabin{SPAWN_X, SPAWN_Y - 1};
+    EXPECT_TRUE(g.actions.use_item(1, {SHOVEL_SLOT, cabin}).empty());
+}
+
+TEST(ActionHandlerTest, WateringWithoutCropDoesNothing) {
+    OnePlayerGame g;
+    const Position target{SPAWN_X + 1, SPAWN_Y};
+    g.actions.use_item(1, {SHOVEL_SLOT, target});
+    EXPECT_TRUE(g.actions.use_item(1, {WATERING_CAN_SLOT, target}).empty());
+}
+
+TEST(ActionHandlerTest, PickaxeDoesNothingInTheFarm) {
+    OnePlayerGame g;
+    EXPECT_TRUE(g.actions.use_item(1, {PICKAXE_SLOT, {SPAWN_X + 1, SPAWN_Y}}).empty());
+}

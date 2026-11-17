@@ -4,6 +4,7 @@
 #include <string>
 
 #include "../common/message.h"
+
 #include "character.h"
 #include "client_protocol.h"
 

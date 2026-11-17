@@ -1,4 +1,5 @@
 #include "chicken.h"
+
 #include "../../server_error.h"
 
 Chicken::Chicken(): time_since_last_production(0), available_eggs(0) {}
@@ -13,9 +14,7 @@ void Chicken::add_time(int time) {
     time_since_last_production = total_time % MINUTES_PER_DAY;
 }
 
-int Chicken::get_available_eggs() const {
-    return available_eggs;
-}
+int Chicken::get_available_eggs() const { return available_eggs; }
 
 int Chicken::collect_eggs() {
     const int eggs = available_eggs;
@@ -23,6 +22,4 @@ int Chicken::collect_eggs() {
     return eggs;
 }
 
-int Chicken::get_sell_price() {
-    return BASE_GOLD_PRICE;
-}
+int Chicken::get_sell_price() { return BASE_GOLD_PRICE; }

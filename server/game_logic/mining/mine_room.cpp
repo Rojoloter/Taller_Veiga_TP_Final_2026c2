@@ -1,7 +1,8 @@
 #include "mine_room.h"
 
-#include "../../server_error.h"
 #include <utility>
+
+#include "../../server_error.h"
 
 MineRoom::MineRoom(const int width, const int height): width(width), height(height) {
     if (width <= 0 || height <= 0) {
@@ -26,7 +27,8 @@ void MineRoom::place_mineral_rock(const int x, const int y, std::unique_ptr<Mine
     }
 }
 
-std::optional<MiningResult> MineRoom::mine_rock(const int x, const int y, const int duration, std::mt19937& generator) {
+std::optional<MiningResult> MineRoom::mine_rock(const int x, const int y, const int duration,
+                                                std::mt19937& generator) {
     check_valid_coordinates(x, y);
     if (mineral_rocks[y][x] != nullptr) {
         mineral_rocks[y][x]->mine(duration);

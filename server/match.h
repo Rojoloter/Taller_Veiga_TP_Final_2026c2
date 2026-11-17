@@ -9,6 +9,7 @@
 #include "../common/thread.h"
 #include "game_logic/game.h"
 
+#include "action_handler.h"
 #include "broadcaster.h"
 
 class Match;
@@ -32,6 +33,7 @@ class Match: public Thread {
     std::string name;
     uint8_t max_players;
     Game game;
+    ActionHandler action_handler;
 
     // La llenan los Receiver de cada cliente (push) y la vacía el loop (try_pop).
     Queue<PlayerCommand> command_queue;
@@ -54,6 +56,8 @@ class Match: public Thread {
     void handle(PlayerId id, const MoveCommand& cmd);
     void handle(PlayerId id, const DisconnectCommand& cmd);
     void handle(PlayerId id, const ConfirmNextDayCommand& cmd);
+    void handle(PlayerId id, const UseItemCommand& cmd);
+
 public:
     Match(const std::string& code, const std::string& name, uint8_t max_players, Map map);
 

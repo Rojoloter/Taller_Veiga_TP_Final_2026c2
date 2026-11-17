@@ -1,11 +1,10 @@
 #include "cow.h"
+
 #include "../../server_error.h"
 
 Cow::Cow(): time_since_last_production(0) {}
 
-bool Cow::is_ready_to_milk() const {
-    return time_since_last_production >= MINUTES_PER_DAY * 2;
-}
+bool Cow::is_ready_to_milk() const { return time_since_last_production >= MINUTES_PER_DAY * 2; }
 
 void Cow::add_time(int time) {
     if (time < 0) {
@@ -26,6 +25,4 @@ int Cow::collect_milk() {
     return 0;
 }
 
-int Cow::get_sell_price() {
-    return BASE_GOLD_PRICE;
-}
+int Cow::get_sell_price() { return BASE_GOLD_PRICE; }

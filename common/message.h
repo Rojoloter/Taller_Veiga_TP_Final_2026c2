@@ -58,6 +58,7 @@ enum class Operation : uint8_t {
     MOVE = 2,    // El cliente quiere moverse en una dirección.
     CREATE = 3,  // El cliente quiere crear una partida nueva.
     CONFIRM_NEXT_DAY = 4,
+    USE_ITEM = 5,  // El cliente usa el objeto de un slot sobre una baldosa.
 };
 
 // Lobby: unirse a una partida con su código de invitación.
@@ -81,8 +82,13 @@ struct MoveCommand {
 struct ConfirmNextDayCommand {};
 struct DisconnectCommand {};
 
-using ClientMessage =
-        std::variant<JoinCommand, MoveCommand, ConfirmNextDayCommand, DisconnectCommand>;
+struct UseItemCommand {
+    uint8_t slot;
+    Position target;  // baldosa a la que apuntó, en la zona donde está el jugador
+};
+
+using ClientMessage = std::variant<JoinCommand, MoveCommand, ConfirmNextDayCommand,
+                                   DisconnectCommand, UseItemCommand>;
 
 
 /*
@@ -117,6 +123,7 @@ enum class Event : uint8_t {
     DAY_ENDED = 8,
     NEW_DAY = 9,
     ZONE = 10,  // La zona del mapa donde está el jugador (al entrar y al cambiar de zona).
+    SOIL_UPDATED = 11,
 };
 enum class DayEndReason : uint8_t { CLOCK = 0, ALL_UNCONSCIOUS = 1 };
 // La posición de un jugador viaja con su zona: el server manda las de todos,
@@ -162,13 +169,22 @@ struct ZoneEvent {
     Zone zone;
 };
 
+// TODO: sumar el tipo de cultivo cuando se pueda plantar.
+struct SoilUpdatedEvent {
+    Position pos;
+    bool treated;  // tierra tratada (arada)
+    bool has_crop;
+    bool needs_watering;
+    bool ready;
+};
+
 /*
  * Lo que el game loop empuja a la cola de salida de cada cliente, y lo que
  * el cliente saca de su cola de entrada para dibujar.
  * */
-using ServerMessage =
-        std::variant<PlayerJoinedEvent, PlayerMovedEvent, PlayerLeftEvent, TimeUpdatedEvent,
-                     InventoryUpdatedEvent, DayEndedEvent, NewDayEvent, ZoneEvent>;
+using ServerMessage = std::variant<PlayerJoinedEvent, PlayerMovedEvent, PlayerLeftEvent,
+                                   TimeUpdatedEvent, InventoryUpdatedEvent, DayEndedEvent,
+                                   NewDayEvent, ZoneEvent, SoilUpdatedEvent>;
 
 // Lobby: respuesta a un CreateCommand o JoinCommand exitoso.
 struct JoinedEvent {

@@ -39,8 +39,8 @@ LobbyWindow::~LobbyWindow() = default;
 void LobbyWindow::on_botonConfirmar_clicked() {
     try {
         if (modo == LobbyMode::CREATE) {
-            handle_result(lobby.create_game(ui->inputPartida->text().trimmed().toStdString(),
-                                            personaje));
+            handle_result(
+                    lobby.create_game(ui->inputPartida->text().trimmed().toStdString(), personaje));
         } else {
             handle_result(lobby.join_game(ui->inputCodigo->text().trimmed().toUpper().toStdString(),
                                           personaje));

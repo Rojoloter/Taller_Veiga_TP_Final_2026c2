@@ -1,20 +1,21 @@
 #include "farm.h"
 
-#include "../../server_error.h"
+#include <memory>
 #include <utility>
 
-Farm::Farm(const int width, const int height):
-width(width), height(height) {
+#include "../../server_error.h"
+
+Farm::Farm(const int width, const int height): width(width), height(height) {
     if (width <= 0 || height <= 0) {
         throw InvalidPositionError();
     }
     soil_blocks.resize(height);
-    for (auto& row : soil_blocks) {
+    for (auto& row: soil_blocks) {
         row.resize(width);
     }
 }
 
-void Farm::check_valid_coordinates(const int x, const int y) const{
+void Farm::check_valid_coordinates(const int x, const int y) const {
     if (x < 0 || x >= width || y < 0 || y >= height) {
         throw InvalidPositionError();
     }
@@ -35,7 +36,8 @@ void Farm::water_soil_block(const int x, const int y) {
     soil_blocks[y][x].water();
 }
 
-std::optional<HarvestedCrop> Farm::harvest_soil_block(const int x, const int y, std::mt19937& generator) {
+std::optional<HarvestedCrop> Farm::harvest_soil_block(const int x, const int y,
+                                                      std::mt19937& generator) {
     check_valid_coordinates(x, y);
     std::uniform_real_distribution<double> distribution(0.8, 1.2);
     const double random_mult = distribution(generator);

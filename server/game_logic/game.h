@@ -57,6 +57,9 @@ public:
     // Un jugador confirma que quiere pasar al día siguiente.
     std::vector<ServerMessage> confirm_next_day(PlayerId player_id);
 
+    // Posición del jugador dentro de su zona.
+    Position get_player_position(PlayerId player_id) const;
+
     // Devuelve un mapa con las posiciones de todos los jugadores de la partida
     std::map<PlayerId, Position> get_players_positions() const;
 
@@ -71,6 +74,13 @@ public:
 
     // Inventario de un jugador. Lanza ClientNotInGameError si no está en la partida.
     const Inventory& get_inventory(PlayerId player_id) const;
+
+    // Si el jugador puede hacer acciones: no terminó el día y no está desmayado.
+    bool can_act(PlayerId player_id) const;
+
+    // La granja (tierra, cultivos y animales).
+    Farm& get_farm() { return farm; }
+    const Farm& get_farm() const { return farm; }
 
     // Deshabilito copia
     Game(const Game&) = delete;

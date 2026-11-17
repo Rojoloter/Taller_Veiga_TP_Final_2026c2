@@ -31,7 +31,7 @@ Map load_valid_map(const std::string& file) {
     }
     return map;
 }
-}
+}  // namespace
 
 GameManager::GameManager(uint8_t max_players): max_players(max_players) {}
 
@@ -46,7 +46,7 @@ std::string GameManager::generate_code() {
 }
 
 JoinResult GameManager::create_game(const std::string& name, HairstyleId hairstyle,
-                                   Queue<ServerMessage>& event_queue) {
+                                    Queue<ServerMessage>& event_queue) {
     if (name.empty()) {
         throw InvalidNameLenError();
     }
@@ -74,7 +74,7 @@ JoinResult GameManager::join_game(const std::string& code, HairstyleId hairstyle
     if (it == matches.end()) {
         throw GameNotFoundError();
     }
-    return it->second->add_player(event_queue,hairstyle);
+    return it->second->add_player(event_queue, hairstyle);
 }
 
 void GameManager::stop_all() {

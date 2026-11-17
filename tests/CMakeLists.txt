@@ -16,6 +16,7 @@ target_sources(taller_tests
     server_lobby_test.cpp
     map_test.cpp
     map_file_test.cpp
+    action_handler_test.cpp
     ../server/game_logic/game.cpp
     ../server/game_logic/player.cpp
     ../server/game_logic/day_cycle.cpp
@@ -58,6 +59,7 @@ target_sources(taller_tests
     ../client/settings/audio_settings.cpp
     ../client/settings/settings_panel.cpp
     ../common/map.cpp
+    ../server/action_handler.cpp
     PUBLIC
     # .h files
     )
