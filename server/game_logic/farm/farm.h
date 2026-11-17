@@ -37,6 +37,10 @@ public:
     // Cosecha el cultivo de un bloque de tierra
     std::optional<HarvestedCrop> harvest_soil_block(int x, int y, std::mt19937& generator);
 
+    // Tamaño de la granja, en baldosas
+    int get_width() const;
+    int get_height() const;
+
     // Avanza el tiempo para todos los bloques de tierra y animales
     void add_time(int time);
 

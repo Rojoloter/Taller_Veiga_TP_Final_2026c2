@@ -44,6 +44,10 @@ std::optional<HarvestedCrop> Farm::harvest_soil_block(const int x, const int y,
     return soil_blocks[y][x].harvest(random_mult);
 }
 
+int Farm::get_width() const { return width; }
+
+int Farm::get_height() const { return height; }
+
 void Farm::add_time(const int time) {
     if (time < 0) {
         throw InvalidTimeError();

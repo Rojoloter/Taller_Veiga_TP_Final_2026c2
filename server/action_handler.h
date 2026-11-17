@@ -30,6 +30,11 @@ public:
     // jugadores; vacío si la acción no tuvo efecto
     std::vector<ServerMessage> use_item(PlayerId id, const UseItemCommand& command);
 
+    // El estado de todas las baldosas de la granja que no están como al
+    // principio (tratadas), para un jugador que recién entra a la partida: los
+    // SOIL_UPDATED solo se mandan cuando una baldosa cambia.
+    std::vector<ServerMessage> farm_soil_snapshot() const;
+
     ActionHandler(const ActionHandler&) = delete;
     ActionHandler& operator=(const ActionHandler&) = delete;
 };

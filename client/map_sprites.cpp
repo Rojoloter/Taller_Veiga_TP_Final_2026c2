@@ -4,6 +4,7 @@ namespace {
 
 const char* const TOWN_TILES = "Misc/town.png";
 const char* const DUNGEON_TILES = "Caverns/Environment/Dungeon_Tileset.png";
+const char* const FARM_GROUND = "Farm/Environment/ground_01_16x16.png";
 const char* const TOWN_BUILDINGS = "Market/World/StradewValley/PelicanTown_Buildings.png";
 
 }  // namespace
@@ -64,4 +65,10 @@ std::optional<SpriteRef> object_sprite_ref(ObjectType tipo) {
             break;
     }
     return std::nullopt;
+}
+
+SpriteRef tilled_soil_sprite_ref(bool regada) {
+    // Baldosa suelta de surco (sin bordes que la unan a las vecinas).
+    return regada ? SpriteRef{FARM_GROUND, 48, 224, 16, 16} :
+                    SpriteRef{FARM_GROUND, 48, 192, 16, 16};
 }

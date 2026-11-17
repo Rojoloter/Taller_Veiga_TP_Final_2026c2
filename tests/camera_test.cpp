@@ -104,3 +104,26 @@ TEST(Camera, FollowAndFollowPointAgreeOnWholeTiles) {
     EXPECT_EQ(por_baldosa.to_screen(0, 0).x, por_pixel.to_screen(0, 0).x);
     EXPECT_EQ(por_baldosa.to_screen(0, 0).y, por_pixel.to_screen(0, 0).y);
 }
+
+// Un píxel de la pantalla cae en la baldosa que se dibuja ahí.
+TEST(Camera, ToTileIsTheInverseOfToScreen) {
+    Camera camara = nueva_camara();
+    camara.follow(Position{50, 40}, 100, 100);
+
+    const ScreenPoint esquina = camara.to_screen(52, 41);
+    const Position adentro = camara.to_tile(esquina.x + TAM_BALDOSA - 1, esquina.y + 5);
+    EXPECT_EQ(adentro.x, 52);
+    EXPECT_EQ(adentro.y, 41);
+}
+
+// En el margen de una zona centrada (más chica que la vista), el píxel cae
+// fuera de la zona: la baldosa -1, no la 0.
+TEST(Camera, ToTileLeftOfTheZoneIsNegative) {
+    Camera camara = nueva_camara();
+    camara.follow(Position{0, 0}, 10, 5);
+
+    const ScreenPoint origen = camara.to_screen(0, 0);
+    const Position afuera = camara.to_tile(origen.x - 1, origen.y - 1);
+    EXPECT_EQ(afuera.x, -1);
+    EXPECT_EQ(afuera.y, -1);
+}

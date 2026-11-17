@@ -29,8 +29,9 @@ void MapRenderer::draw_sprite(const SpriteRef& sprite, const SDL2pp::Rect& desti
     }
 }
 
-void MapRenderer::render(const Zone& zona, const Camera& camara) {
+void MapRenderer::render(const Zone& zona, const SoilTiles& tierra, const Camera& camara) {
     draw_ground(zona, camara);
+    draw_soil(zona, tierra, camara);
     draw_objects(zona, camara);
 }
 
@@ -44,6 +45,23 @@ void MapRenderer::draw_ground(const Zone& zona, const Camera& camara) {
             const ScreenPoint esquina = camara.to_screen(x, y);
             draw_sprite(ground_sprite_ref(suelo), SDL2pp::Rect(esquina.x, esquina.y, tam, tam));
         }
+    }
+}
+
+void MapRenderer::draw_soil(const Zone& zona, const SoilTiles& tierra, const Camera& camara) {
+    // La tierra arada es de la granja: en otra zona esas baldosas son otra cosa.
+    if (zona.get_kind() != ZoneKind::FARM) {
+        return;
+    }
+    const int tam = camara.get_tile_size();
+    for (const auto& [baldosa, estado]: tierra) {
+        if (!estado.treated) {
+            continue;
+        }
+        // Un cultivo que no necesita agua es porque ya lo regaron.
+        const bool regada = estado.has_crop && !estado.needs_watering;
+        const ScreenPoint esquina = camara.to_screen(baldosa.first, baldosa.second);
+        draw_sprite(tilled_soil_sprite_ref(regada), SDL2pp::Rect(esquina.x, esquina.y, tam, tam));
     }
 }
 

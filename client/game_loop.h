@@ -39,6 +39,9 @@ class GameLoop {
     void handle_input();
     // Manda el próximo paso si hay una dirección apretada y ya toca.
     void send_movement();
+    // Click izquierdo (en la vista lógica): elige un slot de la barra, o usa el
+    // objeto elegido sobre la baldosa del mapa.
+    void handle_click(int x, int y);
     // Pasa al panel de configuración un evento del mouse y hace lo que pida.
     void handle_panel_event(const SDL_Event& event);
     void do_panel_action(PanelAction accion);
