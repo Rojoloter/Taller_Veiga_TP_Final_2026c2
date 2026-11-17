@@ -29,6 +29,13 @@ target_sources(taller_server
     game_logic/mining/lapis_rock.cpp
     game_logic/mining/silver_rock.cpp
     game_logic/mining/gold_rock.cpp
+    game_logic/inventory/item.cpp
+    game_logic/inventory/item_inventory.cpp
+    game_logic/inventory/chest.cpp
+    game_logic/traps/trap.cpp
+    game_logic/traps/spike_trap.cpp
+    game_logic/traps/flamethrower_trap.cpp
+    game_logic/market/shop_catalog.cpp
     server_protocol.cpp
     match.cpp
     game_manager.cpp
@@ -69,6 +76,16 @@ target_sources(taller_server
     game_logic/mining/gold_rock.h
     game_logic/world_position.h
     game_logic/enemies/flame_type.h
+    game_logic/inventory/item.h
+    game_logic/inventory/item_inventory.h
+    game_logic/inventory/item_stack.h
+    game_logic/inventory/chest.h
+    game_logic/traps/trap.h
+    game_logic/traps/spike_trap.h
+    game_logic/traps/flamethrower_trap.h
+    game_logic/market/shop_catalog.h
+    game_logic/player_stats.h
+    game_logic/farm/crop_quality.h
     server_protocol.h
     match.h
     game_manager.h
