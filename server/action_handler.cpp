@@ -15,7 +15,7 @@ bool in_reach(Position from, Position to) {
 
 ActionHandler::ActionHandler(Game& game): game(game) {}
 
-std::vector<ServerMessage> ActionHandler::use_item(PlayerId id, const UseItemCommand& command) {
+std::vector<TargetedEvent> ActionHandler::use_item(PlayerId id, const UseItemCommand& command) {
     if (!game.can_act(id) || !in_reach(game.get_player_position(id), command.target)) {
         return {};
     }
@@ -49,7 +49,7 @@ std::vector<ServerMessage> ActionHandler::use_item(PlayerId id, const UseItemCom
     return {};
 }
 
-std::vector<ServerMessage> ActionHandler::till(PlayerId id, Position target) {
+std::vector<TargetedEvent> ActionHandler::till(PlayerId id, Position target) {
     const Zone& zone = game.get_player_zone(id);
     Farm& farm = game.get_farm();
     if (!can_till(zone, target.x, target.y) || farm.is_soil_treated(target.x, target.y)) {
@@ -57,10 +57,10 @@ std::vector<ServerMessage> ActionHandler::till(PlayerId id, Position target) {
     }
     farm.treat_soil_block(target.x, target.y);
     // TODO: descontar energía al jugador.
-    return {soil_state(target)};
+    return {to_all(soil_state(target))};
 }
 
-std::vector<ServerMessage> ActionHandler::water(PlayerId id, Position target) {
+std::vector<TargetedEvent> ActionHandler::water(PlayerId id, Position target) {
     const Zone& zone = game.get_player_zone(id);
     Farm& farm = game.get_farm();
     if (zone.get_kind() != ZoneKind::FARM || !zone.can_walk(target.x, target.y) ||
@@ -69,7 +69,7 @@ std::vector<ServerMessage> ActionHandler::water(PlayerId id, Position target) {
     }
     farm.water_soil_block(target.x, target.y);
     // TODO: descontar energía al jugador.
-    return {soil_state(target)};
+    return {to_all(soil_state(target))};
 }
 
 std::vector<ServerMessage> ActionHandler::farm_soil_snapshot() const {

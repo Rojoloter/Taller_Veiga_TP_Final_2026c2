@@ -31,10 +31,11 @@ TEST(ActionHandlerTest, ShovelTillsGrassNextToThePlayer) {
     OnePlayerGame g;
     const Position target{SPAWN_X + 1, SPAWN_Y};
 
-    const std::vector<ServerMessage> events = g.actions.use_item(1, {SHOVEL_SLOT, target});
+    const std::vector<TargetedEvent> events = g.actions.use_item(1, {SHOVEL_SLOT, target});
 
     ASSERT_EQ(events.size(), 1u);
-    const auto* soil = std::get_if<SoilUpdatedEvent>(&events[0]);
+    EXPECT_FALSE(events[0].recipient.has_value());  // la tierra la ven todos
+    const auto* soil = std::get_if<SoilUpdatedEvent>(&events[0].event);
     ASSERT_NE(soil, nullptr);
     EXPECT_EQ(soil->pos.x, target.x);
     EXPECT_TRUE(soil->treated);

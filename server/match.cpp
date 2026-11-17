@@ -118,10 +118,16 @@ void Match::handle(PlayerId id, const ConfirmNextDayCommand&) {
     pending.insert(pending.end(), eventos.begin(), eventos.end());
 }
 
-void Match::handle(PlayerId id, const UseItemCommand& cmd) {
-    const auto eventos = action_handler.use_item(id, cmd);
-    // a todos: la tierra es de la granja (que es compartida entre los jugadores).
-    pending.insert(pending.end(), eventos.begin(), eventos.end());
+void Match::handle(PlayerId id, const UseItemCommand& cmd) { send(action_handler.use_item(id, cmd)); }
+
+void Match::send(const std::vector<TargetedEvent>& events) {
+    for (const TargetedEvent& targeted: events) {
+        if (targeted.recipient) {
+            broadcaster.send_to(*targeted.recipient, targeted.event);
+        } else {
+            pending.push_back(targeted.event);
+        }
+    }
 }
 
 // Llamados desde el hilo de cada ClientHandler
