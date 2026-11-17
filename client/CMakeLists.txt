@@ -23,12 +23,16 @@ target_sources(taller_client
     game_view.cpp
     camera.cpp
     map_renderer.cpp
+    texture_cache.cpp
+    item_sprites.cpp
     map_sprites.cpp
     text_renderer.cpp
     settings/audio_settings.cpp
     settings/audio_mixer.cpp
     settings/settings_panel.cpp
     settings/settings_panel_view.cpp
+    day_end/day_end_panel.cpp
+    day_end/day_end_panel_view.cpp
     input_handler.cpp
     movement_repeater.cpp
     PUBLIC
@@ -54,6 +58,8 @@ target_sources(taller_client
     game_view.h
     camera.h
     map_renderer.h
+    texture_cache.h
+    item_sprites.h
     map_sprites.h
     text_renderer.h
     game_clock.h
@@ -61,6 +67,8 @@ target_sources(taller_client
     settings/audio_mixer.h
     settings/settings_panel.h
     settings/settings_panel_view.h
+    day_end/day_end_panel.h
+    day_end/day_end_panel_view.h
     input_handler.h
     movement_repeater.h
     )

@@ -10,6 +10,8 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "../common/message.h"
+#include "day_end/day_end_panel.h"
+#include "day_end/day_end_panel_view.h"
 #include "settings/settings_panel.h"
 #include "settings/settings_panel_view.h"
 
@@ -18,6 +20,7 @@
 #include "game_state.h"
 #include "map_renderer.h"
 #include "text_renderer.h"
+#include "texture_cache.h"
 // Ventana SDL de la partida: dibuja el GameState.
 class GameView {
     // Después de terminar un paso, el personaje sigue con la animación de
@@ -55,11 +58,13 @@ class GameView {
     Camera camara;
     MapRenderer mapa;
     SettingsPanelView vista_panel;
+    DayEndPanelView vista_fin_dia;
     // Textos del HUD, con la misma fuente que el panel de configuración.
     TextRenderer texto_reloj;
     TextRenderer texto_slot;  // Más chico: número y cantidad de cada slot.
     std::map<PlayerId, Pose> poses;
-    std::map<ItemType, SDL2pp::Texture> iconos;
+    // Íconos de los objetos del inventario, cargados la primera vez que aparecen.
+    TextureCache texturas;
 
     // HUD: reloj, oscurecimiento de la noche e inventario.
     void draw_night(const GameState& partida);
@@ -98,8 +103,9 @@ public:
     std::optional<size_t> slot_at(int x, int y) const;
     // La baldosa de la zona que se ve en ese punto de la vista lógica.
     Position tile_at(int x, int y) const;
-    // Dibuja la partida y, encima, el panel de configuración si está abierto.
-    void render(const GameState& partida, const SettingsPanel& panel);
+    // Dibuja la partida y, encima, el cartel de fin del día y el panel de
+    // configuración si están abiertos.
+    void render(const GameState& partida, const SettingsPanel& panel, const DayEndPanel& fin_dia);
 
     // Muestra un cuadro de mensaje modal sobre la ventana del juego.
     void show_message(const std::string& title, const std::string& text);

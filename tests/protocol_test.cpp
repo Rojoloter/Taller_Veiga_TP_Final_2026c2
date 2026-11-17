@@ -164,3 +164,24 @@ TEST(Protocol, SoilUpdatedEventRoundTrip) {
     EXPECT_FALSE(soil->needs_watering);
     EXPECT_TRUE(soil->ready);
 }
+
+// El inventario viaja con la calidad de cada objeto (los cultivos la tienen,
+// el resto va con NONE).
+TEST(Protocol, InventoryUpdatedEventRoundTrip) {
+    Connection conn;
+    InventoryUpdatedEvent enviado;
+    enviado.inventory_slots[0] = InventorySlot{ItemType::SHOVEL, 1, ItemQuality::NONE};
+    enviado.inventory_slots[4] = InventorySlot{ItemType::STRAWBERRY, 12, ItemQuality::INCREDIBLE};
+    enviado.inventory_slots[8] = InventorySlot{ItemType::CHEST, 2, ItemQuality::NONE};
+
+    conn.server.send_event_to_client(enviado);
+    const ServerMessage message = conn.client.receive_event_from_server();
+
+    const InventoryUpdatedEvent* recibido = std::get_if<InventoryUpdatedEvent>(&message);
+    ASSERT_NE(recibido, nullptr);
+    for (size_t i = 0; i < INVENTORY_SLOTS; ++i) {
+        EXPECT_EQ(recibido->inventory_slots[i].item, enviado.inventory_slots[i].item) << i;
+        EXPECT_EQ(recibido->inventory_slots[i].quantity, enviado.inventory_slots[i].quantity) << i;
+        EXPECT_EQ(recibido->inventory_slots[i].quality, enviado.inventory_slots[i].quality) << i;
+    }
+}

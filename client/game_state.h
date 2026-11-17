@@ -31,6 +31,10 @@ class GameState {
     Inventory inventario_{};
     size_t slot_seleccionado_ = 0;
     bool esperando_ok_ = false;
+    // Por qué terminó el día (vale mientras esperando_ok_).
+    DayEndReason motivo_fin_dia_ = DayEndReason::CLOCK;
+    // Si yo ya di el Ok (los demás pueden no haberlo dado todavía).
+    bool ok_confirmado_ = false;
 
     void apply(const PlayerJoinedEvent& e);
     void apply(const PlayerMovedEvent& e);
@@ -63,6 +67,11 @@ public:
     void select_slot(size_t slot);
     // True si terminó el día y el server espera mi confirmación.
     bool is_waiting_ok() const { return esperando_ok_; }
+    DayEndReason get_day_end_reason() const { return motivo_fin_dia_; }
+    bool has_confirmed_ok() const { return ok_confirmado_; }
+    // Registra que di el Ok al fin del día. Devuelve true si hay que avisarle
+    // al server: solo la primera vez, y solo si el día terminó.
+    bool confirm_ok();
     const SoilTiles& get_soil() const { return soil_tiles; }
 };
 

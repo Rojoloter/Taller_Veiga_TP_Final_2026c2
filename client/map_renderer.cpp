@@ -1,26 +1,13 @@
 #include "map_renderer.h"
 
 #include <algorithm>
-#include <tuple>
-#include <utility>
 #include <vector>
 
-#include "../common/resources_path.h"
 
-MapRenderer::MapRenderer(SDL2pp::Renderer& renderer): renderer(renderer) {}
-
-SDL2pp::Texture& MapRenderer::texture(const std::string& archivo) {
-    auto it = texturas.find(archivo);
-    if (it == texturas.end()) {
-        it = texturas.emplace(std::piecewise_construct, std::forward_as_tuple(archivo),
-                              std::forward_as_tuple(renderer, resource(archivo)))
-                     .first;
-    }
-    return it->second;
-}
+MapRenderer::MapRenderer(SDL2pp::Renderer& renderer): renderer(renderer), texturas(renderer) {}
 
 void MapRenderer::draw_sprite(const SpriteRef& sprite, const SDL2pp::Rect& destino) {
-    SDL2pp::Texture& textura = texture(sprite.archivo);
+    SDL2pp::Texture& textura = texturas.get(sprite.archivo);
     if (sprite.ancho == 0) {
         renderer.Copy(textura, SDL2pp::NullOpt, destino);  // La imagen entera.
     } else {

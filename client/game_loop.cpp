@@ -1,6 +1,7 @@
 #include "game_loop.h"
 
 #include <thread>
+#include <variant>
 
 #include "settings/audio_mixer.h"
 
@@ -8,7 +9,8 @@ GameLoop::GameLoop(ClientProtocol& protocol, const LobbyResult& resultado):
         conexion(protocol),
         partida(resultado.mi_id),
         imagen("TP Final - Código de invitación: " + resultado.codigo),
-        panel(GameView::ANCHO, GameView::ALTO, audio, resultado.codigo) {
+        panel(GameView::ANCHO, GameView::ALTO, audio, resultado.codigo),
+        fin_dia(GameView::ANCHO, GameView::ALTO) {
     apply_audio_settings(audio);
 }
 
@@ -20,7 +22,7 @@ void GameLoop::run() {
         handle_input();
         send_movement();
         process_server_events();
-        imagen.render(partida, panel);
+        imagen.render(partida, panel, fin_dia);
 
         next_frame += FRAME_DURATION;
         const auto now = clock::now();
@@ -48,6 +50,8 @@ void GameLoop::handle_input() {
             caminata.clear();
         } else if (panel.is_open()) {
             handle_panel_event(event);
+        } else if (partida.is_waiting_ok()) {
+            handle_day_end_event(event);
         } else if (auto direccion = parser.pressed_direction(event)) {
             caminata.press(*direccion);
         } else if (auto soltada = parser.released_direction(event)) {
@@ -57,7 +61,11 @@ void GameLoop::handle_input() {
         } else if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
             handle_click(event.button.x, event.button.y);
         } else if (auto cmd = parser.to_command(event)) {
-            conexion.send(*cmd);
+            // El Ok (ENTER) solo sirve con el día terminado: lo atiende
+            // handle_day_end_event.
+            if (!std::holds_alternative<ConfirmNextDayCommand>(*cmd)) {
+                conexion.send(*cmd);
+            }
         }
     }
 }
@@ -73,7 +81,30 @@ void GameLoop::handle_click(int x, int y) {
     conexion.send(UseItemCommand{slot_elegido, imagen.tile_at(x, y)});
 }
 
+void GameLoop::handle_day_end_event(const SDL_Event& event) {
+    // Las teclas soltadas no llegan a la caminata mientras dura el cartel: se
+    // olvidan, así el personaje no sigue caminando solo al día siguiente.
+    caminata.clear();
+    const bool click_ok = event.type == SDL_MOUSEBUTTONDOWN &&
+                          event.button.button == SDL_BUTTON_LEFT &&
+                          fin_dia.is_ok_button(event.button.x, event.button.y);
+    const auto cmd = parser.to_command(event);
+    const bool enter = cmd && std::holds_alternative<ConfirmNextDayCommand>(*cmd);
+    if (click_ok || enter) {
+        confirm_day_end();
+    }
+}
+
+void GameLoop::confirm_day_end() {
+    if (partida.confirm_ok()) {
+        conexion.send(ConfirmNextDayCommand{});
+    }
+}
+
 void GameLoop::send_movement() {
+    if (partida.is_waiting_ok()) {
+        return;  // El server no mueve a nadie hasta el día siguiente.
+    }
     if (auto direccion = caminata.update(SDL_GetTicks())) {
         conexion.send(MoveCommand{*direccion});
     }

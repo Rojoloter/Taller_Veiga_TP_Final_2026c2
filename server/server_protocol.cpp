@@ -59,12 +59,14 @@ Encoder encode(const TimeUpdatedEvent& event) {
     return message;
 }
 
-// [opcode][item u8, cantidad u8] x INVENTORY_SLOTS
+// [opcode][item u8, cantidad u8, calidad u8] x INVENTORY_SLOTS
 Encoder encode(const InventoryUpdatedEvent& event) {
     Encoder message;
     message.put_u8(static_cast<uint8_t>(Event::INVENTORY_UPDATED));
     for (const InventorySlot& slot: event.inventory_slots) {
-        message.put_u8(static_cast<uint8_t>(slot.item)).put_u8(slot.quantity);
+        message.put_u8(static_cast<uint8_t>(slot.item))
+                .put_u8(slot.quantity)
+                .put_u8(static_cast<uint8_t>(slot.quality));
     }
     return message;
 }
