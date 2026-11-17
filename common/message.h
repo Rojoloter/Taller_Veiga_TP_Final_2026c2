@@ -29,11 +29,31 @@ enum class Direction : uint8_t {
     RIGHT = 3,
 };
 enum class ItemType : uint8_t {
-    NONE = 0,
-    PICKAXE = 1,
-    WATERING_CAN = 2,
-    SHOVEL = 3,
-    SWORD = 4,
+    NONE,
+    PICKAXE,
+    WATERING_CAN,
+    SHOVEL,
+    SWORD,
+
+    STRAWBERRY,
+    GREEN_ONION,
+    POTATO,
+    PUMPKIN,
+
+    STRAWBERRY_SEED,
+    GREEN_ONION_SEED,
+    POTATO_SEED,
+    PUMPKIN_SEED,
+
+    COAL,
+    LAPIS_LAZULI,
+    SILVER,
+    GOLD,
+
+    MILK,
+    EGG,
+    BED,
+    CHEST
 };
 
 struct InventorySlot {
