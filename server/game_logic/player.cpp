@@ -2,32 +2,54 @@
 
 #include "../server_error.h"
 
-Player::Player(PlayerId player_id, Position initial_position, ZoneId zone):
-        player_id(player_id), player_position(initial_position), zone(zone) {
-    inventory[0] = {ItemType::PICKAXE, 1};
-    inventory[1] = {ItemType::WATERING_CAN, 1};
-    inventory[2] = {ItemType::SHOVEL, 1};
-    inventory[3] = {ItemType::SWORD, 1};
+Player::Player(const PlayerStats& stats, const PlayerId player_id,
+    const WorldPosition initial_position, const ZoneId zone, const int gold_coins):
+stats(stats), player_id(player_id), player_position(initial_position), health(stats.max_health),
+energy(stats.max_energy), inventory(PLAYER_INVENTORY_SIZE), zone(zone), gold_coins(gold_coins) {
+    if (stats.max_health <= 0 || stats.attack_damage < 0) {
+        throw InvalidHpError();
+    }
+    if (stats.max_energy <= 0) {
+        throw InvalidEnergyError();
+    }
+    if (stats.base_speed <= 0.0) {
+        throw InvalidSpeedError();
+    }
+    if (gold_coins < 0) {
+        throw InvalidGoldError();
+    }
+    inventory.add_item(Item(ItemType::PICKAXE), 1);
+    inventory.add_item(Item(ItemType::WATERING_CAN), 1);
+    inventory.add_item(Item(ItemType::SHOVEL), 1);
+    inventory.add_item(Item(ItemType::SWORD), 1);
 }
 
-Position Player::get_position() const { return player_position; }
+WorldPosition Player::get_position() const {
+    return player_position;
+}
 
-ZoneId Player::get_zone() const { return zone; }
+ZoneId Player::get_zone() const {
+    return zone;
+}
 
-Position Player::position_after(Direction direction) const {
-    Position next = player_position;
+WorldPosition Player::position_after(const Direction direction, const int miliseconds) const {
+    if (miliseconds < 0) {
+        throw InvalidTimeError();
+    }
+    const double distance = get_speed() * (miliseconds / 1000.0);
+    WorldPosition next = player_position;
     switch (direction) {
         case Direction::UP:
-            next.y--;
+            next.y -= distance;
             break;
         case Direction::DOWN:
-            next.y++;
+            next.y += distance;
             break;
         case Direction::LEFT:
-            next.x--;
+            next.x -= distance;
             break;
         case Direction::RIGHT:
-            next.x++;
+            next.x += distance;
             break;
         default:
             throw InvalidMovementError();
@@ -35,9 +57,109 @@ Position Player::position_after(Direction direction) const {
     return next;
 }
 
-void Player::move(Direction direction) { player_position = position_after(direction); }
+void Player::move(const Direction direction, const int miliseconds) {
+    player_position = position_after(direction, miliseconds);
+}
 
-void Player::teleport(ZoneId new_zone, Position position) {
+void Player::teleport(const ZoneId new_zone, const WorldPosition position) {
     zone = new_zone;
     player_position = position;
+}
+
+
+bool Player::is_unconscious() const {
+    return health <= 0 || energy <= 0;
+}
+
+const ItemInventory& Player::get_inventory() const {
+    return inventory;
+}
+
+void Player::receive_damage(const int damage) {
+    if (damage < 0) {
+        throw InvalidHpError();
+    }
+    if (damage >= health) {
+        health = 0;
+    }
+    else {
+        health -= damage;
+    }
+}
+
+void Player::spend_energy(const int amount) {
+    if (amount < 0) {
+        throw InvalidEnergyError();
+    }
+    if (amount >= energy) {
+        energy = 0;
+    }
+    else {
+        energy -= amount;
+    }
+}
+
+int Player::get_health() const {
+    return health;
+}
+
+int Player::get_energy() const {
+    return energy;
+}
+
+double Player::get_speed() const {
+    if (is_unconscious()) {
+        return 0.0;
+    }
+    if (energy <= stats.max_energy * 0.10) {
+        return stats.base_speed * 0.5;
+    }
+    return stats.base_speed;
+}
+
+double Player::get_effectiveness() const {
+    if (is_unconscious()) {
+        return 0.0;
+    }
+    if (health <= stats.max_health * 0.20) {
+        return 0.5;
+    }
+    return 1.0;
+}
+
+void Player::rest(const bool slept_in_bed) {
+    if (slept_in_bed) {
+        health = stats.max_health;
+        energy = stats.max_energy;
+    } else {
+        health = stats.max_health / 2;
+        energy = stats.max_energy / 2;
+        if (health < 1) {
+            health = 1;
+        }
+        if (energy < 1) {
+            energy = 1;
+        }
+    }
+}
+
+int Player::get_gold_coins() const {
+    return gold_coins;
+}
+
+void Player::add_gold_coins(const int amount) {
+    if (amount < 0) {
+        throw InvalidGoldError();
+    }
+    gold_coins += amount;
+}
+
+void Player::spend_gold_coins(const int amount) {
+    if (amount < 0) {
+        throw InvalidGoldError();
+    }
+    if (amount > gold_coins) {
+        throw InsufficientGoldError();
+    }
+    gold_coins -= amount;
 }

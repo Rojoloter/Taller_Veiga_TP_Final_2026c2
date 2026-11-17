@@ -47,9 +47,9 @@ public:
 };
 
 class InvalidMapError: public ServerError {
-public:
-    InvalidMapError(): ServerError("Error: El mapa de la partida no es válido") {}
-};
+    public:
+        InvalidMapError(): ServerError("Error: El mapa de la partida no es válido") {}
+    };
 
 // Errores por un mensaje o estado inválido.
 class GameLogicError: public std::logic_error {
@@ -87,7 +87,22 @@ public:
     InvalidSpeedError(): GameLogicError("Error: Velocidad inválida") {}
 };
 
-// Errores de enemigos
+class InvalidEnergyError: public GameLogicError {
+public:
+    InvalidEnergyError(): GameLogicError("Error: Energía inválida") {}
+};
+
+class InvalidGoldError: public GameLogicError {
+public:
+    InvalidGoldError(): GameLogicError("Error: Cantidad de oro inválida") {}
+};
+
+class InsufficientGoldError: public GameLogicError {
+public:
+    InsufficientGoldError(): GameLogicError("Error: Oro insuficiente") {}
+};
+
+//Errores de enemigos
 
 class InvalidVampireTypeError: public GameLogicError {
 public:
@@ -114,7 +129,12 @@ public:
     InvalidDirectionError(): GameLogicError("Error: dirección inválida") {}
 };
 
-// Errores de granja y minas
+class InvalidAttackRangeError: public GameLogicError {
+public:
+    InvalidAttackRangeError(): GameLogicError("Error: Rango de ataque inválido") {}
+};
+
+//Errores de granja y minas
 
 class InvalidCropError: public GameLogicError {
 public:
@@ -156,6 +176,37 @@ public:
     InvalidAnimalProductError(): GameLogicError("Error: el producto animal es inválido") {}
 };
 
+//Errores de inventario e items
+
+class InvalidQuantityError: public GameLogicError {
+public:
+    InvalidQuantityError(): GameLogicError("Error: la cantidad de items es inválida") {}
+};
+
+class EmptySlotError: public GameLogicError {
+public:
+    EmptySlotError(): GameLogicError("Error: el slot está vacío") {}
+};
+
+class InsufficientItemsError: public GameLogicError {
+public:
+    InsufficientItemsError(): GameLogicError("Error: no hay suficientes items para borrar") {}
+};
+
+class FullInventoryError: public GameLogicError {
+public:
+    FullInventoryError(): GameLogicError("Error: el inventario está lleno") {}
+};
+
+class InvalidItemError: public GameLogicError {
+public:
+    InvalidItemError(): GameLogicError("Error: Item inválido") {}
+};
+
+class SameInventoryError: public GameLogicError {
+public:
+    SameInventoryError(): GameLogicError("Error: No se puede transferir al mismo inventario") {}
+};
 
 class InvalidIndexError: public GameLogicError {
 public:

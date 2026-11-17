@@ -1,22 +1,33 @@
 #include "enemy.h"
-
 #include <cmath>
-
 #include "../../server_error.h"
 
-Enemy::Enemy(const int damage_hp, const int total_hp, const WorldPosition initial_position,
-             const double base_speed):
-        damage_hp(damage_hp),
-        total_hp(total_hp),
-        current_hp(total_hp),
-        position(initial_position),
-        base_speed(base_speed) {
-    if (total_hp <= 0 || damage_hp < 0) {
+Enemy::Enemy(const EnemyStats& stats, const WorldPosition initial_position):
+attack_cooldown_ms(0), stats(stats), current_hp(stats.total_hp), position(initial_position) {
+    if (stats.total_hp <= 0 || stats.damage_hp < 0) {
         throw InvalidHpError();
     }
-    if (base_speed <= 0.0) {
+    if (stats.base_speed <= 0.0) {
         throw InvalidSpeedError();
     }
+    if (stats.attack_range <= 0.0) {
+        throw InvalidAttackRangeError();
+    }
+    if (stats.attack_interval_ms <= 0) {
+        throw InvalidTimeError();
+    }
+}
+
+bool Enemy::try_start_attack(WorldPosition target) {
+    if (current_hp <= 0 || attack_cooldown_ms > 0) {
+        return false;
+    }
+    const double distance = std::hypot(target.x - position.x, target.y - position.y);
+    if (distance > stats.attack_range) {
+        return false;
+    }
+    attack_cooldown_ms = stats.attack_interval_ms;
+    return true;
 }
 
 void Enemy::receive_damage(const int damage) {
@@ -30,33 +41,38 @@ void Enemy::receive_damage(const int damage) {
     }
 }
 
-int Enemy::get_current_hp() const { return current_hp; }
-
-int Enemy::attack() {
-    if (current_hp == 0) {
-        return 0;
-    }
-    return damage_hp;
+int Enemy::get_current_hp() const {
+    return current_hp;
 }
 
-EnemyLoot Enemy::generate_loot(std::mt19937& generator) const {
+int Enemy::attack(const WorldPosition target) {
+    if (!try_start_attack(target)) {
+        return 0;
+    }
+    return stats.damage_hp;
+}
+
+EnemyLoot Enemy::generate_loot(std::mt19937 &generator) const {
     if (current_hp > 0) {
         throw EnemyNotDeadError();
     }
-    std::uniform_int_distribution<int> distribution(MIN_GOLD_COINS_DROPPED, MAX_GOLD_COINS_DROPPED);
+    std::uniform_int_distribution<int> distribution(MIN_GOLD_COINS_DROPPED,MAX_GOLD_COINS_DROPPED);
     return EnemyLoot{distribution(generator), std::nullopt};
 }
 
-WorldPosition Enemy::get_position() const { return position; }
+WorldPosition Enemy::get_position() const {
+    return position;
+}
 
-double Enemy::get_speed() const { return base_speed; }
+double Enemy::get_speed() const {
+    return stats.base_speed;
+}
 
 void Enemy::move_towards(const WorldPosition target, const int time) {
     if (time < 0) {
         throw InvalidTimeError();
     }
-    if (get_current_hp() <= 0)
-        return;
+    if (get_current_hp() <= 0) return;
     const double dx = target.x - position.x;
     const double dy = target.y - position.y;
     const double distance = std::hypot(dx, dy);
@@ -70,4 +86,15 @@ void Enemy::move_towards(const WorldPosition target, const int time) {
     }
     position.x += (dx / distance) * get_speed() * seconds;
     position.y += (dy / distance) * get_speed() * seconds;
+}
+
+void Enemy::add_time(const int time) {
+    if (time < 0) {
+        throw InvalidTimeError();
+    }
+    if (time >= attack_cooldown_ms) {
+        attack_cooldown_ms = 0;
+    } else {
+        attack_cooldown_ms -= time;
+    }
 }

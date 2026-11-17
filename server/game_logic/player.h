@@ -1,39 +1,77 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 
-#include <utility>
-
+#include "player_stats.h"
+#include "world_position.h"
 #include "../../common/map.h"
-#include "../../common/protocol.h"
+#include "inventory/item_inventory.h"
+#include "../../common/message.h"
 
 class Player {
+    static constexpr int PLAYER_INVENTORY_SIZE = 9;
+
+    PlayerStats stats;
     PlayerId player_id;
-    Position player_position;
-    int health = 100;
-    int energy = 100;
-    Inventory inventory{};
+    WorldPosition player_position;
+    int health;
+    int energy;
+    ItemInventory inventory;
     ZoneId zone;
+    int gold_coins;
 
 public:
-    Player(PlayerId player_id, Position initial_position, ZoneId zone);
+    Player(const PlayerStats& stats, PlayerId player_id, WorldPosition initial_position, ZoneId zone, int gold_coins);
 
     // Devuelve la posicion actual del jugador
-    Position get_position() const;
+    WorldPosition get_position() const;
 
     // Zona del mapa donde esta el jugador
     ZoneId get_zone() const;
 
     // Posicion a la que llegaria moviendose en esa direccion (no lo mueve)
-    Position position_after(Direction direction) const;
+    WorldPosition position_after(Direction direction, int miliseconds) const;
 
     // Mueve al jugador en la direccion indicada
-    void move(Direction direction);
+    void move(Direction direction, int miliseconds);
 
     // Lo pasa a otra zona, en esa posición.
-    void teleport(ZoneId new_zone, Position position);
+    void teleport(ZoneId new_zone, WorldPosition position);
 
-    bool is_unconscious() const { return health <= 0 || energy <= 0; }
-    const Inventory& get_inventory() const { return inventory; }
+    //Indica si el jugador se encuentra inconsciente
+    bool is_unconscious() const;
+
+    //Devuelve el inventario del jugador
+    const ItemInventory& get_inventory() const;
+
+    //Hace que el jugador reciba daño
+    void receive_damage(int damage);
+
+    //Gasta energía del jugador
+    void spend_energy(int amount);
+
+    //Devuelve la vida actual del jugador
+    int get_health() const;
+
+    //Devuelve la energía actual del jugador
+    int get_energy() const;
+
+    //Devuelve la velocidad del jugador
+    double get_speed() const;
+
+    //Devuelve la efectividad del jugador (se penaliza si está por debajo de 20% de hp, o es 0 si está inconsciente)
+    double get_effectiveness() const;
+
+    //Permite al jugador descansar para recuperar vida y energía
+    void rest(bool slept_in_bed);
+
+    //Devuelve la cantidad de monedas que tiene el jugador
+    int get_gold_coins() const;
+
+    //Agrega monedas al jugador
+    void add_gold_coins(int amount);
+
+    //Permite al jugador gastar monedas
+    void spend_gold_coins(int amount);
 
     // Deshabilito copia
     Player(const Player&) = delete;
