@@ -163,3 +163,32 @@ void Player::spend_gold_coins(const int amount) {
     }
     gold_coins -= amount;
 }
+
+void Player::buy_item(const Item &item, const int quantity, const int item_price) {
+    if (item_price < 0) {
+        throw InvalidGoldError();
+    }
+    if (quantity <= 0) {
+        throw InvalidQuantityError();
+    }
+    if (item_price * quantity > gold_coins) {
+        throw InsufficientGoldError();
+    }
+    inventory.add_item(item, quantity);
+    gold_coins -= quantity * item_price;
+}
+
+void Player::sell_item(const int slot, const int quantity, const int item_price) {
+    if (item_price < 0) {
+        throw InvalidGoldError();
+    }
+    const std::optional<ItemStack>& stack = inventory.get_slot(slot);
+    if (!stack.has_value()) {
+        throw EmptySlotError();
+    }
+    if (!stack->item.can_be_sold()) {
+        throw UnsellableItemError();
+    }
+    inventory.remove_item(slot, quantity);
+    gold_coins += quantity * item_price;
+}

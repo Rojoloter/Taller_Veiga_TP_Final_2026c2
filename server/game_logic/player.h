@@ -73,6 +73,13 @@ public:
     //Permite al jugador gastar monedas
     void spend_gold_coins(int amount);
 
+    //Le permite al jugador comprar un item para su inventario, siempre y cuando tenga las monedas suficientes
+    void buy_item(const Item& item, int quantity, int item_price);
+
+    //Permite al jugador vender una cantidad determinada de un slot, siempre y cuando el slot tenga un item,
+    //contenga como mínimo esa cantidad, y este sea vendible
+    void sell_item(int slot, int quantity, int item_price);
+
     // Deshabilito copia
     Player(const Player&) = delete;
     Player& operator=(const Player&) = delete;

@@ -5,7 +5,7 @@
 
 Soil::Soil(): is_treated(false) {}
 
-CropQuality Soil::calculate_quality(double random_mult) const {
+CropQuality Soil::calculate_quality(const double random_mult) const {
     if (planted_crop == nullptr) {
         throw InvalidCropError();
     }
@@ -47,7 +47,7 @@ void Soil::add_time(const int time) {
     }
 }
 
-std::optional<HarvestedCrop> Soil::harvest(double random_mult) {
+std::optional<HarvestedCrop> Soil::harvest(const double random_mult) {
     if (planted_crop != nullptr && planted_crop->is_ready_to_harvest()) {
         const CropType crop = planted_crop->get_type();
         const CropQuality quality = calculate_quality(random_mult);

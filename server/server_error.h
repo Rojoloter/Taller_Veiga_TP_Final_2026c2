@@ -213,4 +213,14 @@ public:
     InvalidIndexError(): GameLogicError("Error: se intentó acceder a un animal inexistente") {}
 };
 
+class ProductNotOfferedError: public GameLogicError {
+public:
+    ProductNotOfferedError(): GameLogicError("Error: no se ofrece ese producto en el catálogo") {}
+};
+
+class UnsellableItemError: public GameLogicError {
+public:
+    UnsellableItemError(): GameLogicError("Error: no se puede vender este item") {}
+};
+
 #endif
