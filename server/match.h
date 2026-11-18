@@ -58,6 +58,8 @@ class Match: public Thread {
     void handle(PlayerId id, const DisconnectCommand& cmd);
     void handle(PlayerId id, const ConfirmNextDayCommand& cmd);
     void handle(PlayerId id, const UseItemCommand& cmd);
+    void handle(PlayerId id, const InteractCommand& cmd);
+    void handle(PlayerId id, const ChatCommand& cmd);
 
     // Manda cada evento a su destinatario: a uno solo, en el momento, o a todos al final del tick.
     void send(const std::vector<TargetedEvent>& events);

@@ -50,6 +50,9 @@ public:
 
     //Avisa si el cultivo (en caso de tener) ya está listo para ser cosechado
     bool is_ready_to_harvest() const;
+
+    // El tipo de cultivo plantado, o nullopt si no hay ninguno.
+    std::optional<CropType> get_crop_type() const;
 };
 
 

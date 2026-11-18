@@ -1,6 +1,7 @@
 #include "action_handler.h"
 
 #include <cstdlib>
+#include <optional>
 
 namespace {
 
@@ -87,7 +88,11 @@ std::vector<TargetedEvent> ActionHandler::farm_soil_snapshot(PlayerId id) const 
 
 SoilUpdatedEvent ActionHandler::soil_state(Position target) const {
     const Farm& farm = game.get_farm();
-    return SoilUpdatedEvent{
-            target, farm.is_soil_treated(target.x, target.y), farm.has_crop(target.x, target.y),
-            farm.needs_watering(target.x, target.y), farm.is_ready_to_harvest(target.x, target.y)};
+    const std::optional<CropType> crop = farm.get_crop_type(target.x, target.y);
+    return SoilUpdatedEvent{target,
+                            farm.is_soil_treated(target.x, target.y),
+                            crop.has_value(),
+                            farm.needs_watering(target.x, target.y),
+                            farm.is_ready_to_harvest(target.x, target.y),
+                            crop.value_or(CropType::STRAWBERRY)};
 }

@@ -74,6 +74,9 @@ public:
     // Retira la leche disponible (0 o 1) y ordeña cierta vaca
     AnimalProduct collect_cow_milk(uint8_t index);
 
+    // El tipo de cultivo del bloque (x, y), o nullopt si no hay ninguno.
+    std::optional<CropType> get_crop_type(int x, int y) const;
+
     // Deshabilito copia
     Farm(const Farm&) = delete;
     Farm& operator=(const Farm&) = delete;
