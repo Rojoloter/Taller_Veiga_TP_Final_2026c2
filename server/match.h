@@ -11,6 +11,7 @@
 
 #include "action_handler.h"
 #include "broadcaster.h"
+#include "targeted_event.h"
 
 class Match;
 
@@ -57,6 +58,9 @@ class Match: public Thread {
     void handle(PlayerId id, const DisconnectCommand& cmd);
     void handle(PlayerId id, const ConfirmNextDayCommand& cmd);
     void handle(PlayerId id, const UseItemCommand& cmd);
+
+    // Manda cada evento a su destinatario: a uno solo, en el momento, o a todos al final del tick.
+    void send(const std::vector<TargetedEvent>& events);
 
 public:
     Match(const std::string& code, const std::string& name, uint8_t max_players, Map map);

@@ -31,10 +31,11 @@ TEST(ActionHandlerTest, ShovelTillsGrassNextToThePlayer) {
     OnePlayerGame g;
     const Position target{SPAWN_X + 1, SPAWN_Y};
 
-    const std::vector<ServerMessage> events = g.actions.use_item(1, {SHOVEL_SLOT, target});
+    const std::vector<TargetedEvent> events = g.actions.use_item(1, {SHOVEL_SLOT, target});
 
     ASSERT_EQ(events.size(), 1u);
-    const auto* soil = std::get_if<SoilUpdatedEvent>(&events[0]);
+    EXPECT_FALSE(events[0].recipient.has_value());  // la tierra la ven todos
+    const auto* soil = std::get_if<SoilUpdatedEvent>(&events[0].event);
     ASSERT_NE(soil, nullptr);
     EXPECT_EQ(soil->pos.x, target.x);
     EXPECT_TRUE(soil->treated);
@@ -80,10 +81,11 @@ TEST(ActionHandlerTest, SnapshotHasTheTilledSoil) {
     g.actions.use_item(1, {SHOVEL_SLOT, arada});
 
     g.game.add_player(2);
-    const std::vector<ServerMessage> eventos = g.actions.farm_soil_snapshot();
+    const std::vector<TargetedEvent> eventos = g.actions.farm_soil_snapshot(2);
 
     ASSERT_EQ(eventos.size(), 1u);
-    const auto* soil = std::get_if<SoilUpdatedEvent>(&eventos[0]);
+    EXPECT_EQ(eventos[0].recipient, std::optional<PlayerId>(2));  // solo al que entra
+    const auto* soil = std::get_if<SoilUpdatedEvent>(&eventos[0].event);
     ASSERT_NE(soil, nullptr);
     EXPECT_EQ(soil->pos.x, arada.x);
     EXPECT_EQ(soil->pos.y, arada.y);
@@ -92,5 +94,5 @@ TEST(ActionHandlerTest, SnapshotHasTheTilledSoil) {
 
 TEST(ActionHandlerTest, SnapshotOfAnUntouchedFarmIsEmpty) {
     OnePlayerGame g;
-    EXPECT_TRUE(g.actions.farm_soil_snapshot().empty());
+    EXPECT_TRUE(g.actions.farm_soil_snapshot(1).empty());
 }

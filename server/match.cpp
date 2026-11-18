@@ -66,9 +66,7 @@ void Match::handle(PlayerId id, const JoinCommand& cmd) {
     // al nuevo jugador: primero la zona, para que la tenga antes de dibujar a los jugadores.
     broadcaster.send_to(id, ZoneEvent{game.get_player_zone(id)});
     // al nuevo jugador: la tierra de la granja que ya trabajaron los demás.
-    for (const ServerMessage& baldosa: action_handler.farm_soil_snapshot()) {
-        broadcaster.send_to(id, baldosa);
-    }
+    send(action_handler.farm_soil_snapshot(id));
     // al nuevo jugador: la posición de todos los jugadores ya presentes.
     // (Su propio id ya lo conoce: le llegó en el JoinedEvent del lobby.)
     for (const auto& [other_id, pos]: game.get_players_positions()) {
@@ -118,10 +116,16 @@ void Match::handle(PlayerId id, const ConfirmNextDayCommand&) {
     pending.insert(pending.end(), eventos.begin(), eventos.end());
 }
 
-void Match::handle(PlayerId id, const UseItemCommand& cmd) {
-    const auto eventos = action_handler.use_item(id, cmd);
-    // a todos: la tierra es de la granja (que es compartida entre los jugadores).
-    pending.insert(pending.end(), eventos.begin(), eventos.end());
+void Match::handle(PlayerId id, const UseItemCommand& cmd) { send(action_handler.use_item(id, cmd)); }
+
+void Match::send(const std::vector<TargetedEvent>& events) {
+    for (const TargetedEvent& targeted: events) {
+        if (targeted.recipient) {
+            broadcaster.send_to(*targeted.recipient, targeted.event);
+        } else {
+            pending.push_back(targeted.event);
+        }
+    }
 }
 
 // Llamados desde el hilo de cada ClientHandler
