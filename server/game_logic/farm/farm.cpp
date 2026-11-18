@@ -128,3 +128,8 @@ AnimalProduct Farm::collect_cow_milk(const uint8_t index) {
     }
     return AnimalProduct{AnimalProductType::MILK, cows[index].collect_milk()};
 }
+
+std::optional<CropType> Farm::get_crop_type(const int x, const int y) const {
+    check_valid_coordinates(x, y);
+    return soil_blocks[y][x].get_crop_type();
+}

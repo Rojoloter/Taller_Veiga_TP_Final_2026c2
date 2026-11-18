@@ -50,6 +50,20 @@ Encoder encode(const UseItemCommand& command) {
     return message;
 }
 
+Encoder encode(const InteractCommand& command) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Operation::INTERACT))
+            .put_i16(command.target.x)
+            .put_i16(command.target.y);
+    return message;
+}
+
+Encoder encode(const ChatCommand& command) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Operation::CHAT)).put_string(command.text);
+    return message;
+}
+
 // El DisconnectCommand lo genera el server cuando un cliente se va: nunca
 // viaja por el socket.
 Encoder encode(const DisconnectCommand&) { throw std::logic_error("MENSAJE DESCONOCIDO"); }
@@ -140,7 +154,21 @@ ServerMessage ClientProtocol::receive_event_from_server() {
             const bool has_crop = recv_u8(socket) != 0;
             const bool needs_watering = recv_u8(socket) != 0;
             const bool ready = recv_u8(socket) != 0;
-            return SoilUpdatedEvent{{x, y}, treated, has_crop, needs_watering, ready};
+            const uint8_t crop = recv_u8(socket);
+            if (crop > static_cast<uint8_t>(CropType::PUMPKIN)) {
+                throw std::invalid_argument("CULTIVO DESCONOCIDO");
+            }
+            return SoilUpdatedEvent{{x, y}, treated, has_crop, needs_watering, ready,
+                                    static_cast<CropType>(crop)};
+        }
+        case Event::CHAT_MESSAGE: {
+            const uint8_t kind = recv_u8(socket);
+            if (kind > static_cast<uint8_t>(ChatKind::SYSTEM)) {
+                throw std::invalid_argument("TIPO DE CHAT DESCONOCIDO");
+            }
+            std::string from = recv_string(socket);
+            std::string text = recv_string(socket);
+            return ChatMessageEvent{static_cast<ChatKind>(kind), std::move(from), std::move(text)};
         }
         default:
             throw std::invalid_argument("EVENTO DESCONOCIDO");

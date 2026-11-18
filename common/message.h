@@ -7,6 +7,7 @@
 #include <string>
 #include <variant>
 
+#include "crop_type.h"
 #include "map.h"
 
 // Mensajes entre cliente y servidor.
@@ -91,6 +92,8 @@ enum class Operation : uint8_t {
     CREATE = 3,  // El cliente quiere crear una partida nueva.
     CONFIRM_NEXT_DAY = 4,
     USE_ITEM = 5,  // El cliente usa el objeto de un slot sobre una baldosa.
+    INTERACT = 6,  // Clic sobre una baldosa sin usar un objeto.
+    CHAT = 7,      // Un mensaje de chat (o un /comando).
 };
 
 // Lobby: unirse a una partida con su código de invitación.
@@ -119,8 +122,16 @@ struct UseItemCommand {
     Position target;  // baldosa a la que apuntó, en la zona donde está el jugador
 };
 
+struct InteractCommand {
+    Position target;
+};
+
+struct ChatCommand {
+    std::string text;
+};
+
 using ClientMessage = std::variant<JoinCommand, MoveCommand, ConfirmNextDayCommand,
-                                   DisconnectCommand, UseItemCommand>;
+                                   DisconnectCommand, UseItemCommand, InteractCommand, ChatCommand>;
 
 
 /*
@@ -156,8 +167,24 @@ enum class Event : uint8_t {
     NEW_DAY = 9,
     ZONE = 10,  // La zona del mapa donde está el jugador (al entrar y al cambiar de zona).
     SOIL_UPDATED = 11,
+    CHAT_MESSAGE = 12,  // Un mensaje para mostrar en el chat.
 };
 enum class DayEndReason : uint8_t { CLOCK = 0, ALL_UNCONSCIOUS = 1 };
+
+// De dónde viene un mensaje del chat, para que el cliente lo muestre distinto.
+enum class ChatKind : uint8_t {
+    PUBLIC,    // de un jugador, a todos
+    PRIVATE,   // de un jugador, solo a mí
+    MERCHANT,  // respuesta de un comerciante
+    SYSTEM,    // avisos del juego
+};
+
+struct ChatMessageEvent {
+    ChatKind kind;
+    std::string from;  // jugador o comerciante; vacío en SYSTEM
+    std::string text;
+};
+
 // La posición de un jugador viaja con su zona: el server manda las de todos,
 // y cada cliente dibuja solo a los que están en su misma zona.
 struct PlayerJoinedEvent {
@@ -201,13 +228,13 @@ struct ZoneEvent {
     Zone zone;
 };
 
-// TODO: sumar el tipo de cultivo cuando se pueda plantar.
 struct SoilUpdatedEvent {
     Position pos;
     bool treated;  // tierra tratada (arada)
     bool has_crop;
     bool needs_watering;
     bool ready;
+    CropType crop = CropType::STRAWBERRY;
 };
 
 /*
@@ -216,7 +243,7 @@ struct SoilUpdatedEvent {
  * */
 using ServerMessage = std::variant<PlayerJoinedEvent, PlayerMovedEvent, PlayerLeftEvent,
                                    TimeUpdatedEvent, InventoryUpdatedEvent, DayEndedEvent,
-                                   NewDayEvent, ZoneEvent, SoilUpdatedEvent>;
+                                   NewDayEvent, ZoneEvent, SoilUpdatedEvent, ChatMessageEvent>;
 
 // Lobby: respuesta a un CreateCommand o JoinCommand exitoso.
 struct JoinedEvent {

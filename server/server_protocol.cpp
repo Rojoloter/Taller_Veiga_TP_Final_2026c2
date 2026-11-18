@@ -100,7 +100,17 @@ Encoder encode(const SoilUpdatedEvent& event) {
             .put_u8(event.treated)
             .put_u8(event.has_crop)
             .put_u8(event.needs_watering)
-            .put_u8(event.ready);
+            .put_u8(event.ready)
+            .put_u8(static_cast<uint8_t>(event.crop));
+    return message;
+}
+
+Encoder encode(const ChatMessageEvent& event) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::CHAT_MESSAGE))
+            .put_u8(static_cast<uint8_t>(event.kind))
+            .put_string(event.from)
+            .put_string(event.text);
     return message;
 }
 
@@ -161,6 +171,13 @@ ClientMessage ServerProtocol::receive_message_body(Operation operation) {
             }
             return UseItemCommand{slot, {x, y}};
         }
+        case Operation::INTERACT: {
+            const int16_t x = recv_i16(socket);
+            const int16_t y = recv_i16(socket);
+            return InteractCommand{{x, y}};
+        }
+        case Operation::CHAT:
+            return ChatCommand{recv_string(socket)};
         default:
             throw InvalidOperationError();
     }

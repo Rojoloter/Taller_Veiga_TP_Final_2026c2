@@ -152,7 +152,8 @@ TEST(Protocol, UseItemCommandRoundTrip) {
 TEST(Protocol, SoilUpdatedEventRoundTrip) {
     Connection conn;
 
-    conn.server.send_event_to_client(SoilUpdatedEvent{{4, 6}, true, true, false, true});
+    conn.server.send_event_to_client(
+            SoilUpdatedEvent{{4, 6}, true, true, false, true, CropType::POTATO});
     const ServerMessage message = conn.client.receive_event_from_server();
 
     const SoilUpdatedEvent* soil = std::get_if<SoilUpdatedEvent>(&message);
@@ -163,6 +164,37 @@ TEST(Protocol, SoilUpdatedEventRoundTrip) {
     EXPECT_TRUE(soil->has_crop);
     EXPECT_FALSE(soil->needs_watering);
     EXPECT_TRUE(soil->ready);
+    EXPECT_EQ(soil->crop, CropType::POTATO);
+}
+
+TEST(Protocol, InteractCommandRoundTrip) {
+    Connection conn;
+    conn.client.send_command_to_server(InteractCommand{{5, -2}});
+    const ClientMessage message = conn.server.receive_message_from_client();
+    const auto* interact = std::get_if<InteractCommand>(&message);
+    ASSERT_NE(interact, nullptr);
+    EXPECT_EQ(interact->target.x, 5);
+    EXPECT_EQ(interact->target.y, -2);
+}
+
+TEST(Protocol, ChatCommandRoundTrip) {
+    Connection conn;
+    conn.client.send_command_to_server(ChatCommand{"/comprar vacas 2"});
+    const ClientMessage message = conn.server.receive_message_from_client();
+    const auto* chat = std::get_if<ChatCommand>(&message);
+    ASSERT_NE(chat, nullptr);
+    EXPECT_EQ(chat->text, "/comprar vacas 2");
+}
+
+TEST(Protocol, ChatMessageEventRoundTrip) {
+    Connection conn;
+    conn.server.send_event_to_client(ChatMessageEvent{ChatKind::PRIVATE, "Pandamos", "hola"});
+    const ServerMessage message = conn.client.receive_event_from_server();
+    const auto* chat = std::get_if<ChatMessageEvent>(&message);
+    ASSERT_NE(chat, nullptr);
+    EXPECT_EQ(chat->kind, ChatKind::PRIVATE);
+    EXPECT_EQ(chat->from, "Pandamos");
+    EXPECT_EQ(chat->text, "hola");
 }
 
 // El inventario viaja con la calidad de cada objeto (los cultivos la tienen,

@@ -118,6 +118,16 @@ void Match::handle(PlayerId id, const ConfirmNextDayCommand&) {
 
 void Match::handle(PlayerId id, const UseItemCommand& cmd) { send(action_handler.use_item(id, cmd)); }
 
+void Match::handle(PlayerId, const InteractCommand&) {
+    // TODO: action_handler.interact (cosechar, ordeñar, comerciantes, dormir).
+}
+
+void Match::handle(PlayerId, const ChatCommand&) {
+    // TODO: chat entre jugadores, comandos de comerciantes y cheats. Para
+    // esto el Match tiene que guardar el nombre de cada jugador (hoy el
+    // JoinCommand le llega con el nombre vacío).
+}
+
 void Match::send(const std::vector<TargetedEvent>& events) {
     for (const TargetedEvent& targeted: events) {
         if (targeted.recipient) {

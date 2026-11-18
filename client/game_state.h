@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <map>
 #include <utility>
+#include <vector>
 
 #include "../common/map.h"
 #include "../common/message.h"
@@ -35,6 +36,8 @@ class GameState {
     DayEndReason motivo_fin_dia_ = DayEndReason::CLOCK;
     // Si yo ya di el Ok (los demás pueden no haberlo dado todavía).
     bool ok_confirmado_ = false;
+    // Mensajes del chat, del más viejo al más nuevo.
+    std::vector<ChatMessageEvent> chat;
 
     void apply(const PlayerJoinedEvent& e);
     void apply(const PlayerMovedEvent& e);
@@ -45,6 +48,7 @@ class GameState {
     void apply(const NewDayEvent& e);
     void apply(const ZoneEvent& e);
     void apply(const SoilUpdatedEvent& e);
+    void apply(const ChatMessageEvent& e);
 
 public:
     // `mi_id` es el id que asignó el server en el lobby (JoinedEvent).
@@ -73,6 +77,7 @@ public:
     // al server: solo la primera vez, y solo si el día terminó.
     bool confirm_ok();
     const SoilTiles& get_soil() const { return soil_tiles; }
+    const std::vector<ChatMessageEvent>& get_chat() const { return chat; }
 };
 
 #endif

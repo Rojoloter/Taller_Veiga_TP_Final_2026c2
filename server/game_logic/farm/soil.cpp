@@ -100,3 +100,10 @@ int HarvestedCrop::get_sell_price() const {
         }
     }
 }
+
+std::optional<CropType> Soil::get_crop_type() const {
+    if (planted_crop == nullptr) {
+        return std::nullopt;
+    }
+    return planted_crop->get_type();
+}
