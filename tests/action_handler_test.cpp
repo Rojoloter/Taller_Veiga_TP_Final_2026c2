@@ -81,10 +81,11 @@ TEST(ActionHandlerTest, SnapshotHasTheTilledSoil) {
     g.actions.use_item(1, {SHOVEL_SLOT, arada});
 
     g.game.add_player(2);
-    const std::vector<ServerMessage> eventos = g.actions.farm_soil_snapshot();
+    const std::vector<TargetedEvent> eventos = g.actions.farm_soil_snapshot(2);
 
     ASSERT_EQ(eventos.size(), 1u);
-    const auto* soil = std::get_if<SoilUpdatedEvent>(&eventos[0]);
+    EXPECT_EQ(eventos[0].recipient, std::optional<PlayerId>(2));  // solo al que entra
+    const auto* soil = std::get_if<SoilUpdatedEvent>(&eventos[0].event);
     ASSERT_NE(soil, nullptr);
     EXPECT_EQ(soil->pos.x, arada.x);
     EXPECT_EQ(soil->pos.y, arada.y);
@@ -93,5 +94,5 @@ TEST(ActionHandlerTest, SnapshotHasTheTilledSoil) {
 
 TEST(ActionHandlerTest, SnapshotOfAnUntouchedFarmIsEmpty) {
     OnePlayerGame g;
-    EXPECT_TRUE(g.actions.farm_soil_snapshot().empty());
+    EXPECT_TRUE(g.actions.farm_soil_snapshot(1).empty());
 }

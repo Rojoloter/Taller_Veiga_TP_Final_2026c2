@@ -34,7 +34,7 @@ public:
     // El estado de todas las baldosas de la granja que no están como al
     // principio (tratadas), para un jugador que recién entra a la partida: los
     // SOIL_UPDATED solo se mandan cuando una baldosa cambia.
-    std::vector<ServerMessage> farm_soil_snapshot() const;
+    std::vector<TargetedEvent> farm_soil_snapshot(PlayerId id) const;
 
     ActionHandler(const ActionHandler&) = delete;
     ActionHandler& operator=(const ActionHandler&) = delete;

@@ -72,13 +72,13 @@ std::vector<TargetedEvent> ActionHandler::water(PlayerId id, Position target) {
     return {to_all(soil_state(target))};
 }
 
-std::vector<ServerMessage> ActionHandler::farm_soil_snapshot() const {
+std::vector<TargetedEvent> ActionHandler::farm_soil_snapshot(PlayerId id) const {
     const Farm& farm = game.get_farm();
-    std::vector<ServerMessage> eventos;
+    std::vector<TargetedEvent> eventos;
     for (int16_t y = 0; y < farm.get_height(); ++y) {
         for (int16_t x = 0; x < farm.get_width(); ++x) {
             if (farm.is_soil_treated(x, y)) {
-                eventos.push_back(soil_state({x, y}));
+                eventos.push_back(to_player(id, soil_state({x, y})));
             }
         }
     }
