@@ -212,3 +212,23 @@ TEST(GameTest, TilledSoilWithoutCropsSendsNothing) {
         EXPECT_FALSE(has_soil_update(game.tick(ONE_HOUR_MS), tile));
     }
 }
+
+// --- Día nuevo ---
+
+TEST(GameTest, NewDayRestoresEnergy) {
+    Game game("test", 1, test_map());
+    game.add_player(1);
+    game.spend_energy(1, 30);
+    game.tick(24 * ONE_HOUR_MS);  // termina el día
+    game.confirm_next_day(1);
+    EXPECT_EQ(game.get_status(1).energy, game.get_status(1).max_energy);
+}
+
+TEST(GameTest, FaintedPlayerRecoversHalf) {
+    Game game("test", 1, test_map());
+    game.add_player(1);
+    game.spend_energy(1, game.get_status(1).energy);  // se desmaya
+    game.tick(1);  // todos desmayados: termina el día
+    game.confirm_next_day(1);
+    EXPECT_EQ(game.get_status(1).energy, game.get_status(1).max_energy / 2);
+}

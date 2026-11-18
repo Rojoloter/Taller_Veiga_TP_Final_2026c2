@@ -139,7 +139,14 @@ std::vector<ServerMessage> Game::confirm_next_day(PlayerId player_id) {
     return start_day();
 }
 
-std::vector<ServerMessage> Game::start_day() { return {NewDayEvent{day_cycle.get_day()}}; }
+std::vector<ServerMessage> Game::start_day() {
+    for (auto& [id, player]: players) {
+        // El que se desmayó recupera la mitad; el resto, todo.
+        // TODO: recuperar todo solo si durmió en la cama de la cabaña.
+        player.rest(!player.is_unconscious());
+    }
+    return {NewDayEvent{day_cycle.get_day()}};
+}
 
 MoveResult Game::move_player(PlayerId player_id, Direction direction) {
     auto player_it = players.find(player_id);
