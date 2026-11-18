@@ -3,6 +3,8 @@
 #include <cstdlib>
 #include <optional>
 
+#include "game_logic/farm/crop_factory.h"
+
 namespace {
 
 // Distancia máxima (en baldosas, también en diagonal) a la que se puede usar un objeto
@@ -10,6 +12,22 @@ constexpr int MAX_REACH = 1;
 
 bool in_reach(Position from, Position to) {
     return std::abs(from.x - to.x) <= MAX_REACH && std::abs(from.y - to.y) <= MAX_REACH;
+}
+
+// El cultivo que da una semilla, o nullopt si el ítem no es una semilla.
+std::optional<CropType> seed_crop(ItemType item) {
+    switch (item) {
+        case ItemType::STRAWBERRY_SEED:
+            return CropType::STRAWBERRY;
+        case ItemType::GREEN_ONION_SEED:
+            return CropType::GREEN_ONION;
+        case ItemType::POTATO_SEED:
+            return CropType::POTATO;
+        case ItemType::PUMPKIN_SEED:
+            return CropType::PUMPKIN;
+        default:
+            return std::nullopt;
+    }
 }
 
 }  // namespace
@@ -26,10 +44,11 @@ std::vector<TargetedEvent> ActionHandler::use_item(PlayerId id, const UseItemCom
             return till(id, command.target);
         case ItemType::WATERING_CAN:
             return water(id, command.target);
-        case ItemType::STRAWBERRY_SEED:  // TODO: plantar
+        case ItemType::STRAWBERRY_SEED:
         case ItemType::GREEN_ONION_SEED:
         case ItemType::POTATO_SEED:
         case ItemType::PUMPKIN_SEED:
+            return plant(id, command.slot, *seed_crop(slot.item), command.target);
         case ItemType::PICKAXE:  // TODO: picar rocas en la caverna
         case ItemType::SWORD:    // TODO: atacar enemigos
         case ItemType::BED:      // TODO: colocar en la granja (decoración)
@@ -95,4 +114,18 @@ SoilUpdatedEvent ActionHandler::soil_state(Position target) const {
                             farm.needs_watering(target.x, target.y),
                             farm.is_ready_to_harvest(target.x, target.y),
                             crop.value_or(CropType::STRAWBERRY)};
+}
+
+std::vector<TargetedEvent> ActionHandler::plant(PlayerId id, uint8_t slot, CropType crop, Position target) {
+    const Zone& zone = game.get_player_zone(id);
+    Farm& farm = game.get_farm();
+    if (zone.get_kind() != ZoneKind::FARM || !zone.can_walk(target.x, target.y) ||
+    !farm.is_soil_treated(target.x, target.y) || farm.has_crop(target.x, target.y)) {
+        return {};
+    }
+    farm.plant_crop(target.x, target.y, make_crop(crop));
+    game.remove_item(id, slot);
+    // TODO: descontar energía al jugador.
+    // La tierra la ven todos; el inventario, solo el que plantó.
+    return {to_all(soil_state(target)), to_player(id, InventoryUpdatedEvent{game.get_inventory(id)})};
 }

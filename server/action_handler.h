@@ -23,6 +23,8 @@ class ActionHandler {
     std::vector<TargetedEvent> water(PlayerId id, Position target);
     // El estado actual de una baldosa de la granja, para mandarlo al cliente.
     SoilUpdatedEvent soil_state(Position target) const;
+    // Semilla: planta el cultivo en tierra tratada y gasta una semilla.
+    std::vector<TargetedEvent> plant(PlayerId id, uint8_t slot, CropType crop, Position target);
 
 public:
     explicit ActionHandler(Game& game);

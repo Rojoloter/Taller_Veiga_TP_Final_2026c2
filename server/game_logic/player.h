@@ -42,6 +42,7 @@ public:
 
     //Devuelve el inventario del jugador
     const ItemInventory& get_inventory() const;
+    ItemInventory& get_inventory();
 
     //Hace que el jugador reciba daño
     void receive_damage(int damage);

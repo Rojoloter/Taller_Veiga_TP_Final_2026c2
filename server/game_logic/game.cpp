@@ -235,3 +235,19 @@ Position Game::get_player_position(PlayerId player_id) const {
     }
     return to_tile(it->second.get_position());
 }
+
+void Game::remove_item(PlayerId player_id, int slot, int quantity) {
+    const auto it = players.find(player_id);
+    if (it == players.end()) {
+        throw ClientNotInGameError();
+    }
+    it->second.get_inventory().remove_item(slot, quantity);
+}
+
+void Game::add_item(PlayerId player_id, const Item& item, int quantity) {
+    const auto it = players.find(player_id);
+    if (it == players.end()) {
+        throw ClientNotInGameError();
+    }
+    it->second.get_inventory().add_item(item, quantity);
+}

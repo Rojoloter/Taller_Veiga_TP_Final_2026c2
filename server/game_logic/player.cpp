@@ -74,6 +74,7 @@ bool Player::is_unconscious() const {
 const ItemInventory& Player::get_inventory() const {
     return inventory;
 }
+ItemInventory& Player::get_inventory() { return inventory; }
 
 void Player::receive_damage(const int damage) {
     if (damage < 0) {

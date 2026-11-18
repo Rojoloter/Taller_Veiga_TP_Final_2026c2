@@ -82,6 +82,11 @@ public:
     Farm& get_farm() { return farm; }
     const Farm& get_farm() const { return farm; }
 
+    // Saca `quantity` unidades del slot del inventario del jugador.
+    void remove_item(PlayerId player_id, int slot, int quantity = 1);
+    // Agrega ítems al inventario del jugador.
+    void add_item(PlayerId player_id, const Item& item, int quantity);
+
     // Deshabilito copia
     Game(const Game&) = delete;
     Game& operator=(const Game&) = delete;
