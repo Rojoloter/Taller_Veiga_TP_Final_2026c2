@@ -1,19 +1,35 @@
 #include "server/game_logic/game.h"
 
+#include <algorithm>
 #include <utility>
+#include <variant>
+#include <vector>
 
 #include <gtest/gtest.h>
 
+#include "server/game_logic/farm/crop_factory.h"
 #include "server/server_error.h"
 #include "tests/test_maps.h"
 
 namespace {
+
+// Milisegundos reales de una hora de juego (Game usa 700 ms por minuto; si
+// cambia MS_POR_MINUTO_DEFAULT, hay que cambiarlo acá también).
+constexpr int64_t ONE_HOUR_MS = 60 * 700;
 
 // Mueve al jugador `steps` veces en esa dirección; falla si alguna vez choca.
 void walk(Game& game, PlayerId id, Direction direction, int steps) {
     for (int i = 0; i < steps; ++i) {
         ASSERT_NE(game.move_player(id, direction), MoveResult::BLOCKED);
     }
+}
+
+// Si entre los eventos hay un SoilUpdatedEvent de esa baldosa.
+bool has_soil_update(const std::vector<ServerMessage>& eventos, Position tile) {
+    return std::any_of(eventos.begin(), eventos.end(), [tile](const ServerMessage& e) {
+        const auto* soil = std::get_if<SoilUpdatedEvent>(&e);
+        return soil && soil->pos.x == tile.x && soil->pos.y == tile.y;
+    });
 }
 
 }  // namespace
@@ -165,4 +181,34 @@ TEST(GameTest, EachPlayerKnowsItsZoneId) {
 
     EXPECT_EQ(game.get_player_zone_id(2), (ZoneId{ZoneKind::FARM}));
     EXPECT_THROW(game.get_player_zone_id(3), ClientNotInGameError);
+}
+
+// --- Granja ---
+
+// Con el paso del tiempo, un cultivo cambia (pide agua o crece) y eso se avisa.
+TEST(GameTest, GrowingCropsSendSoilUpdates) {
+    Game game("test", 1, test_map());
+    game.add_player(1);  // sin jugadores, el reloj no avanza
+    const Position tile{SPAWN_X + 1, SPAWN_Y};
+    game.get_farm().treat_soil_block(tile.x, tile.y);
+    game.get_farm().plant_crop(tile.x, tile.y, make_crop(CropType::POTATO));
+
+    // En un día entero (20 horas), el cultivo tiene que cambiar alguna vez.
+    bool updated = false;
+    for (int hora = 0; hora < 20 && !updated; ++hora) {
+        updated = has_soil_update(game.tick(ONE_HOUR_MS), tile);
+    }
+    EXPECT_TRUE(updated);
+}
+
+// La tierra arada sin nada plantado no cambia con el tiempo: no se manda nada.
+TEST(GameTest, TilledSoilWithoutCropsSendsNothing) {
+    Game game("test", 1, test_map());
+    game.add_player(1);
+    const Position tile{SPAWN_X + 1, SPAWN_Y};
+    game.get_farm().treat_soil_block(tile.x, tile.y);
+
+    for (int hora = 0; hora < 5; ++hora) {
+        EXPECT_FALSE(has_soil_update(game.tick(ONE_HOUR_MS), tile));
+    }
 }

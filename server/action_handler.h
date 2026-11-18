@@ -21,8 +21,6 @@ class ActionHandler {
     std::vector<TargetedEvent> till(PlayerId id, Position target);
     // Regadera: riega el cultivo de la baldosa.
     std::vector<TargetedEvent> water(PlayerId id, Position target);
-    // El estado actual de una baldosa de la granja, para mandarlo al cliente.
-    SoilUpdatedEvent soil_state(Position target) const;
     // Semilla: planta el cultivo en tierra tratada y gasta una semilla.
     std::vector<TargetedEvent> plant(PlayerId id, uint8_t slot, CropType crop, Position target);
     // Cosecha el cultivo listo de la baldosa y lo guarda en el inventario.

@@ -121,6 +121,7 @@ std::vector<ServerMessage> Game::tick(int64_t dt_ms) {
     std::vector<ServerMessage> eventos;
     if (tick_dia.minutos > 0) {
         eventos.push_back(get_time());
+        advance_farm(tick_dia.minutos, eventos);
     }
     if (tick_dia.fin_de_dia) {
         eventos.push_back(*tick_dia.fin_de_dia);
@@ -250,4 +251,33 @@ void Game::add_item(PlayerId player_id, const Item& item, int quantity) {
         throw ClientNotInGameError();
     }
     it->second.get_inventory().add_item(item, quantity);
+}
+
+SoilUpdatedEvent Game::get_soil_state(Position tile) const {
+    const std::optional<CropType> crop = farm.get_crop_type(tile.x, tile.y);
+    return SoilUpdatedEvent{tile,
+                            farm.is_soil_treated(tile.x, tile.y),
+                            crop.has_value(),
+                            farm.needs_watering(tile.x, tile.y),
+                            farm.is_ready_to_harvest(tile.x, tile.y),
+                            crop.value_or(CropType::STRAWBERRY)};
+}
+
+void Game::advance_farm(int minutes, std::vector<ServerMessage>& eventos) {
+    // Solo las baldosas con cultivo cambian con el tiempo.
+    std::vector<SoilUpdatedEvent> antes;
+    for (int16_t y = 0; y < farm.get_height(); ++y) {
+        for (int16_t x = 0; x < farm.get_width(); ++x) {
+            if (farm.has_crop(x, y)) {
+                antes.push_back(get_soil_state({x, y}));
+            }
+        }
+    }
+    farm.add_time(minutes);
+    for (const SoilUpdatedEvent& previo: antes) {
+        const SoilUpdatedEvent ahora = get_soil_state(previo.pos);
+        if (ahora.needs_watering != previo.needs_watering || ahora.ready != previo.ready) {
+            eventos.push_back(ahora);
+        }
+    }
 }

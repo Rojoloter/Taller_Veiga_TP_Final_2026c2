@@ -98,7 +98,7 @@ std::vector<TargetedEvent> ActionHandler::till(PlayerId id, Position target) {
     }
     farm.treat_soil_block(target.x, target.y);
     // TODO: descontar energía al jugador.
-    return {to_all(soil_state(target))};
+    return {to_all(game.get_soil_state(target))};
 }
 
 std::vector<TargetedEvent> ActionHandler::water(PlayerId id, Position target) {
@@ -110,7 +110,7 @@ std::vector<TargetedEvent> ActionHandler::water(PlayerId id, Position target) {
     }
     farm.water_soil_block(target.x, target.y);
     // TODO: descontar energía al jugador.
-    return {to_all(soil_state(target))};
+    return {to_all(game.get_soil_state(target))};
 }
 
 std::vector<TargetedEvent> ActionHandler::farm_soil_snapshot(PlayerId id) const {
@@ -119,22 +119,11 @@ std::vector<TargetedEvent> ActionHandler::farm_soil_snapshot(PlayerId id) const 
     for (int16_t y = 0; y < farm.get_height(); ++y) {
         for (int16_t x = 0; x < farm.get_width(); ++x) {
             if (farm.is_soil_treated(x, y)) {
-                eventos.push_back(to_player(id, soil_state({x, y})));
+                eventos.push_back(to_player(id, game.get_soil_state({x, y})));
             }
         }
     }
     return eventos;
-}
-
-SoilUpdatedEvent ActionHandler::soil_state(Position target) const {
-    const Farm& farm = game.get_farm();
-    const std::optional<CropType> crop = farm.get_crop_type(target.x, target.y);
-    return SoilUpdatedEvent{target,
-                            farm.is_soil_treated(target.x, target.y),
-                            crop.has_value(),
-                            farm.needs_watering(target.x, target.y),
-                            farm.is_ready_to_harvest(target.x, target.y),
-                            crop.value_or(CropType::STRAWBERRY)};
 }
 
 std::vector<TargetedEvent> ActionHandler::plant(PlayerId id, uint8_t slot, CropType crop, Position target) {
@@ -148,7 +137,8 @@ std::vector<TargetedEvent> ActionHandler::plant(PlayerId id, uint8_t slot, CropT
     game.remove_item(id, slot);
     // TODO: descontar energía al jugador.
     // La tierra la ven todos; el inventario, solo el que plantó.
-    return {to_all(soil_state(target)), to_player(id, InventoryUpdatedEvent{game.get_inventory(id)})};
+    return {to_all(game.get_soil_state(target)),
+        to_player(id, InventoryUpdatedEvent{game.get_inventory(id)})};
 }
 
 std::vector<TargetedEvent> ActionHandler::interact(PlayerId id, const InteractCommand& command) {
@@ -176,6 +166,6 @@ std::vector<TargetedEvent> ActionHandler::harvest(PlayerId id, Position target) 
     }
     game.add_item(id, Item(harvested_item(crop->type), crop->quality), 1);
     // TODO: descontar energía al jugador.
-    return {to_all(soil_state(target)),
-            to_player(id, InventoryUpdatedEvent{game.get_inventory(id)})};
+    return {to_all(game.get_soil_state(target)),
+        to_player(id, InventoryUpdatedEvent{game.get_inventory(id)})};
 }

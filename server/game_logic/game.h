@@ -33,6 +33,9 @@ class Game {
 
     // Pasa al día siguiente. Devuelve el evento para avisarle a los jugadores.
     std::vector<ServerMessage> start_day();
+    // Pasa el tiempo de la granja y agrega un SoilUpdatedEvent por cada
+    // baldosa con cultivo que cambió (empezó a pedir agua o quedó lista).
+    void advance_farm(int minutes, std::vector<ServerMessage>& eventos);
 
     Position spawn_position() const;
 
@@ -89,6 +92,9 @@ public:
 
     // Generador de azar de la partida (calidad de cosechas, oro inicial...).
     std::mt19937& get_generator() { return generator; }
+
+    // El estado de una baldosa de la granja
+    SoilUpdatedEvent get_soil_state(Position tile) const;
 
     // Deshabilito copia
     Game(const Game&) = delete;
