@@ -1,9 +1,11 @@
 #include "action_handler.h"
 
+#include <algorithm>
 #include <cstdlib>
 #include <optional>
 
 #include "game_logic/farm/crop_factory.h"
+#include "game_logic/inventory/item.h"
 
 namespace {
 
@@ -28,6 +30,25 @@ std::optional<CropType> seed_crop(ItemType item) {
         default:
             return std::nullopt;
     }
+}
+
+ItemType harvested_item(CropType crop) {
+    switch (crop) {
+        case CropType::STRAWBERRY:
+            return ItemType::STRAWBERRY;
+        case CropType::GREEN_ONION:
+            return ItemType::GREEN_ONION;
+        case CropType::POTATO:
+            return ItemType::POTATO;
+        case CropType::PUMPKIN:
+            return ItemType::PUMPKIN;
+    }
+    return ItemType::NONE;
+}
+
+bool has_empty_slot(const Inventory& inventory) {
+    return std::any_of(inventory.begin(), inventory.end(),
+                       [](const InventorySlot& slot) { return slot.item == ItemType::NONE; });
 }
 
 }  // namespace
@@ -128,4 +149,33 @@ std::vector<TargetedEvent> ActionHandler::plant(PlayerId id, uint8_t slot, CropT
     // TODO: descontar energía al jugador.
     // La tierra la ven todos; el inventario, solo el que plantó.
     return {to_all(soil_state(target)), to_player(id, InventoryUpdatedEvent{game.get_inventory(id)})};
+}
+
+std::vector<TargetedEvent> ActionHandler::interact(PlayerId id, const InteractCommand& command) {
+    if (!game.can_act(id) || !in_reach(game.get_player_position(id), command.target)) {
+        return {};
+    }
+    const Zone& zone = game.get_player_zone(id);
+    if (zone.get_kind() == ZoneKind::FARM && zone.can_walk(command.target.x, command.target.y) &&
+        game.get_farm().is_ready_to_harvest(command.target.x, command.target.y)) {
+        return harvest(id, command.target);
+    }
+    // TODO: animales, comerciantes, cama.
+    return {};
+}
+
+std::vector<TargetedEvent> ActionHandler::harvest(PlayerId id, Position target) {
+    // Se chequea antes: al cosechar, el cultivo sale de la tierra.
+    if (!has_empty_slot(game.get_inventory(id))) {
+        return {};  // TODO: avisarle con un ChatMessageEvent SYSTEM ("inventario lleno")
+    }
+    const std::optional<HarvestedCrop> crop =
+            game.get_farm().harvest_soil_block(target.x, target.y, game.get_generator());
+    if (!crop) {
+        return {};
+    }
+    game.add_item(id, Item(harvested_item(crop->type), crop->quality), 1);
+    // TODO: descontar energía al jugador.
+    return {to_all(soil_state(target)),
+            to_player(id, InventoryUpdatedEvent{game.get_inventory(id)})};
 }

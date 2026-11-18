@@ -87,6 +87,9 @@ public:
     // Agrega ítems al inventario del jugador.
     void add_item(PlayerId player_id, const Item& item, int quantity);
 
+    // Generador de azar de la partida (calidad de cosechas, oro inicial...).
+    std::mt19937& get_generator() { return generator; }
+
     // Deshabilito copia
     Game(const Game&) = delete;
     Game& operator=(const Game&) = delete;

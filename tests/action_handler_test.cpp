@@ -34,6 +34,22 @@ void give_seeds(Game& game, PlayerId id, ItemType seed, int quantity) {
     game.add_item(id, Item(seed), quantity);
 }
 
+// Pasa el tiempo de la granja hasta que el cultivo de la baldosa esté listo
+// (con un tope, para que el test no quede colgado si nunca lo está).
+void grow_until_ready(Farm& farm, Position tile) {
+    for (int i = 0; i < 2000 && !farm.is_ready_to_harvest(tile.x, tile.y); ++i) {
+        farm.add_time(60);
+    }
+}
+
+// Ara, planta una papa en la baldosa y la hace crecer hasta que esté lista.
+void plant_ripe_potato(OnePlayerGame& g, Position tile) {
+    give_seeds(g.game, 1, ItemType::POTATO_SEED, 1);
+    g.actions.use_item(1, {SHOVEL_SLOT, tile});
+    g.actions.use_item(1, {SEEDS_SLOT, tile});
+    grow_until_ready(g.game.get_farm(), tile);
+}
+
 }  // namespace
 
 // --- Arar ---
@@ -145,6 +161,60 @@ TEST(ActionHandlerTest, WateringACropUpdatesTheSoil) {
     const std::vector<TargetedEvent> events = g.actions.use_item(1, {WATERING_CAN_SLOT, target});
     ASSERT_EQ(events.size(), 1u);
     EXPECT_NE(std::get_if<SoilUpdatedEvent>(&events[0].event), nullptr);
+}
+
+// --- Cosechar ---
+
+TEST(ActionHandlerTest, HarvestingARipeCropGivesTheProduct) {
+    OnePlayerGame g;
+    const Position target{SPAWN_X + 1, SPAWN_Y};
+    plant_ripe_potato(g, target);
+    ASSERT_TRUE(g.game.get_farm().is_ready_to_harvest(target.x, target.y));
+
+    const std::vector<TargetedEvent> events = g.actions.interact(1, {target});
+
+    ASSERT_EQ(events.size(), 2u);
+    EXPECT_FALSE(events[0].recipient.has_value());               // la tierra, a todos
+    EXPECT_EQ(events[1].recipient, std::optional<PlayerId>(1));  // el inventario, al que cosechó
+    // La semilla se gastó al plantar, así que la papa queda en el mismo slot.
+    const InventorySlot slot = g.game.get_inventory(1)[SEEDS_SLOT];
+    EXPECT_EQ(slot.item, ItemType::POTATO);
+    EXPECT_EQ(slot.quantity, 1);
+    EXPECT_NE(slot.quality, ItemQuality::NONE);  // los cultivos tienen calidad
+}
+
+TEST(ActionHandlerTest, PotatoIsRemovedAfterHarvest) {
+    OnePlayerGame g;
+    const Position target{SPAWN_X + 1, SPAWN_Y};
+    plant_ripe_potato(g, target);
+    g.actions.interact(1, {target});
+    EXPECT_FALSE(g.game.get_farm().has_crop(target.x, target.y));
+    EXPECT_TRUE(g.game.get_farm().is_soil_treated(target.x, target.y));  // la tierra sigue arada
+}
+
+TEST(ActionHandlerTest, CannotHarvestAnUnripeCrop) {
+    OnePlayerGame g;
+    const Position target{SPAWN_X + 1, SPAWN_Y};
+    give_seeds(g.game, 1, ItemType::POTATO_SEED, 1);
+    g.actions.use_item(1, {SHOVEL_SLOT, target});
+    g.actions.use_item(1, {SEEDS_SLOT, target});
+    EXPECT_TRUE(g.actions.interact(1, {target}).empty());
+    EXPECT_TRUE(g.game.get_farm().has_crop(target.x, target.y));
+}
+
+TEST(ActionHandlerTest, CannotHarvestWithAFullInventory) {
+    OnePlayerGame g;
+    const Position target{SPAWN_X + 1, SPAWN_Y};
+    plant_ripe_potato(g, target);
+    g.game.add_item(1, Item(ItemType::COAL), 5 * 50);  // llena los 5 slots libres
+
+    EXPECT_TRUE(g.actions.interact(1, {target}).empty());
+    EXPECT_TRUE(g.game.get_farm().is_ready_to_harvest(target.x, target.y));  // no se perdió
+}
+
+TEST(ActionHandlerTest, InteractingOnAnEmptyTileDoesNothing) {
+    OnePlayerGame g;
+    EXPECT_TRUE(g.actions.interact(1, {{SPAWN_X + 1, SPAWN_Y}}).empty());
 }
 
 // --- Snapshot de la granja ---
