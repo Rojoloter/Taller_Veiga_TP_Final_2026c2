@@ -12,6 +12,10 @@ namespace {
 // Distancia máxima (en baldosas, también en diagonal) a la que se puede usar un objeto
 constexpr int MAX_REACH = 1;
 
+// Energía que gasta cada acción (arar, regar, plantar, cosechar...).
+// TODO: sacar del .toml.
+constexpr int ACTION_ENERGY_COST = 1;
+
 bool in_reach(Position from, Position to) {
     return std::abs(from.x - to.x) <= MAX_REACH && std::abs(from.y - to.y) <= MAX_REACH;
 }
@@ -97,8 +101,7 @@ std::vector<TargetedEvent> ActionHandler::till(PlayerId id, Position target) {
         return {};
     }
     farm.treat_soil_block(target.x, target.y);
-    // TODO: descontar energía al jugador.
-    return {to_all(game.get_soil_state(target))};
+    return {to_all(game.get_soil_state(target)), spend_action_energy(id)};
 }
 
 std::vector<TargetedEvent> ActionHandler::water(PlayerId id, Position target) {
@@ -109,8 +112,7 @@ std::vector<TargetedEvent> ActionHandler::water(PlayerId id, Position target) {
         return {};
     }
     farm.water_soil_block(target.x, target.y);
-    // TODO: descontar energía al jugador.
-    return {to_all(game.get_soil_state(target))};
+    return {to_all(game.get_soil_state(target)), spend_action_energy(id)};
 }
 
 std::vector<TargetedEvent> ActionHandler::farm_soil_snapshot(PlayerId id) const {
@@ -135,10 +137,10 @@ std::vector<TargetedEvent> ActionHandler::plant(PlayerId id, uint8_t slot, CropT
     }
     farm.plant_crop(target.x, target.y, make_crop(crop));
     game.remove_item(id, slot);
-    // TODO: descontar energía al jugador.
     // La tierra la ven todos; el inventario, solo el que plantó.
     return {to_all(game.get_soil_state(target)),
-        to_player(id, InventoryUpdatedEvent{game.get_inventory(id)})};
+        to_player(id, InventoryUpdatedEvent{game.get_inventory(id)}),
+        spend_action_energy(id)};
 }
 
 std::vector<TargetedEvent> ActionHandler::interact(PlayerId id, const InteractCommand& command) {
@@ -165,7 +167,12 @@ std::vector<TargetedEvent> ActionHandler::harvest(PlayerId id, Position target) 
         return {};
     }
     game.add_item(id, Item(harvested_item(crop->type), crop->quality), 1);
-    // TODO: descontar energía al jugador.
     return {to_all(game.get_soil_state(target)),
-        to_player(id, InventoryUpdatedEvent{game.get_inventory(id)})};
+        to_player(id, InventoryUpdatedEvent{game.get_inventory(id)}),
+        spend_action_energy(id)};
+}
+
+TargetedEvent ActionHandler::spend_action_energy(PlayerId id) {
+    game.spend_energy(id, ACTION_ENERGY_COST);
+    return to_player(id, game.get_status(id));
 }

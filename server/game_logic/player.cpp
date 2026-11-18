@@ -164,3 +164,6 @@ void Player::spend_gold_coins(const int amount) {
     }
     gold_coins -= amount;
 }
+
+int Player::get_max_health() const { return stats.max_health; }
+int Player::get_max_energy() const { return stats.max_energy; }

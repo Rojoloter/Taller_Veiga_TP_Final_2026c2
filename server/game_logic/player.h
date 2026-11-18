@@ -74,6 +74,10 @@ public:
     //Permite al jugador gastar monedas
     void spend_gold_coins(int amount);
 
+    //Devuelven la vida y energía máximas del jugador
+    int get_max_health() const;
+    int get_max_energy() const;
+
     // Deshabilito copia
     Player(const Player&) = delete;
     Player& operator=(const Player&) = delete;

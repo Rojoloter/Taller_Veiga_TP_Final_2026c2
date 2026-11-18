@@ -78,6 +78,7 @@ void Match::handle(PlayerId id, const JoinCommand& cmd) {
     }
     broadcaster.send_to(id, game.get_time());
     broadcaster.send_to(id, InventoryUpdatedEvent{game.get_inventory(id)});
+    broadcaster.send_to(id, game.get_status(id));
     pending.push_back(PlayerJoinedEvent{id, initial, game.get_player_zone_id(id), cmd.hairstyle});
 }
 
@@ -118,8 +119,8 @@ void Match::handle(PlayerId id, const ConfirmNextDayCommand&) {
 
 void Match::handle(PlayerId id, const UseItemCommand& cmd) { send(action_handler.use_item(id, cmd)); }
 
-void Match::handle(PlayerId, const InteractCommand&) {
-    // TODO: action_handler.interact (cosechar, ordeñar, comerciantes, dormir).
+void Match::handle(PlayerId id, const InteractCommand& cmd) {
+    send(action_handler.interact(id, cmd));
 }
 
 void Match::handle(PlayerId, const ChatCommand&) {

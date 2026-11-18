@@ -281,3 +281,23 @@ void Game::advance_farm(int minutes, std::vector<ServerMessage>& eventos) {
         }
     }
 }
+
+void Game::spend_energy(PlayerId player_id, int amount) {
+    const auto it = players.find(player_id);
+    if (it == players.end()) {
+        throw ClientNotInGameError();
+    }
+    it->second.spend_energy(amount);
+}
+
+PlayerStatusEvent Game::get_status(PlayerId player_id) const {
+    const auto it = players.find(player_id);
+    if (it == players.end()) {
+        throw ClientNotInGameError();
+    }
+    const Player& player = it->second;
+    return PlayerStatusEvent{static_cast<uint16_t>(player.get_health()),
+                             static_cast<uint16_t>(player.get_max_health()),
+                             static_cast<uint16_t>(player.get_energy()),
+                             static_cast<uint16_t>(player.get_max_energy())};
+}

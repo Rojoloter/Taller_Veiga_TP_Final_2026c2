@@ -168,6 +168,7 @@ enum class Event : uint8_t {
     ZONE = 10,  // La zona del mapa donde está el jugador (al entrar y al cambiar de zona).
     SOIL_UPDATED = 11,
     CHAT_MESSAGE = 12,  // Un mensaje para mostrar en el chat.
+    PLAYER_STATUS = 13,  // Vida y energía de mi jugador.
 };
 enum class DayEndReason : uint8_t { CLOCK = 0, ALL_UNCONSCIOUS = 1 };
 
@@ -237,13 +238,20 @@ struct SoilUpdatedEvent {
     CropType crop = CropType::STRAWBERRY;
 };
 
+struct PlayerStatusEvent {
+    uint16_t health;
+    uint16_t max_health;
+    uint16_t energy;
+    uint16_t max_energy;
+};
+
 /*
  * Lo que el game loop empuja a la cola de salida de cada cliente, y lo que
  * el cliente saca de su cola de entrada para dibujar.
  * */
 using ServerMessage = std::variant<PlayerJoinedEvent, PlayerMovedEvent, PlayerLeftEvent,
                                    TimeUpdatedEvent, InventoryUpdatedEvent, DayEndedEvent,
-                                   NewDayEvent, ZoneEvent, SoilUpdatedEvent, ChatMessageEvent>;
+                                   NewDayEvent, ZoneEvent, SoilUpdatedEvent, ChatMessageEvent, PlayerStatusEvent>;
 
 // Lobby: respuesta a un CreateCommand o JoinCommand exitoso.
 struct JoinedEvent {

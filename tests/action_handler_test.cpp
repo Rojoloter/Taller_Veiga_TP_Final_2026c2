@@ -60,7 +60,7 @@ TEST(ActionHandlerTest, ShovelTillsGrassNextToThePlayer) {
 
     const std::vector<TargetedEvent> events = g.actions.use_item(1, {SHOVEL_SLOT, target});
 
-    ASSERT_EQ(events.size(), 1u);
+    ASSERT_EQ(events.size(), 2u);                   // la tierra y la energía
     EXPECT_FALSE(events[0].recipient.has_value());  // la tierra la ven todos
     const auto* soil = std::get_if<SoilUpdatedEvent>(&events[0].event);
     ASSERT_NE(soil, nullptr);
@@ -104,7 +104,7 @@ TEST(ActionHandlerTest, SeedsPlantOnTilledSoil) {
 
     const std::vector<TargetedEvent> events = g.actions.use_item(1, {SEEDS_SLOT, target});
 
-    ASSERT_EQ(events.size(), 2u);
+    ASSERT_EQ(events.size(), 3u);                   // la tierra, el inventario y la energía
     EXPECT_FALSE(events[0].recipient.has_value());  // la tierra la ven todos
     const auto* soil = std::get_if<SoilUpdatedEvent>(&events[0].event);
     ASSERT_NE(soil, nullptr);
@@ -159,7 +159,7 @@ TEST(ActionHandlerTest, WateringACropUpdatesTheSoil) {
     g.actions.use_item(1, {SEEDS_SLOT, target});
 
     const std::vector<TargetedEvent> events = g.actions.use_item(1, {WATERING_CAN_SLOT, target});
-    ASSERT_EQ(events.size(), 1u);
+    ASSERT_EQ(events.size(), 2u);  // la tierra y la energía
     EXPECT_NE(std::get_if<SoilUpdatedEvent>(&events[0].event), nullptr);
 }
 
@@ -173,7 +173,7 @@ TEST(ActionHandlerTest, HarvestingARipeCropGivesTheProduct) {
 
     const std::vector<TargetedEvent> events = g.actions.interact(1, {target});
 
-    ASSERT_EQ(events.size(), 2u);
+    ASSERT_EQ(events.size(), 3u);                                // tierra, inventario, energía
     EXPECT_FALSE(events[0].recipient.has_value());               // la tierra, a todos
     EXPECT_EQ(events[1].recipient, std::optional<PlayerId>(1));  // el inventario, al que cosechó
     // La semilla se gastó al plantar, así que la papa queda en el mismo slot.
@@ -215,6 +215,36 @@ TEST(ActionHandlerTest, CannotHarvestWithAFullInventory) {
 TEST(ActionHandlerTest, InteractingOnAnEmptyTileDoesNothing) {
     OnePlayerGame g;
     EXPECT_TRUE(g.actions.interact(1, {{SPAWN_X + 1, SPAWN_Y}}).empty());
+}
+
+// --- Energía ---
+
+TEST(ActionHandlerTest, EachActionCostsOneEnergy) {
+    OnePlayerGame g;
+    const uint16_t inicial = g.game.get_status(1).energy;
+
+    const std::vector<TargetedEvent> events =
+            g.actions.use_item(1, {SHOVEL_SLOT, {SPAWN_X + 1, SPAWN_Y}});
+
+    EXPECT_EQ(g.game.get_status(1).energy, inicial - 1);
+    // El estado nuevo le llega solo al que actuó.
+    const auto* status = std::get_if<PlayerStatusEvent>(&events.back().event);
+    ASSERT_NE(status, nullptr);
+    EXPECT_EQ(events.back().recipient, std::optional<PlayerId>(1));
+    EXPECT_EQ(status->energy, inicial - 1);
+}
+
+TEST(ActionHandlerTest, WithoutEnergyThePlayerCannotAct) {
+    OnePlayerGame g;
+    g.game.spend_energy(1, g.game.get_status(1).energy);  // lo deja en 0: se desmaya
+    EXPECT_TRUE(g.actions.use_item(1, {SHOVEL_SLOT, {SPAWN_X + 1, SPAWN_Y}}).empty());
+}
+
+TEST(ActionHandlerTest, FailedActionsCostNothing) {
+    OnePlayerGame g;
+    const uint16_t inicial = g.game.get_status(1).energy;
+    g.actions.use_item(1, {SHOVEL_SLOT, {SPAWN_X, SPAWN_Y - 1}});  // la cabaña: no se puede
+    EXPECT_EQ(g.game.get_status(1).energy, inicial);
 }
 
 // --- Snapshot de la granja ---

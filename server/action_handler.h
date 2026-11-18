@@ -25,6 +25,8 @@ class ActionHandler {
     std::vector<TargetedEvent> plant(PlayerId id, uint8_t slot, CropType crop, Position target);
     // Cosecha el cultivo listo de la baldosa y lo guarda en el inventario.
     std::vector<TargetedEvent> harvest(PlayerId id, Position target);
+    // Resta la energía de una acción y devuelve el estado nuevo, para el jugador.
+    TargetedEvent spend_action_energy(PlayerId id);
 
 public:
     explicit ActionHandler(Game& game);

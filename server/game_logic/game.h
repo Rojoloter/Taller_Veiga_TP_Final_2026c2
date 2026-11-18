@@ -96,6 +96,12 @@ public:
     // El estado de una baldosa de la granja
     SoilUpdatedEvent get_soil_state(Position tile) const;
 
+    // Gasta energía del jugador (si llega a 0, se desmaya).
+    void spend_energy(PlayerId player_id, int amount);
+
+    // Vida y energía del jugador, como viajan al cliente.
+    PlayerStatusEvent get_status(PlayerId player_id) const;
+
     // Deshabilito copia
     Game(const Game&) = delete;
     Game& operator=(const Game&) = delete;
