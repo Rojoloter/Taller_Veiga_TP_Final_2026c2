@@ -39,6 +39,8 @@ class GameState {
     // Mensajes del chat, del más viejo al más nuevo.
     std::vector<ChatMessageEvent> chat;
 
+    PlayerStatusEvent estado_jugador{};
+
     void apply(const PlayerJoinedEvent& e);
     void apply(const PlayerMovedEvent& e);
     void apply(const PlayerLeftEvent& e);
@@ -49,6 +51,7 @@ class GameState {
     void apply(const ZoneEvent& e);
     void apply(const SoilUpdatedEvent& e);
     void apply(const ChatMessageEvent& e);
+    void apply(const PlayerStatusEvent& e);
 
 public:
     // `mi_id` es el id que asignó el server en el lobby (JoinedEvent).
@@ -78,6 +81,8 @@ public:
     bool confirm_ok();
     const SoilTiles& get_soil() const { return soil_tiles; }
     const std::vector<ChatMessageEvent>& get_chat() const { return chat; }
+    // Vida y energía de mi jugador.
+    const PlayerStatusEvent& get_status() const { return estado_jugador; }
 };
 
 #endif

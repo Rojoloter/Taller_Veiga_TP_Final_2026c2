@@ -21,8 +21,12 @@ class ActionHandler {
     std::vector<TargetedEvent> till(PlayerId id, Position target);
     // Regadera: riega el cultivo de la baldosa.
     std::vector<TargetedEvent> water(PlayerId id, Position target);
-    // El estado actual de una baldosa de la granja, para mandarlo al cliente.
-    SoilUpdatedEvent soil_state(Position target) const;
+    // Semilla: planta el cultivo en tierra tratada y gasta una semilla.
+    std::vector<TargetedEvent> plant(PlayerId id, uint8_t slot, CropType crop, Position target);
+    // Cosecha el cultivo listo de la baldosa y lo guarda en el inventario.
+    std::vector<TargetedEvent> harvest(PlayerId id, Position target);
+    // Resta la energía de una acción y devuelve el estado nuevo, para el jugador.
+    TargetedEvent spend_action_energy(PlayerId id);
 
 public:
     explicit ActionHandler(Game& game);
@@ -35,6 +39,10 @@ public:
     // principio (tratadas), para un jugador que recién entra a la partida: los
     // SOIL_UPDATED solo se mandan cuando una baldosa cambia.
     std::vector<TargetedEvent> farm_soil_snapshot(PlayerId id) const;
+
+    // Clic sobre una baldosa sin usar un objeto.
+    // Por ahora: cosechar.
+    std::vector<TargetedEvent> interact(PlayerId id, const InteractCommand& command);
 
     ActionHandler(const ActionHandler&) = delete;
     ActionHandler& operator=(const ActionHandler&) = delete;

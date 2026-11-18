@@ -29,6 +29,8 @@ struct Connection {
 
 }  // namespace
 
+// --- Comandos (cliente -> servidor) ---
+
 TEST(Protocol, MoveCommandRoundTrip) {
     Connection conn;
 
@@ -50,6 +52,40 @@ TEST(Protocol, ServerSeesCleanCloseBetweenMessages) {
     ASSERT_TRUE(conn.server.try_receive_message(msg));
     EXPECT_FALSE(conn.server.try_receive_message(msg));
 }
+
+TEST(Protocol, UseItemCommandRoundTrip) {
+    Connection conn;
+
+    conn.client.send_command_to_server(UseItemCommand{2, Position{7, -3}});
+    const ClientMessage message = conn.server.receive_message_from_client();
+
+    const UseItemCommand* use = std::get_if<UseItemCommand>(&message);
+    ASSERT_NE(use, nullptr);
+    EXPECT_EQ(use->slot, 2);
+    EXPECT_EQ(use->target.x, 7);
+    EXPECT_EQ(use->target.y, -3);
+}
+
+TEST(Protocol, InteractCommandRoundTrip) {
+    Connection conn;
+    conn.client.send_command_to_server(InteractCommand{{5, -2}});
+    const ClientMessage message = conn.server.receive_message_from_client();
+    const auto* interact = std::get_if<InteractCommand>(&message);
+    ASSERT_NE(interact, nullptr);
+    EXPECT_EQ(interact->target.x, 5);
+    EXPECT_EQ(interact->target.y, -2);
+}
+
+TEST(Protocol, ChatCommandRoundTrip) {
+    Connection conn;
+    conn.client.send_command_to_server(ChatCommand{"/comprar vacas 2"});
+    const ClientMessage message = conn.server.receive_message_from_client();
+    const auto* chat = std::get_if<ChatCommand>(&message);
+    ASSERT_NE(chat, nullptr);
+    EXPECT_EQ(chat->text, "/comprar vacas 2");
+}
+
+// --- Eventos (servidor -> cliente) ---
 
 TEST(Protocol, GameEventsRoundTrip) {
     Connection conn;
@@ -83,6 +119,95 @@ TEST(Protocol, GameEventsRoundTrip) {
     EXPECT_EQ(left->id, 1);
 }
 
+TEST(Protocol, ZoneEventRoundTrip) {
+    Connection conn;
+    Zone zone(ZoneKind::FARM, 12, 8);
+    zone.set_ground(3, 2, GroundType::WATER);
+    zone.set_ground(11, 7, GroundType::PATH);
+    zone.add_object({ObjectType::CABIN, 0, 0});  // 5x6
+    zone.add_object({ObjectType::TREE, 8, 1});
+
+    conn.server.send_event_to_client(ZoneEvent{zone});
+    const ServerMessage message = conn.client.receive_event_from_server();
+
+    const ZoneEvent* event = std::get_if<ZoneEvent>(&message);
+    ASSERT_NE(event, nullptr);
+    const Zone& received = event->zone;
+    EXPECT_EQ(received.get_kind(), ZoneKind::FARM);
+    EXPECT_EQ(received.get_width(), 12);
+    EXPECT_EQ(received.get_height(), 8);
+    EXPECT_EQ(received.get_ground(3, 2), GroundType::WATER);
+    EXPECT_EQ(received.get_ground(11, 7), GroundType::PATH);
+    EXPECT_EQ(received.get_ground(0, 7), GroundType::GRASS);
+    EXPECT_EQ(received.get_objects().size(), 2u);
+    EXPECT_EQ(received.count(ObjectType::CABIN), 1u);
+    EXPECT_EQ(received.count(ObjectType::TREE), 1u);
+}
+
+TEST(Protocol, SoilUpdatedEventRoundTrip) {
+    Connection conn;
+
+    conn.server.send_event_to_client(
+            SoilUpdatedEvent{{4, 6}, true, true, false, true, CropType::POTATO});
+    const ServerMessage message = conn.client.receive_event_from_server();
+
+    const SoilUpdatedEvent* soil = std::get_if<SoilUpdatedEvent>(&message);
+    ASSERT_NE(soil, nullptr);
+    EXPECT_EQ(soil->pos.x, 4);
+    EXPECT_EQ(soil->pos.y, 6);
+    EXPECT_TRUE(soil->treated);
+    EXPECT_TRUE(soil->has_crop);
+    EXPECT_FALSE(soil->needs_watering);
+    EXPECT_TRUE(soil->ready);
+    EXPECT_EQ(soil->crop, CropType::POTATO);
+}
+
+// El inventario viaja con la calidad de cada objeto (los cultivos la tienen,
+// el resto va con NONE).
+TEST(Protocol, InventoryUpdatedEventRoundTrip) {
+    Connection conn;
+    InventoryUpdatedEvent enviado;
+    enviado.inventory_slots[0] = InventorySlot{ItemType::SHOVEL, 1, ItemQuality::NONE};
+    enviado.inventory_slots[4] = InventorySlot{ItemType::STRAWBERRY, 12, ItemQuality::INCREDIBLE};
+    enviado.inventory_slots[8] = InventorySlot{ItemType::CHEST, 2, ItemQuality::NONE};
+
+    conn.server.send_event_to_client(enviado);
+    const ServerMessage message = conn.client.receive_event_from_server();
+
+    const InventoryUpdatedEvent* recibido = std::get_if<InventoryUpdatedEvent>(&message);
+    ASSERT_NE(recibido, nullptr);
+    for (size_t i = 0; i < INVENTORY_SLOTS; ++i) {
+        EXPECT_EQ(recibido->inventory_slots[i].item, enviado.inventory_slots[i].item) << i;
+        EXPECT_EQ(recibido->inventory_slots[i].quantity, enviado.inventory_slots[i].quantity) << i;
+        EXPECT_EQ(recibido->inventory_slots[i].quality, enviado.inventory_slots[i].quality) << i;
+    }
+}
+
+TEST(Protocol, ChatMessageEventRoundTrip) {
+    Connection conn;
+    conn.server.send_event_to_client(ChatMessageEvent{ChatKind::PRIVATE, "Pandamos", "hola"});
+    const ServerMessage message = conn.client.receive_event_from_server();
+    const auto* chat = std::get_if<ChatMessageEvent>(&message);
+    ASSERT_NE(chat, nullptr);
+    EXPECT_EQ(chat->kind, ChatKind::PRIVATE);
+    EXPECT_EQ(chat->from, "Pandamos");
+    EXPECT_EQ(chat->text, "hola");
+}
+
+TEST(Protocol, PlayerStatusEventRoundTrip) {
+    Connection conn;
+    conn.server.send_event_to_client(PlayerStatusEvent{80, 100, 9, 125});
+    const ServerMessage message = conn.client.receive_event_from_server();
+    const auto* status = std::get_if<PlayerStatusEvent>(&message);
+    ASSERT_NE(status, nullptr);
+    EXPECT_EQ(status->health, 80);
+    EXPECT_EQ(status->max_health, 100);
+    EXPECT_EQ(status->energy, 9);
+    EXPECT_EQ(status->max_energy, 125);
+}
+
+// --- Lobby ---
+
 // El lobby de punta a punta: el CREATE llega al server, y el LOBBY_ERROR y
 // el JOINED llegan al cliente.
 TEST(Protocol, LobbyRoundTrip) {
@@ -109,111 +234,4 @@ TEST(Protocol, LobbyRoundTrip) {
     ASSERT_NE(joined, nullptr);
     EXPECT_EQ(joined->id, 0);
     EXPECT_EQ(joined->inv_code, "ABC123");
-}
-
-TEST(Protocol, ZoneEventRoundTrip) {
-    Connection conn;
-    Zone zone(ZoneKind::FARM, 12, 8);
-    zone.set_ground(3, 2, GroundType::WATER);
-    zone.set_ground(11, 7, GroundType::PATH);
-    zone.add_object({ObjectType::CABIN, 0, 0});  // 5x6
-    zone.add_object({ObjectType::TREE, 8, 1});
-
-    conn.server.send_event_to_client(ZoneEvent{zone});
-    const ServerMessage message = conn.client.receive_event_from_server();
-
-    const ZoneEvent* event = std::get_if<ZoneEvent>(&message);
-    ASSERT_NE(event, nullptr);
-    const Zone& received = event->zone;
-    EXPECT_EQ(received.get_kind(), ZoneKind::FARM);
-    EXPECT_EQ(received.get_width(), 12);
-    EXPECT_EQ(received.get_height(), 8);
-    EXPECT_EQ(received.get_ground(3, 2), GroundType::WATER);
-    EXPECT_EQ(received.get_ground(11, 7), GroundType::PATH);
-    EXPECT_EQ(received.get_ground(0, 7), GroundType::GRASS);
-    EXPECT_EQ(received.get_objects().size(), 2u);
-    EXPECT_EQ(received.count(ObjectType::CABIN), 1u);
-    EXPECT_EQ(received.count(ObjectType::TREE), 1u);
-}
-
-TEST(Protocol, UseItemCommandRoundTrip) {
-    Connection conn;
-
-    conn.client.send_command_to_server(UseItemCommand{2, Position{7, -3}});
-    const ClientMessage message = conn.server.receive_message_from_client();
-
-    const UseItemCommand* use = std::get_if<UseItemCommand>(&message);
-    ASSERT_NE(use, nullptr);
-    EXPECT_EQ(use->slot, 2);
-    EXPECT_EQ(use->target.x, 7);
-    EXPECT_EQ(use->target.y, -3);
-}
-
-TEST(Protocol, SoilUpdatedEventRoundTrip) {
-    Connection conn;
-
-    conn.server.send_event_to_client(
-            SoilUpdatedEvent{{4, 6}, true, true, false, true, CropType::POTATO});
-    const ServerMessage message = conn.client.receive_event_from_server();
-
-    const SoilUpdatedEvent* soil = std::get_if<SoilUpdatedEvent>(&message);
-    ASSERT_NE(soil, nullptr);
-    EXPECT_EQ(soil->pos.x, 4);
-    EXPECT_EQ(soil->pos.y, 6);
-    EXPECT_TRUE(soil->treated);
-    EXPECT_TRUE(soil->has_crop);
-    EXPECT_FALSE(soil->needs_watering);
-    EXPECT_TRUE(soil->ready);
-    EXPECT_EQ(soil->crop, CropType::POTATO);
-}
-
-TEST(Protocol, InteractCommandRoundTrip) {
-    Connection conn;
-    conn.client.send_command_to_server(InteractCommand{{5, -2}});
-    const ClientMessage message = conn.server.receive_message_from_client();
-    const auto* interact = std::get_if<InteractCommand>(&message);
-    ASSERT_NE(interact, nullptr);
-    EXPECT_EQ(interact->target.x, 5);
-    EXPECT_EQ(interact->target.y, -2);
-}
-
-TEST(Protocol, ChatCommandRoundTrip) {
-    Connection conn;
-    conn.client.send_command_to_server(ChatCommand{"/comprar vacas 2"});
-    const ClientMessage message = conn.server.receive_message_from_client();
-    const auto* chat = std::get_if<ChatCommand>(&message);
-    ASSERT_NE(chat, nullptr);
-    EXPECT_EQ(chat->text, "/comprar vacas 2");
-}
-
-TEST(Protocol, ChatMessageEventRoundTrip) {
-    Connection conn;
-    conn.server.send_event_to_client(ChatMessageEvent{ChatKind::PRIVATE, "Pandamos", "hola"});
-    const ServerMessage message = conn.client.receive_event_from_server();
-    const auto* chat = std::get_if<ChatMessageEvent>(&message);
-    ASSERT_NE(chat, nullptr);
-    EXPECT_EQ(chat->kind, ChatKind::PRIVATE);
-    EXPECT_EQ(chat->from, "Pandamos");
-    EXPECT_EQ(chat->text, "hola");
-}
-
-// El inventario viaja con la calidad de cada objeto (los cultivos la tienen,
-// el resto va con NONE).
-TEST(Protocol, InventoryUpdatedEventRoundTrip) {
-    Connection conn;
-    InventoryUpdatedEvent enviado;
-    enviado.inventory_slots[0] = InventorySlot{ItemType::SHOVEL, 1, ItemQuality::NONE};
-    enviado.inventory_slots[4] = InventorySlot{ItemType::STRAWBERRY, 12, ItemQuality::INCREDIBLE};
-    enviado.inventory_slots[8] = InventorySlot{ItemType::CHEST, 2, ItemQuality::NONE};
-
-    conn.server.send_event_to_client(enviado);
-    const ServerMessage message = conn.client.receive_event_from_server();
-
-    const InventoryUpdatedEvent* recibido = std::get_if<InventoryUpdatedEvent>(&message);
-    ASSERT_NE(recibido, nullptr);
-    for (size_t i = 0; i < INVENTORY_SLOTS; ++i) {
-        EXPECT_EQ(recibido->inventory_slots[i].item, enviado.inventory_slots[i].item) << i;
-        EXPECT_EQ(recibido->inventory_slots[i].quantity, enviado.inventory_slots[i].quantity) << i;
-        EXPECT_EQ(recibido->inventory_slots[i].quality, enviado.inventory_slots[i].quality) << i;
-    }
 }

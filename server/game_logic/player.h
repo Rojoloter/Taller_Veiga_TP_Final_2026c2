@@ -42,6 +42,7 @@ public:
 
     //Devuelve el inventario del jugador
     const ItemInventory& get_inventory() const;
+    ItemInventory& get_inventory();
 
     //Hace que el jugador reciba daño
     void receive_damage(int damage);
@@ -72,6 +73,10 @@ public:
 
     //Permite al jugador gastar monedas
     void spend_gold_coins(int amount);
+
+    //Devuelven la vida y energía máximas del jugador
+    int get_max_health() const;
+    int get_max_energy() const;
 
     // Deshabilito copia
     Player(const Player&) = delete;

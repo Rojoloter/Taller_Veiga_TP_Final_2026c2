@@ -67,6 +67,8 @@ void GameState::apply(const SoilUpdatedEvent& e) { soil_tiles[{e.pos.x, e.pos.y}
 
 void GameState::apply(const ChatMessageEvent& e) { chat.push_back(e); }
 
+void GameState::apply(const PlayerStatusEvent& e) { estado_jugador = e; }
+
 Hairstyle GameState::get_hairstyle(PlayerId id) const {
     const auto it = peinados.find(id);
     return it == peinados.end() ? Hairstyle::BALD : it->second;

@@ -114,6 +114,16 @@ Encoder encode(const ChatMessageEvent& event) {
     return message;
 }
 
+Encoder encode(const PlayerStatusEvent& event) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::PLAYER_STATUS))
+            .put_u16(event.health)
+            .put_u16(event.max_health)
+            .put_u16(event.energy)
+            .put_u16(event.max_energy);
+    return message;
+}
+
 }  // namespace
 
 bool ServerProtocol::try_receive_lobby_command(LobbyCommand& command) {

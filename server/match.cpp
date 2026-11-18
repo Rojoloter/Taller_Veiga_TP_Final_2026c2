@@ -1,5 +1,6 @@
 #include "match.h"
 
+#include <algorithm>
 #include <chrono>
 #include <iostream>
 #include <thread>
@@ -78,6 +79,7 @@ void Match::handle(PlayerId id, const JoinCommand& cmd) {
     }
     broadcaster.send_to(id, game.get_time());
     broadcaster.send_to(id, InventoryUpdatedEvent{game.get_inventory(id)});
+    broadcaster.send_to(id, game.get_status(id));
     pending.push_back(PlayerJoinedEvent{id, initial, game.get_player_zone_id(id), cmd.hairstyle});
 }
 
@@ -107,6 +109,7 @@ void Match::handle(PlayerId id, const DisconnectCommand&) {
     // a todos los jugadores: el jugador se fue de la partida.
     pending.push_back(PlayerLeftEvent{id});
     pending.insert(pending.end(), eventos.begin(), eventos.end());
+    send_status_if_new_day(eventos);
 }
 
 // TODO: pasarlo al action_hanlder
@@ -114,12 +117,13 @@ void Match::handle(PlayerId id, const ConfirmNextDayCommand&) {
     const auto eventos = game.confirm_next_day(id);
     // a todos los jugadores: si confirmaron todos, empezó el día nuevo.
     pending.insert(pending.end(), eventos.begin(), eventos.end());
+    send_status_if_new_day(eventos);
 }
 
 void Match::handle(PlayerId id, const UseItemCommand& cmd) { send(action_handler.use_item(id, cmd)); }
 
-void Match::handle(PlayerId, const InteractCommand&) {
-    // TODO: action_handler.interact (cosechar, ordeñar, comerciantes, dormir).
+void Match::handle(PlayerId id, const InteractCommand& cmd) {
+    send(action_handler.interact(id, cmd));
 }
 
 void Match::handle(PlayerId, const ChatCommand&) {
@@ -135,6 +139,18 @@ void Match::send(const std::vector<TargetedEvent>& events) {
         } else {
             pending.push_back(targeted.event);
         }
+    }
+}
+
+void Match::send_status_if_new_day(const std::vector<ServerMessage>& eventos) {
+    const bool new_day = std::any_of(eventos.begin(), eventos.end(), [](const ServerMessage& e) {
+        return std::holds_alternative<NewDayEvent>(e);
+    });
+    if (!new_day) {
+        return;
+    }
+    for (const auto& [player_id, pos]: game.get_players_positions()) {
+        broadcaster.send_to(player_id, game.get_status(player_id));
     }
 }
 

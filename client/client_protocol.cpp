@@ -170,6 +170,13 @@ ServerMessage ClientProtocol::receive_event_from_server() {
             std::string text = recv_string(socket);
             return ChatMessageEvent{static_cast<ChatKind>(kind), std::move(from), std::move(text)};
         }
+        case Event::PLAYER_STATUS: {
+            const uint16_t health = recv_u16(socket);
+            const uint16_t max_health = recv_u16(socket);
+            const uint16_t energy = recv_u16(socket);
+            const uint16_t max_energy = recv_u16(socket);
+            return PlayerStatusEvent{health, max_health, energy, max_energy};
+        }
         default:
             throw std::invalid_argument("EVENTO DESCONOCIDO");
     }

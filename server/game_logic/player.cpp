@@ -74,6 +74,7 @@ bool Player::is_unconscious() const {
 const ItemInventory& Player::get_inventory() const {
     return inventory;
 }
+ItemInventory& Player::get_inventory() { return inventory; }
 
 void Player::receive_damage(const int damage) {
     if (damage < 0) {
@@ -163,3 +164,6 @@ void Player::spend_gold_coins(const int amount) {
     }
     gold_coins -= amount;
 }
+
+int Player::get_max_health() const { return stats.max_health; }
+int Player::get_max_energy() const { return stats.max_energy; }

@@ -32,6 +32,7 @@ target_sources(taller_tests
     ../server/game_logic/farm/cow.cpp
     ../server/game_logic/farm/chicken.cpp
     ../server/game_logic/farm/animal_product.cpp
+    ../server/game_logic/farm/crop_factory.cpp
     ../server/game_logic/enemies/enemy.cpp
     ../server/game_logic/enemies/flame.cpp
     ../server/game_logic/enemies/orc.cpp

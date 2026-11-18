@@ -63,6 +63,9 @@ class Match: public Thread {
 
     // Manda cada evento a su destinatario: a uno solo, en el momento, o a todos al final del tick.
     void send(const std::vector<TargetedEvent>& events);
+    // Si en los eventos empezó un día nuevo
+    // le manda a cada jugador su vida y energía (descansaron).
+    void send_status_if_new_day(const std::vector<ServerMessage>& eventos);
 
 public:
     Match(const std::string& code, const std::string& name, uint8_t max_players, Map map);
