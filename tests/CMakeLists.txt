@@ -60,18 +60,18 @@ target_sources(taller_tests
     ../server/broadcaster.cpp
     ../server/server_protocol.cpp
     ../server/server_sender.cpp
-    ../client/client_protocol.cpp
-    ../client/client_sender.cpp
-    ../client/character.cpp
-    ../client/client_receiver.cpp
-    ../client/lobby.cpp
-    ../client/camera.cpp
-    ../client/movement_repeater.cpp
-    ../client/game_state.cpp
+    ../client/network/client_protocol.cpp
+    ../client/network/client_sender.cpp
+    ../client/character/character.cpp
+    ../client/network/client_receiver.cpp
+    ../client/lobby/lobby.cpp
+    ../client/render/camera.cpp
+    ../client/game/movement_repeater.cpp
+    ../client/game/game_state.cpp
     ../client/settings/audio_settings.cpp
     ../client/settings/settings_panel.cpp
-    ../client/day_end/day_end_panel.cpp
-    ../client/item_sprites.cpp
+    ../client/hud/day_end/day_end_panel.cpp
+    ../client/hud/item_sprites.cpp
     ../common/map.cpp
     ../server/action_handler.cpp
     ../server/chat_handler.cpp

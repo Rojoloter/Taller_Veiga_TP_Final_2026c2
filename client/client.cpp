@@ -2,10 +2,9 @@
 
 #include <QApplication>
 
-#include "windows/connection_window.h"
-#include "windows/lobby_window.h"
-
-#include "game_loop.h"
+#include "game/game_loop.h"
+#include "lobby/windows/connection_window.h"
+#include "lobby/windows/lobby_window.h"
 
 Client::Client(int& argc, char** argv): argc(argc), argv(argv) {}
 

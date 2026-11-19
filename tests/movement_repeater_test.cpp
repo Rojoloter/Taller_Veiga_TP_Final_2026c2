@@ -1,4 +1,4 @@
-#include "client/movement_repeater.h"
+#include "client/game/movement_repeater.h"
 
 #include <gtest/gtest.h>
 

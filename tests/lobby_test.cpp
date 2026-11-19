@@ -1,12 +1,12 @@
-#include "client/lobby.h"
+#include "client/lobby/lobby.h"
 
 #include <string>
 
 #include <gtest/gtest.h>
 #include <sys/socket.h>
 
-#include "client/character.h"
-#include "client/client_protocol.h"
+#include "client/character/character.h"
+#include "client/network/client_protocol.h"
 #include "common/byte_io.h"
 #include "common/message.h"
 #include "common/socket.h"

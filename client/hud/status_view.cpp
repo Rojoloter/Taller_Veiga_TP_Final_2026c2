@@ -1,0 +1,66 @@
+#include "status_view.h"
+
+#include "hud_style.h"
+#include "status_bar.h"
+
+namespace {
+
+constexpr int MARGEN = 8;
+constexpr int PADDING = 8;
+constexpr int ANCHO_NOMBRE = 52;  // Columna de "Vida" / "Energía".
+constexpr int ANCHO_BARRA = 96;
+constexpr int ALTO_BARRA = 10;
+constexpr int SEPARACION_NUMEROS = 6;
+constexpr int ANCHO_NUMEROS = 52;  // Columna de "100/100".
+constexpr int ALTO_FILA = 18;
+constexpr int ANCHO_PANEL =
+        2 * PADDING + ANCHO_NOMBRE + ANCHO_BARRA + SEPARACION_NUMEROS + ANCHO_NUMEROS;
+constexpr int ALTO_PANEL = 2 * PADDING + 2 * ALTO_FILA;
+
+const SDL_Color BLANCO{255, 255, 255, 255};
+const SDL_Color COLOR_VIDA{214, 64, 64, 255};
+const SDL_Color COLOR_ENERGIA{108, 186, 72, 255};
+// Debilitado: con poca vida o poca energía la barra se pone naranja.
+const SDL_Color COLOR_BAJO{240, 150, 40, 255};
+
+}  // namespace
+
+StatusView::StatusView(SDL2pp::Renderer& renderer):
+        renderer(renderer), texto(renderer, TAM_TEXTO) {}
+
+void StatusView::draw(const GameState& partida, int ancho_vista) {
+    const PlayerStatusEvent& estado = partida.get_status();
+    if (estado.max_health == 0 || estado.max_energy == 0) {
+        return;  // Todavía no llegó el estado del server.
+    }
+    const SDL2pp::Rect panel(ancho_vista - MARGEN - ANCHO_PANEL, MARGEN, ANCHO_PANEL, ALTO_PANEL);
+    draw_hud_box(renderer, panel);
+
+    const int x = panel.x + PADDING;
+    const int y = panel.y + PADDING;
+    draw_row("Vida", estado.health, estado.max_health, x, y, COLOR_VIDA,
+             status_bar::is_low(estado.health, estado.max_health, status_bar::LOW_HEALTH_PERCENT));
+    draw_row("Energía", estado.energy, estado.max_energy, x, y + ALTO_FILA, COLOR_ENERGIA,
+             status_bar::is_low(estado.energy, estado.max_energy, status_bar::LOW_ENERGY_PERCENT));
+}
+
+void StatusView::draw_row(const std::string& nombre, int valor, int maximo, int x, int y,
+                          const SDL_Color& color, bool baja) {
+    const int alto_texto = texto.measure(nombre).y;
+    const int y_texto = y + (ALTO_FILA - alto_texto) / 2;
+    texto.draw(nombre, x, y_texto, BLANCO);
+
+    const SDL2pp::Rect barra(x + ANCHO_NOMBRE, y + (ALTO_FILA - ALTO_BARRA) / 2, ANCHO_BARRA,
+                             ALTO_BARRA);
+    renderer.SetDrawColor(45, 35, 28, 255);
+    renderer.FillRect(barra);
+    const SDL_Color relleno = baja ? COLOR_BAJO : color;
+    renderer.SetDrawColor(relleno.r, relleno.g, relleno.b, 255);
+    renderer.FillRect(SDL2pp::Rect(barra.x, barra.y, status_bar::fill_width(valor, maximo, barra.w),
+                                   barra.h));
+    renderer.SetDrawColor(150, 120, 80, 255);
+    renderer.DrawRect(barra);
+
+    texto.draw(std::to_string(valor) + "/" + std::to_string(maximo),
+               barra.x + barra.w + SEPARACION_NUMEROS, y_texto, baja ? COLOR_BAJO : BLANCO);
+}

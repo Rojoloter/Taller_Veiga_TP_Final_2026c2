@@ -1,75 +1,100 @@
 target_sources(taller_client
     PRIVATE
     # .cpp files
+    # principal
     main.cpp
     client.cpp
-    client_protocol.cpp
-    client_sender.cpp
-    client_receiver.cpp
-    connection.cpp
-    character_strips.cpp
-    character_paint.cpp
-    windows/connection_window.cpp
-    lobby.cpp
-    windows/lobby_menu.cpp
-    windows/lobby_window.cpp
-    character.cpp
-    character_sprite.cpp
-    windows/character_window.cpp
-    windows/resume_window.cpp
-    saved_games.cpp
-    game_loop.cpp
-    game_state.cpp
-    game_view.cpp
-    camera.cpp
-    map_renderer.cpp
-    texture_cache.cpp
-    item_sprites.cpp
-    map_sprites.cpp
-    text_renderer.cpp
-    settings/audio_settings.cpp
+    # red
+    network/client_protocol.cpp
+    network/client_receiver.cpp
+    network/client_sender.cpp
+    network/connection.cpp
+    # lobby (Qt)
+    lobby/lobby.cpp
+    lobby/saved_games.cpp
+    lobby/windows/character_window.cpp
+    lobby/windows/connection_window.cpp
+    lobby/windows/lobby_menu.cpp
+    lobby/windows/lobby_window.cpp
+    lobby/windows/resume_window.cpp
+    # personaje
+    character/character.cpp
+    character/character_paint.cpp
+    character/character_sprite.cpp
+    character/character_strips.cpp
+    # partida
+    game/game_loop.cpp
+    game/game_state.cpp
+    game/input_handler.cpp
+    game/movement_repeater.cpp
+    # dibujo del mundo
+    render/camera.cpp
+    render/game_view.cpp
+    render/map_renderer.cpp
+    render/map_sprites.cpp
+    render/player_renderer.cpp
+    render/text_renderer.cpp
+    render/texture_cache.cpp
+    # HUD
+    hud/clock_view.cpp
+    hud/day_end/day_end_panel.cpp
+    hud/day_end/day_end_panel_view.cpp
+    hud/hotbar_view.cpp
+    hud/item_sprites.cpp
+    hud/status_view.cpp
+    # configuración
     settings/audio_mixer.cpp
+    settings/audio_settings.cpp
     settings/settings_panel.cpp
     settings/settings_panel_view.cpp
-    day_end/day_end_panel.cpp
-    day_end/day_end_panel_view.cpp
-    input_handler.cpp
-    movement_repeater.cpp
     PUBLIC
     # .h files
+    # principal
     client.h
-    client_protocol.h
-    client_sender.h
-    client_receiver.h
-    connection.h
-    character_strips.h
-    character_paint.h
-    windows/connection_window.h
-    lobby.h
-    windows/lobby_menu.h
-    windows/lobby_window.h
-    character.h
-    character_sprite.h
-    windows/character_window.h
-    windows/resume_window.h
-    saved_games.h
-    game_loop.h
-    game_state.h
-    game_view.h
-    camera.h
-    map_renderer.h
-    texture_cache.h
-    item_sprites.h
-    map_sprites.h
-    text_renderer.h
-    game_clock.h
-    status_bar.h
-    settings/audio_settings.h
+    # red
+    network/client_protocol.h
+    network/client_receiver.h
+    network/client_sender.h
+    network/connection.h
+    # lobby (Qt)
+    lobby/lobby.h
+    lobby/saved_games.h
+    lobby/windows/character_window.h
+    lobby/windows/connection_window.h
+    lobby/windows/lobby_menu.h
+    lobby/windows/lobby_window.h
+    lobby/windows/resume_window.h
+    # personaje
+    character/character.h
+    character/character_paint.h
+    character/character_sprite.h
+    character/character_strips.h
+    # partida
+    game/game_loop.h
+    game/game_state.h
+    game/input_handler.h
+    game/movement_repeater.h
+    # dibujo del mundo
+    render/camera.h
+    render/game_view.h
+    render/map_renderer.h
+    render/map_sprites.h
+    render/player_renderer.h
+    render/text_renderer.h
+    render/texture_cache.h
+    # HUD
+    hud/clock_view.h
+    hud/day_end/day_end_panel.h
+    hud/day_end/day_end_panel_view.h
+    hud/game_clock.h
+    hud/hotbar_view.h
+    hud/hud_style.h
+    hud/item_sprites.h
+    hud/status_bar.h
+    hud/status_view.h
+    # configuración
     settings/audio_mixer.h
+    settings/audio_settings.h
     settings/settings_panel.h
     settings/settings_panel_view.h
-    day_end/day_end_panel.h
-    day_end/day_end_panel_view.h
-    input_handler.h
-    movement_repeater.h
     )

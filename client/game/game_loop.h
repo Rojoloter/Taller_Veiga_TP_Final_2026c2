@@ -1,0 +1,71 @@
+#ifndef GAME_LOOP_H
+#define GAME_LOOP_H
+
+#include <chrono>
+
+#include "../hud/day_end/day_end_panel.h"
+#include "../lobby/lobby.h"
+#include "../network/client_protocol.h"
+#include "../network/connection.h"
+#include "../render/game_view.h"
+#include "../settings/audio_settings.h"
+#include "../settings/settings_panel.h"
+
+#include "game_state.h"
+#include "input_handler.h"
+#include "movement_repeater.h"
+
+// Fase de partida del cliente. En cada frame:
+//   1. traduce el parser del jugador a comandos para el server,
+//   2. aplica al GameState los eventos que llegaron del server,
+//   3. dibuja el GameState,
+//   4. espera hasta el próximo frame.
+// El cliente no toma decisiones de juego: solo dibuja lo que dice el server.
+//
+// ESC abre y cierra el panel de configuración. Mientras está abierto el
+// teclado y el mouse van al panel y el personaje no se mueve, pero la partida
+// sigue de fondo (es multijugador: el server no se pausa).
+//
+// Cuando termina el día aparece un cartel con el botón Ok (también sirve
+// ENTER): hasta que todos lo dan nadie se mueve, y al darlo el server guarda.
+class GameLoop {
+    static constexpr std::chrono::milliseconds FRAME_DURATION{16};  // ~60 FPS
+
+    Connection conexion;
+    GameState partida;
+    GameView imagen;
+    InputHandler parser;
+    MovementRepeater caminata;
+    AudioSettings audio;
+    SettingsPanel panel;
+    DayEndPanel fin_dia;
+    bool running = true;
+
+    void handle_input();
+    // Manda el próximo paso si hay una dirección apretada y ya toca.
+    void send_movement();
+    // Click izquierdo (en la vista lógica): elige un slot de la barra, o usa el
+    // objeto elegido sobre la baldosa del mapa.
+    void handle_click(int x, int y);
+    // Con el día terminado solo se puede dar el Ok (botón o ENTER).
+    void handle_day_end_event(const SDL_Event& event);
+    // Da el Ok al fin del día (una sola vez).
+    void confirm_day_end();
+    // Pasa al panel de configuración un evento del mouse y hace lo que pida.
+    void handle_panel_event(const SDL_Event& event);
+    void do_panel_action(PanelAction accion);
+    void process_server_events();
+
+public:
+    // `protocol` ya tiene que estar unido a una partida (pasó por el Lobby).
+    GameLoop(ClientProtocol& protocol, const LobbyResult& resultado);
+
+    // Corre hasta que el jugador cierra el juego o el server cierra la
+    // conexión (en ese caso se lo avisa al jugador antes de volver).
+    void run();
+
+    GameLoop(const GameLoop&) = delete;
+    GameLoop& operator=(const GameLoop&) = delete;
+};
+
+#endif

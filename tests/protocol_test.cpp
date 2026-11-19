@@ -2,7 +2,7 @@
 
 #include <gtest/gtest.h>
 
-#include "client/client_protocol.h"
+#include "client/network/client_protocol.h"
 #include "common/message.h"
 #include "common/socket.h"
 #include "server/server_protocol.h"

@@ -1,4 +1,4 @@
-#include "client/status_bar.h"
+#include "client/hud/status_bar.h"
 
 #include <gtest/gtest.h>
 
