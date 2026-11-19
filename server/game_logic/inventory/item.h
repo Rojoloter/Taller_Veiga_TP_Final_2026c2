@@ -9,6 +9,10 @@ class Item {
     static constexpr ItemType UNSTACKABLE_ITEMS[] = {ItemType::BED, ItemType::PICKAXE, ItemType::SHOVEL,
         ItemType::SWORD, ItemType::WATERING_CAN};
 
+    //Es la misma lista que la de objetos que no se pueden stackear pero son reglas distintas asi que quedan separadas
+    static constexpr ItemType UNSELLABLE_ITEMS[] = {ItemType::BED, ItemType::PICKAXE, ItemType::SHOVEL,
+        ItemType::SWORD, ItemType::WATERING_CAN};
+
     ItemType type;
     std::optional<CropQuality> quality;
 
@@ -26,6 +30,9 @@ public:
 
     //Devuelve el limite a stackear. Para algunos items especificos el limite es 1, para el resto es el default
     int get_stack_limit() const;
+
+    //Indica si el item se puede vender
+    bool can_be_sold() const;
 };
 
 #endif

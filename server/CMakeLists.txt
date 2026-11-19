@@ -37,6 +37,12 @@ target_sources(taller_server
     game_logic/traps/spike_trap.cpp
     game_logic/traps/flamethrower_trap.cpp
     game_logic/market/shop_catalog.cpp
+    game_logic/market/item_shop.cpp
+    game_logic/market/animal_shop.cpp
+    game_logic/market/rotating_catalog.cpp
+    game_logic/community_center/donation_set.cpp
+    game_logic/community_center/combat_progress.cpp
+    game_logic/community_center/community_center.cpp
     server_protocol.cpp
     match.cpp
     game_manager.cpp
@@ -87,6 +93,12 @@ target_sources(taller_server
     game_logic/traps/spike_trap.h
     game_logic/traps/flamethrower_trap.h
     game_logic/market/shop_catalog.h
+    game_logic/market/item_shop.h
+    game_logic/market/animal_shop.h
+    game_logic/market/rotating_catalog.h
+    game_logic/community_center/donation_set.h
+    game_logic/community_center/combat_progress.h
+    game_logic/community_center/community_center.h
     game_logic/player_stats.h
     game_logic/farm/crop_quality.h
     server_protocol.h

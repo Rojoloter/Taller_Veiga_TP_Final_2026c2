@@ -1,6 +1,7 @@
 #include "item_inventory.h"
 #include <algorithm>
 #include "../../server_error.h"
+#include <utility>
 
 ItemInventory::ItemInventory(const int capacity) {
     if (capacity <= 0) {
@@ -119,4 +120,12 @@ bool ItemInventory::is_empty() const {
         }
     }
     return true;
+}
+
+void ItemInventory::add_items(const std::vector<ItemStack>& items) {
+    ItemInventory updated = *this;
+    for (const ItemStack& stack : items) {
+        updated.add_item(stack.item, stack.quantity);
+    }
+    slots = std::move(updated.slots);
 }
