@@ -6,7 +6,7 @@
 #include <SDL2/SDL.h>
 #include <SDL2pp/SDL2pp.hh>
 
-#include "../text_renderer.h"
+#include "../render/text_renderer.h"
 
 #include "settings_panel.h"
 

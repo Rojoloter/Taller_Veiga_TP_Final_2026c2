@@ -1,0 +1,105 @@
+#include "player_renderer.h"
+
+#include <algorithm>
+#include <cstdlib>
+
+#include "../game/movement_repeater.h"
+
+PlayerRenderer::PlayerRenderer(SDL2pp::Renderer& renderer, int tam_baldosa):
+        pintor(renderer), tam_baldosa(tam_baldosa) {}
+
+void PlayerRenderer::update(const GameState& partida, Uint32 ahora) {
+    forget_missing_players(partida);
+    for (const auto& [id, pos]: partida.get_players()) {
+        if (partida.is_in_my_zone(id)) {
+            update_pose(id, pos, ahora);
+        }
+    }
+}
+
+void PlayerRenderer::forget_missing_players(const GameState& partida) {
+    for (auto it = poses.begin(); it != poses.end();) {
+        if (partida.get_players().count(it->first) == 0 || !partida.is_in_my_zone(it->first)) {
+            it = poses.erase(it);
+        } else {
+            ++it;
+        }
+    }
+}
+
+void PlayerRenderer::update_pose(PlayerId id, const Position& pos, Uint32 ahora) {
+    const WorldPixel destino{pos.x * tam_baldosa, pos.y * tam_baldosa};
+    const auto [it, nuevo] = poses.try_emplace(id, Pose{destino, pos, 0, false});
+    Pose& pose = it->second;
+    if (nuevo || (pose.hasta.x == pos.x && pose.hasta.y == pos.y)) {
+        return;
+    }
+
+    // Arranca desde donde se lo está dibujando: si el paso anterior no había
+    // terminado, sigue de ahí y no salta.
+    pose.desde = pixel_of(pose, ahora);
+    const int distancia = std::abs(pos.x - pose.hasta.x) + std::abs(pos.y - pose.hasta.y);
+    if (distancia > 1) {
+        // No es un paso (por ejemplo, apareció en otro lado): no se desliza.
+        pose.desde = destino;
+    }
+    if (pos.x != pose.hasta.x) {
+        pose.espejado = pos.x < pose.hasta.x;
+    }
+    pose.hasta = pos;
+    pose.inicio_paso = ahora;
+}
+
+PlayerRenderer::WorldPixel PlayerRenderer::pixel_of(const Pose& pose, Uint32 ahora) const {
+    const WorldPixel destino{pose.hasta.x * tam_baldosa, pose.hasta.y * tam_baldosa};
+    const Uint32 transcurrido = ahora - pose.inicio_paso;
+    if (transcurrido >= MovementRepeater::DURACION_PASO_MS) {
+        return destino;
+    }
+    const float avance = static_cast<float>(transcurrido) /
+                         static_cast<float>(MovementRepeater::DURACION_PASO_MS);
+    return WorldPixel{
+            pose.desde.x + static_cast<int>(static_cast<float>(destino.x - pose.desde.x) * avance),
+            pose.desde.y + static_cast<int>(static_cast<float>(destino.y - pose.desde.y) * avance)};
+}
+
+std::optional<PlayerRenderer::WorldPixel> PlayerRenderer::my_pixel(const GameState& partida,
+                                                                   Uint32 ahora) const {
+    const auto yo = poses.find(partida.get_my_id());
+    if (yo == poses.end()) {
+        return std::nullopt;
+    }
+    return pixel_of(yo->second, ahora);
+}
+
+void PlayerRenderer::draw(const GameState& partida, const Camera& camara, Uint32 ahora) {
+    std::vector<std::pair<PlayerId, const Pose*>> jugadores;
+    for (const auto& [id, pose]: poses) {
+        jugadores.emplace_back(id, &pose);
+    }
+    // Los de más abajo se dibujan después, así quedan por delante.
+    std::sort(jugadores.begin(), jugadores.end(), [&](const auto& a, const auto& b) {
+        const int ya = pixel_of(*a.second, ahora).y;
+        const int yb = pixel_of(*b.second, ahora).y;
+        return ya < yb || (ya == yb && a.first < b.first);
+    });
+    for (const auto& [id, pose]: jugadores) {
+        draw_player(partida, id, *pose, camara, ahora);
+    }
+}
+
+void PlayerRenderer::draw_player(const GameState& partida, PlayerId id, const Pose& pose,
+                                 const Camera& camara, Uint32 ahora) {
+    const bool corriendo =
+            ahora - pose.inicio_paso < MovementRepeater::DURACION_PASO_MS + MARGEN_CORRER_MS;
+    const CharacterAnimation animacion =
+            corriendo ? CharacterAnimation::RUN : CharacterAnimation::IDLE;
+    const Uint32 duracion_frame = corriendo ? FRAME_CORRER_MS : FRAME_REPOSO_MS;
+
+    // Los pies apoyan en el centro del borde inferior de la baldosa.
+    const WorldPixel lugar = pixel_of(pose, ahora);
+    const ScreenPoint esquina = camara.world_to_screen(lugar.x, lugar.y);
+    const SDL2pp::Point pies(esquina.x + tam_baldosa / 2, esquina.y + tam_baldosa);
+    pintor.draw(partida.get_hairstyle(id), animacion, static_cast<int>(ahora / duracion_frame),
+                pies, pose.espejado, ESCALA_PERSONAJE);
+}

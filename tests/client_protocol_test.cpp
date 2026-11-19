@@ -1,4 +1,4 @@
-#include "client/client_protocol.h"
+#include "client/network/client_protocol.h"
 
 #include <stdexcept>
 #include <variant>

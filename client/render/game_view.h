@@ -1,0 +1,71 @@
+#ifndef GAME_VIEW_H
+#define GAME_VIEW_H
+
+#include <cstddef>
+#include <optional>
+#include <string>
+
+#include <SDL2/SDL.h>
+#include <SDL2pp/SDL2pp.hh>
+
+#include "../../common/message.h"
+#include "../game/game_state.h"
+#include "../hud/clock_view.h"
+#include "../hud/day_end/day_end_panel.h"
+#include "../hud/day_end/day_end_panel_view.h"
+#include "../hud/hotbar_view.h"
+#include "../hud/status_view.h"
+#include "../settings/settings_panel.h"
+#include "../settings/settings_panel_view.h"
+
+#include "camera.h"
+#include "map_renderer.h"
+#include "player_renderer.h"
+
+// Ventana SDL de la partida: dibuja el GameState. Coordina las partes que
+// dibujan cada cosa (el mapa, los jugadores, el HUD y los paneles) y el orden
+// en que se dibujan: lo de más abajo en render() queda por encima.
+class GameView {
+    SDL2pp::SDL sdl;
+    SDL2pp::SDLTTF ttf;  // Para los textos; tiene que vivir más que las fuentes.
+    SDL2pp::Window window;
+    SDL2pp::Renderer renderer;
+    Camera camara;
+    MapRenderer mapa;
+    PlayerRenderer jugadores;
+    ClockView reloj;
+    StatusView estado;
+    HotbarView barra;
+    DayEndPanelView vista_fin_dia;
+    SettingsPanelView vista_panel;
+
+    // Marca la baldosa que está bajo el mouse: es a la que apunta un click.
+    void draw_hovered_tile(const Zone& zona);
+
+public:
+    static constexpr int ANCHO = 640;
+    static constexpr int ALTO = 640;
+    // Píxeles que ocupa una baldosa en pantalla (los tiles de los assets miden
+    // 16 px: se dibujan al doble).
+    static constexpr int TAM_BALDOSA = 32;
+
+    explicit GameView(const std::string& title);
+
+    // El slot de la barra de inventario en ese punto de la vista lógica (las
+    // coordenadas de los eventos del mouse), o nullopt si no hay ninguno.
+    std::optional<size_t> slot_at(int x, int y) const;
+    // La baldosa de la zona que se ve en ese punto de la vista lógica.
+    Position tile_at(int x, int y) const;
+
+    // Dibuja la partida y, encima, el cartel de fin del día y el panel de
+    // configuración si están abiertos.
+    void render(const GameState& partida, const SettingsPanel& panel, const DayEndPanel& fin_dia);
+
+    // Muestra un cuadro de mensaje modal sobre la ventana del juego.
+    void show_message(const std::string& title, const std::string& text);
+
+    GameView(const GameView&) = delete;
+    GameView& operator=(const GameView&) = delete;
+};
+
+#endif

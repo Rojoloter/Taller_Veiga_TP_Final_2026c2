@@ -3,8 +3,8 @@
 
 #include <memory>
 
-#include "client_protocol.h"
-#include "lobby.h"
+#include "lobby/lobby.h"
+#include "network/client_protocol.h"
 
 // La aplicación cliente. Corre sus fases en orden:
 //   1. Pantalla de conexión (Qt): el usuario elige el servidor y se conecta.

@@ -5,9 +5,9 @@
 
 #include <gtest/gtest.h>
 
-#include "client/client_protocol.h"
-#include "client/client_receiver.h"
-#include "client/client_sender.h"
+#include "client/network/client_protocol.h"
+#include "client/network/client_receiver.h"
+#include "client/network/client_sender.h"
 #include "common/message.h"
 #include "common/queue.h"
 #include "common/socket.h"

@@ -1,4 +1,4 @@
-#include "client/game_state.h"
+#include "client/game/game_state.h"
 
 #include <gtest/gtest.h>
 

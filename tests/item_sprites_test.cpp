@@ -1,4 +1,4 @@
-#include "client/item_sprites.h"
+#include "client/hud/item_sprites.h"
 
 #include <set>
 #include <string>

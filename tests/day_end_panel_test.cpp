@@ -1,4 +1,4 @@
-#include "client/day_end/day_end_panel.h"
+#include "client/hud/day_end/day_end_panel.h"
 
 #include <gtest/gtest.h>
 

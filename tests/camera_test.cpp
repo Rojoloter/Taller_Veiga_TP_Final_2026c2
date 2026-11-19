@@ -1,4 +1,4 @@
-#include "client/camera.h"
+#include "client/render/camera.h"
 
 #include <gtest/gtest.h>
 
