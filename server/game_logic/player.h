@@ -6,6 +6,7 @@
 #include "../../common/map.h"
 #include "inventory/item_inventory.h"
 #include "../../common/message.h"
+#include "community_center/donation_set.h"
 
 class Player {
     static constexpr int PLAYER_INVENTORY_SIZE = 9;
@@ -79,6 +80,12 @@ public:
     //Permite al jugador vender una cantidad determinada de un slot, siempre y cuando el slot tenga un item,
     //contenga como mínimo esa cantidad, y este sea vendible
     void sell_item(int slot, int quantity, int item_price);
+
+    //Dona una cantidad de items de un slot indicado al donation set
+    void donate_to(DonationSet& donation_set, int slot, int quantity);
+
+    //Devuelve el ID del jugador
+    PlayerId get_id() const;
 
     // Deshabilito copia
     Player(const Player&) = delete;

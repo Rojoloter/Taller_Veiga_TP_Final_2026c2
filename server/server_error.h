@@ -223,4 +223,19 @@ public:
     UnsellableItemError(): GameLogicError("Error: no se puede vender este item") {}
 };
 
+class InvalidCommunitySetError: public GameLogicError {
+public:
+    InvalidCommunitySetError(): GameLogicError("Error: set del centro comunitario inválido") {}
+};
+
+class CommunitySetNotCompleteError: public GameLogicError {
+public:
+    CommunitySetNotCompleteError(): GameLogicError("Error: el set todavía no está completo") {}
+};
+
+class RewardAlreadyGrantedError: public GameLogicError {
+public:
+    RewardAlreadyGrantedError(): GameLogicError("Error: el jugador ya recibió esta recompensa") {}
+};
+
 #endif

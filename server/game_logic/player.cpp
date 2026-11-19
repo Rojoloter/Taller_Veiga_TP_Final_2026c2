@@ -192,3 +192,22 @@ void Player::sell_item(const int slot, const int quantity, const int item_price)
     inventory.remove_item(slot, quantity);
     gold_coins += quantity * item_price;
 }
+
+void Player::donate_to(DonationSet &donation_set, const int slot, const int quantity) {
+    if (quantity <= 0) {
+        throw InvalidQuantityError();
+    }
+    const std::optional<ItemStack>& stack = inventory.get_slot(slot);
+    if (!stack.has_value()) {
+        throw EmptySlotError();
+    }
+    if (quantity > stack->quantity) {
+        throw InsufficientItemsError();
+    }
+    donation_set.donate(stack->item, quantity);
+    inventory.remove_item(slot, quantity);
+}
+
+PlayerId Player::get_id() const {
+    return player_id;
+}
