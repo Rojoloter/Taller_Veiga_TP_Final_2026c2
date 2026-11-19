@@ -1,12 +1,12 @@
 #include "player.h"
-
+#include <cmath>
 #include "../server_error.h"
 
 Player::Player(const PlayerStats& stats, const PlayerId player_id,
     const WorldPosition initial_position, const ZoneId zone, const int gold_coins):
 stats(stats), player_id(player_id), player_position(initial_position), health(stats.max_health),
 energy(stats.max_energy), inventory(PLAYER_INVENTORY_SIZE), zone(zone),
-gold_coins(gold_coins), market_bonus_day(0) {
+gold_coins(gold_coins), market_bonus_day(0), attack_cooldown_ms(0) {
     if (stats.max_health <= 0 || stats.attack_damage < 0) {
         throw InvalidHpError();
     }
@@ -18,6 +18,12 @@ gold_coins(gold_coins), market_bonus_day(0) {
     }
     if (gold_coins < 0) {
         throw InvalidGoldError();
+    }
+    if (stats.attack_range <= 0.0) {
+        throw InvalidAttackRangeError();
+    }
+    if (stats.attack_interval_ms <= 0) {
+        throw InvalidTimeError();
     }
     inventory.add_item(Item(ItemType::PICKAXE), 1);
     inventory.add_item(Item(ItemType::WATERING_CAN), 1);
@@ -263,4 +269,29 @@ void Player::collect_milk_from(Farm& farm, const uint8_t cow_index) {
     }
     inventory.add_item(Item(ItemType::MILK), 1);
     farm.collect_cow_milk(cow_index);
+}
+
+int Player::attack(const WorldPosition target) {
+    if (is_unconscious() || attack_cooldown_ms > 0 || energy < ATTACK_ENERGY_COST) {
+        return 0;
+    }
+    const double distance = std::hypot(target.x - player_position.x,target.y - player_position.y);
+    if (distance > stats.attack_range) {
+        return 0;
+    }
+    const int damage = static_cast<int>(stats.attack_damage * get_effectiveness());
+    spend_energy(ATTACK_ENERGY_COST);
+    attack_cooldown_ms = stats.attack_interval_ms;
+    return damage;
+}
+
+void Player::add_time(const int time) {
+    if (time < 0) {
+        throw InvalidTimeError();
+    }
+    if (time >= attack_cooldown_ms) {
+        attack_cooldown_ms = 0;
+    } else {
+        attack_cooldown_ms -= time;
+    }
 }

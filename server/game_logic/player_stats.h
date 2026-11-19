@@ -6,6 +6,8 @@ struct PlayerStats {
     int max_energy;
     double base_speed;
     int attack_damage;
+    double attack_range;
+    int attack_interval_ms;
 };
 
 #endif

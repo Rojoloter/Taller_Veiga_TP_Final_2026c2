@@ -11,6 +11,7 @@
 
 class Player {
     static constexpr int PLAYER_INVENTORY_SIZE = 9;
+    static constexpr int ATTACK_ENERGY_COST = 1;
 
     PlayerStats stats;
     PlayerId player_id;
@@ -21,6 +22,7 @@ class Player {
     ZoneId zone;
     int gold_coins;
     int market_bonus_day;
+    int attack_cooldown_ms;
 
 public:
     Player(const PlayerStats& stats, PlayerId player_id, WorldPosition initial_position, ZoneId zone, int gold_coins);
@@ -113,6 +115,12 @@ public:
 
     //Ordeña una vaca y guarda la leche en el inventario
     void collect_milk_from(Farm& farm, uint8_t cow_index);
+
+    //Intenta atacar una posición y devuelve el daño hecho. Devuelve 0 si no puede atacar
+    int attack(WorldPosition target);
+
+    //Avanza el tiempo del cooldown de ataque, en milisegundos
+    void add_time(int time);
 
     // Deshabilito copia
     Player(const Player&) = delete;

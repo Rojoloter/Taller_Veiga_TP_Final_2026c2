@@ -11,7 +11,7 @@
 namespace {
 
 // TODO: sacar del .toml (vida, energía, velocidad en baldosas por segundo, daño).
-constexpr PlayerStats DEFAULT_PLAYER_STATS{100, 100, 4.0, 10};
+constexpr PlayerStats DEFAULT_PLAYER_STATS{100, 100, 4.0, 10, 2.0, 500};
 constexpr int MAX_INITIAL_GOLD = 100;
 
 // Las posiciones del mundo están en baldosas: (3.5, 7.5) es el centro de la
