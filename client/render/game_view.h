@@ -10,6 +10,8 @@
 
 #include "../../common/message.h"
 #include "../game/game_state.h"
+#include "../hud/chat/chat_box.h"
+#include "../hud/chat/chat_view.h"
 #include "../hud/clock_view.h"
 #include "../hud/day_end/day_end_panel.h"
 #include "../hud/day_end/day_end_panel_view.h"
@@ -36,6 +38,7 @@ class GameView {
     ClockView reloj;
     StatusView estado;
     HotbarView barra;
+    ChatView vista_chat;
     DayEndPanelView vista_fin_dia;
     SettingsPanelView vista_panel;
 
@@ -57,9 +60,10 @@ public:
     // La baldosa de la zona que se ve en ese punto de la vista lógica.
     Position tile_at(int x, int y) const;
 
-    // Dibuja la partida y, encima, el cartel de fin del día y el panel de
-    // configuración si están abiertos.
-    void render(const GameState& partida, const SettingsPanel& panel, const DayEndPanel& fin_dia);
+    // Dibuja la partida y, encima, el chat, el cartel de fin del día y el panel
+    // de configuración si están abiertos.
+    void render(const GameState& partida, const SettingsPanel& panel, const DayEndPanel& fin_dia,
+                const ChatBox& chat);
 
     // Muestra un cuadro de mensaje modal sobre la ventana del juego.
     void show_message(const std::string& title, const std::string& text);

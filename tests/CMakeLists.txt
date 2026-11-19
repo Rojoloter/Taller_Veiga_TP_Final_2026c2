@@ -14,6 +14,7 @@ target_sources(taller_tests
     day_end_panel_test.cpp
     item_sprites_test.cpp
     status_bar_test.cpp
+    chat_box_test.cpp
     game_test.cpp
     match_test.cpp
     server_lobby_test.cpp
@@ -72,6 +73,7 @@ target_sources(taller_tests
     ../client/settings/settings_panel.cpp
     ../client/hud/day_end/day_end_panel.cpp
     ../client/hud/item_sprites.cpp
+    ../client/hud/chat/chat_box.cpp
     ../common/map.cpp
     ../server/action_handler.cpp
     ../server/chat_handler.cpp

@@ -3,6 +3,7 @@
 
 #include <chrono>
 
+#include "../hud/chat/chat_box.h"
 #include "../hud/day_end/day_end_panel.h"
 #include "../lobby/lobby.h"
 #include "../network/client_protocol.h"
@@ -28,6 +29,9 @@
 //
 // Cuando termina el día aparece un cartel con el botón Ok (también sirve
 // ENTER): hasta que todos lo dan nadie se mueve, y al darlo el server guarda.
+//
+// ENTER abre el chat; con el chat abierto el teclado escribe, ENTER manda el
+// mensaje y ESC lo cierra sin mandar.
 class GameLoop {
     static constexpr std::chrono::milliseconds FRAME_DURATION{16};  // ~60 FPS
 
@@ -39,6 +43,7 @@ class GameLoop {
     AudioSettings audio;
     SettingsPanel panel;
     DayEndPanel fin_dia;
+    ChatBox chat;
     bool running = true;
 
     void handle_input();
@@ -51,6 +56,10 @@ class GameLoop {
     void handle_day_end_event(const SDL_Event& event);
     // Da el Ok al fin del día (una sola vez).
     void confirm_day_end();
+    // Con el chat abierto, el teclado escribe: nada mueve al personaje.
+    void handle_chat_event(const SDL_Event& event);
+    void open_chat();
+    void close_chat();
     // Pasa al panel de configuración un evento del mouse y hace lo que pida.
     void handle_panel_event(const SDL_Event& event);
     void do_panel_action(PanelAction accion);

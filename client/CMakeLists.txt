@@ -36,6 +36,8 @@ target_sources(taller_client
     render/text_renderer.cpp
     render/texture_cache.cpp
     # HUD
+    hud/chat/chat_box.cpp
+    hud/chat/chat_view.cpp
     hud/clock_view.cpp
     hud/day_end/day_end_panel.cpp
     hud/day_end/day_end_panel_view.cpp
@@ -83,6 +85,8 @@ target_sources(taller_client
     render/text_renderer.h
     render/texture_cache.h
     # HUD
+    hud/chat/chat_box.h
+    hud/chat/chat_view.h
     hud/clock_view.h
     hud/day_end/day_end_panel.h
     hud/day_end/day_end_panel_view.h

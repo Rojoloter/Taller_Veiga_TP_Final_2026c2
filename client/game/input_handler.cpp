@@ -68,3 +68,15 @@ bool InputHandler::is_quit(const SDL_Event& event) const { return event.type == 
 bool InputHandler::is_settings_toggle(const SDL_Event& event) const {
     return event.type == SDL_KEYDOWN && !event.key.repeat && event.key.keysym.sym == SDLK_ESCAPE;
 }
+
+bool InputHandler::is_chat_key(const SDL_Event& event) const {
+    if (event.type != SDL_KEYDOWN || event.key.repeat) {
+        return false;
+    }
+    return event.key.keysym.sym == SDLK_RETURN || event.key.keysym.sym == SDLK_KP_ENTER;
+}
+
+bool InputHandler::is_chat_erase(const SDL_Event& event) const {
+    // Con la tecla apretada se sigue borrando (key.repeat).
+    return event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_BACKSPACE;
+}

@@ -25,6 +25,10 @@ public:
     std::optional<size_t> slot_selected(const SDL_Event& event) const;
     // True si el evento abre o cierra el panel de configuración (Escape).
     bool is_settings_toggle(const SDL_Event& event) const;
+    // True si el evento abre el chat (Enter), o manda lo escrito si está abierto.
+    bool is_chat_key(const SDL_Event& event) const;
+    // True si el evento borra el último caracter del chat (Backspace).
+    bool is_chat_erase(const SDL_Event& event) const;
 };
 
 #endif

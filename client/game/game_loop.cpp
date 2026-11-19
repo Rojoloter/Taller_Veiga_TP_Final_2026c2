@@ -12,6 +12,8 @@ GameLoop::GameLoop(ClientProtocol& protocol, const LobbyResult& resultado):
         panel(GameView::ANCHO, GameView::ALTO, audio, resultado.codigo),
         fin_dia(GameView::ANCHO, GameView::ALTO) {
     apply_audio_settings(audio);
+    // SDL arranca recibiendo texto (SDL_TEXTINPUT): solo hace falta con el chat abierto.
+    SDL_StopTextInput();
 }
 
 void GameLoop::run() {
@@ -22,7 +24,7 @@ void GameLoop::run() {
         handle_input();
         send_movement();
         process_server_events();
-        imagen.render(partida, panel, fin_dia);
+        imagen.render(partida, panel, fin_dia, chat);
 
         next_frame += FRAME_DURATION;
         const auto now = clock::now();
@@ -43,6 +45,8 @@ void GameLoop::handle_input() {
     while (SDL_PollEvent(&event)) {
         if (parser.is_quit(event)) {
             running = false;
+        } else if (parser.is_settings_toggle(event) && chat.is_open()) {
+            close_chat();  // ESC con el chat abierto lo cierra, no abre la configuración.
         } else if (parser.is_settings_toggle(event)) {
             panel.toggle();
             // Con el panel abierto no llegan las teclas soltadas: si no se
@@ -51,7 +55,15 @@ void GameLoop::handle_input() {
         } else if (panel.is_open()) {
             handle_panel_event(event);
         } else if (partida.is_waiting_ok()) {
+            if (chat.is_open()) {
+                close_chat();
+            }
             handle_day_end_event(event);
+        } else if (chat.is_open() && (event.type == SDL_KEYDOWN || event.type == SDL_KEYUP ||
+                                      event.type == SDL_TEXTINPUT)) {
+            handle_chat_event(event);
+        } else if (parser.is_chat_key(event)) {
+            open_chat();
         } else if (auto direccion = parser.pressed_direction(event)) {
             caminata.press(*direccion);
         } else if (auto soltada = parser.released_direction(event)) {
@@ -68,6 +80,32 @@ void GameLoop::handle_input() {
             }
         }
     }
+}
+
+void GameLoop::handle_chat_event(const SDL_Event& event) {
+    if (event.type == SDL_TEXTINPUT) {
+        chat.type(event.text.text);
+    } else if (parser.is_chat_erase(event)) {
+        chat.erase();
+    } else if (parser.is_chat_key(event)) {
+        if (auto texto = chat.submit()) {
+            conexion.send(ChatCommand{*texto});
+        }
+        SDL_StopTextInput();
+    }
+}
+
+void GameLoop::open_chat() {
+    chat.open();
+    // Las teclas soltadas mientras se escribe van al chat: se olvidan las
+    // direcciones apretadas, si no el personaje seguiría caminando solo.
+    caminata.clear();
+    SDL_StartTextInput();
+}
+
+void GameLoop::close_chat() {
+    chat.close();
+    SDL_StopTextInput();
 }
 
 void GameLoop::handle_click(int x, int y) {
@@ -142,4 +180,5 @@ void GameLoop::process_server_events() {
     while (auto msg = conexion.try_pop_event()) {
         partida.update(*msg);
     }
+    chat.sync(partida.get_chat().size(), SDL_GetTicks());
 }

@@ -11,6 +11,7 @@ GameView::GameView(const std::string& title):
         reloj(renderer),
         estado(renderer),
         barra(renderer, ANCHO, ALTO),
+        vista_chat(renderer),
         vista_fin_dia(renderer),
         vista_panel(renderer) {
     renderer.SetLogicalSize(ANCHO, ALTO);
@@ -18,7 +19,7 @@ GameView::GameView(const std::string& title):
 }
 
 void GameView::render(const GameState& partida, const SettingsPanel& panel,
-                      const DayEndPanel& fin_dia) {
+                      const DayEndPanel& fin_dia, const ChatBox& chat) {
     renderer.SetDrawColor(30, 34, 40, 255);
     renderer.Clear();
 
@@ -42,6 +43,7 @@ void GameView::render(const GameState& partida, const SettingsPanel& panel,
     reloj.draw(partida, ANCHO, ALTO);
     estado.draw(partida, ANCHO);
     barra.draw(partida);
+    vista_chat.draw(chat, partida, ahora, ALTO);
 
     // Los paneles, encima de todo.
     vista_fin_dia.draw(fin_dia, partida, ANCHO, ALTO);
