@@ -171,11 +171,6 @@ public:
     MaxAnimalsError(): GameLogicError("Error: se llegó a la capacidad de animales máxima") {}
 };
 
-class InvalidAnimalProductError: public GameLogicError {
-public:
-    InvalidAnimalProductError(): GameLogicError("Error: el producto animal es inválido") {}
-};
-
 //Errores de inventario e items
 
 class InvalidQuantityError: public GameLogicError {

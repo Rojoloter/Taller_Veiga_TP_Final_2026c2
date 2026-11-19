@@ -7,6 +7,7 @@
 #include "inventory/item_inventory.h"
 #include "../../common/message.h"
 #include "community_center/donation_set.h"
+#include "farm/farm.h"
 
 class Player {
     static constexpr int PLAYER_INVENTORY_SIZE = 9;
@@ -101,9 +102,17 @@ public:
     //Indica si el beneficio del mercado corresponde al día especificado
     bool has_market_bonus(int day) const;
 
-    //Devuelven la vida y energía máximas del jugador
+    //Devuelve la vida máxima del jugador
     int get_max_health() const;
+
+    //Devuelve la energía máxima del jugador
     int get_max_energy() const;
+
+    //Recolecta los huevos de una gallina hacia el inventario
+    void collect_eggs_from(Farm& farm, uint8_t chicken_index);
+
+    //Ordeña una vaca y guarda la leche en el inventario
+    void collect_milk_from(Farm& farm, uint8_t cow_index);
 
     // Deshabilito copia
     Player(const Player&) = delete;

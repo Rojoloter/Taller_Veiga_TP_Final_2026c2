@@ -14,7 +14,6 @@ target_sources(taller_server
     game_logic/farm/strawberry.cpp
     game_logic/farm/cow.cpp
     game_logic/farm/chicken.cpp
-    game_logic/farm/animal_product.cpp
     game_logic/farm/crop_factory.cpp
     game_logic/enemies/enemy.cpp
     game_logic/enemies/flame.cpp
@@ -67,7 +66,6 @@ target_sources(taller_server
     game_logic/farm/strawberry.h
     game_logic/farm/cow.h
     game_logic/farm/chicken.h
-    game_logic/farm/animal_product.h
     game_logic/farm/crop_factory.h
     game_logic/enemies/enemy.h
     game_logic/enemies/flame.h
