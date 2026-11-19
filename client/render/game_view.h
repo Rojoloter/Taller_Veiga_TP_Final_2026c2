@@ -42,7 +42,7 @@ class GameView {
     DayEndPanelView vista_fin_dia;
     SettingsPanelView vista_panel;
 
-    // Marca la baldosa que está bajo el mouse: es a la que apunta un click.
+    // Marca la baldosa que está bajo el mouse: es a la que apuntan los clicks.
     void draw_hovered_tile(const Zone& zona);
 
 public:

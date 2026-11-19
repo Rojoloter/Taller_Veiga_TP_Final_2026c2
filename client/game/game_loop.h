@@ -30,6 +30,9 @@
 // Cuando termina el día aparece un cartel con el botón Ok (también sirve
 // ENTER): hasta que todos lo dan nadie se mueve, y al darlo el server guarda.
 //
+// Click izquierdo: usa el objeto elegido sobre la baldosa (arar, regar,
+// plantar...). Click derecho: interactúa con la baldosa (cosechar...).
+//
 // ENTER abre el chat; con el chat abierto el teclado escribe, ENTER manda el
 // mensaje y ESC lo cierra sin mandar.
 class GameLoop {
@@ -52,6 +55,9 @@ class GameLoop {
     // Click izquierdo (en la vista lógica): elige un slot de la barra, o usa el
     // objeto elegido sobre la baldosa del mapa.
     void handle_click(int x, int y);
+    // Click derecho (en la vista lógica): interactúa con la baldosa del mapa,
+    // sin usar el objeto elegido.
+    void handle_right_click(int x, int y);
     // Con el día terminado solo se puede dar el Ok (botón o ENTER).
     void handle_day_end_event(const SDL_Event& event);
     // Da el Ok al fin del día (una sola vez).

@@ -72,6 +72,8 @@ void GameLoop::handle_input() {
             partida.select_slot(*slot);
         } else if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
             handle_click(event.button.x, event.button.y);
+        } else if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_RIGHT) {
+            handle_right_click(event.button.x, event.button.y);
         } else if (auto cmd = parser.to_command(event)) {
             // El Ok (ENTER) solo sirve con el día terminado: lo atiende
             // handle_day_end_event.
@@ -117,6 +119,16 @@ void GameLoop::handle_click(int x, int y) {
     // o el objeto no sirve ahí, el server lo ignora.
     const auto slot_elegido = static_cast<uint8_t>(partida.get_selected_slot());
     conexion.send(UseItemCommand{slot_elegido, imagen.tile_at(x, y)});
+}
+
+void GameLoop::handle_right_click(int x, int y) {
+    if (imagen.slot_at(x, y)) {
+        return;  // Sobre la barra de inventario no hay baldosa con la que interactuar.
+    }
+    // Interactuar con la baldosa sin usar un objeto (cosechar, y más adelante
+    // ordeñar, hablar con un comerciante o dormir). Qué pasa lo decide el
+    // server según lo que haya ahí; si está lejos o no hay nada, lo ignora.
+    conexion.send(InteractCommand{imagen.tile_at(x, y)});
 }
 
 void GameLoop::handle_day_end_event(const SDL_Event& event) {
