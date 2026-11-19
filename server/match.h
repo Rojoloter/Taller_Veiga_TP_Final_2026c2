@@ -11,6 +11,7 @@
 
 #include "action_handler.h"
 #include "broadcaster.h"
+#include "chat_handler.h"
 #include "targeted_event.h"
 
 class Match;
@@ -35,6 +36,7 @@ class Match: public Thread {
     uint8_t max_players;
     Game game;
     ActionHandler action_handler;
+    ChatHandler chat_handler;
 
     // La llenan los Receiver de cada cliente (push) y la vacía el loop (try_pop).
     Queue<PlayerCommand> command_queue;
@@ -75,7 +77,7 @@ public:
     // Lanza error si la partida ya está llena
     // TODO: Más adelante: rechazar si la partida no es multiplayer, e identificar al jugador
     // por su personaje para que al retomar recupere su estado.
-    JoinResult add_player(Queue<ServerMessage>& event_queue, HairstyleId hairstyle);
+    JoinResult add_player(Queue<ServerMessage>& event_queue, const std::string& player_name, HairstyleId hairstyle);
 
     // La llama el cliente antes de destruir su cola de eventos. Al volver,
     // Match ya no va a usar esa cola. Encola un DisconnectCommand para

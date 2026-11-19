@@ -45,7 +45,7 @@ TEST(MatchTest, NewPlayerSeesItselfJoin) {
     match.start();
 
     Queue<ServerMessage> events;
-    JoinResult p1 = match.add_player(events, PEINADO_1);
+    JoinResult p1 = match.add_player(events, "Santi", PEINADO_1);
 
     EXPECT_TRUE(wait_for_event<PlayerJoinedEvent>(
             events, [&](const PlayerJoinedEvent& e) { return e.id == p1.id; }));
@@ -60,7 +60,7 @@ TEST(MatchTest, NewPlayerReceivesItsZone) {
     match.start();
 
     Queue<ServerMessage> events;
-    match.add_player(events, PEINADO_1);
+    match.add_player(events, "Santi", PEINADO_1);
 
     EXPECT_TRUE(wait_for_event<ZoneEvent>(events, [](const ZoneEvent& e) {
         return e.zone.get_kind() == ZoneKind::FARM && e.zone.count(ObjectType::CABIN) == 1;
@@ -76,8 +76,8 @@ TEST(MatchTest, LateJoinerSeesPlayersAlreadyInTheMatch) {
 
     Queue<ServerMessage> events1;
     Queue<ServerMessage> events2;
-    JoinResult p1 = match.add_player(events1, PEINADO_1);
-    match.add_player(events2, PEINADO_2);
+    JoinResult p1 = match.add_player(events1, "Santi", PEINADO_1);
+    match.add_player(events2, "Pandamos", PEINADO_2);
 
     EXPECT_TRUE(wait_for_event<PlayerJoinedEvent>(events2, [&](const PlayerJoinedEvent& e) {
         return e.id == p1.id && e.hairstyle == PEINADO_1;
@@ -93,8 +93,8 @@ TEST(MatchTest, MoveIsBroadcastToAllPlayers) {
 
     Queue<ServerMessage> events1;
     Queue<ServerMessage> events2;
-    JoinResult p1 = match.add_player(events1, PEINADO_1);
-    match.add_player(events2, PEINADO_2);
+    JoinResult p1 = match.add_player(events1, "Santi", PEINADO_1);
+    match.add_player(events2, "Pandamos", PEINADO_2);
 
     p1.command_queue.push(PlayerCommand{p1.id, MoveCommand{Direction::RIGHT}});
 
@@ -108,14 +108,37 @@ TEST(MatchTest, MoveIsBroadcastToAllPlayers) {
     match.join();
 }
 
+// El chat de punta a punta: el nombre que llegó en add_player es el que se
+// muestra en el mensaje.
+TEST(MatchTest, ChatReachesEveryPlayerWithTheSenderName) {
+    Match match("CODE01", "test", 2, test_map());
+    match.start();
+
+    Queue<ServerMessage> events1;
+    Queue<ServerMessage> events2;
+    JoinResult p1 = match.add_player(events1, "Santi", PEINADO_1);
+    match.add_player(events2, "Pandamos", PEINADO_2);
+
+    p1.command_queue.push(PlayerCommand{p1.id, ChatCommand{"Hola, gente!"}});
+
+    auto from_santi = [](const ChatMessageEvent& e) {
+        return e.kind == ChatKind::PUBLIC && e.from == "Santi" && e.text == "Hola, gente!";
+    };
+    EXPECT_TRUE(wait_for_event<ChatMessageEvent>(events1, from_santi));
+    EXPECT_TRUE(wait_for_event<ChatMessageEvent>(events2, from_santi));
+
+    match.stop();
+    match.join();
+}
+
 TEST(MatchTest, RemovedPlayerIsAnnouncedToTheOthers) {
     Match match("CODE01", "test", 2, test_map());
     match.start();
 
     Queue<ServerMessage> events1;
     Queue<ServerMessage> events2;
-    JoinResult p1 = match.add_player(events1, PEINADO_1);
-    match.add_player(events2, PEINADO_2);
+    JoinResult p1 = match.add_player(events1, "Santi", PEINADO_1);
+    match.add_player(events2, "Pandamos", PEINADO_2);
 
     match.remove_player(p1.id);
 
@@ -132,8 +155,8 @@ TEST(MatchTest, CannotJoinAFullMatch) {
     Queue<ServerMessage> events1;
     Queue<ServerMessage> events2;
     Queue<ServerMessage> events3;
-    match.add_player(events1, PEINADO_1);
-    match.add_player(events2, PEINADO_2);
+    match.add_player(events1, "Santi", PEINADO_1);
+    match.add_player(events2, "Pandamos", PEINADO_2);
 
-    EXPECT_THROW(match.add_player(events3, PEINADO_1), GameFullError);
+    EXPECT_THROW(match.add_player(events3, "Otro", PEINADO_1), GameFullError);
 }

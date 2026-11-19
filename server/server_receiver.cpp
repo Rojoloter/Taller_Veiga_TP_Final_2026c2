@@ -55,9 +55,10 @@ void ServerReceiver::receive_commands(const JoinResult& join_result) {
     try {
         ClientMessage msg;
         while (should_keep_running() && protocol.try_receive_message(msg)) {
-            if (!std::holds_alternative<MoveCommand>(msg) &&
-                !std::holds_alternative<ConfirmNextDayCommand>(msg) &&
-                !std::holds_alternative<UseItemCommand>(msg)) {
+            // El JOIN es del lobby y el Disconnect lo genera el server: ninguno
+            // de los dos puede llegar del cliente durante la partida.
+            if (std::holds_alternative<JoinCommand>(msg) ||
+                std::holds_alternative<DisconnectCommand>(msg)) {
                 throw InvalidOperationError();
             }
             join_result.command_queue.push(PlayerCommand{join_result.id, msg});
@@ -82,8 +83,9 @@ void ServerReceiver::close_event_queue() {
 
 JoinResult ServerReceiver::execute(const LobbyCommand& command) {
     if (const CreateCommand* create = std::get_if<CreateCommand>(&command)) {
-        return manager.create_game(create->game_name, create->hairstyle, event_queue);
+        return manager.create_game(create->game_name, create->player_name, create->hairstyle,
+                                   event_queue);
     }
     const JoinCommand& join = std::get<JoinCommand>(command);
-    return manager.join_game(join.inv_code, join.hairstyle, event_queue);
+    return manager.join_game(join.inv_code, join.player_name, join.hairstyle, event_queue);
 }

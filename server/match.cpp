@@ -63,6 +63,7 @@ void Match::handle(PlayerId id, const JoinCommand& cmd) {
     // El Game lo ubica al lado de la cabaña.
     const Position initial = game.add_player(id);
     hairstyles[id] = cmd.hairstyle;
+    chat_handler.add_player(id, cmd.player_name);
 
     // al nuevo jugador: primero la zona, para que la tenga antes de dibujar a los jugadores.
     broadcaster.send_to(id, ZoneEvent{game.get_player_zone(id)});
@@ -105,6 +106,7 @@ void Match::handle(PlayerId id, const MoveCommand& cmd) {
 
 void Match::handle(PlayerId id, const DisconnectCommand&) {
     hairstyles.erase(id);
+    chat_handler.remove_player(id);
     const auto eventos = game.remove_player(id);
     // a todos los jugadores: el jugador se fue de la partida.
     pending.push_back(PlayerLeftEvent{id});
@@ -126,11 +128,7 @@ void Match::handle(PlayerId id, const InteractCommand& cmd) {
     send(action_handler.interact(id, cmd));
 }
 
-void Match::handle(PlayerId, const ChatCommand&) {
-    // TODO: chat entre jugadores, comandos de comerciantes y cheats. Para
-    // esto el Match tiene que guardar el nombre de cada jugador (hoy el
-    // JoinCommand le llega con el nombre vacío).
-}
+void Match::handle(PlayerId id, const ChatCommand& cmd) { send(chat_handler.handle(id, cmd.text)); }
 
 void Match::send(const std::vector<TargetedEvent>& events) {
     for (const TargetedEvent& targeted: events) {
@@ -156,7 +154,7 @@ void Match::send_status_if_new_day(const std::vector<ServerMessage>& eventos) {
 
 // Llamados desde el hilo de cada ClientHandler
 
-JoinResult Match::add_player(Queue<ServerMessage>& event_queue, HairstyleId hairstyle) {
+JoinResult Match::add_player(Queue<ServerMessage>& event_queue, const std::string& player_name, HairstyleId hairstyle) {
     std::lock_guard<std::mutex> lock(mutex);
     // pequeño TODO: chequear con connected_players
     if (broadcaster.size() >= max_players) {
@@ -164,7 +162,7 @@ JoinResult Match::add_player(Queue<ServerMessage>& event_queue, HairstyleId hair
     }
     const PlayerId id = next_id++;
     broadcaster.add(id, event_queue);
-    command_queue.push(PlayerCommand{id, JoinCommand{"", "", hairstyle}});
+    command_queue.push(PlayerCommand{id, JoinCommand{"", player_name, hairstyle}});
     return {id, command_queue, *this};
 }
 
