@@ -72,3 +72,40 @@ SpriteRef tilled_soil_sprite_ref(bool regada) {
     return regada ? SpriteRef{FARM_GROUND, 48, 224, 16, 16} :
                     SpriteRef{FARM_GROUND, 48, 192, 16, 16};
 }
+
+namespace {
+
+// Grilla de 16 px con una fila por cultivo (frutilla, cebolla de verdeo, papa,
+// calabaza) y sus etapas de crecimiento de izquierda a derecha.
+const char* const CROPS = "Farm/Crops/Spring Crops.png";
+constexpr int TAM_CULTIVO = 16;
+constexpr int Y_PRIMER_CULTIVO = 16;
+constexpr int ENTRE_CULTIVOS = 32;
+constexpr int ETAPA_CRECIENDO = 2;  // Un brote: ya se ve que algo crece.
+
+int crop_row(CropType cultivo) {
+    switch (cultivo) {
+        case CropType::STRAWBERRY:
+            return 0;
+        case CropType::GREEN_ONION:
+            return 1;
+        case CropType::POTATO:
+            return 2;
+        case CropType::PUMPKIN:
+            return 3;
+    }
+    return 0;
+}
+
+// La última etapa (la planta madura): la papa tiene una más que el resto.
+int last_stage(CropType cultivo) { return cultivo == CropType::POTATO ? 6 : 5; }
+
+}  // namespace
+
+SpriteRef crop_sprite_ref(CropType cultivo, bool listo) {
+    const int etapa = listo ? last_stage(cultivo) : ETAPA_CRECIENDO;
+    return {CROPS, etapa * TAM_CULTIVO, Y_PRIMER_CULTIVO + crop_row(cultivo) * ENTRE_CULTIVOS,
+            TAM_CULTIVO, TAM_CULTIVO};
+}
+
+SpriteRef ready_icon_sprite_ref() { return {"Misc/expression_alerted.png", 0, 0, 0, 0}; }

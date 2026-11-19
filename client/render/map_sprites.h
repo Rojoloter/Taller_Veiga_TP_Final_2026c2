@@ -4,6 +4,7 @@
 #include <optional>
 #include <string>
 
+#include "../../common/crop_type.h"
 #include "../../common/map.h"
 
 // Dónde está el sprite de un suelo u objeto del mapa: archivo relativo a la
@@ -28,5 +29,12 @@ std::optional<SpriteRef> object_sprite_ref(ObjectType tipo);
 
 // Tierra arada de la granja: más oscura si el cultivo que tiene está regado.
 SpriteRef tilled_soil_sprite_ref(bool regada);
+
+// Un cultivo plantado: un brote mientras crece y la planta madura cuando está
+// lista para cosechar (el server no manda la etapa exacta de crecimiento).
+SpriteRef crop_sprite_ref(CropType cultivo, bool listo);
+
+// Globo "!" que se dibuja sobre un cultivo listo para cosechar.
+SpriteRef ready_icon_sprite_ref();
 
 #endif

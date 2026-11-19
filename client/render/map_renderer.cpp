@@ -48,8 +48,46 @@ void MapRenderer::draw_soil(const Zone& zona, const SoilTiles& tierra, const Cam
         // Un cultivo que no necesita agua es porque ya lo regaron.
         const bool regada = estado.has_crop && !estado.needs_watering;
         const ScreenPoint esquina = camara.to_screen(baldosa.first, baldosa.second);
-        draw_sprite(tilled_soil_sprite_ref(regada), SDL2pp::Rect(esquina.x, esquina.y, tam, tam));
+        const SDL2pp::Rect destino(esquina.x, esquina.y, tam, tam);
+        draw_sprite(tilled_soil_sprite_ref(regada), destino);
+        if (estado.has_crop) {
+            draw_crop(estado, destino);
+        }
     }
+}
+
+void MapRenderer::draw_crop(const SoilUpdatedEvent& estado, const SDL2pp::Rect& baldosa) {
+    draw_sprite(crop_sprite_ref(estado.crop, estado.ready), baldosa);
+
+    // Los avisos van arriba a la derecha de la baldosa, al doble de tamaño
+    // (como todo el mapa).
+    if (estado.ready) {
+        SDL2pp::Texture& globo = texturas.get(ready_icon_sprite_ref().archivo);
+        const int ancho = globo.GetWidth() * 2;
+        const int alto = globo.GetHeight() * 2;
+        renderer.Copy(
+                globo, SDL2pp::NullOpt,
+                SDL2pp::Rect(baldosa.x + baldosa.w - ancho, baldosa.y - alto / 2, ancho, alto));
+    } else if (estado.needs_watering) {
+        draw_water_drop(baldosa.x + baldosa.w - 10, baldosa.y - 6);
+    }
+}
+
+void MapRenderer::draw_water_drop(int x, int y) {
+    // Una gota de 8x12: punta arriba, panza redonda abajo, con borde oscuro y brillo.
+    renderer.SetDrawColor(20, 50, 110, 255);
+    renderer.FillRect(SDL2pp::Rect(x + 3, y, 2, 2));
+    renderer.FillRect(SDL2pp::Rect(x + 2, y + 2, 4, 2));
+    renderer.FillRect(SDL2pp::Rect(x + 1, y + 4, 6, 2));
+    renderer.FillRect(SDL2pp::Rect(x, y + 6, 8, 4));
+    renderer.FillRect(SDL2pp::Rect(x + 1, y + 10, 6, 2));
+    renderer.SetDrawColor(70, 150, 240, 255);
+    renderer.FillRect(SDL2pp::Rect(x + 3, y + 2, 2, 2));
+    renderer.FillRect(SDL2pp::Rect(x + 2, y + 4, 4, 2));
+    renderer.FillRect(SDL2pp::Rect(x + 1, y + 6, 6, 4));
+    renderer.FillRect(SDL2pp::Rect(x + 2, y + 10, 4, 1));
+    renderer.SetDrawColor(200, 230, 255, 255);
+    renderer.FillRect(SDL2pp::Rect(x + 2, y + 6, 2, 2));
 }
 
 void MapRenderer::draw_objects(const Zone& zona, const Camera& camara) {
