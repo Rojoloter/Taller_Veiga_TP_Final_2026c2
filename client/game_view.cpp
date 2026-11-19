@@ -9,6 +9,7 @@
 #include "game_clock.h"
 #include "item_sprites.h"
 #include "movement_repeater.h"
+#include "status_bar.h"
 
 GameView::GameView(const std::string& title):
         sdl(SDL_INIT_VIDEO),
@@ -22,6 +23,7 @@ GameView::GameView(const std::string& title):
         vista_fin_dia(renderer),
         texto_reloj(renderer, TAM_TEXTO_RELOJ),
         texto_slot(renderer, TAM_TEXTO_SLOT),
+        texto_estado(renderer, TAM_TEXTO_ESTADO),
         texturas(renderer) {
     renderer.SetLogicalSize(ANCHO, ALTO);
     SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "0");
@@ -127,6 +129,7 @@ void GameView::render(const GameState& partida, const SettingsPanel& panel,
     }
     draw_night(partida);
     draw_clock(partida);
+    draw_status(partida);
     draw_hotbar(partida);
 
     vista_fin_dia.draw(fin_dia, partida, ANCHO, ALTO);
@@ -202,6 +205,77 @@ void GameView::draw_clock(const GameState& partida) {
     const SDL_Color BLANCO{255, 255, 255, 255};
     texto_reloj.draw(dia, panel.x + PADDING, panel.y + PADDING, BLANCO);
     texto_reloj.draw(hora, panel.x + PADDING, panel.y + PADDING + tam_dia.y + ENTRE_LINEAS, BLANCO);
+}
+
+// --------------------------------------------------
+// Vida y energía
+// --------------------------------------------------
+
+namespace {
+
+constexpr int MARGEN_ESTADO = 8;
+constexpr int PADDING_ESTADO = 8;
+constexpr int ANCHO_NOMBRE = 52;  // Columna de "Vida" / "Energía".
+constexpr int ANCHO_BARRA = 96;
+constexpr int ALTO_BARRA = 10;
+constexpr int ANCHO_NUMEROS = 52;  // Columna de "100/100".
+constexpr int ALTO_FILA = 18;
+constexpr int ANCHO_PANEL_ESTADO =
+        2 * PADDING_ESTADO + ANCHO_NOMBRE + ANCHO_BARRA + 6 + ANCHO_NUMEROS;
+constexpr int ALTO_PANEL_ESTADO = 2 * PADDING_ESTADO + 2 * ALTO_FILA;
+
+const SDL_Color COLOR_VIDA{214, 64, 64, 255};
+const SDL_Color COLOR_ENERGIA{108, 186, 72, 255};
+// Debilitado: con poca vida o poca energía la barra se pone naranja.
+const SDL_Color COLOR_BAJO{240, 150, 40, 255};
+
+}  // namespace
+
+void GameView::draw_status(const GameState& partida) {
+    const PlayerStatusEvent& estado = partida.get_status();
+    if (estado.max_health == 0 || estado.max_energy == 0) {
+        return;  // Todavía no llegó el estado del server.
+    }
+    const SDL2pp::Rect panel(ANCHO - MARGEN_ESTADO - ANCHO_PANEL_ESTADO, MARGEN_ESTADO,
+                             ANCHO_PANEL_ESTADO, ALTO_PANEL_ESTADO);
+    renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
+    renderer.SetDrawColor(20, 20, 20, 190);
+    renderer.FillRect(panel);
+    renderer.SetDrawBlendMode(SDL_BLENDMODE_NONE);
+    renderer.SetDrawColor(200, 170, 110, 255);
+    renderer.DrawRect(panel);
+
+    const int y = panel.y + PADDING_ESTADO;
+    draw_status_row(
+            "Vida", estado.health, estado.max_health, y, COLOR_VIDA,
+            status_bar::is_low(estado.health, estado.max_health, status_bar::LOW_HEALTH_PERCENT));
+    draw_status_row(
+            "Energía", estado.energy, estado.max_energy, y + ALTO_FILA, COLOR_ENERGIA,
+            status_bar::is_low(estado.energy, estado.max_energy, status_bar::LOW_ENERGY_PERCENT));
+}
+
+void GameView::draw_status_row(const std::string& nombre, int valor, int maximo, int y,
+                               const SDL_Color& color, bool baja) {
+    const SDL_Color BLANCO{255, 255, 255, 255};
+    const int x = ANCHO - MARGEN_ESTADO - ANCHO_PANEL_ESTADO + PADDING_ESTADO;
+    const int alto_texto = texto_estado.measure(nombre).y;
+    const int y_texto = y + (ALTO_FILA - alto_texto) / 2;
+
+    texto_estado.draw(nombre, x, y_texto, BLANCO);
+
+    const SDL2pp::Rect barra(x + ANCHO_NOMBRE, y + (ALTO_FILA - ALTO_BARRA) / 2, ANCHO_BARRA,
+                             ALTO_BARRA);
+    renderer.SetDrawColor(45, 35, 28, 255);
+    renderer.FillRect(barra);
+    const SDL_Color relleno = baja ? COLOR_BAJO : color;
+    renderer.SetDrawColor(relleno.r, relleno.g, relleno.b, 255);
+    renderer.FillRect(SDL2pp::Rect(barra.x, barra.y, status_bar::fill_width(valor, maximo, barra.w),
+                                   barra.h));
+    renderer.SetDrawColor(150, 120, 80, 255);
+    renderer.DrawRect(barra);
+
+    texto_estado.draw(std::to_string(valor) + "/" + std::to_string(maximo), barra.x + barra.w + 6,
+                      y_texto, baja ? COLOR_BAJO : BLANCO);
 }
 
 // --------------------------------------------------

@@ -33,6 +33,7 @@ class GameView {
     static constexpr int ESCALA_PERSONAJE = 2;
     static constexpr int TAM_TEXTO_RELOJ = 16;
     static constexpr int TAM_TEXTO_SLOT = 10;
+    static constexpr int TAM_TEXTO_ESTADO = 12;
 
     // Punto en píxeles del mundo (no de la pantalla).
     struct WorldPixel {
@@ -61,7 +62,8 @@ class GameView {
     DayEndPanelView vista_fin_dia;
     // Textos del HUD, con la misma fuente que el panel de configuración.
     TextRenderer texto_reloj;
-    TextRenderer texto_slot;  // Más chico: número y cantidad de cada slot.
+    TextRenderer texto_slot;    // Más chico: número y cantidad de cada slot.
+    TextRenderer texto_estado;  // Vida y energía.
     std::map<PlayerId, Pose> poses;
     // Íconos de los objetos del inventario, cargados la primera vez que aparecen.
     TextureCache texturas;
@@ -69,6 +71,11 @@ class GameView {
     // HUD: reloj, oscurecimiento de la noche e inventario.
     void draw_night(const GameState& partida);
     void draw_clock(const GameState& partida);
+    // Vida y energía de mi jugador, arriba a la derecha.
+    void draw_status(const GameState& partida);
+    // Una fila del panel de estado: nombre, barra y "valor/máximo".
+    void draw_status_row(const std::string& nombre, int valor, int maximo, int y,
+                         const SDL_Color& color, bool baja);
     void draw_hotbar(const GameState& partida);
     void draw_item(const InventorySlot& slot, const SDL2pp::Rect& area);
     // Marca la baldosa que está bajo el mouse: es a la que apunta un click.

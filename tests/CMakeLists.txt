@@ -13,6 +13,7 @@ target_sources(taller_tests
     settings_panel_test.cpp
     day_end_panel_test.cpp
     item_sprites_test.cpp
+    status_bar_test.cpp
     game_test.cpp
     match_test.cpp
     server_lobby_test.cpp

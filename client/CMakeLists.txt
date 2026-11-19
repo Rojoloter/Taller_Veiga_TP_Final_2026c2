@@ -63,6 +63,7 @@ target_sources(taller_client
     map_sprites.h
     text_renderer.h
     game_clock.h
+    status_bar.h
     settings/audio_settings.h
     settings/audio_mixer.h
     settings/settings_panel.h
