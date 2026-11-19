@@ -1,0 +1,148 @@
+#include "community_center.h"
+#include "../../server_error.h"
+
+CommunityCenter::CommunityCenter(const DonationSet &crops, const DonationSet &minerals,
+ const DonationSet &animal_products) : crops(crops), minerals(minerals), animal_products(animal_products),
+donated_gold(0) {}
+
+bool CommunityCenter::is_combat_complete() const {
+    bool skeletons = false;
+    bool vampires = false;
+    bool orcs = false;
+    bool skull = false;
+    for (const auto& pair : combat_progress) {
+        const CombatProgress& progress = pair.second;
+        skeletons = skeletons || progress.has_completed_skeletons();
+        vampires = vampires || progress.has_completed_vampires();
+        orcs = orcs || progress.has_completed_orcs();
+        skull = skull || progress.has_completed_skull();
+    }
+    return skeletons && vampires && orcs && skull;
+}
+
+void CommunityCenter::donate_items_from(Player& player, const CommunitySetType type,
+const int slot, const int quantity) {
+
+    switch (type) {
+        case CommunitySetType::CROPS:
+            player.donate_to(crops, slot, quantity);
+            break;
+        case CommunitySetType::MINERALS:
+            player.donate_to(minerals, slot, quantity);
+            break;
+        case CommunitySetType::ANIMAL_PRODUCTS:
+            player.donate_to(animal_products, slot, quantity);
+            break;
+        default:
+            throw InvalidCommunitySetError();
+    }
+}
+bool CommunityCenter::is_set_complete(const CommunitySetType type) const {
+    switch (type) {
+        case CommunitySetType::MONEY: {
+            return donated_gold >= REQUIRED_GOLD;
+        }
+        case CommunitySetType::ANIMAL_PRODUCTS: {
+            return animal_products.is_complete();
+        }
+        case CommunitySetType::MINERALS: {
+            return minerals.is_complete();
+        }
+        case CommunitySetType::CROPS: {
+            return  crops.is_complete();
+        }
+        case CommunitySetType::COMBAT: {
+            return is_combat_complete();
+        }
+        default: {
+            throw InvalidCommunitySetError();
+        }
+    }
+}
+
+void CommunityCenter::donate_gold_from(Player& player, const int amount) {
+    if (amount <= 0 || amount > REQUIRED_GOLD - donated_gold) {
+        throw InvalidQuantityError();
+    }
+    player.spend_gold_coins(amount);
+    donated_gold += amount;
+}
+
+void CommunityCenter::register_skeleton_defeat(const PlayerId player_id, const int room) {
+    combat_progress[player_id].register_skeleton_defeat(room);
+}
+
+void CommunityCenter::register_vampire_defeat(const PlayerId player_id, const int pair_id, const int vampire_id) {
+    combat_progress[player_id].register_vampire_defeat(pair_id, vampire_id);
+}
+
+void CommunityCenter::register_orc_defeat(const PlayerId player_id, const int group_id, const int orc_id) {
+    combat_progress[player_id].register_orc_defeat(group_id, orc_id);
+}
+
+void CommunityCenter::register_skull_survival(const PlayerId player_id) {
+    combat_progress[player_id].register_skull_survival();
+}
+
+void CommunityCenter::reset_skeleton_sequence(const PlayerId player_id) {
+    combat_progress[player_id].reset_skeleton_sequence();
+}
+
+void CommunityCenter::grant_reward_to(Player& player, const CommunitySetType type, Farm& farm, int current_day) {
+    if (!is_set_complete(type)) {
+        throw CommunitySetNotCompleteError();
+    }
+    std::set<PlayerId>& recipients = rewarded_players[type];
+    if (recipients.count(player.get_id()) > 0) {
+        throw RewardAlreadyGrantedError();
+    }
+    switch (type) {
+        case CommunitySetType::MINERALS: {
+            player.add_gold_coins(MINERALS_GOLD_REWARD);
+            break;
+        }
+        case CommunitySetType::CROPS: {
+            player.receive_items({
+                {Item(ItemType::STRAWBERRY_SEED), SEEDS_REWARD_QUANTITY},
+                {Item(ItemType::GREEN_ONION_SEED), SEEDS_REWARD_QUANTITY},
+                {Item(ItemType::POTATO_SEED), SEEDS_REWARD_QUANTITY},
+                {Item(ItemType::PUMPKIN_SEED), SEEDS_REWARD_QUANTITY}
+            });
+            break;
+        }
+        case CommunitySetType::COMBAT: {
+            player.increase_max_stats(COMBAT_STATS_REWARD_PERCENTAGE);
+            break;
+        }
+        case CommunitySetType::ANIMAL_PRODUCTS: {
+            for (int i = 0; i < COW_REWARD; i++) {
+                if (farm.can_add_cow()) {
+                    farm.add_cow();
+                } else {
+                    player.add_gold_coins(Cow::get_sell_price());
+                }
+            }
+            for (int i = 0; i < CHICKEN_REWARD; i++) {
+                if (farm.can_add_chicken()) {
+                    farm.add_chicken();
+                } else {
+                    player.add_gold_coins(Chicken::get_sell_price());
+                }
+            }
+            break;
+        }
+        case CommunitySetType::MONEY: {
+            player.schedule_market_bonus(current_day);
+            break;
+        }
+        default:
+            throw InvalidCommunitySetError();
+    }
+    recipients.insert(player.get_id());
+}
+
+bool CommunityCenter::is_complete() const {
+    return is_set_complete(CommunitySetType::CROPS) && is_set_complete(CommunitySetType::MINERALS) &&
+           is_set_complete(CommunitySetType::ANIMAL_PRODUCTS) && is_set_complete(CommunitySetType::COMBAT) &&
+           is_set_complete(CommunitySetType::MONEY);
+}

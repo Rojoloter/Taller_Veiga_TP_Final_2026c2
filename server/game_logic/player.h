@@ -6,6 +6,7 @@
 #include "../../common/map.h"
 #include "inventory/item_inventory.h"
 #include "../../common/message.h"
+#include "community_center/donation_set.h"
 
 class Player {
     static constexpr int PLAYER_INVENTORY_SIZE = 9;
@@ -18,6 +19,7 @@ class Player {
     ItemInventory inventory;
     ZoneId zone;
     int gold_coins;
+    int market_bonus_day;
 
 public:
     Player(const PlayerStats& stats, PlayerId player_id, WorldPosition initial_position, ZoneId zone, int gold_coins);
@@ -73,6 +75,31 @@ public:
 
     //Permite al jugador gastar monedas
     void spend_gold_coins(int amount);
+
+    //Le permite al jugador comprar un item para su inventario, siempre y cuando tenga las monedas suficientes
+    void buy_item(const Item& item, int quantity, int item_price);
+
+    //Permite al jugador vender una cantidad determinada de un slot, siempre y cuando el slot tenga un item,
+    //contenga como mínimo esa cantidad, y este sea vendible
+    void sell_item(int slot, int quantity, int item_price);
+
+    //Dona una cantidad de items de un slot indicado al donation set
+    void donate_to(DonationSet& donation_set, int slot, int quantity);
+
+    //Devuelve el ID del jugador
+    PlayerId get_id() const;
+
+    //Agrega todos los items al jugador, o conserva el inventario original si falla
+    void receive_items(const std::vector<ItemStack>& items);
+
+    //Aumenta los máximos de vida y energía por un porcentaje indicado
+    void increase_max_stats(int percentage);
+
+    //Programa el beneficio del mercado para el día siguiente
+    void schedule_market_bonus(int current_day);
+
+    //Indica si el beneficio del mercado corresponde al día especificado
+    bool has_market_bonus(int day) const;
 
     //Devuelven la vida y energía máximas del jugador
     int get_max_health() const;

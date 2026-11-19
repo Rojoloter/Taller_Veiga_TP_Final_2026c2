@@ -56,6 +56,12 @@ target_sources(taller_tests
     ../server/game_logic/traps/spike_trap.cpp
     ../server/game_logic/traps/flamethrower_trap.cpp
     ../server/game_logic/market/shop_catalog.cpp
+    ../server/game_logic/market/item_shop.cpp
+    ../server/game_logic/market/animal_shop.cpp
+    ../server/game_logic/market/rotating_catalog.cpp
+    ../server/game_logic/community_center/donation_set.cpp
+    ../server/game_logic/community_center/combat_progress.cpp
+    ../server/game_logic/community_center/community_center.cpp
     ../server/match.cpp
     ../server/broadcaster.cpp
     ../server/server_protocol.cpp
