@@ -136,3 +136,11 @@ void Farm::remove_chicken(const int index) {
     }
     chickens.erase(chickens.begin() + index);
 }
+
+bool Farm::can_add_cow() const {
+    return cows.size() < MAX_COWS_ALLOWED;
+}
+
+bool Farm::can_add_chicken() const {
+    return chickens.size() < MAX_CHICKENS_ALLOWED;
+}

@@ -34,6 +34,9 @@ public:
 
     //Indica si el inventario está vacío
     bool is_empty() const;
+
+    //Agrega todos los items, o conserva el inventario original si falla
+    void add_items(const std::vector<ItemStack>& items);
 };
 
 

@@ -88,7 +88,7 @@ void CommunityCenter::reset_skeleton_sequence(const PlayerId player_id) {
     combat_progress[player_id].reset_skeleton_sequence();
 }
 
-void CommunityCenter::grant_reward_to(Player& player, const CommunitySetType type) {
+void CommunityCenter::grant_reward_to(Player& player, const CommunitySetType type, Farm& farm, int current_day) {
     if (!is_set_complete(type)) {
         throw CommunitySetNotCompleteError();
     }
@@ -97,12 +97,52 @@ void CommunityCenter::grant_reward_to(Player& player, const CommunitySetType typ
         throw RewardAlreadyGrantedError();
     }
     switch (type) {
-        case CommunitySetType::MINERALS:
+        case CommunitySetType::MINERALS: {
             player.add_gold_coins(MINERALS_GOLD_REWARD);
             break;
+        }
+        case CommunitySetType::CROPS: {
+            player.receive_items({
+                {Item(ItemType::STRAWBERRY_SEED), SEEDS_REWARD_QUANTITY},
+                {Item(ItemType::GREEN_ONION_SEED), SEEDS_REWARD_QUANTITY},
+                {Item(ItemType::POTATO_SEED), SEEDS_REWARD_QUANTITY},
+                {Item(ItemType::PUMPKIN_SEED), SEEDS_REWARD_QUANTITY}
+            });
+            break;
+        }
+        case CommunitySetType::COMBAT: {
+            player.increase_max_stats(COMBAT_STATS_REWARD_PERCENTAGE);
+            break;
+        }
+        case CommunitySetType::ANIMAL_PRODUCTS: {
+            for (int i = 0; i < COW_REWARD; i++) {
+                if (farm.can_add_cow()) {
+                    farm.add_cow();
+                } else {
+                    player.add_gold_coins(Cow::get_sell_price());
+                }
+            }
+            for (int i = 0; i < CHICKEN_REWARD; i++) {
+                if (farm.can_add_chicken()) {
+                    farm.add_chicken();
+                } else {
+                    player.add_gold_coins(Chicken::get_sell_price());
+                }
+            }
+            break;
+        }
+        case CommunitySetType::MONEY: {
+            player.schedule_market_bonus(current_day);
+            break;
+        }
         default:
-            //TODO: Implementar el resto de recompensas
             throw InvalidCommunitySetError();
     }
     recipients.insert(player.get_id());
+}
+
+bool CommunityCenter::is_complete() const {
+    return is_set_complete(CommunitySetType::CROPS) && is_set_complete(CommunitySetType::MINERALS) &&
+           is_set_complete(CommunitySetType::ANIMAL_PRODUCTS) && is_set_complete(CommunitySetType::COMBAT) &&
+           is_set_complete(CommunitySetType::MONEY);
 }

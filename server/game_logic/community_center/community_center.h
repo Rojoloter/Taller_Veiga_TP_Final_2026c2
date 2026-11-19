@@ -6,6 +6,7 @@
 #include <map>
 #include "combat_progress.h"
 #include <set>
+#include "../farm/farm.h"
 
 enum class CommunitySetType {
     CROPS,
@@ -18,6 +19,10 @@ enum class CommunitySetType {
 class CommunityCenter {
     static constexpr int REQUIRED_GOLD = 10000;
     static constexpr int MINERALS_GOLD_REWARD = 500;
+    static constexpr int SEEDS_REWARD_QUANTITY = 5;
+    static constexpr int COMBAT_STATS_REWARD_PERCENTAGE = 25;
+    static constexpr int COW_REWARD = 1;
+    static constexpr int CHICKEN_REWARD = 2;
 
     DonationSet crops;
     DonationSet minerals;
@@ -56,7 +61,10 @@ public:
     void reset_skeleton_sequence(PlayerId player_id);
 
     //Entrega la recompensa de un set completado al jugador indicado
-    void grant_reward_to(Player& player, CommunitySetType type);
+    void grant_reward_to(Player& player, CommunitySetType type, Farm& farm, int current_day);
+
+    //Indica si se completaron los cinco sets del centro comunitario
+    bool is_complete() const;
 };
 
 #endif

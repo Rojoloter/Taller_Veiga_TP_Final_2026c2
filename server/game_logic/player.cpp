@@ -5,7 +5,8 @@
 Player::Player(const PlayerStats& stats, const PlayerId player_id,
     const WorldPosition initial_position, const ZoneId zone, const int gold_coins):
 stats(stats), player_id(player_id), player_position(initial_position), health(stats.max_health),
-energy(stats.max_energy), inventory(PLAYER_INVENTORY_SIZE), zone(zone), gold_coins(gold_coins) {
+energy(stats.max_energy), inventory(PLAYER_INVENTORY_SIZE), zone(zone),
+gold_coins(gold_coins), market_bonus_day(0) {
     if (stats.max_health <= 0 || stats.attack_damage < 0) {
         throw InvalidHpError();
     }
@@ -210,4 +211,27 @@ void Player::donate_to(DonationSet &donation_set, const int slot, const int quan
 
 PlayerId Player::get_id() const {
     return player_id;
+}
+
+void Player::receive_items(const std::vector<ItemStack>& items) {
+    inventory.add_items(items);
+}
+
+void Player::increase_max_stats(const int percentage) {
+    if (percentage <= 0) {
+        throw InvalidQuantityError();
+    }
+    stats.max_health += stats.max_health * percentage / 100;
+    stats.max_energy += stats.max_energy * percentage / 100;
+}
+
+void Player::schedule_market_bonus(const int current_day) {
+    if (current_day < 1) {
+        throw InvalidTimeError();
+    }
+    market_bonus_day = current_day + 1;
+}
+
+bool Player::has_market_bonus(const int day) const {
+    return market_bonus_day > 0 && day == market_bonus_day;
 }

@@ -76,6 +76,12 @@ public:
     //Retira la gallina de un indice específico de la granja
     void remove_chicken(int index);
 
+    //Indica si hay espacio suficiente para agregar una vaca
+    bool can_add_cow() const;
+
+    //Indica si hay espacio suficiente para agregar una gallina
+    bool can_add_chicken() const;
+
     // Deshabilito copia
     Farm(const Farm&) = delete;
     Farm& operator=(const Farm&) = delete;

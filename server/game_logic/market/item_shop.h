@@ -17,10 +17,10 @@ public:
     const ShopCatalog& get_catalog() const;
 
     //Permite a la tienda venderle un item del catalogo de ventas a un jugador
-    void sell_to(Player& player, ItemType item, int quantity) const;
+    void sell_to(Player& player, ItemType item, int quantity, int current_day) const;
 
     //Permite a la tienda comprarle un item del catalogo de compras a un jugador
-    void buy_from(Player& player, int slot, int quantity) const;
+    void buy_from(Player& player, int slot, int quantity, int current_day) const;
 };
 
 

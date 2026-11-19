@@ -19,6 +19,7 @@ class Player {
     ItemInventory inventory;
     ZoneId zone;
     int gold_coins;
+    int market_bonus_day;
 
 public:
     Player(const PlayerStats& stats, PlayerId player_id, WorldPosition initial_position, ZoneId zone, int gold_coins);
@@ -86,6 +87,18 @@ public:
 
     //Devuelve el ID del jugador
     PlayerId get_id() const;
+
+    //Agrega todos los items al jugador, o conserva el inventario original si falla
+    void receive_items(const std::vector<ItemStack>& items);
+
+    //Aumenta los máximos de vida y energía por un porcentaje indicado
+    void increase_max_stats(int percentage);
+
+    //Programa el beneficio del mercado para el día siguiente
+    void schedule_market_bonus(int current_day);
+
+    //Indica si el beneficio del mercado corresponde al día especificado
+    bool has_market_bonus(int day) const;
 
     // Deshabilito copia
     Player(const Player&) = delete;
