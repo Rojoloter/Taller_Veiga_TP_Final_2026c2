@@ -1,0 +1,68 @@
+#include "chat_handler.h"
+
+#include <algorithm>
+#include <sstream>
+#include <utility>
+
+namespace {
+
+constexpr size_t MAX_CHAT_LENGTH = 200;
+
+ChatMessageEvent system_message(std::string text) {
+    return ChatMessageEvent{ChatKind::SYSTEM, "", std::move(text)};
+}
+
+bool is_blank(const std::string& text) {
+    return text.find_first_not_of(" \t") == std::string::npos;
+}
+
+}  // namespace
+
+void ChatHandler::add_player(PlayerId id, const std::string& name) {
+    names[id] = name.empty() ? "Jugador " + std::to_string(id) : name;
+}
+
+void ChatHandler::remove_player(PlayerId id) { names.erase(id); }
+
+std::vector<TargetedEvent> ChatHandler::handle(PlayerId id, std::string text) {
+    const auto sender = names.find(id);
+    if (sender == names.end() || is_blank(text)) {
+        return {};
+    }
+    if (text.size() > MAX_CHAT_LENGTH) {
+        text.resize(MAX_CHAT_LENGTH);
+    }
+    if (text[0] == '@') {
+        return private_message(id, text);
+    }
+    if (text[0] == '/') {
+        // TODO: comandos de comerciantes y cheats.
+        std::istringstream input(text.substr(1));
+        std::string command;
+        input >> command;
+        return {to_player(id, system_message("Comando desconocido: /" + command))};
+    }
+    return {to_all(ChatMessageEvent{ChatKind::PUBLIC, sender->second, text})};
+}
+
+std::vector<TargetedEvent> ChatHandler::private_message(PlayerId id, const std::string& text) {
+    std::istringstream input(text.substr(1));
+    std::string recipient_name;
+    input >> recipient_name;
+    std::string body;
+    std::getline(input >> std::ws, body);
+    if (recipient_name.empty() || body.empty()) {
+        return {to_player(id, system_message("Para un mensaje privado: @jugador mensaje"))};
+    }
+    const auto recipient = std::find_if(names.begin(), names.end(), [&](const auto& entry) {
+        return entry.second == recipient_name;
+    });
+    if (recipient == names.end()) {
+        return {to_player(id, system_message(recipient_name + " no está conectado"))};
+    }
+    const ChatMessageEvent message{ChatKind::PRIVATE, names.at(id), text};
+    if (recipient->first == id) {
+        return {to_player(id, message)};  // a sí mismo: una sola vez
+    }
+    return {to_player(recipient->first, message), to_player(id, message)};
+}
