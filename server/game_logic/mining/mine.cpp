@@ -29,7 +29,7 @@ void Mine::place_mineral_rock(const int level, const int x, const int y,
 }
 
 std::optional<MiningResult> Mine::mine_rock(const int level, const int x, const int y,
-                                            const int duration, std::mt19937& generator) {
+                                            const int duration, std::mt19937& generator, ItemInventory& destination) {
     check_valid_level(level);
-    return rooms[level - 1].mine_rock(x, y, duration, generator);
+    return rooms[level - 1].mine_rock(x, y, duration, generator, destination);
 }

@@ -8,10 +8,12 @@
 #include "../../common/message.h"
 #include "community_center/donation_set.h"
 #include "farm/farm.h"
+#include "mining/mine.h"
 
 class Player {
     static constexpr int PLAYER_INVENTORY_SIZE = 9;
     static constexpr int ATTACK_ENERGY_COST = 1;
+    static constexpr int MINING_ENERGY_COST = 1;
 
     PlayerStats stats;
     PlayerId player_id;
@@ -121,6 +123,10 @@ public:
 
     //Avanza el tiempo del cooldown de ataque, en milisegundos
     void add_time(int time);
+
+    //Mina una roca y guarda el mineral obtenido en el inventario
+    std::optional<MiningResult> mine_rock_in(Mine& mine, int level, int x, int y,
+        int duration, std::mt19937& generator);
 
     // Deshabilito copia
     Player(const Player&) = delete;

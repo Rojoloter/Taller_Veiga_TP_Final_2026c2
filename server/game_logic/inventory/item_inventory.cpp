@@ -11,6 +11,9 @@ ItemInventory::ItemInventory(const int capacity) {
 }
 
 void ItemInventory::check_available_space(const Item& item, const int quantity) const {
+    if (quantity <= 0) {
+        throw InvalidQuantityError();
+    }
     int remaining = quantity;
     const int stack_limit = item.get_stack_limit();
     for (const std::optional<ItemStack>& slot : slots) {

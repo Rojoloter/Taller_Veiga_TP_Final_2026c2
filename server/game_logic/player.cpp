@@ -295,3 +295,32 @@ void Player::add_time(const int time) {
         attack_cooldown_ms -= time;
     }
 }
+
+std::optional<MiningResult> Player::mine_rock_in(Mine &mine, const int level, const int x, const int y,
+                                                 const int duration, std::mt19937 &generator) {
+    if (duration < 0) {
+        throw InvalidTimeError();
+    }
+    if (zone.kind != ZoneKind::CAVE || level != static_cast<int>(zone.level) + 1) {
+        return std::nullopt;
+    }
+    if (is_unconscious() || duration == 0 || energy < MINING_ENERGY_COST) {
+        return std::nullopt;
+    }
+    const double player_tile_x = std::floor(player_position.x);
+    const double player_tile_y = std::floor(player_position.y);
+    if (std::abs(x - player_tile_x) > 1.0 || std::abs(y - player_tile_y) > 1.0) {
+        return std::nullopt;
+    }
+    const int effective_duration = static_cast<int>(duration * get_effectiveness());
+    if (effective_duration == 0) {
+        return std::nullopt;
+    }
+    const std::optional<MiningResult> result = mine.mine_rock(level, x, y, effective_duration,
+        generator, inventory);
+    
+    if (result.has_value()) {
+        spend_energy(MINING_ENERGY_COST);
+    }
+    return result;
+}

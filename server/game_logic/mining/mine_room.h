@@ -3,7 +3,7 @@
 #include <memory>
 #include <optional>
 #include <vector>
-
+#include "../inventory/item_inventory.h"
 #include "mineral_rock.h"
 
 
@@ -14,6 +14,9 @@ class MineRoom {
 
     void check_valid_coordinates(int x, int y) const;
 
+    //Devuelve un Item a partir de un MineralType
+    Item get_mineral_item(MineralType type) const;
+
 public:
     MineRoom(int width, int height);
 
@@ -22,7 +25,8 @@ public:
 
     // Permite minar en una posición x y durante una duración determinada
     //(devuelve nullopt si no hay un mineral en esa posicion)
-    std::optional<MiningResult> mine_rock(int x, int y, int duration, std::mt19937& generator);
+    std::optional<MiningResult> mine_rock(int x, int y, int duration, std::mt19937& generator,
+        ItemInventory& destination);
 
     // Indica si hay un mineral en la roca de la coordenada
     bool has_mineral_rock(int x, int y) const;

@@ -20,6 +20,17 @@ void MineRoom::check_valid_coordinates(const int x, const int y) const {
     }
 }
 
+Item MineRoom::get_mineral_item(const MineralType type) const {
+    switch (type) {
+        case MineralType::COAL: return Item(ItemType::COAL);
+        case MineralType::LAPIS_LAZULI: return Item(ItemType::LAPIS_LAZULI);
+        case MineralType::SILVER: return Item(ItemType::SILVER);
+        case MineralType::GOLD: return Item(ItemType::GOLD);
+        default:
+            throw InvalidMineralError();
+    }
+}
+
 void MineRoom::place_mineral_rock(const int x, const int y, std::unique_ptr<MineralRock> rock) {
     check_valid_coordinates(x, y);
     if (mineral_rocks[y][x] == nullptr) {
@@ -28,17 +39,23 @@ void MineRoom::place_mineral_rock(const int x, const int y, std::unique_ptr<Mine
 }
 
 std::optional<MiningResult> MineRoom::mine_rock(const int x, const int y, const int duration,
-                                                std::mt19937& generator) {
+std::mt19937& generator, ItemInventory& destination) {
     check_valid_coordinates(x, y);
-    if (mineral_rocks[y][x] != nullptr) {
-        mineral_rocks[y][x]->mine(duration);
-        if (mineral_rocks[y][x]->is_mined()) {
-            const MiningResult result = mineral_rocks[y][x]->extract(generator);
-            mineral_rocks[y][x].reset();
-            return result;
-        }
+    if (mineral_rocks[y][x] == nullptr) {
+        return std::nullopt;
     }
-    return std::nullopt;
+    mineral_rocks[y][x]->mine(duration);
+    if (!mineral_rocks[y][x]->is_mined()) {
+        return std::nullopt;
+    }
+    const Item item = get_mineral_item(mineral_rocks[y][x]->get_type());
+    destination.check_available_space(item, 1);
+    const MiningResult result = mineral_rocks[y][x]->extract(generator);
+    if (result.mineral.has_value()) {
+        destination.add_item(item, 1);
+    }
+    mineral_rocks[y][x].reset();
+    return result;
 }
 
 bool MineRoom::has_mineral_rock(const int x, const int y) const {
