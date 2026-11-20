@@ -23,12 +23,14 @@
 #include "camera.h"
 #include "map_renderer.h"
 #include "player_renderer.h"
+#include "sdl_subsystem.h"
 
 // Ventana SDL de la partida: dibuja el GameState. Coordina las partes que
 // dibujan cada cosa (el mapa, los jugadores, el HUD y los paneles) y el orden
 // en que se dibujan: lo de más abajo en render() queda por encima.
 class GameView {
-    SDL2pp::SDL sdl;
+    // Solo el video: al cerrar la ventana no se apaga el audio (ver SdlSubsystem).
+    SdlSubsystem video;
     SDL2pp::SDLTTF ttf;  // Para los textos; tiene que vivir más que las fuentes.
     SDL2pp::Window window;
     SDL2pp::Renderer renderer;

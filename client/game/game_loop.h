@@ -3,13 +3,13 @@
 
 #include <chrono>
 
+#include "../audio/audio_player.h"
 #include "../hud/chat/chat_box.h"
 #include "../hud/day_end/day_end_panel.h"
 #include "../lobby/lobby.h"
 #include "../network/client_protocol.h"
 #include "../network/connection.h"
 #include "../render/game_view.h"
-#include "../settings/audio_settings.h"
 #include "../settings/settings_panel.h"
 
 #include "game_state.h"
@@ -43,7 +43,7 @@ class GameLoop {
     GameView imagen;
     InputHandler parser;
     MovementRepeater caminata;
-    AudioSettings audio;
+    AudioPlayer& audio;
     SettingsPanel panel;
     DayEndPanel fin_dia;
     ChatBox chat;
@@ -69,11 +69,15 @@ class GameLoop {
     // Pasa al panel de configuración un evento del mouse y hace lo que pida.
     void handle_panel_event(const SDL_Event& event);
     void do_panel_action(PanelAction accion);
+    // Aplica al GameState los eventos del server y hace sonar lo que corresponda.
     void process_server_events();
+    // La música de la zona donde estoy.
+    void update_music();
 
 public:
     // `protocol` ya tiene que estar unido a una partida (pasó por el Lobby).
-    GameLoop(ClientProtocol& protocol, const LobbyResult& resultado);
+    // `audio` es el del cliente (ya suena la música del lobby).
+    GameLoop(ClientProtocol& protocol, const LobbyResult& resultado, AudioPlayer& audio);
 
     // Corre hasta que el jugador cierra el juego o el server cierra la
     // conexión (en ese caso se lo avisa al jugador antes de volver).

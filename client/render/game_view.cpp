@@ -1,7 +1,7 @@
 #include "game_view.h"
 
 GameView::GameView(const std::string& title):
-        sdl(SDL_INIT_VIDEO),
+        video(SDL_INIT_VIDEO),
         window(title, SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, ANCHO, ALTO,
                SDL_WINDOW_RESIZABLE),
         renderer(window, -1, SDL_RENDERER_ACCELERATED),

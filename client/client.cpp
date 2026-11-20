@@ -2,6 +2,9 @@
 
 #include <QApplication>
 
+#include <SDL2/SDL.h>
+
+#include "audio/audio_player.h"
 #include "game/game_loop.h"
 #include "lobby/windows/connection_window.h"
 #include "lobby/windows/lobby_window.h"
@@ -9,14 +12,21 @@
 Client::Client(int& argc, char** argv): argc(argc), argv(argv) {}
 
 int Client::run() {
-    LobbyResult resultado{false, 0, "", ""};
-    std::unique_ptr<ClientProtocol> protocol = enter_game(resultado);
-    if (!protocol) {
-        return 0;
-    }
+    {
+        // El audio vive durante todo el cliente: la música del lobby sigue
+        // sonando hasta que la partida pone la de su zona.
+        AudioPlayer audio;
+        audio.play_music(MusicTrack::LOBBY);
 
-    GameLoop game_loop(*protocol, resultado);
-    game_loop.run();
+        LobbyResult resultado{false, 0, "", ""};
+        std::unique_ptr<ClientProtocol> protocol = enter_game(resultado);
+        if (protocol) {
+            GameLoop game_loop(*protocol, resultado, audio);
+            game_loop.run();
+        }
+    }
+    // Cada parte de SDL apaga lo suyo; esto libera lo que quede.
+    SDL_Quit();
     return 0;
 }
 

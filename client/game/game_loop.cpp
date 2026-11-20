@@ -1,17 +1,18 @@
 #include "game_loop.h"
 
+#include <set>
 #include <thread>
 #include <variant>
 
-#include "../settings/audio_mixer.h"
+#include "../audio/audio_tracks.h"
 
-GameLoop::GameLoop(ClientProtocol& protocol, const LobbyResult& resultado):
+GameLoop::GameLoop(ClientProtocol& protocol, const LobbyResult& resultado, AudioPlayer& audio):
         conexion(protocol),
         partida(resultado.mi_id),
         imagen("TP Final - Código de invitación: " + resultado.codigo),
-        panel(GameView::ANCHO, GameView::ALTO, audio, resultado.codigo),
+        audio(audio),
+        panel(GameView::ANCHO, GameView::ALTO, audio.settings(), resultado.codigo),
         fin_dia(GameView::ANCHO, GameView::ALTO) {
-    apply_audio_settings(audio);
     // SDL arranca recibiendo texto (SDL_TEXTINPUT): solo hace falta con el chat abierto.
     SDL_StopTextInput();
 }
@@ -24,6 +25,7 @@ void GameLoop::run() {
         handle_input();
         send_movement();
         process_server_events();
+        update_music();
         imagen.render(partida, panel, fin_dia, chat);
 
         next_frame += FRAME_DURATION;
@@ -175,7 +177,7 @@ void GameLoop::handle_panel_event(const SDL_Event& event) {
 void GameLoop::do_panel_action(PanelAction accion) {
     switch (accion) {
         case PanelAction::VOLUME_CHANGED:
-            apply_audio_settings(audio);
+            audio.apply_volumes();
             break;
         case PanelAction::COPY_CODE:
             SDL_SetClipboardText(panel.get_code().c_str());
@@ -189,8 +191,24 @@ void GameLoop::do_panel_action(PanelAction accion) {
 }
 
 void GameLoop::process_server_events() {
+    // Un mismo efecto suena una sola vez por frame aunque lleguen varios
+    // eventos juntos (por ejemplo, dos jugadores arando a la vez).
+    std::set<SoundEffect> sonidos;
     while (auto msg = conexion.try_pop_event()) {
+        if (auto sonido = sound_for(partida, *msg)) {
+            sonidos.insert(*sonido);
+        }
         partida.update(*msg);
     }
+    for (const SoundEffect sonido: sonidos) {
+        audio.play_effect(sonido);
+    }
     chat.sync(partida.get_chat().size(), SDL_GetTicks());
+}
+
+void GameLoop::update_music() {
+    if (const auto zona = partida.get_my_zone()) {
+        audio.play_music(music_for_zone(*zona));
+    }
+    audio.update();
 }
