@@ -47,6 +47,9 @@ class GameLoop {
     SettingsPanel panel;
     DayEndPanel fin_dia;
     ChatBox chat;
+    // Hasta cuándo dura la acción que está haciendo mi personaje (en ms de
+    // SDL_GetTicks): mientras tanto no camina ni empieza otra.
+    Uint32 accion_hasta = 0;
     bool running = true;
 
     void handle_input();

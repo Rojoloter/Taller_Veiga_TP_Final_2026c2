@@ -5,6 +5,7 @@
 #include <variant>
 
 #include "../audio/audio_tracks.h"
+#include "../character/character_strips.h"
 
 GameLoop::GameLoop(ClientProtocol& protocol, const LobbyResult& resultado, AudioPlayer& audio):
         conexion(protocol),
@@ -117,10 +118,22 @@ void GameLoop::handle_click(int x, int y) {
         partida.select_slot(*slot);
         return;
     }
+    const Uint32 ahora = SDL_GetTicks();
+    if (ahora < accion_hasta || partida.am_i_unconscious()) {
+        return;  // Todavía está terminando la acción anterior (o no se puede mover).
+    }
     // Click en el mapa: usar el objeto elegido sobre esa baldosa. Si está lejos
     // o el objeto no sirve ahí, el server lo ignora.
-    const auto slot_elegido = static_cast<uint8_t>(partida.get_selected_slot());
-    conexion.send(UseItemCommand{slot_elegido, imagen.tile_at(x, y)});
+    const size_t slot_elegido = partida.get_selected_slot();
+    const Position objetivo = imagen.tile_at(x, y);
+    conexion.send(UseItemCommand{static_cast<uint8_t>(slot_elegido), objetivo});
+
+    // Con una herramienta, el personaje hace la acción (solo se ve: lo que pasa
+    // en el mundo lo decide el server).
+    if (auto animacion = tool_animation(partida.get_inventory().at(slot_elegido).item)) {
+        imagen.play_action(partida.get_my_id(), *animacion, objetivo);
+        accion_hasta = ahora + static_cast<Uint32>(character_action_duration_ms(*animacion));
+    }
 }
 
 void GameLoop::handle_right_click(int x, int y) {
@@ -156,6 +169,9 @@ void GameLoop::confirm_day_end() {
 void GameLoop::send_movement() {
     if (partida.is_waiting_ok() || partida.am_i_unconscious()) {
         return;  // El server no lo mueve: hasta el día siguiente no camina.
+    }
+    if (SDL_GetTicks() < accion_hasta) {
+        return;  // Mientras usa una herramienta no camina (como en el juego original).
     }
     if (auto direccion = caminata.update(SDL_GetTicks())) {
         conexion.send(MoveCommand{*direccion});

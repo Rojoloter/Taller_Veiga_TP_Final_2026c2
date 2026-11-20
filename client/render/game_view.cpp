@@ -55,6 +55,10 @@ std::optional<size_t> GameView::slot_at(int x, int y) const { return barra.slot_
 
 Position GameView::tile_at(int x, int y) const { return camara.to_tile(x, y); }
 
+void GameView::play_action(PlayerId id, CharacterAnimation animacion, const Position& objetivo) {
+    jugadores.start_action(id, animacion, objetivo, SDL_GetTicks());
+}
+
 void GameView::draw_hovered_tile(const Zone& zona) {
     // SDL_GetMouseState da coordenadas de la ventana (no de los eventos): hay
     // que pasarlas a la vista lógica.

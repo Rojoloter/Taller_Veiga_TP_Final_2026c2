@@ -18,17 +18,25 @@ CharacterPainter::CharacterPainter(SDL2pp::Renderer& renderer): renderer(rendere
             peinados.emplace(std::piecewise_construct, std::forward_as_tuple(peinado, animacion),
                              std::forward_as_tuple(renderer, resource(capa)));
         }
+
+        const std::string herramienta = character_tool_strip(animacion);
+        if (!herramienta.empty()) {
+            herramientas.emplace(std::piecewise_construct, std::forward_as_tuple(animacion),
+                                 std::forward_as_tuple(renderer, resource(herramienta)));
+        }
     }
 }
 
 void CharacterPainter::draw(Hairstyle peinado, CharacterAnimation animacion, int frame,
                             const SDL2pp::Point& pies, bool espejado, int escala) {
-    const int x =
-            CHARACTER_FRAME_WIDTH * (frame % character_frame_count(animacion)) + CHARACTER_AREA_X;
-    const SDL2pp::Rect origen(x, CHARACTER_AREA_Y, CHARACTER_AREA_SIZE, CHARACTER_AREA_SIZE);
-    const SDL2pp::Rect destino(pies.x - CHARACTER_FEET_X * escala,
-                               pies.y - CHARACTER_FEET_Y * escala, CHARACTER_AREA_SIZE * escala,
-                               CHARACTER_AREA_SIZE * escala);
+    const CharacterArea area = character_area(animacion);
+    const int x = CHARACTER_FRAME_WIDTH * (frame % character_frame_count(animacion)) + area.x;
+    const SDL2pp::Rect origen(x, area.y, area.ancho, area.alto);
+    // Espejado, los pies quedan del otro lado del recorte (en las acciones el
+    // recorte no es simétrico: la herramienta sale más hacia adelante).
+    const int pies_x = espejado ? area.ancho - area.pies_x : area.pies_x;
+    const SDL2pp::Rect destino(pies.x - pies_x * escala, pies.y - area.pies_y * escala,
+                               area.ancho * escala, area.alto * escala);
     const int giro = espejado ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
 
     renderer.Copy(cuerpos.at(animacion), origen, destino, 0.0, SDL2pp::NullOpt, giro);
@@ -36,6 +44,10 @@ void CharacterPainter::draw(Hairstyle peinado, CharacterAnimation animacion, int
     const auto capa = peinados.find({peinado, animacion});
     if (capa != peinados.end()) {
         renderer.Copy(capa->second, origen, destino, 0.0, SDL2pp::NullOpt, giro);
+    }
+    const auto herramienta = herramientas.find(animacion);
+    if (herramienta != herramientas.end()) {
+        renderer.Copy(herramienta->second, origen, destino, 0.0, SDL2pp::NullOpt, giro);
     }
 }
 

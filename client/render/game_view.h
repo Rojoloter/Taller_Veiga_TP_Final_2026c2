@@ -61,6 +61,8 @@ public:
     std::optional<size_t> slot_at(int x, int y) const;
     // La baldosa de la zona que se ve en ese punto de la vista lógica.
     Position tile_at(int x, int y) const;
+    // El jugador hace una acción con una herramienta, mirando hacia `objetivo`.
+    void play_action(PlayerId id, CharacterAnimation animacion, const Position& objetivo);
 
     // Dibuja la partida y, encima, el chat, el cartel de fin del día y el panel
     // de configuración si están abiertos.

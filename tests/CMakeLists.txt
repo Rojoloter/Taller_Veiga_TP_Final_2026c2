@@ -17,6 +17,7 @@ target_sources(taller_tests
     chat_box_test.cpp
     crop_sprites_test.cpp
     audio_tracks_test.cpp
+    character_strips_test.cpp
     game_test.cpp
     match_test.cpp
     server_lobby_test.cpp
@@ -84,6 +85,7 @@ target_sources(taller_tests
     ../client/hud/chat/chat_box.cpp
     ../client/render/map_sprites.cpp
     ../client/audio/audio_tracks.cpp
+    ../client/character/character_strips.cpp
     ../common/map.cpp
     ../server/action_handler.cpp
     ../server/chat_handler.cpp
