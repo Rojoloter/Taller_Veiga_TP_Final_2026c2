@@ -11,7 +11,8 @@
 //   2. Lobby (Qt): crear o unirse a una partida. Si acá se cae la conexión,
 //      vuelve a la pantalla de conexión.
 //   3. Partida (SDL): el GameLoop, hasta que el jugador sale o el server cierra.
-// Qt se destruye entero antes de arrancar SDL, así nunca corren a la vez.
+// Qt se destruye entero antes de arrancar la ventana de SDL, así nunca corren a
+// la vez. El audio (también SDL) vive durante las tres fases.
 class Client {
     int& argc;
     char** argv;

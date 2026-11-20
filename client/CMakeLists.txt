@@ -4,6 +4,9 @@ target_sources(taller_client
     # principal
     main.cpp
     client.cpp
+    # audio
+    audio/audio_player.cpp
+    audio/audio_tracks.cpp
     # red
     network/client_protocol.cpp
     network/client_receiver.cpp
@@ -53,6 +56,9 @@ target_sources(taller_client
     # .h files
     # principal
     client.h
+    # audio
+    audio/audio_player.h
+    audio/audio_tracks.h
     # red
     network/client_protocol.h
     network/client_receiver.h
@@ -82,6 +88,7 @@ target_sources(taller_client
     render/map_renderer.h
     render/map_sprites.h
     render/player_renderer.h
+    render/sdl_subsystem.h
     render/text_renderer.h
     render/texture_cache.h
     # HUD

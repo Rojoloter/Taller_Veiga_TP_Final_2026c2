@@ -25,6 +25,14 @@ void GameState::apply(const PlayerLeftEvent& e) {
     peinados.erase(e.id);
 }
 
+std::optional<ZoneId> GameState::get_my_zone() const {
+    const auto mia = zonas_jugadores.find(mi_id_);
+    if (mia == zonas_jugadores.end()) {
+        return std::nullopt;
+    }
+    return mia->second;
+}
+
 bool GameState::is_in_my_zone(PlayerId id) const {
     const auto mia = zonas_jugadores.find(mi_id_);
     const auto suya = zonas_jugadores.find(id);

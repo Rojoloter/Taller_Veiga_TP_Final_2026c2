@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -63,6 +64,8 @@ public:
     // True si el jugador está en la misma zona que yo (los demás no se dibujan:
     // su posición es de otra zona). Mientras no sé dónde estoy, da false.
     bool is_in_my_zone(PlayerId id) const;
+    // La zona donde estoy, o nullopt si todavía no llegó mi posición.
+    std::optional<ZoneId> get_my_zone() const;
     Hairstyle get_hairstyle(PlayerId id) const;
     const Zone& get_zone() const { return zona; }
     uint16_t get_day() const { return dia_; }
