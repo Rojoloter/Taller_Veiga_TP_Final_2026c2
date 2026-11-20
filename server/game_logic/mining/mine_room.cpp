@@ -20,7 +20,7 @@ void MineRoom::check_valid_coordinates(const int x, const int y) const {
     }
 }
 
-Item MineRoom::get_mineral_item(const MineralType type) const {
+Item MineRoom::get_mineral_item(const MineralType type) {
     switch (type) {
         case MineralType::COAL: return Item(ItemType::COAL);
         case MineralType::LAPIS_LAZULI: return Item(ItemType::LAPIS_LAZULI);
@@ -61,4 +61,32 @@ std::mt19937& generator, ItemInventory& destination) {
 bool MineRoom::has_mineral_rock(const int x, const int y) const {
     check_valid_coordinates(x, y);
     return mineral_rocks[y][x] != nullptr;
+}
+
+void MineRoom::clear_mineral_rocks() {
+    for (auto& row : mineral_rocks) {
+        for (auto& rock : row) {
+            rock.reset();
+        }
+    }
+}
+
+void MineRoom::place_chest(const int x, const int y, const int gold_coins) {
+    check_valid_coordinates(x, y);
+    const WorldPosition position{x + 0.5, y + 0.5};
+    for (const MineChest& chest : chests) {
+        const WorldPosition existing = chest.get_position();
+        if (existing.x == position.x && existing.y == position.y) {
+            throw InvalidPositionError();
+        }
+    }
+    chests.emplace_back(MineChest(position, gold_coins));
+}
+
+MineChest& MineRoom::get_chest(const int index) {
+    if (index < 0 || static_cast<std::size_t>(index) >= chests.size()) {
+        throw InvalidIndexError();
+    }
+
+    return chests[index];
 }

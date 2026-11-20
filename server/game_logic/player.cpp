@@ -318,9 +318,16 @@ std::optional<MiningResult> Player::mine_rock_in(Mine &mine, const int level, co
     }
     const std::optional<MiningResult> result = mine.mine_rock(level, x, y, effective_duration,
         generator, inventory);
-    
+
     if (result.has_value()) {
         spend_energy(MINING_ENERGY_COST);
     }
     return result;
+}
+
+void Player::open_mine_chest(MineChest& chest) {
+    if (is_unconscious()) {
+        return;
+    }
+    add_gold_coins(chest.collect_gold_coins());
 }

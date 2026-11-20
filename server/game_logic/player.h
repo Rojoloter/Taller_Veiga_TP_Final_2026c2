@@ -9,6 +9,7 @@
 #include "community_center/donation_set.h"
 #include "farm/farm.h"
 #include "mining/mine.h"
+#include "mining/mine_chest.h"
 
 class Player {
     static constexpr int PLAYER_INVENTORY_SIZE = 9;
@@ -123,6 +124,9 @@ public:
 
     //Avanza el tiempo del cooldown de ataque, en milisegundos
     void add_time(int time);
+
+    //Abre el cofre de una mina y recibe las monedas si es la primera vez que fue abierto
+    void open_mine_chest(MineChest& chest);
 
     //Mina una roca y guarda el mineral obtenido en el inventario
     std::optional<MiningResult> mine_rock_in(Mine& mine, int level, int x, int y,

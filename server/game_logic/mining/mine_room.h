@@ -5,17 +5,19 @@
 #include <vector>
 #include "../inventory/item_inventory.h"
 #include "mineral_rock.h"
+#include "mine_chest.h"
 
 
 class MineRoom {
     int width;
     int height;
     std::vector<std::vector<std::unique_ptr<MineralRock>>> mineral_rocks;
+    std::vector<MineChest> chests;
 
     void check_valid_coordinates(int x, int y) const;
 
     //Devuelve un Item a partir de un MineralType
-    Item get_mineral_item(MineralType type) const;
+    static Item get_mineral_item(MineralType type);
 
 public:
     MineRoom(int width, int height);
@@ -30,6 +32,15 @@ public:
 
     // Indica si hay un mineral en la roca de la coordenada
     bool has_mineral_rock(int x, int y) const;
+
+    //Elimina los minerales y su progreso de minado de la sala
+    void clear_mineral_rocks();
+
+    //Coloca un cofre en una posición de la sala
+    void place_chest(int x, int y, int gold_coins);
+
+    //Devuelve un cofre de la sala por su índice
+    MineChest& get_chest(int index);
 
     // Deshabilita copia
     MineRoom(const MineRoom&) = delete;

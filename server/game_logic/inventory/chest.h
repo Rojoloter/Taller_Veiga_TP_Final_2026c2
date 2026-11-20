@@ -27,6 +27,9 @@ public:
 
     //Indica si el cofre está vacío.
     bool is_empty() const;
+
+    //Destructor
+    virtual ~Chest() = default;
 };
 
 #endif

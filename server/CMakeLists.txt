@@ -52,6 +52,7 @@ target_sources(taller_server
     broadcaster.cpp
     action_handler.cpp
     chat_handler.cpp
+    game_logic/mining/mine_chest.cpp
     PUBLIC
     # .h files
     game_logic/game.h

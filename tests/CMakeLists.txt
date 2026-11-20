@@ -80,6 +80,7 @@ target_sources(taller_tests
     ../common/map.cpp
     ../server/action_handler.cpp
     ../server/chat_handler.cpp
+    ../server/game_logic/mining/mine_chest.cpp
     PUBLIC
     # .h files
     )

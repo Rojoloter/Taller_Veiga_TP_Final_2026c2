@@ -1,7 +1,10 @@
 #include "mine.h"
 
 #include <utility>
-
+#include "coal_rock.h"
+#include "lapis_rock.h"
+#include "silver_rock.h"
+#include "gold_rock.h"
 #include "../../server_error.h"
 
 void Mine::check_valid_level(const int level) const {
@@ -10,11 +13,23 @@ void Mine::check_valid_level(const int level) const {
     }
 }
 
-void Mine::add_room(int width, int height) {
-    if (rooms.size() >= MAX_ROOMS) {
-        throw MaxLevelsError();
+std::unique_ptr<MineralRock> Mine::create_random_rock(const int level, std::mt19937& generator) {
+    int total_weight = COAL_WEIGHT + LAPIS_WEIGHT + SILVER_WEIGHT;
+    if (level >= 5) {
+        total_weight += GOLD_WEIGHT;
     }
-    rooms.emplace_back(width, height);
+    std::uniform_int_distribution<int> distribution(1, total_weight);
+    const int choice = distribution(generator);
+    if (choice <= COAL_WEIGHT) {
+        return std::make_unique<CoalRock>();
+    }
+    if (choice <= COAL_WEIGHT + LAPIS_WEIGHT) {
+        return std::make_unique<LapisRock>();
+    }
+    if (choice <= COAL_WEIGHT + LAPIS_WEIGHT + SILVER_WEIGHT) {
+        return std::make_unique<SilverRock>();
+    }
+    return std::make_unique<GoldRock>();
 }
 
 void Mine::place_mineral_rock(const int level, const int x, const int y,
@@ -28,8 +43,39 @@ void Mine::place_mineral_rock(const int level, const int x, const int y,
     }
 }
 
+void Mine::add_room(int width, int height) {
+    if (rooms.size() >= MAX_ROOMS) {
+        throw MaxLevelsError();
+    }
+    rooms.emplace_back(width, height);
+}
+
 std::optional<MiningResult> Mine::mine_rock(const int level, const int x, const int y,
                                             const int duration, std::mt19937& generator, ItemInventory& destination) {
     check_valid_level(level);
     return rooms[level - 1].mine_rock(x, y, duration, generator, destination);
+}
+
+void Mine::regenerate_minerals(const int level, const Zone& room_map, std::mt19937& generator) {
+    check_valid_level(level);
+    if (room_map.get_kind() != ZoneKind::CAVE) {
+        throw InvalidPositionError();
+    }
+    MineRoom& room = rooms[level - 1];
+    room.clear_mineral_rocks();
+    for (const MapObject& object : room_map.get_objects()) {
+        if (object.type == ObjectType::ORE_SPAWN) {
+            room.place_mineral_rock(object.x, object.y, create_random_rock(level, generator));
+        }
+    }
+}
+
+void Mine::place_chest(const int level, const int x, const int y, const int gold_coins) {
+    check_valid_level(level);
+    rooms[level - 1].place_chest(x, y, gold_coins);
+}
+
+MineChest& Mine::get_chest(const int level, const int index) {
+    check_valid_level(level);
+    return rooms[level - 1].get_chest(index);
 }
