@@ -1,0 +1,23 @@
+Créditos de música y sonidos
+============================
+
+Todos los audios son de dominio público (licencia CC0 1.0):
+https://creativecommons.org/publicdomain/zero/1.0/
+No exigen atribución, pero se nombra a sus autores igual.
+
+Los archivos se convirtieron a OGG Vorbis y se normalizó su volumen. Los
+efectos además se recortaron (water.ogg es un tramo de 1,2 s de una grabación
+de gotas de 7 minutos).
+
+Música (music/)
+---------------
+farm.ogg        Granja                       Zane Little Music
+town.ogg        Pueblo                       beardalaxy
+cave.ogg        Mazmorra, niveles 1 a 5      "Hazmat Harry"
+cave_deep.ogg   Mazmorra, niveles 6 a 10     JaggedStone
+lobby.ogg       Lobby / menú                 qubodup
+
+Efectos (sfx/)
+--------------
+till.ogg        Arar con la pala             themightyglider
+water.ogg       Regar                        CeoxBlackj
