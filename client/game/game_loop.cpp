@@ -154,8 +154,8 @@ void GameLoop::confirm_day_end() {
 }
 
 void GameLoop::send_movement() {
-    if (partida.is_waiting_ok()) {
-        return;  // El server no mueve a nadie hasta el día siguiente.
+    if (partida.is_waiting_ok() || partida.am_i_unconscious()) {
+        return;  // El server no lo mueve: hasta el día siguiente no camina.
     }
     if (auto direccion = caminata.update(SDL_GetTicks())) {
         conexion.send(MoveCommand{*direccion});

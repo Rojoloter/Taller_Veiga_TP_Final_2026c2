@@ -38,3 +38,31 @@ void CharacterPainter::draw(Hairstyle peinado, CharacterAnimation animacion, int
         renderer.Copy(capa->second, origen, destino, 0.0, SDL2pp::NullOpt, giro);
     }
 }
+
+void CharacterPainter::draw_lying(Hairstyle peinado, const SDL2pp::Point& pies, bool espejado,
+                                  int escala) {
+    // Un poco más oscuro, para que se note que no está bien.
+    constexpr Uint8 OSCURECIDO = 170;
+    constexpr double ACOSTADO = 90.0;  // Grados, en sentido horario.
+
+    const SDL2pp::Rect origen(CHARACTER_AREA_X, CHARACTER_AREA_Y, CHARACTER_AREA_SIZE,
+                              CHARACTER_AREA_SIZE);
+    const SDL2pp::Rect destino(pies.x - CHARACTER_FEET_X * escala,
+                               pies.y - CHARACTER_FEET_Y * escala, CHARACTER_AREA_SIZE * escala,
+                               CHARACTER_AREA_SIZE * escala);
+    // Gira sobre los pies: el cuerpo queda en el piso, hacia la derecha.
+    const SDL2pp::Point eje(CHARACTER_FEET_X * escala, CHARACTER_FEET_Y * escala);
+    const int giro = espejado ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
+
+    SDL2pp::Texture& cuerpo = cuerpos.at(CharacterAnimation::IDLE);
+    cuerpo.SetColorMod(OSCURECIDO, OSCURECIDO, OSCURECIDO);
+    renderer.Copy(cuerpo, origen, destino, ACOSTADO, eje, giro);
+    cuerpo.SetColorMod(255, 255, 255);
+
+    const auto capa = peinados.find({peinado, CharacterAnimation::IDLE});
+    if (capa != peinados.end()) {
+        capa->second.SetColorMod(OSCURECIDO, OSCURECIDO, OSCURECIDO);
+        renderer.Copy(capa->second, origen, destino, ACOSTADO, eje, giro);
+        capa->second.SetColorMod(255, 255, 255);
+    }
+}

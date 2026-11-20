@@ -21,6 +21,11 @@
 //
 // En cada frame: update() con las posiciones del GameState, después la cámara
 // sigue a my_pixel(), y por último draw().
+//
+// Mi jugador inconsciente se dibuja acostado. Los demás no: el server solo
+// manda mi vida y energía.
+// TODO: dibujar inconscientes también a los demás cuando el server mande el
+// estado de cada jugador (por ejemplo, con un evento a todos).
 class PlayerRenderer {
 public:
     // Punto en píxeles del mundo (no de la pantalla).
@@ -47,7 +52,16 @@ private:
         bool espejado;
     };
 
+    // El cuerpo acostado (ver CharacterPainter::draw_lying) queda a la derecha
+    // de los pies: se lo corre para que quede centrado en su baldosa.
+    static constexpr int CORRIMIENTO_ACOSTADO_X = -19;
+    static constexpr int CORRIMIENTO_ACOSTADO_Y = -14;
+    // El globo de mareado sube y baja cada este tiempo.
+    static constexpr Uint32 MEDIO_REBOTE_MS = 400;
+
+    SDL2pp::Renderer& renderer;
     CharacterPainter pintor;
+    SDL2pp::Texture globo_mareado;
     int tam_baldosa;
     std::map<PlayerId, Pose> poses;
 
@@ -60,6 +74,10 @@ private:
     WorldPixel pixel_of(const Pose& pose, Uint32 ahora) const;
     void draw_player(const GameState& partida, PlayerId id, const Pose& pose, const Camera& camara,
                      Uint32 ahora);
+    // Acostado en el piso, con un globo de mareado arriba. `esquina` es la de
+    // su baldosa en la pantalla.
+    void draw_unconscious(const GameState& partida, PlayerId id, const Pose& pose,
+                          const ScreenPoint& esquina, Uint32 ahora);
 
 public:
     PlayerRenderer(SDL2pp::Renderer& renderer, int tam_baldosa);

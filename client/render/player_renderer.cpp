@@ -3,10 +3,14 @@
 #include <algorithm>
 #include <cstdlib>
 
+#include "../../common/resources_path.h"
 #include "../game/movement_repeater.h"
 
 PlayerRenderer::PlayerRenderer(SDL2pp::Renderer& renderer, int tam_baldosa):
-        pintor(renderer), tam_baldosa(tam_baldosa) {}
+        renderer(renderer),
+        pintor(renderer),
+        globo_mareado(renderer, resource("Misc/expression_dazed.png")),
+        tam_baldosa(tam_baldosa) {}
 
 void PlayerRenderer::update(const GameState& partida, Uint32 ahora) {
     forget_missing_players(partida);
@@ -99,7 +103,26 @@ void PlayerRenderer::draw_player(const GameState& partida, PlayerId id, const Po
     // Los pies apoyan en el centro del borde inferior de la baldosa.
     const WorldPixel lugar = pixel_of(pose, ahora);
     const ScreenPoint esquina = camara.world_to_screen(lugar.x, lugar.y);
+    if (id == partida.get_my_id() && partida.am_i_unconscious()) {
+        draw_unconscious(partida, id, pose, esquina, ahora);
+        return;
+    }
     const SDL2pp::Point pies(esquina.x + tam_baldosa / 2, esquina.y + tam_baldosa);
     pintor.draw(partida.get_hairstyle(id), animacion, static_cast<int>(ahora / duracion_frame),
                 pies, pose.espejado, ESCALA_PERSONAJE);
+}
+
+void PlayerRenderer::draw_unconscious(const GameState& partida, PlayerId id, const Pose& pose,
+                                      const ScreenPoint& esquina, Uint32 ahora) {
+    const SDL2pp::Point pies(esquina.x + tam_baldosa / 2 + CORRIMIENTO_ACOSTADO_X,
+                             esquina.y + tam_baldosa + CORRIMIENTO_ACOSTADO_Y);
+    pintor.draw_lying(partida.get_hairstyle(id), pies, pose.espejado, ESCALA_PERSONAJE);
+
+    // El globo flota sobre la baldosa, subiendo y bajando.
+    const int ancho = globo_mareado.GetWidth() * ESCALA_PERSONAJE;
+    const int alto = globo_mareado.GetHeight() * ESCALA_PERSONAJE;
+    const int rebote = (ahora / MEDIO_REBOTE_MS) % 2 == 0 ? 0 : -2;
+    renderer.Copy(globo_mareado, SDL2pp::NullOpt,
+                  SDL2pp::Rect(esquina.x + (tam_baldosa - ancho) / 2, esquina.y - alto / 2 + rebote,
+                               ancho, alto));
 }

@@ -27,6 +27,10 @@ public:
     void draw(Hairstyle peinado, CharacterAnimation animacion, int frame, const SDL2pp::Point& pies,
               bool espejado, int escala);
 
+    // Dibuja al personaje acostado y un poco oscurecido (inconsciente): el
+    // primer frame de IDLE girado 90 grados sobre los pies.
+    void draw_lying(Hairstyle peinado, const SDL2pp::Point& pies, bool espejado, int escala);
+
     CharacterPainter(const CharacterPainter&) = delete;
     CharacterPainter& operator=(const CharacterPainter&) = delete;
 };
