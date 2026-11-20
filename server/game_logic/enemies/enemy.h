@@ -23,6 +23,7 @@ class Enemy {
     static constexpr int MIN_GOLD_COINS_DROPPED = 0;
     static constexpr int MAX_GOLD_COINS_DROPPED = 8;
     int attack_cooldown_ms;
+    bool loot_dropped;
 
 protected:
     EnemyStats stats;
@@ -32,7 +33,14 @@ protected:
     //Intenta iniciar un ataque al objetivo. Devuelve true si lo logró, false en caso contrario
     bool try_start_attack(WorldPosition target);
 
+    //Genera el loot que droppea el enemigo muerto
+    virtual EnemyLoot generate_loot(std::mt19937& generator) const;
+
     explicit Enemy(const EnemyStats& stats, WorldPosition initial_position);
+
+    // Habilito movimiento desde las clases hijas
+    Enemy(Enemy&&) noexcept = default;
+    Enemy& operator=(Enemy&&) noexcept = default;
 public:
 
     //Hace que el enemigo ataque a un objetivo, y devuelve la cantidad de daño que produce a dicho objetivo
@@ -44,8 +52,8 @@ public:
     //Devuelve la vida actual del enemigo
     int get_current_hp() const;
 
-    //Genera el loot que droppea el enemigo muerto
-    virtual EnemyLoot generate_loot(std::mt19937& generator) const;
+    //Entrega el loot una sola vez por enemigo, devuelve nullopt si el loot ya se había entregado
+    std::optional<EnemyLoot> drop_loot(std::mt19937& generator);
 
     //Devuelve la posicion actual del enemigo
     WorldPosition get_position() const;
@@ -57,6 +65,10 @@ public:
     void move_towards(WorldPosition target, int time);
 
     virtual void add_time(int time);
+
+    // Deshabilito copia
+    Enemy(const Enemy&) = delete;
+    Enemy& operator=(const Enemy&) = delete;
 
     virtual ~Enemy() = default;
 };

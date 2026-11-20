@@ -46,6 +46,12 @@ public:
     //Devuelve un cofre de la sala indicada
     MineChest& get_chest(int level, int index);
 
+    //Guarda en la sala el loot del enemigo, si aún no lo había entregado
+    void drop_enemy_loot(int level, Enemy& enemy, std::mt19937& generator);
+
+    //Devuelve un loot de la sala por su índice
+    LootDrop& get_loot_drop(int level, int index);
+
     // Deshabilito copia
     Mine(const Mine&) = delete;
     Mine& operator=(const Mine&) = delete;

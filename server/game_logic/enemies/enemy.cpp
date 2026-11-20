@@ -3,7 +3,7 @@
 #include "../../server_error.h"
 
 Enemy::Enemy(const EnemyStats& stats, const WorldPosition initial_position):
-attack_cooldown_ms(0), stats(stats), current_hp(stats.total_hp), position(initial_position) {
+attack_cooldown_ms(0), loot_dropped(false), stats(stats), current_hp(stats.total_hp), position(initial_position) {
     if (stats.total_hp <= 0 || stats.damage_hp < 0) {
         throw InvalidHpError();
     }
@@ -30,6 +30,14 @@ bool Enemy::try_start_attack(WorldPosition target) {
     return true;
 }
 
+EnemyLoot Enemy::generate_loot(std::mt19937 &generator) const {
+    if (current_hp > 0) {
+        throw EnemyNotDeadError();
+    }
+    std::uniform_int_distribution<int> distribution(MIN_GOLD_COINS_DROPPED,MAX_GOLD_COINS_DROPPED);
+    return EnemyLoot{distribution(generator), std::nullopt};
+}
+
 void Enemy::receive_damage(const int damage) {
     if (damage < 0) {
         throw InvalidHpError();
@@ -45,19 +53,20 @@ int Enemy::get_current_hp() const {
     return current_hp;
 }
 
+std::optional<EnemyLoot> Enemy::drop_loot(std::mt19937 &generator) {
+    if (loot_dropped) {
+        return std::nullopt;
+    }
+    const EnemyLoot loot = generate_loot(generator);
+    loot_dropped = true;
+    return loot;
+}
+
 int Enemy::attack(const WorldPosition target) {
     if (!try_start_attack(target)) {
         return 0;
     }
     return stats.damage_hp;
-}
-
-EnemyLoot Enemy::generate_loot(std::mt19937 &generator) const {
-    if (current_hp > 0) {
-        throw EnemyNotDeadError();
-    }
-    std::uniform_int_distribution<int> distribution(MIN_GOLD_COINS_DROPPED,MAX_GOLD_COINS_DROPPED);
-    return EnemyLoot{distribution(generator), std::nullopt};
 }
 
 WorldPosition Enemy::get_position() const {

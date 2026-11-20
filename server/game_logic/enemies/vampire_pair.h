@@ -28,8 +28,11 @@ public:
     //Hace pasar el tiempo a ambos vampiros, en caso de que lo necesiten para la resurrección
     void add_time(int time);
 
-    //
-    EnemyLoot generate_loot(VampireType type, std::mt19937& generator) const;
+    //Entrega el loot una sola vez por vampiro, devuelve nullopt si el loot ya se había entregado
+    std::optional<EnemyLoot> drop_loot(VampireType type, std::mt19937& generator);
+
+    //Devuelve el vampiro hombre o el vampiro mujer del par
+    Vampire& get_vampire(VampireType type);
 };
 
 

@@ -1,7 +1,7 @@
 #include "mine_room.h"
 
 #include <utility>
-
+#include <cmath>
 #include "../../server_error.h"
 
 MineRoom::MineRoom(const int width, const int height): width(width), height(height) {
@@ -89,4 +89,20 @@ MineChest& MineRoom::get_chest(const int index) {
     }
 
     return chests[index];
+}
+
+void MineRoom::drop_enemy_loot(Enemy& enemy, std::mt19937& generator) {
+    const WorldPosition position = enemy.get_position();
+    check_valid_coordinates(static_cast<int>(std::floor(position.x)),static_cast<int>(std::floor(position.y)));
+    const std::optional<EnemyLoot> loot = enemy.drop_loot(generator);
+    if (loot.has_value()) {
+        loot_drops.emplace_back(LootDrop(position, loot.value()));
+    }
+}
+
+LootDrop& MineRoom::get_loot_drop(const int index) {
+    if (index < 0 || static_cast<std::size_t>(index) >= loot_drops.size()) {
+        throw InvalidIndexError();
+    }
+    return loot_drops[index];
 }

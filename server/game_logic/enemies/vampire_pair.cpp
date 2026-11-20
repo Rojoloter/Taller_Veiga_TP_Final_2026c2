@@ -76,12 +76,22 @@ void VampirePair::add_time(const int time) {
     man.add_time(time);
 }
 
-EnemyLoot VampirePair::generate_loot(const VampireType type, std::mt19937& generator) const {
+std::optional<EnemyLoot> VampirePair::drop_loot(const VampireType type, std::mt19937& generator) {
     if (type == VampireType::MAN) {
-        return man.generate_loot(generator);
+        return man.drop_loot(generator);
     }
     if (type == VampireType::WOMAN) {
-        return woman.generate_loot(generator);
+        return woman.drop_loot(generator);
+    }
+    throw InvalidVampireTypeError();
+}
+
+Vampire& VampirePair::get_vampire(const VampireType type) {
+    if (type == VampireType::MAN) {
+        return man;
+    }
+    if (type == VampireType::WOMAN) {
+        return woman;
     }
     throw InvalidVampireTypeError();
 }

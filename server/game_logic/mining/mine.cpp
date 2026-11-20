@@ -79,3 +79,13 @@ MineChest& Mine::get_chest(const int level, const int index) {
     check_valid_level(level);
     return rooms[level - 1].get_chest(index);
 }
+
+void Mine::drop_enemy_loot(const int level, Enemy& enemy, std::mt19937& generator) {
+    check_valid_level(level);
+    rooms[level - 1].drop_enemy_loot(enemy, generator);
+}
+
+LootDrop& Mine::get_loot_drop(const int level, const int index) {
+    check_valid_level(level);
+    return rooms[level - 1].get_loot_drop(index);
+}

@@ -6,13 +6,14 @@
 #include "../inventory/item_inventory.h"
 #include "mineral_rock.h"
 #include "mine_chest.h"
-
+#include "../enemies/loot_drop.h"
 
 class MineRoom {
     int width;
     int height;
     std::vector<std::vector<std::unique_ptr<MineralRock>>> mineral_rocks;
     std::vector<MineChest> chests;
+    std::vector<LootDrop> loot_drops;
 
     void check_valid_coordinates(int x, int y) const;
 
@@ -41,6 +42,12 @@ public:
 
     //Devuelve un cofre de la sala por su índice
     MineChest& get_chest(int index);
+
+    //Guarda el loot del enemigo si todavía no lo había entregado
+    void drop_enemy_loot(Enemy& enemy, std::mt19937& generator);
+
+    //Devuelve un loot de la sala por su índice
+    LootDrop& get_loot_drop(int index);
 
     // Deshabilita copia
     MineRoom(const MineRoom&) = delete;
