@@ -28,6 +28,14 @@ public:
 
     // Devuelve el tipo de llama
     FlameType get_type() const;
+
+    // Deshabilito copia
+    Flame(const Flame&) = delete;
+    Flame& operator=(const Flame&) = delete;
+
+    // Habilito movimiento
+    Flame(Flame&&) noexcept = default;
+    Flame& operator=(Flame&&) noexcept = default;
 };
 
 

@@ -27,6 +27,8 @@ class Mine {
     void place_mineral_rock(int level, int x, int y, std::unique_ptr<MineralRock> rock);
 
 public:
+    Mine() = default;
+
     // Permite agregar una sala de la mina
     void add_room(int width, int height);
 
@@ -43,6 +45,14 @@ public:
 
     //Devuelve un cofre de la sala indicada
     MineChest& get_chest(int level, int index);
+
+    // Deshabilito copia
+    Mine(const Mine&) = delete;
+    Mine& operator=(const Mine&) = delete;
+
+    // Habilito movimiento
+    Mine(Mine&&) noexcept = default;
+    Mine& operator=(Mine&&) noexcept = default;
 };
 
 

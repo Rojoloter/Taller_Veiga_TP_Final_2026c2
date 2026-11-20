@@ -20,6 +20,10 @@ protected:
 
     Crop(CropType type, int growth_days, int water_per_day, int base_gold_price);
 
+    // Habilito movimiento desde las clases hijas
+    Crop(Crop&&) noexcept = default;
+    Crop& operator=(Crop&&) noexcept = default;
+
 public:
     // riega el cultivo si necesita agua
     void water();
@@ -46,6 +50,10 @@ public:
     int get_harvest_delay() const;
 
     int get_base_gold_price() const;
+
+    // Deshabilito copia
+    Crop(const Crop&) = delete;
+    Crop& operator=(const Crop&) = delete;
 
     // Destructor
     virtual ~Crop() = default;

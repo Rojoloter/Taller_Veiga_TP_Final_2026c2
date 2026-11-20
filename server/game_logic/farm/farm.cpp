@@ -83,16 +83,16 @@ void Farm::add_cow() {
     if (cows.size() >= MAX_COWS_ALLOWED) {
         throw MaxAnimalsError();
     }
-    const Cow new_cow = Cow();
-    cows.push_back(new_cow);
+    Cow new_cow = Cow();
+    cows.push_back(std::move(new_cow));
 }
 
 void Farm::add_chicken() {
     if (chickens.size() >= MAX_CHICKENS_ALLOWED) {
         throw MaxAnimalsError();
     }
-    const Chicken new_chicken = Chicken();
-    chickens.push_back(new_chicken);
+    Chicken new_chicken = Chicken();
+    chickens.push_back(std::move(new_chicken));
 }
 
 int Farm::get_available_eggs(const uint8_t index) const {
