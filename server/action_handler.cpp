@@ -57,7 +57,7 @@ bool has_empty_slot(const Inventory& inventory) {
 
 }  // namespace
 
-ActionHandler::ActionHandler(Game& game): game(game) {}
+ActionHandler::ActionHandler(Game& game, Market& market): game(game), market(market) {}
 
 std::vector<TargetedEvent> ActionHandler::use_item(PlayerId id, const UseItemCommand& command) {
     if (!game.can_act(id) || !in_reach(game.get_player_position(id), command.target)) {
@@ -148,11 +148,15 @@ std::vector<TargetedEvent> ActionHandler::interact(PlayerId id, const InteractCo
         return {};
     }
     const Zone& zone = game.get_player_zone(id);
+    const std::optional<MapObject> object = zone.object_at(command.target.x, command.target.y);
+    if (object && Market::is_merchant(object->type)) {
+        return market.greet(id, object->type);
+    }
     if (zone.get_kind() == ZoneKind::FARM && zone.can_walk(command.target.x, command.target.y) &&
         game.get_farm().is_ready_to_harvest(command.target.x, command.target.y)) {
         return harvest(id, command.target);
     }
-    // TODO: animales, comerciantes, cama.
+    // TODO: animales, cama.
     return {};
 }
 

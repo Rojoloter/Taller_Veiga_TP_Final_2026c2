@@ -7,10 +7,14 @@
 
 #include <gtest/gtest.h>
 
+#include "tests/test_maps.h"
+
 namespace {
 
 struct TwoPlayerChat {
-    ChatHandler chat;
+    Game game{"test", 2, test_map()};
+    Market market{game};
+    ChatHandler chat{market};
     TwoPlayerChat() {
         chat.add_player(1, "Santi");
         chat.add_player(2, "Pandamos");
@@ -49,9 +53,9 @@ TEST(ChatHandlerTest, LongMessagesAreCut) {
 }
 
 TEST(ChatHandlerTest, PlayerWithoutNameGetsADefaultOne) {
-    ChatHandler chat;
-    chat.add_player(3, "");
-    EXPECT_EQ(message_of(chat.handle(3, "hola")[0]).from, "Jugador 3");
+    TwoPlayerChat c;
+    c.chat.add_player(3, "");
+    EXPECT_EQ(message_of(c.chat.handle(3, "hola")[0]).from, "Jugador 3");
 }
 
 // --- Mensajes privados ---
@@ -101,4 +105,12 @@ TEST(ChatHandlerTest, UnknownCommandOnlyWarnsTheSender) {
     ASSERT_EQ(events.size(), 1u);
     EXPECT_EQ(events[0].recipient, std::optional<PlayerId>(2));
     EXPECT_EQ(message_of(events[0]).kind, ChatKind::SYSTEM);
+}
+
+TEST(ChatHandlerTest, MarketCommandsGoToTheMarket) {
+    TwoPlayerChat c;
+    const std::vector<TargetedEvent> events = c.chat.handle(1, "/consultar_catalogo");
+    ASSERT_EQ(events.size(), 1u);
+    EXPECT_EQ(message_of(events[0]).kind, ChatKind::SYSTEM);
+    EXPECT_NE(message_of(events[0]).text.find("comerciante"), std::string::npos);
 }

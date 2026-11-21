@@ -18,6 +18,8 @@ bool is_blank(const std::string& text) {
 
 }  // namespace
 
+ChatHandler::ChatHandler(Market& market): market(market) {}
+
 void ChatHandler::add_player(PlayerId id, const std::string& name) {
     names[id] = name.empty() ? "Jugador " + std::to_string(id) : name;
 }
@@ -36,10 +38,16 @@ std::vector<TargetedEvent> ChatHandler::handle(PlayerId id, std::string text) {
         return private_message(id, text);
     }
     if (text[0] == '/') {
-        // TODO: comandos de comerciantes y cheats.
+        // "/comando resto": separa el comando de sus argumentos.
         std::istringstream input(text.substr(1));
         std::string command;
         input >> command;
+        std::string args;
+        std::getline(input >> std::ws, args);
+        if (Market::is_market_command(command)) {
+            return market.handle(id, command, args);
+        }
+        // TODO: cheats.
         return {to_player(id, system_message("Comando desconocido: /" + command))};
     }
     return {to_all(ChatMessageEvent{ChatKind::PUBLIC, sender->second, text})};

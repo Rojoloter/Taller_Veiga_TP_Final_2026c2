@@ -12,6 +12,9 @@
 #include "game_logic/market/item_shop.h"
 #include "targeted_event.h"
 
+// TODO: mover las tiendas al Game cuando tengan estado del mundo (el
+// catálogo del día de Robin, guardar la partida).
+
 /*
  * El mercado del pueblo: los comerciantes y la charla de cada jugador con
  * ellos. El jugador le hace clic a un comerciante (greet) y después le manda

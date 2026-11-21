@@ -5,6 +5,7 @@
 
 #include "../common/message.h"
 #include "game_logic/game.h"
+#include "market.h"
 #include "targeted_event.h"
 
 /*
@@ -16,6 +17,7 @@
  * */
 class ActionHandler {
     Game& game;
+    Market& market;
 
     // Pala: trata la tierra de la granja.
     std::vector<TargetedEvent> till(PlayerId id, Position target);
@@ -29,7 +31,7 @@ class ActionHandler {
     TargetedEvent spend_action_energy(PlayerId id);
 
 public:
-    explicit ActionHandler(Game& game);
+    explicit ActionHandler(Game& game, Market& market);
 
     // Usa el objeto del slot sobre la baldosa. Devuelve los eventos para los
     // jugadores; vacío si la acción no tuvo efecto

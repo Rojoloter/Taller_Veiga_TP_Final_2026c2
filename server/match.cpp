@@ -23,7 +23,9 @@ Match::Match(const std::string& code, const std::string& name, uint8_t max_playe
         name(name),
         max_players(max_players),
         game(name, max_players, std::move(map)),
-        action_handler(game) {}
+        market(game),
+        action_handler(game, market),
+        chat_handler(market) {}
 
 
 void Match::run() {
@@ -120,6 +122,7 @@ void Match::handle(PlayerId id, const MoveCommand& cmd) {
 void Match::handle(PlayerId id, const DisconnectCommand&) {
     hairstyles.erase(id);
     chat_handler.remove_player(id);
+    market.remove_player(id);
     const auto eventos = game.remove_player(id);
     // a todos los jugadores: el jugador se fue de la partida.
     pending.push_back(PlayerLeftEvent{id});
