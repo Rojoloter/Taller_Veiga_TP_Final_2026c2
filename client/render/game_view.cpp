@@ -1,8 +1,26 @@
 #include "game_view.h"
 
+#include "window_size.h"
+
+namespace {
+
+// El lado de la ventana según el espacio libre de la pantalla principal (sin
+// la barra de tareas). Si no se puede saber, el tamaño del juego.
+int window_side() {
+    SDL_Rect libre;
+    if (SDL_GetDisplayUsableBounds(0, &libre) != 0) {
+        return GameView::ANCHO;
+    }
+    return window_size::initial_side(libre.w, libre.h, GameView::ANCHO);
+}
+
+}  // namespace
+
 GameView::GameView(const std::string& title):
         video(SDL_INIT_VIDEO),
-        window(title, SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, ANCHO, ALTO,
+        // El video ya está prendido (`video` se construye antes): se puede
+        // preguntar el tamaño de la pantalla.
+        window(title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, window_side(), window_side(),
                SDL_WINDOW_RESIZABLE),
         renderer(window, -1, SDL_RENDERER_ACCELERATED),
         camara(ANCHO, ALTO, TAM_BALDOSA),

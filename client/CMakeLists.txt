@@ -95,6 +95,7 @@ target_sources(taller_client
     render/sdl_subsystem.h
     render/text_renderer.h
     render/texture_cache.h
+    render/window_size.h
     # HUD
     hud/chat/chat_box.h
     hud/chat/chat_view.h

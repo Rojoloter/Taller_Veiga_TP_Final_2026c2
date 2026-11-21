@@ -19,6 +19,7 @@ target_sources(taller_tests
     audio_tracks_test.cpp
     character_strips_test.cpp
     world_map_test.cpp
+    window_size_test.cpp
     game_test.cpp
     match_test.cpp
     server_lobby_test.cpp
