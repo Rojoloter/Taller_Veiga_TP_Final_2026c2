@@ -29,6 +29,7 @@ target_sources(taller_tests
     action_handler_test.cpp
     chat_handler_test.cpp
     market_test.cpp
+    cheat_handler_test.cpp
     ../server/game_logic/game.cpp
     ../server/game_logic/player.cpp
     ../server/game_logic/day_cycle.cpp
@@ -96,6 +97,7 @@ target_sources(taller_tests
     ../server/action_handler.cpp
     ../server/chat_handler.cpp
     ../server/market.cpp
+    ../server/cheat_handler.cpp
     PUBLIC
     # .h files
     )

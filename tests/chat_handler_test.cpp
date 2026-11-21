@@ -14,7 +14,8 @@ namespace {
 struct TwoPlayerChat {
     Game game{"test", 2, test_map()};
     Market market{game};
-    ChatHandler chat{market};
+    CheatHandler cheats{game};
+    ChatHandler chat{market, cheats};
     TwoPlayerChat() {
         chat.add_player(1, "Santi");
         chat.add_player(2, "Pandamos");
@@ -113,4 +114,12 @@ TEST(ChatHandlerTest, MarketCommandsGoToTheMarket) {
     ASSERT_EQ(events.size(), 1u);
     EXPECT_EQ(message_of(events[0]).kind, ChatKind::SYSTEM);
     EXPECT_NE(message_of(events[0]).text.find("comerciante"), std::string::npos);
+}
+
+TEST(ChatHandlerTest, CheatCommandsGoToTheCheatHandler) {
+    TwoPlayerChat c;
+    const std::vector<TargetedEvent> events = c.chat.handle(1, "/cheat");
+    ASSERT_EQ(events.size(), 1u);
+    EXPECT_EQ(message_of(events[0]).kind, ChatKind::SYSTEM);
+    EXPECT_NE(message_of(events[0]).text.find("vida"), std::string::npos);  // la lista
 }

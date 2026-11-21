@@ -247,3 +247,17 @@ int Player::get_max_health() const {
 int Player::get_max_energy() const {
     return stats.max_energy;
 }
+
+void Player::set_health(const int amount) {
+    if (amount < 0) {
+        throw InvalidHpError();
+    }
+    health = amount;
+}
+
+void Player::set_energy(const int amount) {
+    if (amount < 0) {
+        throw InvalidEnergyError();
+    }
+    energy = amount;
+}

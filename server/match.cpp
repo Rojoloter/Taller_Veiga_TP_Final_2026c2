@@ -24,8 +24,9 @@ Match::Match(const std::string& code, const std::string& name, uint8_t max_playe
         max_players(max_players),
         game(name, max_players, std::move(map)),
         market(game),
+        cheat_handler(game),
         action_handler(game, market),
-        chat_handler(market) {}
+        chat_handler(market, cheat_handler) {}
 
 
 void Match::run() {

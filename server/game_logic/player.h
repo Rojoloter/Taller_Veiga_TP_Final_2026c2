@@ -105,6 +105,10 @@ public:
     int get_max_health() const;
     int get_max_energy() const;
 
+    //Fija la vida o la energía en un valor (para los cheats)
+    void set_health(int amount);
+    void set_energy(int amount);
+
     // Deshabilito copia
     Player(const Player&) = delete;
     Player& operator=(const Player&) = delete;
