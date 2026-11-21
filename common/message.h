@@ -167,8 +167,9 @@ enum class Event : uint8_t {
     NEW_DAY = 9,
     ZONE = 10,  // La zona del mapa donde está el jugador (al entrar y al cambiar de zona).
     SOIL_UPDATED = 11,
-    CHAT_MESSAGE = 12,  // Un mensaje para mostrar en el chat.
+    CHAT_MESSAGE = 12,   // Un mensaje para mostrar en el chat.
     PLAYER_STATUS = 13,  // Vida y energía de mi jugador.
+    WORLD_MAP = 14,      // La granja y el pueblo enteros, para el mapa general (al entrar).
 };
 enum class DayEndReason : uint8_t { CLOCK = 0, ALL_UNCONSCIOUS = 1 };
 
@@ -229,6 +230,15 @@ struct ZoneEvent {
     Zone zone;
 };
 
+// El mapa general del juego: la granja y el pueblo completos, para mostrarlos
+// en el mapa (tecla M) aunque el jugador esté en otra zona. Se manda una vez,
+// al entrar a la partida. La mazmorra no se dibuja en el mapa: se marca su
+// entrada, en el pueblo.
+struct WorldMapEvent {
+    Zone farm;
+    Zone town;
+};
+
 struct SoilUpdatedEvent {
     Position pos;
     bool treated;  // tierra tratada (arada)
@@ -249,9 +259,10 @@ struct PlayerStatusEvent {
  * Lo que el game loop empuja a la cola de salida de cada cliente, y lo que
  * el cliente saca de su cola de entrada para dibujar.
  * */
-using ServerMessage = std::variant<PlayerJoinedEvent, PlayerMovedEvent, PlayerLeftEvent,
-                                   TimeUpdatedEvent, InventoryUpdatedEvent, DayEndedEvent,
-                                   NewDayEvent, ZoneEvent, SoilUpdatedEvent, ChatMessageEvent, PlayerStatusEvent>;
+using ServerMessage =
+        std::variant<PlayerJoinedEvent, PlayerMovedEvent, PlayerLeftEvent, TimeUpdatedEvent,
+                     InventoryUpdatedEvent, DayEndedEvent, NewDayEvent, ZoneEvent, SoilUpdatedEvent,
+                     ChatMessageEvent, PlayerStatusEvent, WorldMapEvent>;
 
 // Lobby: respuesta a un CreateCommand o JoinCommand exitoso.
 struct JoinedEvent {

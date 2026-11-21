@@ -27,7 +27,7 @@ void GameLoop::run() {
         send_movement();
         process_server_events();
         update_music();
-        imagen.render(partida, panel, fin_dia, chat);
+        imagen.render(partida, panel, fin_dia, chat, mapa_general);
 
         next_frame += FRAME_DURATION;
         const auto now = clock::now();
@@ -48,6 +48,8 @@ void GameLoop::handle_input() {
     while (SDL_PollEvent(&event)) {
         if (parser.is_quit(event)) {
             running = false;
+        } else if (parser.is_settings_toggle(event) && mapa_general.is_open()) {
+            mapa_general.close();  // ESC con el mapa abierto lo cierra.
         } else if (parser.is_settings_toggle(event) && chat.is_open()) {
             close_chat();  // ESC con el chat abierto lo cierra, no abre la configuración.
         } else if (parser.is_settings_toggle(event)) {
@@ -67,6 +69,10 @@ void GameLoop::handle_input() {
             handle_chat_event(event);
         } else if (parser.is_chat_key(event)) {
             open_chat();
+        } else if (parser.is_map_toggle(event)) {
+            mapa_general.toggle();
+        } else if (mapa_general.is_open() && event.type == SDL_MOUSEBUTTONDOWN) {
+            // Con el mapa abierto, los clicks no llegan al mundo de abajo.
         } else if (auto direccion = parser.pressed_direction(event)) {
             caminata.press(*direccion);
         } else if (auto soltada = parser.released_direction(event)) {

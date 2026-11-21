@@ -80,3 +80,7 @@ bool InputHandler::is_chat_erase(const SDL_Event& event) const {
     // Con la tecla apretada se sigue borrando (key.repeat).
     return event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_BACKSPACE;
 }
+
+bool InputHandler::is_map_toggle(const SDL_Event& event) const {
+    return event.type == SDL_KEYDOWN && !event.key.repeat && event.key.keysym.sym == SDLK_m;
+}

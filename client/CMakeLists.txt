@@ -47,6 +47,8 @@ target_sources(taller_client
     hud/day_end/day_end_panel_view.cpp
     hud/hotbar_view.cpp
     hud/item_sprites.cpp
+    hud/map/world_map.cpp
+    hud/map/world_map_view.cpp
     hud/status_view.cpp
     # configuración
     settings/audio_mixer.cpp
@@ -103,6 +105,8 @@ target_sources(taller_client
     hud/hotbar_view.h
     hud/hud_style.h
     hud/item_sprites.h
+    hud/map/world_map.h
+    hud/map/world_map_view.h
     hud/status_bar.h
     hud/status_view.h
     # configuración

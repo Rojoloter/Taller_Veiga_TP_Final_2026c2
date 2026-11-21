@@ -71,6 +71,16 @@ void GameState::select_slot(size_t slot) {
 
 void GameState::apply(const ZoneEvent& e) { zona = e.zone; }
 
+void GameState::apply(const WorldMapEvent& e) { mapa_general = e; }
+
+std::optional<ZoneId> GameState::get_player_zone(PlayerId id) const {
+    const auto it = zonas_jugadores.find(id);
+    if (it == zonas_jugadores.end()) {
+        return std::nullopt;
+    }
+    return it->second;
+}
+
 void GameState::apply(const SoilUpdatedEvent& e) { soil_tiles[{e.pos.x, e.pos.y}] = e; }
 
 void GameState::apply(const ChatMessageEvent& e) { chat.push_back(e); }

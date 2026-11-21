@@ -85,6 +85,15 @@ Encoder encode(const NewDayEvent& event) {
     return message;
 }
 
+// [opcode][granja][pueblo], cada zona como en ZONE.
+Encoder encode(const WorldMapEvent& event) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::WORLD_MAP));
+    put_zone(message, event.farm);
+    put_zone(message, event.town);
+    return message;
+}
+
 Encoder encode(const ZoneEvent& event) {
     Encoder message;
     message.put_u8(static_cast<uint8_t>(Event::ZONE));

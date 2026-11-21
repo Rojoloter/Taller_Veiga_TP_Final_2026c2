@@ -6,6 +6,7 @@
 #include "../audio/audio_player.h"
 #include "../hud/chat/chat_box.h"
 #include "../hud/day_end/day_end_panel.h"
+#include "../hud/map/world_map.h"
 #include "../lobby/lobby.h"
 #include "../network/client_protocol.h"
 #include "../network/connection.h"
@@ -33,6 +34,8 @@
 // Click izquierdo: usa el objeto elegido sobre la baldosa (arar, regar,
 // plantar...). Click derecho: interactúa con la baldosa (cosechar...).
 //
+// M abre y cierra el mapa general (ESC también lo cierra).
+//
 // ENTER abre el chat; con el chat abierto el teclado escribe, ENTER manda el
 // mensaje y ESC lo cierra sin mandar.
 class GameLoop {
@@ -47,6 +50,7 @@ class GameLoop {
     SettingsPanel panel;
     DayEndPanel fin_dia;
     ChatBox chat;
+    WorldMap mapa_general;
     // Hasta cuándo dura la acción que está haciendo mi personaje (en ms de
     // SDL_GetTicks): mientras tanto no camina ni empieza otra.
     Uint32 accion_hasta = 0;

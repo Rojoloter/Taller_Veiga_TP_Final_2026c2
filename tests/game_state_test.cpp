@@ -132,3 +132,21 @@ TEST(GameState, RecoversWithTheNextStatus) {
     partida.update(PlayerStatusEvent{100, 100, 50, 100});
     EXPECT_FALSE(partida.am_i_unconscious());
 }
+
+// --- Mapa general ---
+
+// El mapa general necesita saber en qué zona está cada jugador.
+TEST(GameState, KnowsTheZoneOfEachPlayer) {
+    GameState partida(YO);
+    partida.update(PlayerJoinedEvent{OTRO, Position{2, 2}, ZoneId{ZoneKind::CAVE, 3}, 0});
+    EXPECT_EQ(partida.get_player_zone(OTRO), (ZoneId{ZoneKind::CAVE, 3}));
+    EXPECT_EQ(partida.get_player_zone(YO), std::nullopt);
+}
+
+TEST(GameState, KeepsTheWorldMap) {
+    GameState partida(YO);
+    EXPECT_FALSE(partida.get_world_map().has_value());
+    partida.update(WorldMapEvent{Zone(ZoneKind::FARM, 4, 4), Zone(ZoneKind::TOWN, 6, 6)});
+    ASSERT_TRUE(partida.get_world_map().has_value());
+    EXPECT_EQ(partida.get_world_map()->town.get_width(), 6);
+}

@@ -16,6 +16,8 @@
 #include "../hud/day_end/day_end_panel.h"
 #include "../hud/day_end/day_end_panel_view.h"
 #include "../hud/hotbar_view.h"
+#include "../hud/map/world_map.h"
+#include "../hud/map/world_map_view.h"
 #include "../hud/status_view.h"
 #include "../settings/settings_panel.h"
 #include "../settings/settings_panel_view.h"
@@ -41,6 +43,7 @@ class GameView {
     StatusView estado;
     HotbarView barra;
     ChatView vista_chat;
+    WorldMapView vista_mapa;
     DayEndPanelView vista_fin_dia;
     SettingsPanelView vista_panel;
 
@@ -64,10 +67,10 @@ public:
     // El jugador hace una acción con una herramienta, mirando hacia `objetivo`.
     void play_action(PlayerId id, CharacterAnimation animacion, const Position& objetivo);
 
-    // Dibuja la partida y, encima, el chat, el cartel de fin del día y el panel
-    // de configuración si están abiertos.
+    // Dibuja la partida y, encima, el chat, el mapa general, el cartel de fin
+    // del día y el panel de configuración si están abiertos.
     void render(const GameState& partida, const SettingsPanel& panel, const DayEndPanel& fin_dia,
-                const ChatBox& chat);
+                const ChatBox& chat, const WorldMap& mapa_general);
 
     // Muestra un cuadro de mensaje modal sobre la ventana del juego.
     void show_message(const std::string& title, const std::string& text);

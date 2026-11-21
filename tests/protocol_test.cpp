@@ -235,3 +235,26 @@ TEST(Protocol, LobbyRoundTrip) {
     EXPECT_EQ(joined->id, 0);
     EXPECT_EQ(joined->inv_code, "ABC123");
 }
+
+// El mapa general viaja con la granja y el pueblo enteros (suelo y objetos).
+TEST(Protocol, WorldMapEventRoundTrip) {
+    Connection conn;
+    Zone granja(ZoneKind::FARM, 6, 4);
+    granja.set_ground(1, 2, GroundType::WATER);
+    granja.add_object({ObjectType::TREE, 3, 0});
+    Zone pueblo(ZoneKind::TOWN, 8, 5);
+    pueblo.add_object({ObjectType::MINE_ENTRANCE, 7, 4});
+
+    conn.server.send_event_to_client(WorldMapEvent{granja, pueblo});
+    const ServerMessage message = conn.client.receive_event_from_server();
+
+    const auto* mundo = std::get_if<WorldMapEvent>(&message);
+    ASSERT_NE(mundo, nullptr);
+    EXPECT_EQ(mundo->farm.get_kind(), ZoneKind::FARM);
+    EXPECT_EQ(mundo->farm.get_width(), 6);
+    EXPECT_EQ(mundo->farm.get_ground(1, 2), GroundType::WATER);
+    EXPECT_EQ(mundo->farm.count(ObjectType::TREE), 1u);
+    EXPECT_EQ(mundo->town.get_kind(), ZoneKind::TOWN);
+    EXPECT_EQ(mundo->town.get_height(), 5);
+    EXPECT_EQ(mundo->town.count(ObjectType::MINE_ENTRANCE), 1u);
+}

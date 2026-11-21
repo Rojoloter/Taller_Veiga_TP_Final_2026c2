@@ -147,6 +147,11 @@ ServerMessage ClientProtocol::receive_event_from_server() {
             return NewDayEvent{recv_u16(socket)};
         case Event::ZONE:
             return ZoneEvent{recv_zone(socket)};
+        case Event::WORLD_MAP: {
+            Zone granja = recv_zone(socket);
+            Zone pueblo = recv_zone(socket);
+            return WorldMapEvent{std::move(granja), std::move(pueblo)};
+        }
         case Event::SOIL_UPDATED: {
             const int16_t x = recv_i16(socket);
             const int16_t y = recv_i16(socket);

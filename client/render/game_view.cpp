@@ -12,6 +12,7 @@ GameView::GameView(const std::string& title):
         estado(renderer),
         barra(renderer, ANCHO, ALTO),
         vista_chat(renderer),
+        vista_mapa(renderer),
         vista_fin_dia(renderer),
         vista_panel(renderer) {
     renderer.SetLogicalSize(ANCHO, ALTO);
@@ -19,7 +20,8 @@ GameView::GameView(const std::string& title):
 }
 
 void GameView::render(const GameState& partida, const SettingsPanel& panel,
-                      const DayEndPanel& fin_dia, const ChatBox& chat) {
+                      const DayEndPanel& fin_dia, const ChatBox& chat,
+                      const WorldMap& mapa_general) {
     renderer.SetDrawColor(30, 34, 40, 255);
     renderer.Clear();
 
@@ -34,7 +36,7 @@ void GameView::render(const GameState& partida, const SettingsPanel& panel,
 
     // El mundo: mapa, baldosa apuntada y jugadores.
     mapa.render(zona, partida.get_soil(), camara);
-    if (!panel.is_open() && !partida.is_waiting_ok()) {
+    if (!panel.is_open() && !partida.is_waiting_ok() && !mapa_general.is_open()) {
         draw_hovered_tile(zona);
     }
     jugadores.draw(partida, camara, ahora);
@@ -46,6 +48,7 @@ void GameView::render(const GameState& partida, const SettingsPanel& panel,
     vista_chat.draw(chat, partida, ahora, ALTO);
 
     // Los paneles, encima de todo.
+    vista_mapa.draw(mapa_general, partida, ANCHO, ALTO);
     vista_fin_dia.draw(fin_dia, partida, ANCHO, ALTO);
     vista_panel.draw(panel, ANCHO, ALTO);
     renderer.Present();

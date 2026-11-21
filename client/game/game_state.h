@@ -27,6 +27,8 @@ class GameState {
     SoilTiles soil_tiles;
     // Zona del mapa donde está el jugador.
     Zone zona;
+    // La granja y el pueblo enteros, para el mapa general.
+    std::optional<WorldMapEvent> mapa_general;
     uint16_t dia_ = 1;
     uint16_t minuto_del_dia_ = 0;
     Inventory inventario_{};
@@ -49,6 +51,7 @@ class GameState {
     void apply(const DayEndedEvent& e);
     void apply(const NewDayEvent& e);
     void apply(const ZoneEvent& e);
+    void apply(const WorldMapEvent& e);
     void apply(const SoilUpdatedEvent& e);
     void apply(const ChatMessageEvent& e);
     void apply(const PlayerStatusEvent& e);
@@ -66,6 +69,11 @@ public:
     bool is_in_my_zone(PlayerId id) const;
     // La zona donde estoy, o nullopt si todavía no llegó mi posición.
     std::optional<ZoneId> get_my_zone() const;
+    // La zona donde está un jugador, o nullopt si no lo conozco.
+    std::optional<ZoneId> get_player_zone(PlayerId id) const;
+    // La granja y el pueblo enteros (para el mapa general), o nullopt si
+    // todavía no llegaron.
+    const std::optional<WorldMapEvent>& get_world_map() const { return mapa_general; }
     Hairstyle get_hairstyle(PlayerId id) const;
     const Zone& get_zone() const { return zona; }
     uint16_t get_day() const { return dia_; }

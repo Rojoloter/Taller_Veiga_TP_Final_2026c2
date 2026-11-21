@@ -66,6 +66,9 @@ public:
     // Devuelve un mapa con las posiciones de todos los jugadores de la partida
     std::map<PlayerId, Position> get_players_positions() const;
 
+    // El mapa entero de la partida.
+    const Map& get_map() const { return map; }
+
     // La zona del mapa donde esta el jugador.
     const Zone& get_player_zone(PlayerId player_id) const;
 
