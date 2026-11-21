@@ -15,6 +15,16 @@
   </property>
   <layout class="QVBoxLayout" name="layoutPrincipal">
    <item>
+    <widget class="QLabel" name="titulo">
+     <property name="text">
+      <string>Stardew Taller</string>
+     </property>
+     <property name="alignment">
+      <set>Qt::AlignCenter</set>
+     </property>
+    </widget>
+   </item>
+   <item>
     <layout class="QFormLayout" name="layoutFormulario">
      <item row="0" column="0">
       <widget class="QLabel" name="etiquetaServidor">
@@ -58,9 +68,6 @@
    </item>
    <item>
     <widget class="QLabel" name="etiquetaError">
-     <property name="styleSheet">
-      <string notr="true">color: red;</string>
-     </property>
      <property name="text">
       <string/>
      </property>

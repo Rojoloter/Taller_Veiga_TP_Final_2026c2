@@ -64,12 +64,9 @@ void LobbyWindow::handle_result(const LobbyResult& r) {
         ui->etiquetaError->setText(QString::fromStdString(r.error));
         return;
     }
+    // El código de invitación no se muestra acá: está en el panel de
+    // configuración del juego (ESC → Código Multiplayer), como pide el enunciado.
     resultado = r;
-    if (modo == LobbyMode::CREATE) {
-        QMessageBox::information(
-                this, "Partida creada",
-                QString("Código de invitación: %1").arg(QString::fromStdString(r.codigo)));
-    }
     accept();
 }
 

@@ -6,6 +6,7 @@
 
 #include "audio/audio_player.h"
 #include "game/game_loop.h"
+#include "lobby/lobby_style.h"
 #include "lobby/windows/connection_window.h"
 #include "lobby/windows/lobby_window.h"
 
@@ -34,6 +35,7 @@ std::unique_ptr<ClientProtocol> Client::enter_game(LobbyResult& resultado) {
     // Vive solo durante las fases 1 y 2: se destruye al volver de acá, antes
     // de que se cree la ventana de SDL.
     QApplication app(argc, argv);
+    apply_lobby_style(app);
 
     while (true) {
         ConnectionWindow connection_window;

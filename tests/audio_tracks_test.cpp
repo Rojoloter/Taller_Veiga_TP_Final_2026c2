@@ -55,10 +55,21 @@ TEST(AudioTracks, TillingSounds) {
     EXPECT_EQ(sound_for(partida, baldosa(true, false, false)), SoundEffect::TILL);
 }
 
-TEST(AudioTracks, WateringSounds) {
+// Regar suena con la animación de la regadera, no con el evento del server
+// (si no, sonaría dos veces cuando el cultivo pedía agua).
+TEST(AudioTracks, WateringSoundsWithTheWateringCan) {
     GameState partida = partida_en_la_granja();
     partida.update(baldosa(true, true, true));  // Plantado y pidiendo agua.
-    EXPECT_EQ(sound_for(partida, baldosa(true, true, false)), SoundEffect::WATER);
+    EXPECT_EQ(sound_for(partida, baldosa(true, true, false)), std::nullopt);
+    EXPECT_EQ(tool_sound(CharacterAnimation::WATERING), SoundEffect::WATER);
+}
+
+// Las herramientas sin sonido propio todavía no suenan al usarlas (la pala
+// suena cuando la tierra queda arada).
+TEST(AudioTracks, OtherToolsHaveNoOwnSoundYet) {
+    EXPECT_EQ(tool_sound(CharacterAnimation::DIG), std::nullopt);
+    EXPECT_EQ(tool_sound(CharacterAnimation::MINING), std::nullopt);
+    EXPECT_EQ(tool_sound(CharacterAnimation::ATTACK), std::nullopt);
 }
 
 // Una cosecha también deja de "pedir agua", pero no es regar.

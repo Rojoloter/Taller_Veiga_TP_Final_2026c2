@@ -22,9 +22,6 @@
        <height>192</height>
       </size>
      </property>
-     <property name="styleSheet">
-      <string notr="true">background-color: #7cb342; border-radius: 8px;</string>
-     </property>
      <property name="alignment">
       <set>Qt::AlignCenter</set>
      </property>
@@ -101,9 +98,6 @@
    </item>
    <item>
     <widget class="QLabel" name="etiquetaError">
-     <property name="styleSheet">
-      <string notr="true">color: red;</string>
-     </property>
      <property name="text">
       <string/>
      </property>

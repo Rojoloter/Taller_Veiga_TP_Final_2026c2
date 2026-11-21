@@ -10,7 +10,7 @@
 GameLoop::GameLoop(ClientProtocol& protocol, const LobbyResult& resultado, AudioPlayer& audio):
         conexion(protocol),
         partida(resultado.mi_id),
-        imagen("TP Final - Código de invitación: " + resultado.codigo),
+        imagen("Stardew Taller"),
         audio(audio),
         panel(GameView::ANCHO, GameView::ALTO, audio.settings(), resultado.codigo),
         fin_dia(GameView::ANCHO, GameView::ALTO) {
@@ -133,6 +133,9 @@ void GameLoop::handle_click(int x, int y) {
     if (auto animacion = tool_animation(partida.get_inventory().at(slot_elegido).item)) {
         imagen.play_action(partida.get_my_id(), *animacion, objetivo);
         accion_hasta = ahora + static_cast<Uint32>(character_action_duration_ms(*animacion));
+        if (auto sonido = tool_sound(*animacion)) {
+            audio.play_effect(*sonido);
+        }
     }
 }
 
