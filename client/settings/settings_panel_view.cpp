@@ -75,6 +75,7 @@ void SettingsPanelView::draw(const SettingsPanel& panel, int ancho_vista, int al
                             COLOR_CODIGO);
     }
 
+    draw_button("Controles", panel.get_controls_button());
     draw_button("Volver al juego", panel.get_resume_button());
     draw_button("Salir del juego", panel.get_quit_button());
 

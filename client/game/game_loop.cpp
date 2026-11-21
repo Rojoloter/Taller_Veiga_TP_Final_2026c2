@@ -13,7 +13,8 @@ GameLoop::GameLoop(ClientProtocol& protocol, const LobbyResult& resultado, Audio
         imagen("Stardew Taller"),
         audio(audio),
         panel(GameView::ANCHO, GameView::ALTO, audio.settings(), resultado.codigo),
-        fin_dia(GameView::ANCHO, GameView::ALTO) {
+        fin_dia(GameView::ANCHO, GameView::ALTO),
+        controles(GameView::ANCHO, GameView::ALTO) {
     // SDL arranca recibiendo texto (SDL_TEXTINPUT): solo hace falta con el chat abierto.
     SDL_StopTextInput();
 }
@@ -27,7 +28,7 @@ void GameLoop::run() {
         send_movement();
         process_server_events();
         update_music();
-        imagen.render(partida, panel, fin_dia, chat, mapa_general);
+        imagen.render(partida, panel, fin_dia, chat, mapa_general, controles);
 
         next_frame += FRAME_DURATION;
         const auto now = clock::now();
@@ -48,6 +49,8 @@ void GameLoop::handle_input() {
     while (SDL_PollEvent(&event)) {
         if (parser.is_quit(event)) {
             running = false;
+        } else if (controles.is_open()) {
+            handle_controls_event(event);
         } else if (parser.is_settings_toggle(event) && mapa_general.is_open()) {
             mapa_general.close();  // ESC con el mapa abierto lo cierra.
         } else if (parser.is_settings_toggle(event) && chat.is_open()) {
@@ -71,6 +74,8 @@ void GameLoop::handle_input() {
             open_chat();
         } else if (parser.is_map_toggle(event)) {
             mapa_general.toggle();
+        } else if (parser.is_controls_toggle(event)) {
+            open_controls();
         } else if (mapa_general.is_open() && event.type == SDL_MOUSEBUTTONDOWN) {
             // Con el mapa abierto, los clicks no llegan al mundo de abajo.
         } else if (auto direccion = parser.pressed_direction(event)) {
@@ -199,10 +204,28 @@ void GameLoop::handle_panel_event(const SDL_Event& event) {
     }
 }
 
+void GameLoop::handle_controls_event(const SDL_Event& event) {
+    if (parser.is_settings_toggle(event) || parser.is_controls_toggle(event)) {
+        controles.close();
+    } else if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
+        controles.mouse_down(event.button.x, event.button.y);
+    }
+}
+
+void GameLoop::open_controls() {
+    controles.open();
+    mapa_general.close();
+    // Mientras está abierta, las teclas no llegan a la caminata: se olvidan.
+    caminata.clear();
+}
+
 void GameLoop::do_panel_action(PanelAction accion) {
     switch (accion) {
         case PanelAction::VOLUME_CHANGED:
             audio.apply_volumes();
+            break;
+        case PanelAction::SHOW_CONTROLS:
+            open_controls();
             break;
         case PanelAction::COPY_CODE:
             SDL_SetClipboardText(panel.get_code().c_str());

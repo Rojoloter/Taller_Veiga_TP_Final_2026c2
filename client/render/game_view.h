@@ -13,6 +13,8 @@
 #include "../hud/chat/chat_box.h"
 #include "../hud/chat/chat_view.h"
 #include "../hud/clock_view.h"
+#include "../hud/controls/controls_panel.h"
+#include "../hud/controls/controls_panel_view.h"
 #include "../hud/day_end/day_end_panel.h"
 #include "../hud/day_end/day_end_panel_view.h"
 #include "../hud/hotbar_view.h"
@@ -46,6 +48,7 @@ class GameView {
     WorldMapView vista_mapa;
     DayEndPanelView vista_fin_dia;
     SettingsPanelView vista_panel;
+    ControlsPanelView vista_controles;
 
     // Marca la baldosa que está bajo el mouse: es a la que apuntan los clicks.
     void draw_hovered_tile(const Zone& zona);
@@ -70,7 +73,7 @@ public:
     // Dibuja la partida y, encima, el chat, el mapa general, el cartel de fin
     // del día y el panel de configuración si están abiertos.
     void render(const GameState& partida, const SettingsPanel& panel, const DayEndPanel& fin_dia,
-                const ChatBox& chat, const WorldMap& mapa_general);
+                const ChatBox& chat, const WorldMap& mapa_general, const ControlsPanel& controles);
 
     // Muestra un cuadro de mensaje modal sobre la ventana del juego.
     void show_message(const std::string& title, const std::string& text);

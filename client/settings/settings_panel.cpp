@@ -13,8 +13,9 @@ constexpr int Y_SLIDER_SONIDO = 112;
 constexpr int ALTO_BOTON = 36;
 constexpr int ANCHO_BOTON = SettingsPanel::ANCHO_PANEL - 2 * MARGEN;
 constexpr int Y_BOTON_CODIGO = 150;
-constexpr int Y_BOTON_VOLVER = 222;
-constexpr int Y_BOTON_SALIR = 266;
+constexpr int Y_BOTON_CONTROLES = 222;  // Debajo del código, que se muestra en 194.
+constexpr int Y_BOTON_VOLVER = 266;
+constexpr int Y_BOTON_SALIR = 310;
 
 }  // namespace
 
@@ -31,6 +32,7 @@ SettingsPanel::SettingsPanel(int ancho_vista, int alto_vista, AudioSettings& aud
         slider_musica{panel.x + X_SLIDER, panel.y + Y_SLIDER_MUSICA, ANCHO_SLIDER, ALTO_SLIDER},
         slider_sonido{panel.x + X_SLIDER, panel.y + Y_SLIDER_SONIDO, ANCHO_SLIDER, ALTO_SLIDER},
         boton_codigo{panel.x + MARGEN, panel.y + Y_BOTON_CODIGO, ANCHO_BOTON, ALTO_BOTON},
+        boton_controles{panel.x + MARGEN, panel.y + Y_BOTON_CONTROLES, ANCHO_BOTON, ALTO_BOTON},
         boton_volver{panel.x + MARGEN, panel.y + Y_BOTON_VOLVER, ANCHO_BOTON, ALTO_BOTON},
         boton_salir{panel.x + MARGEN, panel.y + Y_BOTON_SALIR, ANCHO_BOTON, ALTO_BOTON} {}
 
@@ -71,6 +73,10 @@ PanelAction SettingsPanel::mouse_down(int x, int y) {
     if (boton_codigo.contains(x, y)) {
         codigo_visible = true;
         return PanelAction::COPY_CODE;
+    }
+    if (boton_controles.contains(x, y)) {
+        close();  // La pantalla de controles se muestra en su lugar.
+        return PanelAction::SHOW_CONTROLS;
     }
     if (boton_volver.contains(x, y)) {
         close();

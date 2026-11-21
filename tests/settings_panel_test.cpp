@@ -125,3 +125,27 @@ TEST(SettingsPanel, ClickingOutsideTheControlsDoesNothing) {
     EXPECT_EQ(p.panel.mouse_down(0, 0), PanelAction::NONE);
     EXPECT_TRUE(p.panel.is_open());
 }
+
+// El botón Controles cierra el panel y pide mostrar la pantalla de controles.
+TEST(SettingsPanel, ControlsButtonShowsTheControls) {
+    AudioSettings audio;
+    SettingsPanel panel(640, 640, audio, "ABC123");
+    panel.toggle();
+    const PanelRect& controles = panel.get_controls_button();
+    EXPECT_EQ(panel.mouse_down(controles.x + controles.ancho / 2, controles.y + controles.alto / 2),
+              PanelAction::SHOW_CONTROLS);
+    EXPECT_FALSE(panel.is_open());
+}
+
+// Los botones no se pisan entre sí y entran en el panel.
+TEST(SettingsPanel, ButtonsDoNotOverlap) {
+    AudioSettings audio;
+    const SettingsPanel panel(640, 640, audio, "ABC123");
+    const PanelRect* botones[] = {&panel.get_code_button(), &panel.get_controls_button(),
+                                  &panel.get_resume_button(), &panel.get_quit_button()};
+    for (size_t i = 0; i + 1 < 4; ++i) {
+        EXPECT_LE(botones[i]->y + botones[i]->alto, botones[i + 1]->y);
+    }
+    const PanelRect& caja = panel.get_panel();
+    EXPECT_LE(panel.get_quit_button().y + panel.get_quit_button().alto, caja.y + caja.alto);
+}

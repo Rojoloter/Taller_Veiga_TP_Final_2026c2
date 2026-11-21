@@ -84,3 +84,7 @@ bool InputHandler::is_chat_erase(const SDL_Event& event) const {
 bool InputHandler::is_map_toggle(const SDL_Event& event) const {
     return event.type == SDL_KEYDOWN && !event.key.repeat && event.key.keysym.sym == SDLK_m;
 }
+
+bool InputHandler::is_controls_toggle(const SDL_Event& event) const {
+    return event.type == SDL_KEYDOWN && !event.key.repeat && event.key.keysym.sym == SDLK_h;
+}

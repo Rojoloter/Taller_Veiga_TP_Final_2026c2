@@ -43,6 +43,8 @@ target_sources(taller_client
     hud/chat/chat_box.cpp
     hud/chat/chat_view.cpp
     hud/clock_view.cpp
+    hud/controls/controls_panel.cpp
+    hud/controls/controls_panel_view.cpp
     hud/day_end/day_end_panel.cpp
     hud/day_end/day_end_panel_view.cpp
     hud/hotbar_view.cpp
@@ -100,6 +102,8 @@ target_sources(taller_client
     hud/chat/chat_box.h
     hud/chat/chat_view.h
     hud/clock_view.h
+    hud/controls/controls_panel.h
+    hud/controls/controls_panel_view.h
     hud/day_end/day_end_panel.h
     hud/day_end/day_end_panel_view.h
     hud/game_clock.h

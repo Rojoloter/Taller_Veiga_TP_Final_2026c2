@@ -5,6 +5,7 @@
 
 #include "../audio/audio_player.h"
 #include "../hud/chat/chat_box.h"
+#include "../hud/controls/controls_panel.h"
 #include "../hud/day_end/day_end_panel.h"
 #include "../hud/map/world_map.h"
 #include "../lobby/lobby.h"
@@ -34,7 +35,8 @@
 // Click izquierdo: usa el objeto elegido sobre la baldosa (arar, regar,
 // plantar...). Click derecho: interactúa con la baldosa (cosechar...).
 //
-// M abre y cierra el mapa general (ESC también lo cierra).
+// M abre y cierra el mapa general (ESC también lo cierra). H abre y cierra la
+// pantalla de controles (también se abre desde el panel de configuración).
 //
 // ENTER abre el chat; con el chat abierto el teclado escribe, ENTER manda el
 // mensaje y ESC lo cierra sin mandar.
@@ -51,6 +53,7 @@ class GameLoop {
     DayEndPanel fin_dia;
     ChatBox chat;
     WorldMap mapa_general;
+    ControlsPanel controles;
     // Hasta cuándo dura la acción que está haciendo mi personaje (en ms de
     // SDL_GetTicks): mientras tanto no camina ni empieza otra.
     Uint32 accion_hasta = 0;
@@ -75,6 +78,9 @@ class GameLoop {
     void close_chat();
     // Pasa al panel de configuración un evento del mouse y hace lo que pida.
     void handle_panel_event(const SDL_Event& event);
+    // Con la pantalla de controles abierta: solo se puede cerrar.
+    void handle_controls_event(const SDL_Event& event);
+    void open_controls();
     void do_panel_action(PanelAction accion);
     // Aplica al GameState los eventos del server y hace sonar lo que corresponda.
     void process_server_events();

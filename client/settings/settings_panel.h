@@ -21,11 +21,13 @@ enum class PanelAction {
     NONE,
     VOLUME_CHANGED,  // Aplicar los volúmenes nuevos.
     COPY_CODE,       // Copiar el código de invitación al portapapeles.
+    SHOW_CONTROLS,   // Mostrar la pantalla de controles.
     QUIT,            // Salir del juego.
 };
 
 // Panel de configuración que se abre con ESC durante la partida: volumen de
-// música y de sonido, el código multiplayer, volver al juego y salir.
+// música y de sonido, el código multiplayer, los controles, volver al juego y
+// salir.
 //
 // Es solo la lógica (dónde está cada control y qué pasa al tocarlo), sin SDL,
 // para poder testearla. Lo dibuja SettingsPanelView.
@@ -43,6 +45,7 @@ class SettingsPanel {
     PanelRect slider_musica;
     PanelRect slider_sonido;
     PanelRect boton_codigo;
+    PanelRect boton_controles;
     PanelRect boton_volver;
     PanelRect boton_salir;
 
@@ -51,7 +54,7 @@ class SettingsPanel {
 
 public:
     static constexpr int ANCHO_PANEL = 360;
-    static constexpr int ALTO_PANEL = 320;
+    static constexpr int ALTO_PANEL = 364;
 
     // El panel se centra en una vista de ancho_vista x alto_vista píxeles.
     // `codigo` es el código de invitación de la partida.
@@ -72,6 +75,7 @@ public:
     const PanelRect& get_music_slider() const { return slider_musica; }
     const PanelRect& get_sound_slider() const { return slider_sonido; }
     const PanelRect& get_code_button() const { return boton_codigo; }
+    const PanelRect& get_controls_button() const { return boton_controles; }
     const PanelRect& get_resume_button() const { return boton_volver; }
     const PanelRect& get_quit_button() const { return boton_salir; }
     const AudioSettings& get_audio() const { return audio; }
