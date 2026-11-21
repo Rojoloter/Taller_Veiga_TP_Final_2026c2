@@ -12,6 +12,7 @@
 #include "action_handler.h"
 #include "broadcaster.h"
 #include "chat_handler.h"
+#include "cheat_handler.h"
 #include "market.h"
 #include "targeted_event.h"
 
@@ -37,6 +38,7 @@ class Match: public Thread {
     uint8_t max_players;
     Game game;
     Market market;
+    CheatHandler cheat_handler;
     ActionHandler action_handler;
     ChatHandler chat_handler;
 

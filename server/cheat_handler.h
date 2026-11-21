@@ -1,0 +1,36 @@
+#ifndef CHEAT_HANDLER_H
+#define CHEAT_HANDLER_H
+
+#include <string>
+#include <vector>
+
+#include "../common/message.h"
+#include "game_logic/game.h"
+#include "targeted_event.h"
+
+/*
+ * Cheats para probar el juego: /cheat <comando> <valor>. 
+ * Funcionan aunque el jugador esté desmayado 
+ *
+ * TODO: los del centro comunitario, los animales y bajar de nivel en la mazmorra.
+ * */
+class CheatHandler {
+    Game& game;
+
+    std::vector<TargetedEvent> set_health(PlayerId id, int value);
+    std::vector<TargetedEvent> set_energy(PlayerId id, int value);
+    // Suma oro (o lo resta, si es negativo; no baja de 0).
+    std::vector<TargetedEvent> change_gold(PlayerId id, int amount);
+    // Riega todos los cultivos de la granja que piden agua.
+    std::vector<TargetedEvent> water_crops(PlayerId id);
+
+public:
+    explicit CheatHandler(Game& game);
+
+    std::vector<TargetedEvent> handle(PlayerId id, const std::string& args);
+
+    CheatHandler(const CheatHandler&) = delete;
+    CheatHandler& operator=(const CheatHandler&) = delete;
+};
+
+#endif
