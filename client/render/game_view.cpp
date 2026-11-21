@@ -32,14 +32,15 @@ GameView::GameView(const std::string& title):
         vista_chat(renderer),
         vista_mapa(renderer),
         vista_fin_dia(renderer),
-        vista_panel(renderer) {
+        vista_panel(renderer),
+        vista_controles(renderer) {
     renderer.SetLogicalSize(ANCHO, ALTO);
     SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "0");
 }
 
 void GameView::render(const GameState& partida, const SettingsPanel& panel,
-                      const DayEndPanel& fin_dia, const ChatBox& chat,
-                      const WorldMap& mapa_general) {
+                      const DayEndPanel& fin_dia, const ChatBox& chat, const WorldMap& mapa_general,
+                      const ControlsPanel& controles) {
     renderer.SetDrawColor(30, 34, 40, 255);
     renderer.Clear();
 
@@ -54,7 +55,8 @@ void GameView::render(const GameState& partida, const SettingsPanel& panel,
 
     // El mundo: mapa, baldosa apuntada y jugadores.
     mapa.render(zona, partida.get_soil(), camara);
-    if (!panel.is_open() && !partida.is_waiting_ok() && !mapa_general.is_open()) {
+    if (!panel.is_open() && !partida.is_waiting_ok() && !mapa_general.is_open() &&
+        !controles.is_open()) {
         draw_hovered_tile(zona);
     }
     jugadores.draw(partida, camara, ahora);
@@ -69,6 +71,7 @@ void GameView::render(const GameState& partida, const SettingsPanel& panel,
     vista_mapa.draw(mapa_general, partida, ANCHO, ALTO);
     vista_fin_dia.draw(fin_dia, partida, ANCHO, ALTO);
     vista_panel.draw(panel, ANCHO, ALTO);
+    vista_controles.draw(controles, ANCHO, ALTO);
     renderer.Present();
 }
 

@@ -1,5 +1,9 @@
 #include "status_view.h"
 
+#include <string>
+
+#include "../../common/resources_path.h"
+
 #include "hud_style.h"
 #include "status_bar.h"
 
@@ -15,18 +19,30 @@ constexpr int ANCHO_NUMEROS = 52;  // Columna de "100/100".
 constexpr int ALTO_FILA = 18;
 constexpr int ANCHO_PANEL =
         2 * PADDING + ANCHO_NOMBRE + ANCHO_BARRA + SEPARACION_NUMEROS + ANCHO_NUMEROS;
-constexpr int ALTO_PANEL = 2 * PADDING + 2 * ALTO_FILA;
+constexpr int FILAS = 3;  // Vida, energía y oro.
+constexpr int ALTO_PANEL = 2 * PADDING + FILAS * ALTO_FILA;
+constexpr int TAM_MONEDA = 16;
+
+const char* const MONEDA = "Caverns/items and trap_animation/coin/coin_";
 
 const SDL_Color BLANCO{255, 255, 255, 255};
 const SDL_Color COLOR_VIDA{214, 64, 64, 255};
 const SDL_Color COLOR_ENERGIA{108, 186, 72, 255};
 // Debilitado: con poca vida o poca energía la barra se pone naranja.
 const SDL_Color COLOR_BAJO{240, 150, 40, 255};
+const SDL_Color COLOR_ORO{255, 214, 70, 255};
+
+std::string coin_file(int frame) { return MONEDA + std::to_string(frame + 1) + ".png"; }
 
 }  // namespace
 
 StatusView::StatusView(SDL2pp::Renderer& renderer):
-        renderer(renderer), texto(renderer, TAM_TEXTO) {}
+        renderer(renderer),
+        texto(renderer, TAM_TEXTO),
+        moneda{SDL2pp::Texture(renderer, resource(coin_file(0))),
+               SDL2pp::Texture(renderer, resource(coin_file(1))),
+               SDL2pp::Texture(renderer, resource(coin_file(2))),
+               SDL2pp::Texture(renderer, resource(coin_file(3)))} {}
 
 void StatusView::draw(const GameState& partida, int ancho_vista) {
     const PlayerStatusEvent& estado = partida.get_status();
@@ -42,6 +58,18 @@ void StatusView::draw(const GameState& partida, int ancho_vista) {
              status_bar::is_low(estado.health, estado.max_health, status_bar::LOW_HEALTH_PERCENT));
     draw_row("Energía", estado.energy, estado.max_energy, x, y + ALTO_FILA, COLOR_ENERGIA,
              status_bar::is_low(estado.energy, estado.max_energy, status_bar::LOW_ENERGY_PERCENT));
+    draw_gold(estado.gold, x, y + 2 * ALTO_FILA);
+}
+
+void StatusView::draw_gold(uint32_t oro, int x, int y) {
+    const int y_texto = y + (ALTO_FILA - texto.measure("Oro").y) / 2;
+    texto.draw("Oro", x, y_texto, BLANCO);
+
+    const Uint32 frame = (SDL_GetTicks() / FRAME_MONEDA_MS) % FRAMES_MONEDA;
+    renderer.Copy(moneda[frame], SDL2pp::NullOpt,
+                  SDL2pp::Rect(x + ANCHO_NOMBRE, y + (ALTO_FILA - TAM_MONEDA) / 2, TAM_MONEDA,
+                               TAM_MONEDA));
+    texto.draw(status_bar::format_gold(oro), x + ANCHO_NOMBRE + TAM_MONEDA + 4, y_texto, COLOR_ORO);
 }
 
 void StatusView::draw_row(const std::string& nombre, int valor, int maximo, int x, int y,
