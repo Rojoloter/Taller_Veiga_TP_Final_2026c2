@@ -12,6 +12,7 @@
 #include "action_handler.h"
 #include "broadcaster.h"
 #include "chat_handler.h"
+#include "market.h"
 #include "targeted_event.h"
 
 class Match;
@@ -35,6 +36,7 @@ class Match: public Thread {
     std::string name;
     uint8_t max_players;
     Game game;
+    Market market;
     ActionHandler action_handler;
     ChatHandler chat_handler;
 

@@ -19,13 +19,15 @@ constexpr uint8_t SEEDS_SLOT = 4;  // primer slot libre
 
 struct TwoPlayerGame {
     Game game{"test", 2, test_map()};
-    ActionHandler actions{game};
+    Market market{game};
+    ActionHandler actions{game, market};
     TwoPlayerGame() { game.add_player(1); }
 };
 
 struct OnePlayerGame {
     Game game{"test", 1, test_map()};
-    ActionHandler actions{game};
+    Market market{game};
+    ActionHandler actions{game, market};
     OnePlayerGame() { game.add_player(1); }
 };
 

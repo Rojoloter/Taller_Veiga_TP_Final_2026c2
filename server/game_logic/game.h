@@ -53,6 +53,9 @@ public:
     // (si era el último que faltaba confirmar, arranca el día nuevo).
     std::vector<ServerMessage> remove_player(PlayerId player_id);
 
+    // El jugador, para los sistemas que operan sobre él (market)
+    Player& get_player(PlayerId player_id);
+
     // Avanza el reloj de la partida dt_ms milisegundos. Devuelve los eventos
     // generados
     std::vector<ServerMessage> tick(int64_t dt_ms);

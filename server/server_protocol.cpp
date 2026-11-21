@@ -129,7 +129,8 @@ Encoder encode(const PlayerStatusEvent& event) {
             .put_u16(event.health)
             .put_u16(event.max_health)
             .put_u16(event.energy)
-            .put_u16(event.max_energy);
+            .put_u16(event.max_energy)
+            .put_u32(event.gold);
     return message;
 }
 

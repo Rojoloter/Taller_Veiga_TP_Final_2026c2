@@ -196,7 +196,7 @@ TEST(Protocol, ChatMessageEventRoundTrip) {
 
 TEST(Protocol, PlayerStatusEventRoundTrip) {
     Connection conn;
-    conn.server.send_event_to_client(PlayerStatusEvent{80, 100, 9, 125});
+    conn.server.send_event_to_client(PlayerStatusEvent{80, 100, 9, 125, 70000});
     const ServerMessage message = conn.client.receive_event_from_server();
     const auto* status = std::get_if<PlayerStatusEvent>(&message);
     ASSERT_NE(status, nullptr);
@@ -204,6 +204,7 @@ TEST(Protocol, PlayerStatusEventRoundTrip) {
     EXPECT_EQ(status->max_health, 100);
     EXPECT_EQ(status->energy, 9);
     EXPECT_EQ(status->max_energy, 125);
+    EXPECT_EQ(status->gold, 70000u);  // más que un u16: tiene que viajar como u32
 }
 
 // --- Lobby ---

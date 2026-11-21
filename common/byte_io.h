@@ -29,6 +29,7 @@ public:
     Encoder& put_u8(uint8_t value);
     Encoder& put_u16(uint16_t value);
     Encoder& put_i16(int16_t value);
+    Encoder& put_u32(uint32_t value);
     // Lanza std::length_error si el string no entra en un largo u16 (más de
     // 65535 bytes).
     Encoder& put_string(const std::string& value);
@@ -54,6 +55,7 @@ bool try_recv_u8(Socket& socket, uint8_t& value);
 
 uint16_t recv_u16(Socket& socket);
 int16_t recv_i16(Socket& socket);
+uint32_t recv_u32(Socket& socket);
 std::string recv_string(Socket& socket);
 
 #endif

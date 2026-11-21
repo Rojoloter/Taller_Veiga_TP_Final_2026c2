@@ -180,7 +180,8 @@ ServerMessage ClientProtocol::receive_event_from_server() {
             const uint16_t max_health = recv_u16(socket);
             const uint16_t energy = recv_u16(socket);
             const uint16_t max_energy = recv_u16(socket);
-            return PlayerStatusEvent{health, max_health, energy, max_energy};
+            const uint32_t gold = recv_u32(socket);
+            return PlayerStatusEvent{health, max_health, energy, max_energy, gold};
         }
         default:
             throw std::invalid_argument("EVENTO DESCONOCIDO");

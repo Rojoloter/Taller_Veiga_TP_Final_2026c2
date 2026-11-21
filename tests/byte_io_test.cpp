@@ -110,3 +110,10 @@ TEST(ByteIO, RecvStringThrowsIfConnectionClosesMidString) {
 
     client_thread.join();
 }
+
+TEST(ByteIo, U32IsBigEndian) {
+    Encoder message;
+    message.put_u32(0x01020304);
+    const std::vector<uint8_t> expected{0x01, 0x02, 0x03, 0x04};
+    EXPECT_EQ(message.bytes(), expected);
+}

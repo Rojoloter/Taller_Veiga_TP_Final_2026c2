@@ -89,6 +89,10 @@ public:
     //Devuelve el tipo de cultivo del bloque, o nullopt si no hay ninguno
     std::optional<CropType> get_crop_type(int x, int y) const;
 
+    //Cantidad de vacas y gallinas que hay en la granja
+    int get_cow_count() const;
+    int get_chicken_count() const;
+
     // Deshabilito copia
     Farm(const Farm&) = delete;
     Farm& operator=(const Farm&) = delete;

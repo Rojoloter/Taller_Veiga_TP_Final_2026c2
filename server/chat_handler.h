@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "../common/message.h"
+#include "market.h"
 #include "targeted_event.h"
 
 /*
@@ -14,12 +15,13 @@
  * */
 class ChatHandler {
     std::map<PlayerId, std::string> names;
+    Market& market;
 
     // "@jugador texto": solo al destinatario (y una copia al que lo mandó).
     std::vector<TargetedEvent> private_message(PlayerId id, const std::string& text);
 
 public:
-    ChatHandler() = default;
+    explicit ChatHandler(Market& market);
 
     // Si el nombre llega vacío, usa "Jugador <id>".
     void add_player(PlayerId id, const std::string& name);
