@@ -3,10 +3,14 @@
 #include <algorithm>
 #include <cstdlib>
 
+#include "../../common/resources_path.h"
 #include "../game/movement_repeater.h"
 
 PlayerRenderer::PlayerRenderer(SDL2pp::Renderer& renderer, int tam_baldosa):
-        pintor(renderer), tam_baldosa(tam_baldosa) {}
+        renderer(renderer),
+        pintor(renderer),
+        globo_mareado(renderer, resource("Misc/expression_dazed.png")),
+        tam_baldosa(tam_baldosa) {}
 
 void PlayerRenderer::update(const GameState& partida, Uint32 ahora) {
     forget_missing_players(partida);
@@ -20,6 +24,7 @@ void PlayerRenderer::update(const GameState& partida, Uint32 ahora) {
 void PlayerRenderer::forget_missing_players(const GameState& partida) {
     for (auto it = poses.begin(); it != poses.end();) {
         if (partida.get_players().count(it->first) == 0 || !partida.is_in_my_zone(it->first)) {
+            acciones.erase(it->first);
             it = poses.erase(it);
         } else {
             ++it;
@@ -88,18 +93,60 @@ void PlayerRenderer::draw(const GameState& partida, const Camera& camara, Uint32
     }
 }
 
+void PlayerRenderer::start_action(PlayerId id, CharacterAnimation animacion,
+                                  const Position& objetivo, Uint32 ahora) {
+    acciones[id] = Action{animacion, ahora};
+    const auto pose = poses.find(id);
+    if (pose != poses.end() && objetivo.x != pose->second.hasta.x) {
+        pose->second.espejado = objetivo.x < pose->second.hasta.x;
+    }
+}
+
 void PlayerRenderer::draw_player(const GameState& partida, PlayerId id, const Pose& pose,
                                  const Camera& camara, Uint32 ahora) {
     const bool corriendo =
             ahora - pose.inicio_paso < MovementRepeater::DURACION_PASO_MS + MARGEN_CORRER_MS;
-    const CharacterAnimation animacion =
-            corriendo ? CharacterAnimation::RUN : CharacterAnimation::IDLE;
-    const Uint32 duracion_frame = corriendo ? FRAME_CORRER_MS : FRAME_REPOSO_MS;
+    CharacterAnimation animacion = corriendo ? CharacterAnimation::RUN : CharacterAnimation::IDLE;
+    Uint32 duracion_frame = corriendo ? FRAME_CORRER_MS : FRAME_REPOSO_MS;
+    Uint32 desde = 0;  // Las acciones arrancan en su primer frame.
+
+    const auto accion = acciones.find(id);
+    if (accion != acciones.end()) {
+        const Uint32 transcurrido = ahora - accion->second.inicio;
+        const CharacterAnimation de_la_accion = accion->second.animacion;
+        if (transcurrido < static_cast<Uint32>(character_action_duration_ms(de_la_accion))) {
+            animacion = de_la_accion;
+            duracion_frame = static_cast<Uint32>(character_action_frame_ms(de_la_accion));
+            desde = accion->second.inicio;
+        } else {
+            acciones.erase(accion);  // Terminó: vuelve a quieto o correr.
+        }
+    }
 
     // Los pies apoyan en el centro del borde inferior de la baldosa.
     const WorldPixel lugar = pixel_of(pose, ahora);
     const ScreenPoint esquina = camara.world_to_screen(lugar.x, lugar.y);
+    if (id == partida.get_my_id() && partida.am_i_unconscious()) {
+        draw_unconscious(partida, id, pose, esquina, ahora);
+        return;
+    }
     const SDL2pp::Point pies(esquina.x + tam_baldosa / 2, esquina.y + tam_baldosa);
-    pintor.draw(partida.get_hairstyle(id), animacion, static_cast<int>(ahora / duracion_frame),
-                pies, pose.espejado, ESCALA_PERSONAJE);
+    pintor.draw(partida.get_hairstyle(id), animacion,
+                static_cast<int>((ahora - desde) / duracion_frame), pies, pose.espejado,
+                ESCALA_PERSONAJE);
+}
+
+void PlayerRenderer::draw_unconscious(const GameState& partida, PlayerId id, const Pose& pose,
+                                      const ScreenPoint& esquina, Uint32 ahora) {
+    const SDL2pp::Point pies(esquina.x + tam_baldosa / 2 + CORRIMIENTO_ACOSTADO_X,
+                             esquina.y + tam_baldosa + CORRIMIENTO_ACOSTADO_Y);
+    pintor.draw_lying(partida.get_hairstyle(id), pies, pose.espejado, ESCALA_PERSONAJE);
+
+    // El globo flota sobre la baldosa, subiendo y bajando.
+    const int ancho = globo_mareado.GetWidth() * ESCALA_PERSONAJE;
+    const int alto = globo_mareado.GetHeight() * ESCALA_PERSONAJE;
+    const int rebote = (ahora / MEDIO_REBOTE_MS) % 2 == 0 ? 0 : -2;
+    renderer.Copy(globo_mareado, SDL2pp::NullOpt,
+                  SDL2pp::Rect(esquina.x + (tam_baldosa - ancho) / 2, esquina.y - alto / 2 + rebote,
+                               ancho, alto));
 }

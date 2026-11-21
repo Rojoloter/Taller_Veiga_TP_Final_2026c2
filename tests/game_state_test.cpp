@@ -103,3 +103,32 @@ TEST(GameState, NewDayClosesTheDayEnd) {
     partida.update(DayEndedEvent{4, DayEndReason::CLOCK});
     EXPECT_TRUE(partida.confirm_ok());
 }
+
+// --- Inconsciente ---
+
+// Sin vida o sin energía, mi jugador queda inconsciente (la misma regla que el server).
+TEST(GameState, UnconsciousWithoutHealthOrEnergy) {
+    GameState partida(YO);
+    partida.update(PlayerStatusEvent{100, 100, 50, 100});
+    EXPECT_FALSE(partida.am_i_unconscious());
+
+    partida.update(PlayerStatusEvent{100, 100, 0, 100});
+    EXPECT_TRUE(partida.am_i_unconscious());
+
+    partida.update(PlayerStatusEvent{0, 100, 80, 100});
+    EXPECT_TRUE(partida.am_i_unconscious());
+}
+
+// Antes de que llegue mi estado (todo en 0) no estoy inconsciente.
+TEST(GameState, NotUnconsciousBeforeTheStatusArrives) {
+    const GameState partida(YO);
+    EXPECT_FALSE(partida.am_i_unconscious());
+}
+
+// Al día siguiente el server me recupera y vuelvo a estar bien.
+TEST(GameState, RecoversWithTheNextStatus) {
+    GameState partida(YO);
+    partida.update(PlayerStatusEvent{100, 100, 0, 100});
+    partida.update(PlayerStatusEvent{100, 100, 50, 100});
+    EXPECT_FALSE(partida.am_i_unconscious());
+}

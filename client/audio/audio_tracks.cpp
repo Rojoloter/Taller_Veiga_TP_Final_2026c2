@@ -53,10 +53,13 @@ std::optional<SoundEffect> sound_for(const GameState& antes, const ServerMessage
     if (!estaba_arada && tierra->treated) {
         return SoundEffect::TILL;
     }
-    // Regar: el cultivo pedía agua y ya no (sigue ahí: no es una cosecha).
-    const bool pedia_agua = previa != antes.get_soil().end() && previa->second.has_crop &&
-                            previa->second.needs_watering;
-    if (pedia_agua && tierra->has_crop && !tierra->needs_watering) {
+    // Regar no sale de acá: suena cada vez que se usa la regadera, junto con la
+    // animación (ver tool_sound), aunque el cultivo no pidiera agua.
+    return std::nullopt;
+}
+
+std::optional<SoundEffect> tool_sound(CharacterAnimation accion) {
+    if (accion == CharacterAnimation::WATERING) {
         return SoundEffect::WATER;
     }
     return std::nullopt;

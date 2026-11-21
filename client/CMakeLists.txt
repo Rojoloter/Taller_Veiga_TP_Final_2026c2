@@ -14,6 +14,7 @@ target_sources(taller_client
     network/connection.cpp
     # lobby (Qt)
     lobby/lobby.cpp
+    lobby/lobby_style.cpp
     lobby/saved_games.cpp
     lobby/windows/character_window.cpp
     lobby/windows/connection_window.cpp
@@ -66,6 +67,7 @@ target_sources(taller_client
     network/connection.h
     # lobby (Qt)
     lobby/lobby.h
+    lobby/lobby_style.h
     lobby/saved_games.h
     lobby/windows/character_window.h
     lobby/windows/connection_window.h

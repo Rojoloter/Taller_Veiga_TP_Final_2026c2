@@ -85,6 +85,9 @@ public:
     const std::vector<ChatMessageEvent>& get_chat() const { return chat; }
     // Vida y energía de mi jugador.
     const PlayerStatusEvent& get_status() const { return estado_jugador; }
+    // True si mi jugador está inconsciente: sin vida o sin energía (la misma
+    // regla que el server). Hasta el día siguiente no se puede mover.
+    bool am_i_unconscious() const;
 };
 
 #endif

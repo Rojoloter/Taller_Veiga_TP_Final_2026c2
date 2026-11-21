@@ -7,6 +7,7 @@
 
 #include "../../common/map.h"
 #include "../../common/message.h"
+#include "../character/character_strips.h"
 #include "../game/game_state.h"
 
 // Qué suena y cuándo. No usa SDL: solo decide, así se puede testear. Lo
@@ -34,5 +35,11 @@ std::string effect_file(SoundEffect efecto);
 // baldosas ya aradas): eso no suena. Se sabe que se terminó de entrar porque
 // el último mensaje de la entrada es el estado del jugador (PLAYER_STATUS).
 std::optional<SoundEffect> sound_for(const GameState& antes, const ServerMessage& evento);
+
+// El efecto que acompaña a la animación de una herramienta, o nullopt si esa
+// herramienta no tiene sonido propio. Suena siempre que se usa, aunque no
+// cambie nada en el mundo (como en el juego original: la regadera suena
+// aunque el cultivo no necesite agua).
+std::optional<SoundEffect> tool_sound(CharacterAnimation accion);
 
 #endif

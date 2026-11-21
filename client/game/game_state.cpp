@@ -81,3 +81,8 @@ Hairstyle GameState::get_hairstyle(PlayerId id) const {
     const auto it = peinados.find(id);
     return it == peinados.end() ? Hairstyle::BALD : it->second;
 }
+
+bool GameState::am_i_unconscious() const {
+    const bool llego_el_estado = estado_jugador.max_health != 0;
+    return llego_el_estado && (estado_jugador.health == 0 || estado_jugador.energy == 0);
+}
