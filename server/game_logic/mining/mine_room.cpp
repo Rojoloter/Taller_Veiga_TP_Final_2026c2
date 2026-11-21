@@ -1,7 +1,6 @@
 #include "mine_room.h"
 
 #include <utility>
-#include <cmath>
 #include "../../server_error.h"
 
 MineRoom::MineRoom(const int width, const int height): width(width), height(height) {
@@ -16,6 +15,12 @@ MineRoom::MineRoom(const int width, const int height): width(width), height(heig
 
 void MineRoom::check_valid_coordinates(const int x, const int y) const {
     if (x < 0 || x >= width || y < 0 || y >= height) {
+        throw InvalidPositionError();
+    }
+}
+
+void MineRoom::check_valid_position(const WorldPosition position) const {
+    if (position.x < 0.0 || position.x >= width || position.y < 0.0 || position.y >= height) {
         throw InvalidPositionError();
     }
 }
@@ -93,7 +98,7 @@ MineChest& MineRoom::get_chest(const int index) {
 
 void MineRoom::drop_enemy_loot(Enemy& enemy, std::mt19937& generator) {
     const WorldPosition position = enemy.get_position();
-    check_valid_coordinates(static_cast<int>(std::floor(position.x)),static_cast<int>(std::floor(position.y)));
+    check_valid_position(position);
     const std::optional<EnemyLoot> loot = enemy.drop_loot(generator);
     if (loot.has_value()) {
         loot_drops.emplace_back(LootDrop(position, loot.value()));
@@ -105,4 +110,39 @@ LootDrop& MineRoom::get_loot_drop(const int index) {
         throw InvalidIndexError();
     }
     return loot_drops[index];
+}
+
+void MineRoom::add_orc_group(OrcGroup group) {
+    const int id = group.get_id();
+    if (orc_groups.count(id)) {
+        throw InvalidGroupIDError();
+    }
+    for (int i = 0; i < group.get_size(); i++) {
+        check_valid_position(group.get_orc(i).get_position());
+    }
+    orc_groups.emplace(id, std::move(group));
+}
+
+void MineRoom::add_vampire_pair(VampirePair pair) {
+    const int id = pair.get_id();
+    if (vampire_pairs.count(id)) {
+        throw InvalidGroupIDError();
+    }
+    check_valid_position(pair.get_vampire(VampireType::WOMAN).get_position());
+    check_valid_position(pair.get_vampire(VampireType::MAN).get_position());
+    vampire_pairs.emplace(id, std::move(pair));
+}
+
+OrcGroup& MineRoom::get_orc_group(const int group_id) {
+    if (!orc_groups.count(group_id)) {
+        throw InvalidGroupIDError();
+    }
+    return orc_groups.find(group_id)->second;
+}
+
+VampirePair& MineRoom::get_vampire_pair(const int pair_id) {
+    if (!vampire_pairs.count(pair_id)) {
+        throw InvalidGroupIDError();
+    }
+    return vampire_pairs.find(pair_id)->second;
 }

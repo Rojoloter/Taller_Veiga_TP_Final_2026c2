@@ -16,6 +16,7 @@ class Mine {
     static constexpr int GOLD_WEIGHT = 5;
 
     std::vector<MineRoom> rooms;
+    int next_group_id = 1;
 
     void check_valid_level(int level) const;
 
@@ -51,6 +52,19 @@ public:
 
     //Devuelve un loot de la sala por su índice
     LootDrop& get_loot_drop(int level, int index);
+
+    //Crea un nuevo grupo de orcos y devuelve su ID
+    int create_orc_group(int level, const EnemyStats& stats, const std::vector<WorldPosition>& positions);
+
+    //Crea un nuevo par de vampiros y devuelve su ID
+    int create_vampire_pair(int level, const EnemyStats& stats,
+        WorldPosition woman_position,WorldPosition man_position);
+
+    //Devuelve un grupo de orcos según el nivel de la mina y el ID del grupo
+    OrcGroup& get_orc_group(int level, int group_id);
+
+    //Devuelve un par de vampiros según el nivel de la mina y el ID del par
+    VampirePair& get_vampire_pair(int level, int pair_id);
 
     // Deshabilito copia
     Mine(const Mine&) = delete;

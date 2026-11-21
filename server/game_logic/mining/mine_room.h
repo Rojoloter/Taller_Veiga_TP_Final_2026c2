@@ -7,6 +7,9 @@
 #include "mineral_rock.h"
 #include "mine_chest.h"
 #include "../enemies/loot_drop.h"
+#include <map>
+#include "../enemies/orc_group.h"
+#include "../enemies/vampire_pair.h"
 
 class MineRoom {
     int width;
@@ -14,8 +17,11 @@ class MineRoom {
     std::vector<std::vector<std::unique_ptr<MineralRock>>> mineral_rocks;
     std::vector<MineChest> chests;
     std::vector<LootDrop> loot_drops;
+    std::map<int, OrcGroup> orc_groups;
+    std::map<int, VampirePair> vampire_pairs;
 
     void check_valid_coordinates(int x, int y) const;
+    void check_valid_position(WorldPosition position) const;
 
     //Devuelve un Item a partir de un MineralType
     static Item get_mineral_item(MineralType type);
@@ -48,6 +54,18 @@ public:
 
     //Devuelve un loot de la sala por su índice
     LootDrop& get_loot_drop(int index);
+
+    //Agrega un grupo de orcos a la sala
+    void add_orc_group(OrcGroup group);
+
+    //Agrega un par de vampiros a la sala
+    void add_vampire_pair(VampirePair pair);
+
+    //Devuelve un grupo de orcos de la sala segun su id
+    OrcGroup& get_orc_group(int group_id);
+
+    //Devuelve un par de vampiros de la sala segun su id
+    VampirePair& get_vampire_pair(int pair_id);
 
     // Deshabilita copia
     MineRoom(const MineRoom&) = delete;

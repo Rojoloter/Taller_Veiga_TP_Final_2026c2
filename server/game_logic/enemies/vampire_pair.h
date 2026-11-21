@@ -4,11 +4,12 @@
 
 
 class VampirePair {
+    int pair_id;
     Vampire woman;
     Vampire man;
 
 public:
-    VampirePair(const EnemyStats& stats, WorldPosition woman_position, WorldPosition man_position);
+    VampirePair(int pair_id, const EnemyStats& stats, WorldPosition woman_position, WorldPosition man_position);
 
     //Hace que uno de los vampiros reciba daño
     void receive_damage(VampireType target, int damage);
@@ -27,6 +28,9 @@ public:
 
     //Hace pasar el tiempo a ambos vampiros, en caso de que lo necesiten para la resurrección
     void add_time(int time);
+
+    //devuelve el ID del par de vampiros
+    int get_id() const;
 
     //Entrega el loot una sola vez por vampiro, devuelve nullopt si el loot ya se había entregado
     std::optional<EnemyLoot> drop_loot(VampireType type, std::mt19937& generator);

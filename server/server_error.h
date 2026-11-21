@@ -134,6 +134,11 @@ public:
     InvalidAttackRangeError(): GameLogicError("Error: Rango de ataque inválido") {}
 };
 
+class InvalidGroupIDError: public GameLogicError {
+public:
+    InvalidGroupIDError(): GameLogicError("Error: El ID del grupo de enemigos es inválido") {}
+};
+
 //Errores de granja y minas
 
 class InvalidCropError: public GameLogicError {

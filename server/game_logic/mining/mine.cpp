@@ -89,3 +89,33 @@ LootDrop& Mine::get_loot_drop(const int level, const int index) {
     check_valid_level(level);
     return rooms[level - 1].get_loot_drop(index);
 }
+
+int Mine::create_orc_group(const int level, const EnemyStats& stats, const std::vector<WorldPosition>& positions) {
+    check_valid_level(level);
+    const int id = next_group_id;
+    OrcGroup group(id, stats, positions);
+    rooms[level - 1].add_orc_group(std::move(group));
+    next_group_id++;
+    return id;
+}
+
+int Mine::create_vampire_pair(const int level, const EnemyStats& stats, const WorldPosition woman_position,
+    const WorldPosition man_position) {
+
+    check_valid_level(level);
+    const int id = next_group_id;
+    VampirePair pair(id, stats, woman_position, man_position);
+    rooms[level - 1].add_vampire_pair(std::move(pair));
+    next_group_id++;
+    return id;
+}
+
+OrcGroup& Mine::get_orc_group(const int level, const int group_id) {
+    check_valid_level(level);
+    return rooms[level - 1].get_orc_group(group_id);
+}
+
+VampirePair& Mine::get_vampire_pair(const int level, const int pair_id) {
+    check_valid_level(level);
+    return rooms[level - 1].get_vampire_pair(pair_id);
+}
