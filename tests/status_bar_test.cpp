@@ -1,6 +1,10 @@
 #include "client/hud/status_bar.h"
 
+#include <string>
+
 #include <gtest/gtest.h>
+
+#include "common/resources_path.h"
 
 TEST(StatusBar, FillIsProportional) {
     EXPECT_EQ(status_bar::fill_width(100, 100, 120), 120);
@@ -29,4 +33,22 @@ TEST(StatusBar, LowThresholdsIncludeTheLimit) {
     // Con otro máximo (por ejemplo, después del set de pelea) se mantiene la proporción.
     EXPECT_TRUE(status_bar::is_low(12, 125, status_bar::LOW_ENERGY_PERCENT));
     EXPECT_FALSE(status_bar::is_low(13, 125, status_bar::LOW_ENERGY_PERCENT));
+}
+
+// El oro se muestra con separador de miles.
+TEST(StatusBar, GoldHasThousandsSeparator) {
+    EXPECT_EQ(status_bar::format_gold(0), "0");
+    EXPECT_EQ(status_bar::format_gold(98), "98");
+    EXPECT_EQ(status_bar::format_gold(999), "999");
+    EXPECT_EQ(status_bar::format_gold(1500), "1.500");
+    EXPECT_EQ(status_bar::format_gold(10000), "10.000");
+    EXPECT_EQ(status_bar::format_gold(1234567), "1.234.567");
+}
+
+// El archivo de la moneda está en los assets (si faltara, el juego no arrancaría).
+TEST(StatusBar, CoinIsInTheAssets) {
+    for (int i = 1; i <= 4; ++i) {
+        EXPECT_NO_THROW(resource("Caverns/items and trap_animation/coin/coin_" + std::to_string(i) +
+                                 ".png"));
+    }
 }

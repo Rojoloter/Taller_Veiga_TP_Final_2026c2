@@ -2,9 +2,11 @@
 #define STATUS_BAR_H
 
 #include <algorithm>
+#include <cstdint>
+#include <string>
 
-// Cuentas de las barras de vida y energía del HUD. Los valores los manda el
-// server (PlayerStatusEvent): acá solo se calcula cómo mostrarlos.
+// Cuentas de las barras de vida y energía del HUD, y cómo se muestra el oro. Los valores los manda
+// el server (PlayerStatusEvent): acá solo se calcula cómo mostrarlos.
 namespace status_bar {
 
 // Por debajo de estos porcentajes el jugador queda debilitado (enunciado): con
@@ -25,6 +27,16 @@ inline int fill_width(int valor, int maximo, int ancho) {
 // True si `valor` está en el `porcentaje` del máximo o por debajo.
 inline bool is_low(int valor, int maximo, int porcentaje) {
     return maximo > 0 && valor * 100 <= maximo * porcentaje;
+}
+
+// El oro con separador de miles, para que se lea de un vistazo: "1.500",
+// "10.000" (el set de dinero del centro comunitario pide 10.000).
+inline std::string format_gold(uint32_t oro) {
+    std::string digitos = std::to_string(oro);
+    for (int i = static_cast<int>(digitos.size()) - 3; i > 0; i -= 3) {
+        digitos.insert(static_cast<size_t>(i), ".");
+    }
+    return digitos;
 }
 
 }  // namespace status_bar

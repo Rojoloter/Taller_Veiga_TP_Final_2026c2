@@ -1,6 +1,7 @@
 #ifndef STATUS_VIEW_H
 #define STATUS_VIEW_H
 
+#include <array>
 #include <string>
 
 #include <SDL2pp/SDL2pp.hh>
@@ -8,17 +9,25 @@
 #include "../game/game_state.h"
 #include "../render/text_renderer.h"
 
-// Vida y energía de mi jugador, arriba a la derecha: una barra por cada una,
-// que se pone naranja cuando el jugador queda debilitado (ver status_bar.h).
+// Vida, energía y oro de mi jugador, arriba a la derecha: una barra por la vida
+// y otra por la energía, que se ponen naranja cuando el jugador queda
+// debilitado (ver status_bar.h), y el oro con una moneda girando.
 class StatusView {
     static constexpr int TAM_TEXTO = 12;
 
+    // La moneda gira: un frame por imagen, cambiando cada FRAME_MONEDA_MS.
+    static constexpr int FRAMES_MONEDA = 4;
+    static constexpr Uint32 FRAME_MONEDA_MS = 150;
+
     SDL2pp::Renderer& renderer;
     TextRenderer texto;
+    std::array<SDL2pp::Texture, FRAMES_MONEDA> moneda;
 
     // Una fila del panel: nombre, barra y "valor/máximo", con la esquina en (x, y).
     void draw_row(const std::string& nombre, int valor, int maximo, int x, int y,
                   const SDL_Color& color, bool baja);
+    // La fila del oro: nombre, moneda girando y la cantidad.
+    void draw_gold(uint32_t oro, int x, int y);
 
 public:
     // SDL_ttf tiene que estar inicializado mientras viva (ver TextRenderer).
