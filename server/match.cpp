@@ -7,16 +7,7 @@
 #include <utility>
 #include <variant>
 
-#include "game_logic/inventory/item.h"
-
 #include "server_error.h"
-
-namespace {
-
-// TODO: temporal, ver Match::handle(JoinCommand).
-constexpr int SEMILLAS_DE_PRUEBA = 5;
-
-}  // namespace
 
 Match::Match(const std::string& code, const std::string& name, uint8_t max_players, Map map):
         code(code),
@@ -74,10 +65,6 @@ void Match::process_commands() {
 void Match::handle(PlayerId id, const JoinCommand& cmd) {
     // El Game lo ubica al lado de la cabaña.
     const Position initial = game.add_player(id);
-    // TODO: temporal, solo para probar el ciclo de la granja. Se borra cuando se
-    // implemente una forma de conseguir semillas (Pierre, el centro comunitario o
-    // un cheat). Cebolla de verdeo porque es la que crece más rápido (2 días).
-    game.add_item(id, Item(ItemType::GREEN_ONION_SEED), SEMILLAS_DE_PRUEBA);
     hairstyles[id] = cmd.hairstyle;
     chat_handler.add_player(id, cmd.player_name);
 

@@ -31,7 +31,7 @@ class ControlsPanel {
 
 public:
     static constexpr int ANCHO_PANEL = 560;
-    static constexpr int ALTO_PANEL = 480;
+    static constexpr int ALTO_PANEL = 600;
 
     // El panel se centra en una vista de ancho_vista x alto_vista píxeles.
     ControlsPanel(int ancho_vista, int alto_vista);
