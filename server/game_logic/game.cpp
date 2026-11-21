@@ -306,5 +306,6 @@ PlayerStatusEvent Game::get_status(PlayerId player_id) const {
     return PlayerStatusEvent{static_cast<uint16_t>(player.get_health()),
                              static_cast<uint16_t>(player.get_max_health()),
                              static_cast<uint16_t>(player.get_energy()),
-                             static_cast<uint16_t>(player.get_max_energy())};
+                             static_cast<uint16_t>(player.get_max_energy()),
+                             static_cast<uint32_t>(player.get_gold_coins())};
 }

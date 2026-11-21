@@ -243,6 +243,7 @@ struct PlayerStatusEvent {
     uint16_t max_health;
     uint16_t energy;
     uint16_t max_energy;
+    uint32_t gold = 0;
 };
 
 /*

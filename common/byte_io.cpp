@@ -40,6 +40,13 @@ Encoder& Encoder::put_i16(int16_t value) {
     return put_u16(raw);
 }
 
+Encoder& Encoder::put_u32(uint32_t value) {
+    const uint32_t net_value = htonl(value);
+    const auto* bytes = reinterpret_cast<const uint8_t*>(&net_value);
+    buffer.insert(buffer.end(), bytes, bytes + sizeof(net_value));
+    return *this;
+}
+
 Encoder& Encoder::put_string(const std::string& value) {
     if (value.size() > std::numeric_limits<uint16_t>::max()) {
         throw std::length_error("string too long to send");
@@ -88,6 +95,14 @@ int16_t recv_i16(Socket& socket) {
     int16_t value;
     std::memcpy(&value, &raw, sizeof(value));
     return value;
+}
+
+uint32_t recv_u32(Socket& socket) {
+    uint32_t net_value = 0;
+    if (!recv_exact(socket, &net_value, sizeof(net_value))) {
+        throw ConnectionClosed();
+    }
+    return ntohl(net_value);
 }
 
 std::string recv_string(Socket& socket) {
