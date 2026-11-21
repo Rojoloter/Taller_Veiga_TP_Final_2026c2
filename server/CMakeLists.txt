@@ -53,6 +53,7 @@ target_sources(taller_server
     broadcaster.cpp
     action_handler.cpp
     chat_handler.cpp
+    market.cpp
     PUBLIC
     # .h files
     game_logic/game.h
@@ -113,4 +114,5 @@ target_sources(taller_server
     action_handler.h
     chat_handler.h
     targeted_event.h
+    market.h
     )

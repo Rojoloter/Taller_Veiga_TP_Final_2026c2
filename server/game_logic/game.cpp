@@ -184,6 +184,14 @@ MoveResult Game::move_player(PlayerId player_id, Direction direction) {
     return MoveResult::CHANGED_ZONE;
 }
 
+Player& Game::get_player(PlayerId player_id) {
+    const auto it = players.find(player_id);
+    if (it == players.end()) {
+        throw ClientNotInGameError();
+    }
+    return it->second;
+}
+
 const Zone& Game::get_player_zone(PlayerId player_id) const {
     auto it = players.find(player_id);
     if (it == players.end()) {
