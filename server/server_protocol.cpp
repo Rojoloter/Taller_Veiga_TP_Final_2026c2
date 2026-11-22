@@ -182,6 +182,24 @@ Encoder encode(const PlayerConditionEvent& event) {
     return message;
 }
 
+// [opcode][de u8][nombre string][objeto u8][cantidad u8][calidad u8]
+Encoder encode(const GiftOfferedEvent& event) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::GIFT_OFFERED))
+            .put_u8(event.from)
+            .put_string(event.from_name)
+            .put_u8(static_cast<uint8_t>(event.item))
+            .put_u8(event.quantity)
+            .put_u8(static_cast<uint8_t>(event.quality));
+    return message;
+}
+
+Encoder encode(const GiftClosedEvent&) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::GIFT_CLOSED));
+    return message;
+}
+
 }  // namespace
 
 bool ServerProtocol::try_receive_lobby_command(LobbyCommand& command) {
@@ -246,6 +264,17 @@ ClientMessage ServerProtocol::receive_message_body(Operation operation) {
         }
         case Operation::CHAT:
             return ChatCommand{recv_string(socket)};
+        case Operation::OFFER_GIFT: {
+            const uint8_t slot = recv_u8(socket);
+            const PlayerId receiver = recv_u8(socket);
+            const uint8_t quantity = recv_u8(socket);
+            if (slot >= INVENTORY_SLOTS) {
+                throw InvalidOperationError();
+            }
+            return OfferGiftCommand{slot, receiver, quantity};
+        }
+        case Operation::ANSWER_GIFT:
+            return AnswerGiftCommand{recv_u8(socket) != 0};
         default:
             throw InvalidOperationError();
     }

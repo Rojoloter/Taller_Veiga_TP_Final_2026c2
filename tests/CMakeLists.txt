@@ -12,6 +12,7 @@ target_sources(taller_tests
     game_state_test.cpp
     settings_panel_test.cpp
     day_end_panel_test.cpp
+    gift_panel_test.cpp
     item_sprites_test.cpp
     status_bar_test.cpp
     chat_box_test.cpp
@@ -30,6 +31,7 @@ target_sources(taller_tests
     map_file_test.cpp
     action_handler_test.cpp
     chat_handler_test.cpp
+    gift_handler_test.cpp
     market_test.cpp
     cheat_handler_test.cpp
     ../server/game_logic/game.cpp
@@ -69,6 +71,7 @@ target_sources(taller_tests
     ../server/game_logic/mining/gold_rock.cpp
     ../server/game_logic/inventory/item.cpp
     ../server/game_logic/inventory/item_inventory.cpp
+    ../server/game_logic/inventory/gift_offer.cpp
     ../server/game_logic/inventory/chest.cpp
     ../server/game_logic/traps/trap.cpp
     ../server/game_logic/traps/spike_trap.cpp
@@ -95,6 +98,7 @@ target_sources(taller_tests
     ../client/settings/audio_settings.cpp
     ../client/settings/settings_panel.cpp
     ../client/hud/day_end/day_end_panel.cpp
+    ../client/hud/gift/gift_panel.cpp
     ../client/hud/item_sprites.cpp
     ../client/hud/chat/chat_box.cpp
     ../client/render/map_sprites.cpp
@@ -106,6 +110,7 @@ target_sources(taller_tests
     ../common/furniture_rules.cpp
     ../server/action_handler.cpp
     ../server/chat_handler.cpp
+    ../server/gift_handler.cpp
     ../server/market.cpp
     ../server/cheat_handler.cpp
     PUBLIC

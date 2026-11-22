@@ -12,6 +12,7 @@ target_sources(taller_common
     resources_path.cpp
     zone_io.cpp
     furniture_rules.cpp
+    item_names.cpp
     PUBLIC
     # .h files
     byte_io.h
@@ -28,4 +29,5 @@ target_sources(taller_common
     resources_path.h
     zone_io.h
     furniture_rules.h
+    item_names.h
     )

@@ -39,6 +39,7 @@ target_sources(taller_server
     game_logic/mining/gold_rock.cpp
     game_logic/inventory/item.cpp
     game_logic/inventory/item_inventory.cpp
+    game_logic/inventory/gift_offer.cpp
     game_logic/inventory/chest.cpp
     game_logic/traps/trap.cpp
     game_logic/traps/spike_trap.cpp
@@ -60,6 +61,7 @@ target_sources(taller_server
     broadcaster.cpp
     action_handler.cpp
     chat_handler.cpp
+    gift_handler.cpp
     market.cpp
     cheat_handler.cpp
     PUBLIC
@@ -103,6 +105,7 @@ target_sources(taller_server
     game_logic/enemies/flame_type.h
     game_logic/inventory/item.h
     game_logic/inventory/item_inventory.h
+    game_logic/inventory/gift_offer.h
     game_logic/inventory/item_stack.h
     game_logic/inventory/chest.h
     game_logic/traps/trap.h
@@ -128,6 +131,7 @@ target_sources(taller_server
     broadcaster.h
     action_handler.h
     chat_handler.h
+    gift_handler.h
     targeted_event.h
     market.h
     cheat_handler.h

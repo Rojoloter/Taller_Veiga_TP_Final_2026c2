@@ -64,6 +64,23 @@ Encoder encode(const ChatCommand& command) {
     return message;
 }
 
+// [opcode][slot u8][destinatario u8][cantidad u8]
+Encoder encode(const OfferGiftCommand& command) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Operation::OFFER_GIFT))
+            .put_u8(command.slot)
+            .put_u8(command.receiver)
+            .put_u8(command.quantity);
+    return message;
+}
+
+// [opcode][acepta u8]
+Encoder encode(const AnswerGiftCommand& command) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Operation::ANSWER_GIFT)).put_u8(command.accept ? 1 : 0);
+    return message;
+}
+
 // El DisconnectCommand lo genera el server cuando un cliente se va: nunca
 // viaja por el socket.
 Encoder encode(const DisconnectCommand&) { throw std::logic_error("MENSAJE DESCONOCIDO"); }
@@ -189,8 +206,8 @@ ServerMessage ClientProtocol::receive_event_from_server() {
                 if (zona > static_cast<uint8_t>(ZoneKind::CABIN)) {  // El último ZoneKind.
                     throw std::invalid_argument("ZONA DE MUEBLE DESCONOCIDA");
                 }
-                muebles.furniture.push_back(FurnitureInfo{static_cast<ItemType>(tipo), {x, y},
-                                                          static_cast<ZoneKind>(zona)});
+                muebles.furniture.push_back(FurnitureInfo{
+                        static_cast<ItemType>(tipo), {x, y}, static_cast<ZoneKind>(zona)});
             }
             return muebles;
         }
@@ -244,6 +261,23 @@ ServerMessage ClientProtocol::receive_event_from_server() {
             const PlayerId id = recv_u8(socket);
             return PlayerConditionEvent{id, recv_condition(socket)};
         }
+        case Event::GIFT_OFFERED: {
+            const PlayerId from = recv_u8(socket);
+            std::string from_name = recv_string(socket);
+            const uint8_t item = recv_u8(socket);
+            if (item > static_cast<uint8_t>(ItemType::PAINTING)) {  // El último ItemType.
+                throw std::invalid_argument("OBJETO DESCONOCIDO");
+            }
+            const uint8_t quantity = recv_u8(socket);
+            const uint8_t quality = recv_u8(socket);
+            if (quality > static_cast<uint8_t>(ItemQuality::PERFECT)) {
+                throw std::invalid_argument("CALIDAD DESCONOCIDA");
+            }
+            return GiftOfferedEvent{from, std::move(from_name), static_cast<ItemType>(item),
+                                    quantity, static_cast<ItemQuality>(quality)};
+        }
+        case Event::GIFT_CLOSED:
+            return GiftClosedEvent{};
         default:
             throw std::invalid_argument("EVENTO DESCONOCIDO");
     }

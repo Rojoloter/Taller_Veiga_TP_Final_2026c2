@@ -348,3 +348,44 @@ TEST(Protocol, PlayerConditionEventRoundTrip) {
     ASSERT_NE(despierto, nullptr);
     EXPECT_EQ(despierto->condition, PlayerCondition::AWAKE);
 }
+
+// --- Regalos ---
+
+TEST(Protocol, OfferGiftCommandRoundTrip) {
+    Connection conn;
+    conn.client.send_command_to_server(OfferGiftCommand{5, 2, 3});
+    const ClientMessage message = conn.server.receive_message_from_client();
+    const auto* oferta = std::get_if<OfferGiftCommand>(&message);
+    ASSERT_NE(oferta, nullptr);
+    EXPECT_EQ(oferta->slot, 5);
+    EXPECT_EQ(oferta->receiver, 2);
+    EXPECT_EQ(oferta->quantity, 3);
+}
+
+TEST(Protocol, AnswerGiftCommandRoundTrip) {
+    Connection conn;
+    conn.client.send_command_to_server(AnswerGiftCommand{true});
+    conn.client.send_command_to_server(AnswerGiftCommand{false});
+    const ClientMessage acepta = conn.server.receive_message_from_client();
+    const ClientMessage rechaza = conn.server.receive_message_from_client();
+    ASSERT_NE(std::get_if<AnswerGiftCommand>(&acepta), nullptr);
+    EXPECT_TRUE(std::get<AnswerGiftCommand>(acepta).accept);
+    EXPECT_FALSE(std::get<AnswerGiftCommand>(rechaza).accept);
+}
+
+TEST(Protocol, GiftEventsRoundTrip) {
+    Connection conn;
+    conn.server.send_event_to_client(
+            GiftOfferedEvent{1, "Ana", ItemType::POTATO, 3, ItemQuality::INCREDIBLE});
+    conn.server.send_event_to_client(GiftClosedEvent{});
+    const ServerMessage primero = conn.client.receive_event_from_server();
+    const auto* regalo = std::get_if<GiftOfferedEvent>(&primero);
+    ASSERT_NE(regalo, nullptr);
+    EXPECT_EQ(regalo->from, 1);
+    EXPECT_EQ(regalo->from_name, "Ana");
+    EXPECT_EQ(regalo->item, ItemType::POTATO);
+    EXPECT_EQ(regalo->quantity, 3);
+    EXPECT_EQ(regalo->quality, ItemQuality::INCREDIBLE);
+    const ServerMessage segundo = conn.client.receive_event_from_server();
+    EXPECT_NE(std::get_if<GiftClosedEvent>(&segundo), nullptr);
+}

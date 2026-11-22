@@ -100,9 +100,11 @@ enum class Operation : uint8_t {
     MOVE = 2,    // El cliente quiere moverse en una dirección.
     CREATE = 3,  // El cliente quiere crear una partida nueva.
     CONFIRM_NEXT_DAY = 4,
-    USE_ITEM = 5,  // El cliente usa el objeto de un slot sobre una baldosa.
-    INTERACT = 6,  // Clic sobre una baldosa sin usar un objeto.
-    CHAT = 7,      // Un mensaje de chat (o un /comando).
+    USE_ITEM = 5,     // El cliente usa el objeto de un slot sobre una baldosa.
+    INTERACT = 6,     // Clic sobre una baldosa sin usar un objeto.
+    CHAT = 7,         // Un mensaje de chat (o un /comando).
+    OFFER_GIFT = 8,   // Ofrecerle a otro jugador el objeto de un slot.
+    ANSWER_GIFT = 9,  // Aceptar o rechazar el regalo que me ofrecieron.
 };
 
 // Lobby: unirse a una partida con su código de invitación.
@@ -139,8 +141,22 @@ struct ChatCommand {
     std::string text;
 };
 
+// Ofrecerle a `receiver` `quantity` unidades del objeto del slot (click sobre
+// el otro jugador con el objeto elegido). Al otro le llega un GIFT_OFFERED.
+struct OfferGiftCommand {
+    uint8_t slot;
+    PlayerId receiver;
+    uint8_t quantity;
+};
+
+// La respuesta al regalo pendiente que me ofrecieron (hay uno solo a la vez).
+struct AnswerGiftCommand {
+    bool accept;
+};
+
 using ClientMessage = std::variant<JoinCommand, MoveCommand, ConfirmNextDayCommand,
-                                   DisconnectCommand, UseItemCommand, InteractCommand, ChatCommand>;
+                                   DisconnectCommand, UseItemCommand, InteractCommand, ChatCommand,
+                                   OfferGiftCommand, AnswerGiftCommand>;
 
 
 /*
@@ -183,6 +199,8 @@ enum class Event : uint8_t {
     FURNITURE = 16,      // Los muebles (granja y cabaña): al entrar y al colocar uno.
     PLAYER_ACTION = 17,  // Un jugador usó una herramienta (para animarlo en todos los clientes).
     PLAYER_CONDITION = 18,  // Un jugador se desmayó o se recuperó.
+    GIFT_OFFERED = 19,      // Otro jugador me ofrece un regalo: aceptar o rechazar.
+    GIFT_CLOSED = 20,       // El regalo que me ofrecían ya no está (el otro se fue).
 };
 enum class DayEndReason : uint8_t { CLOCK = 0, ALL_UNCONSCIOUS = 1 };
 
@@ -199,6 +217,20 @@ struct ChatMessageEvent {
     std::string from;  // jugador o comerciante; vacío en SYSTEM
     std::string text;
 };
+
+// Otro jugador me ofrece un regalo. Se muestra un cartel para aceptarlo o
+// rechazarlo (AnswerGiftCommand). Hay uno pendiente a la vez por jugador.
+struct GiftOfferedEvent {
+    PlayerId from;
+    std::string from_name;  // Para el cartel ("Ana te quiere regalar...").
+    ItemType item;
+    uint8_t quantity;
+    ItemQuality quality;
+};
+
+// El regalo que me ofrecían ya no se puede aceptar (el que lo ofrecía se fue):
+// se cierra el cartel. Al responder no llega: el cliente lo cierra solo.
+struct GiftClosedEvent {};
 
 // Cómo está un jugador, para dibujarlo. No es PLAYER_STATUS (la vida y la
 // energía, que solo le llegan a cada uno): esto lo ven todos.
@@ -333,7 +365,8 @@ using ServerMessage =
         std::variant<PlayerJoinedEvent, PlayerMovedEvent, PlayerLeftEvent, TimeUpdatedEvent,
                      InventoryUpdatedEvent, DayEndedEvent, NewDayEvent, ZoneEvent, SoilUpdatedEvent,
                      ChatMessageEvent, PlayerStatusEvent, WorldMapEvent, AnimalsEvent,
-                     FurnitureEvent, PlayerActionEvent, PlayerConditionEvent>;
+                     FurnitureEvent, PlayerActionEvent, PlayerConditionEvent, GiftOfferedEvent,
+                     GiftClosedEvent>;
 
 // Lobby: respuesta a un CreateCommand o JoinCommand exitoso.
 struct JoinedEvent {

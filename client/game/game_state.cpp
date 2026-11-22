@@ -1,5 +1,6 @@
 #include "game_state.h"
 
+#include <algorithm>
 #include <variant>
 
 // Arranca con una zona vacía: no se dibuja mapa hasta que llega la real (el
@@ -96,6 +97,21 @@ void GameState::apply(const PlayerStatusEvent& e) { estado_jugador = e; }
 Hairstyle GameState::get_hairstyle(PlayerId id) const {
     const auto it = peinados.find(id);
     return it == peinados.end() ? Hairstyle::BALD : it->second;
+}
+
+void GameState::apply(const GiftOfferedEvent& e) { regalo_pendiente = e; }
+
+void GameState::apply(const GiftClosedEvent&) { regalo_pendiente.reset(); }
+
+std::optional<PlayerId> GameState::other_player_at(Position baldosa) const {
+    const auto otro = std::find_if(jugadores.begin(), jugadores.end(), [&](const auto& par) {
+        return par.first != mi_id_ && is_in_my_zone(par.first) && par.second.x == baldosa.x &&
+               par.second.y == baldosa.y;
+    });
+    if (otro == jugadores.end()) {
+        return std::nullopt;
+    }
+    return otro->first;
 }
 
 void GameState::apply(const PlayerConditionEvent& e) { condiciones[e.id] = e.condition; }

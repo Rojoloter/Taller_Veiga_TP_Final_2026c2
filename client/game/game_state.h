@@ -48,6 +48,8 @@ class GameState {
     std::vector<ChatMessageEvent> chat;
 
     PlayerStatusEvent estado_jugador{};
+    // El regalo que otro jugador me ofrece y todavía no respondí.
+    std::optional<GiftOfferedEvent> regalo_pendiente;
 
     void apply(const PlayerJoinedEvent& e);
     void apply(const PlayerMovedEvent& e);
@@ -64,6 +66,8 @@ class GameState {
     void apply(const ChatMessageEvent& e);
     void apply(const PlayerStatusEvent& e);
     void apply(const PlayerConditionEvent& e);
+    void apply(const GiftOfferedEvent& e);
+    void apply(const GiftClosedEvent& e);
     // Las acciones de los jugadores solo se animan (GameLoop): no cambian el estado.
     void apply(const PlayerActionEvent&) {}
 
@@ -112,6 +116,13 @@ public:
     bool is_unconscious(PlayerId id) const;
     // True si mi jugador está desmayado: hasta el día siguiente no se puede mover.
     bool am_i_unconscious() const { return is_unconscious(mi_id_); }
+    // El regalo que me ofrecen y todavía no respondí, si hay uno.
+    const std::optional<GiftOfferedEvent>& get_gift_offer() const { return regalo_pendiente; }
+    // Respondí el regalo (lo acepté o lo rechacé): se cierra el cartel.
+    void answer_gift() { regalo_pendiente.reset(); }
+    // Otro jugador parado en esa baldosa de mi zona (para regalarle), si hay.
+    std::optional<PlayerId> other_player_at(Position baldosa) const;
+
     // Si hay que animar la acción de otro jugador: está en mi zona y no soy yo
     // (la mía ya se animó al hacer click).
     bool should_animate(const PlayerActionEvent& accion) const {
