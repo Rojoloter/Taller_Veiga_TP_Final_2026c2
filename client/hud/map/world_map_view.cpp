@@ -94,6 +94,7 @@ void WorldMapView::draw(const WorldMap& mapa, const GameState& partida, int anch
                 layout_world_map(disponible, mundo->farm, mundo->town, SEPARACION_ZONAS);
         draw_zone(mundo->farm, lugares.granja, "Granja");
         draw_zone(mundo->town, lugares.pueblo, "Pueblo");
+        draw_animals(partida, lugares.granja);
         draw_players(partida, ZoneKind::FARM, mundo->farm, lugares.granja);
         draw_players(partida, ZoneKind::TOWN, mundo->town, lugares.pueblo);
     } else if (const auto mia = partida.get_my_zone()) {
@@ -142,6 +143,22 @@ void WorldMapView::draw_points_of_interest(const Zone& zona, const ZoneLayout& l
         renderer.SetDrawColor(255, 255, 255, 255);
         renderer.DrawRect(SDL2pp::Rect(x - 4, y - 4, 8, 8));
         draw_label(punto.nombre, x, y - 6 - texto.measure("A").y, COLOR_ETIQUETA);
+    }
+}
+
+void WorldMapView::draw_animals(const GameState& partida, const ZoneLayout& granja) {
+    constexpr int TAM_ANIMAL = 4;
+    for (const AnimalInfo& animal: partida.get_animals()) {
+        const SDL_Color color = animal.kind == AnimalKind::COW ? SDL_Color{245, 240, 230, 255} :
+                                                                 SDL_Color{220, 70, 50, 255};
+        const int x = granja.screen_x(animal.pos.x) + granja.tam_baldosa / 2;
+        const int y = granja.screen_y(animal.pos.y) + granja.tam_baldosa / 2;
+        fill(renderer,
+             SDL2pp::Rect(x - TAM_ANIMAL / 2 - 1, y - TAM_ANIMAL / 2 - 1, TAM_ANIMAL + 2,
+                          TAM_ANIMAL + 2),
+             {60, 40, 25, 255});
+        fill(renderer, SDL2pp::Rect(x - TAM_ANIMAL / 2, y - TAM_ANIMAL / 2, TAM_ANIMAL, TAM_ANIMAL),
+             color);
     }
 }
 

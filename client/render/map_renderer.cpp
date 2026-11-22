@@ -16,10 +16,53 @@ void MapRenderer::draw_sprite(const SpriteRef& sprite, const SDL2pp::Rect& desti
     }
 }
 
-void MapRenderer::render(const Zone& zona, const SoilTiles& tierra, const Camera& camara) {
+void MapRenderer::render(const Zone& zona, const SoilTiles& tierra,
+                         const std::vector<AnimalInfo>& animales, const Camera& camara) {
     draw_ground(zona, camara);
     draw_soil(zona, tierra, camara);
+    draw_animals(zona, animales, camara);
     draw_objects(zona, camara);
+}
+
+void MapRenderer::draw_animals(const Zone& zona, const std::vector<AnimalInfo>& animales,
+                               const Camera& camara) {
+    // Los animales viven en la granja: en otra zona esas baldosas son otra cosa.
+    if (zona.get_kind() != ZoneKind::FARM) {
+        return;
+    }
+    // Cada frame dura FRAME_ANIMAL_MS; el id desfasa a cada animal, así no se
+    // mueven todos a la vez.
+    constexpr Uint32 FRAME_ANIMAL_MS = 300;
+    const Uint32 ahora = SDL_GetTicks();
+    const int tam = camara.get_tile_size();
+    for (const AnimalInfo& animal: animales) {
+        const int frame = static_cast<int>(ahora / FRAME_ANIMAL_MS) + animal.id;
+        const SpriteRef sprite = animal_sprite_ref(animal.kind, frame);
+        // Mismo aumento que las baldosas (16 px de asset = una baldosa); los pies
+        // apoyan en el centro del borde inferior de su baldosa (la vaca, que es
+        // más grande, sobresale a los costados).
+        const int ancho = sprite.ancho * tam / 16;
+        const int alto = sprite.alto * tam / 16;
+        const ScreenPoint esquina = camara.to_screen(animal.pos.x, animal.pos.y);
+        const SDL2pp::Rect destino(esquina.x + (tam - ancho) / 2, esquina.y + tam - alto, ancho,
+                                   alto);
+        draw_sprite(sprite, destino);
+        if (animal.has_product) {
+            // El "!" va sobre la parte visible del animal, no sobre su cuadro.
+            const int margen = animal_top_margin(animal.kind) * tam / 16;
+            draw_ready_icon(
+                    SDL2pp::Rect(destino.x, destino.y + margen, destino.w, destino.h - margen));
+        }
+    }
+}
+
+void MapRenderer::draw_ready_icon(const SDL2pp::Rect& sobre) {
+    // Arriba a la derecha de lo que está listo, al doble de tamaño (como el mapa).
+    SDL2pp::Texture& globo = texturas.get(ready_icon_sprite_ref().archivo);
+    const int ancho = globo.GetWidth() * 2;
+    const int alto = globo.GetHeight() * 2;
+    renderer.Copy(globo, SDL2pp::NullOpt,
+                  SDL2pp::Rect(sobre.x + sobre.w - ancho, sobre.y - alto / 2, ancho, alto));
 }
 
 void MapRenderer::draw_ground(const Zone& zona, const Camera& camara) {
@@ -62,12 +105,7 @@ void MapRenderer::draw_crop(const SoilUpdatedEvent& estado, const SDL2pp::Rect& 
     // Los avisos van arriba a la derecha de la baldosa, al doble de tamaño
     // (como todo el mapa).
     if (estado.ready) {
-        SDL2pp::Texture& globo = texturas.get(ready_icon_sprite_ref().archivo);
-        const int ancho = globo.GetWidth() * 2;
-        const int alto = globo.GetHeight() * 2;
-        renderer.Copy(
-                globo, SDL2pp::NullOpt,
-                SDL2pp::Rect(baldosa.x + baldosa.w - ancho, baldosa.y - alto / 2, ancho, alto));
+        draw_ready_icon(baldosa);
     } else if (estado.needs_watering) {
         draw_water_drop(baldosa.x + baldosa.w - 10, baldosa.y - 6);
     }

@@ -109,3 +109,13 @@ SpriteRef crop_sprite_ref(CropType cultivo, bool listo) {
 }
 
 SpriteRef ready_icon_sprite_ref() { return {"Misc/expression_alerted.png", 0, 0, 0, 0}; }
+
+SpriteRef animal_sprite_ref(AnimalKind tipo, int frame) {
+    const int columna = frame % FRAMES_ANIMAL;
+    if (tipo == AnimalKind::COW) {
+        return {"Farm/Animals/Female Cow Brown.png", columna * 32, 0, 32, 32};  // De costado.
+    }
+    return {"Farm/Animals/Chicken Red.png", columna * 16, 0, 16, 16};
+}
+
+int animal_top_margin(AnimalKind tipo) { return tipo == AnimalKind::COW ? 12 : 0; }

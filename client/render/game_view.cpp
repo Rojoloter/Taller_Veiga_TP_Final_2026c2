@@ -54,7 +54,7 @@ void GameView::render(const GameState& partida, const SettingsPanel& panel,
     }
 
     // El mundo: mapa, baldosa apuntada y jugadores.
-    mapa.render(zona, partida.get_soil(), camara);
+    mapa.render(zona, partida.get_soil(), partida.get_animals(), camara);
     if (!panel.is_open() && !partida.is_waiting_ok() && !mapa_general.is_open() &&
         !controles.is_open()) {
         draw_hovered_tile(zona);

@@ -25,6 +25,8 @@ class WorldMapView {
 
     void draw_zone(const Zone& zona, const ZoneLayout& lugar, const std::string& nombre);
     void draw_points_of_interest(const Zone& zona, const ZoneLayout& lugar);
+    // Las vacas y gallinas, como puntos en la granja.
+    void draw_animals(const GameState& partida, const ZoneLayout& granja);
     // Los jugadores que están en `zona_dibujada` (y los de la mina, si la
     // entrada está en esta zona).
     void draw_players(const GameState& partida, ZoneKind zona_dibujada, const Zone& zona,

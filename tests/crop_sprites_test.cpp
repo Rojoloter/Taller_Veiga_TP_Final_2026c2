@@ -39,3 +39,19 @@ TEST(CropSprites, EachCropLooksDifferent) {
     }
     EXPECT_EQ(filas.size(), 4u);
 }
+
+// Los sprites de los animales están en los assets.
+TEST(CropSprites, AnimalSpritesAreInTheAssets) {
+    EXPECT_NO_THROW(resource(animal_sprite_ref(AnimalKind::COW, 0).archivo));
+    EXPECT_NO_THROW(resource(animal_sprite_ref(AnimalKind::CHICKEN, 0).archivo));
+}
+
+// La animación recorre los frames de la primera fila y vuelve a empezar.
+TEST(CropSprites, AnimalAnimationLoops) {
+    for (const AnimalKind tipo: {AnimalKind::COW, AnimalKind::CHICKEN}) {
+        const SpriteRef primero = animal_sprite_ref(tipo, 0);
+        EXPECT_EQ(animal_sprite_ref(tipo, 1).x, primero.ancho);
+        EXPECT_EQ(animal_sprite_ref(tipo, FRAMES_ANIMAL).x, primero.x);  // Vuelve al primero.
+        EXPECT_EQ(animal_sprite_ref(tipo, 3).y, 0);                      // Siempre la primera fila.
+    }
+}

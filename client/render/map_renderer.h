@@ -1,6 +1,8 @@
 #ifndef MAP_RENDERER_H
 #define MAP_RENDERER_H
 
+#include <vector>
+
 #include <SDL2/SDL.h>
 #include <SDL2pp/SDL2pp.hh>
 
@@ -22,9 +24,16 @@ class MapRenderer {
 
     void draw_ground(const Zone& zona, const Camera& camara);
     void draw_soil(const Zone& zona, const SoilTiles& tierra, const Camera& camara);
+    // Las vacas y gallinas de la granja, cada una apoyada en su baldosa y
+    // animada, con un "!" encima si tiene leche o huevos para recolectar.
+    void draw_animals(const Zone& zona, const std::vector<AnimalInfo>& animales,
+                      const Camera& camara);
     // El cultivo de una baldosa y, encima, el aviso de que necesita agua o de
     // que está listo para cosechar.
     void draw_crop(const SoilUpdatedEvent& estado, const SDL2pp::Rect& baldosa);
+    // El globo "!" de que algo está listo (un cultivo, un animal con producto),
+    // arriba a la derecha de `sobre`.
+    void draw_ready_icon(const SDL2pp::Rect& sobre);
     // No hay ícono de gota en los assets: se dibuja con rectángulos.
     void draw_water_drop(int x, int y);
     void draw_objects(const Zone& zona, const Camera& camara);
@@ -32,9 +41,10 @@ class MapRenderer {
 public:
     explicit MapRenderer(SDL2pp::Renderer& renderer);
 
-    // Dibuja el suelo, la tierra arada y los cultivos (solo en la granja) y los
-    // objetos.
-    void render(const Zone& zona, const SoilTiles& tierra, const Camera& camara);
+    // Dibuja el suelo, la tierra arada y los cultivos, los animales (solo en la
+    // granja) y los objetos.
+    void render(const Zone& zona, const SoilTiles& tierra, const std::vector<AnimalInfo>& animales,
+                const Camera& camara);
 
     MapRenderer(const MapRenderer&) = delete;
     MapRenderer& operator=(const MapRenderer&) = delete;

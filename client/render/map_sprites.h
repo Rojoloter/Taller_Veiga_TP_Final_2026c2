@@ -6,6 +6,7 @@
 
 #include "../../common/crop_type.h"
 #include "../../common/map.h"
+#include "../../common/message.h"
 
 // Dónde está el sprite de un suelo u objeto del mapa: archivo relativo a la
 // carpeta de assets y recorte en píxeles. Con ancho 0 se usa la imagen entera.
@@ -33,6 +34,15 @@ SpriteRef tilled_soil_sprite_ref(bool regada);
 // Un cultivo plantado: un brote mientras crece y la planta madura cuando está
 // lista para cosechar (el server no manda la etapa exacta de crecimiento).
 SpriteRef crop_sprite_ref(CropType cultivo, bool listo);
+
+// Un frame de un animal de la granja: la primera fila de su hoja de sprites
+// (la vaca de costado, la gallina de frente), que se repite en loop. La vaca
+// mide 32x32 y la gallina 16x16: se dibujan apoyados en su baldosa.
+constexpr int FRAMES_ANIMAL = 4;
+SpriteRef animal_sprite_ref(AnimalKind tipo, int frame);
+// Píxeles transparentes arriba del animal en su frame (la vaca ocupa solo la
+// parte de abajo de su cuadro de 32x32): para apoyar el "!" sobre el animal.
+int animal_top_margin(AnimalKind tipo);
 
 // Globo "!" que se dibuja sobre un cultivo listo para cosechar.
 SpriteRef ready_icon_sprite_ref();
