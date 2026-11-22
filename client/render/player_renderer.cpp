@@ -126,7 +126,7 @@ void PlayerRenderer::draw_player(const GameState& partida, PlayerId id, const Po
     // Los pies apoyan en el centro del borde inferior de la baldosa.
     const WorldPixel lugar = pixel_of(pose, ahora);
     const ScreenPoint esquina = camara.world_to_screen(lugar.x, lugar.y);
-    if (id == partida.get_my_id() && partida.am_i_unconscious()) {
+    if (partida.is_unconscious(id)) {
         draw_unconscious(partida, id, pose, esquina, ahora);
         return;
     }

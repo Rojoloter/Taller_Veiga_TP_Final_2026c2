@@ -246,12 +246,25 @@ void GameLoop::process_server_events() {
         if (auto sonido = sound_for(partida, *msg)) {
             sonidos.insert(*sonido);
         }
+        if (const auto* accion = std::get_if<PlayerActionEvent>(&*msg)) {
+            animate_other_player(*accion);
+        }
         partida.update(*msg);
     }
     for (const SoundEffect sonido: sonidos) {
         audio.play_effect(sonido);
     }
     chat.sync(partida.get_chat().size(), SDL_GetTicks());
+}
+
+void GameLoop::animate_other_player(const PlayerActionEvent& accion) {
+    if (!partida.should_animate(accion)) {
+        return;
+    }
+    // La misma animación que hace mi jugador con esa herramienta.
+    if (const auto animacion = tool_animation(accion.item)) {
+        imagen.play_action(accion.id, *animacion, accion.target);
+    }
 }
 
 void GameLoop::update_music() {

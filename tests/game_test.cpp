@@ -303,3 +303,13 @@ TEST(GameTest, TickReportsWhenAnAnimalHasAProduct) {
     }
     EXPECT_TRUE(avisado);
 }
+
+// La condición que ven todos los jugadores: desmayado cuando se queda sin energía.
+TEST(GameTest, PlayerConditionFollowsUnconsciousness) {
+    Game game{"test", 1, test_map()};
+    game.add_player(1);
+    EXPECT_EQ(game.get_player_condition(1), PlayerCondition::AWAKE);
+    game.spend_energy(1, 1000);
+    EXPECT_EQ(game.get_player_condition(1), PlayerCondition::UNCONSCIOUS);
+    EXPECT_THROW(game.get_player_condition(9), ClientNotInGameError);
+}

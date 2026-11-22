@@ -181,6 +181,8 @@ enum class Event : uint8_t {
     WORLD_MAP = 14,      // La granja y el pueblo enteros, para el mapa general (al entrar).
     ANIMALS = 15,        // Los animales de la granja (al entrar y cada vez que cambian).
     FURNITURE = 16,      // Los muebles colocados en la granja (al entrar y al colocar uno).
+    PLAYER_ACTION = 17,  // Un jugador usó una herramienta (para animarlo en todos los clientes).
+    PLAYER_CONDITION = 18,  // Un jugador se desmayó o se recuperó.
 };
 enum class DayEndReason : uint8_t { CLOCK = 0, ALL_UNCONSCIOUS = 1 };
 
@@ -198,6 +200,11 @@ struct ChatMessageEvent {
     std::string text;
 };
 
+// Cómo está un jugador, para dibujarlo. No es PLAYER_STATUS (la vida y la
+// energía, que solo le llegan a cada uno): esto lo ven todos.
+// Más adelante: SLEEPING, cuando se pueda dormir en la cama.
+enum class PlayerCondition : uint8_t { AWAKE = 0, UNCONSCIOUS = 1 };
+
 // La posición de un jugador viaja con su zona: el server manda las de todos,
 // y cada cliente dibuja solo a los que están en su misma zona.
 struct PlayerJoinedEvent {
@@ -205,6 +212,26 @@ struct PlayerJoinedEvent {
     Position pos;
     ZoneId zone;
     HairstyleId hairstyle;
+    // Así el que entra ve desmayado a quien ya lo estaba.
+    PlayerCondition condition = PlayerCondition::AWAKE;
+};
+
+// Un jugador usó una herramienta sobre una baldosa. Se manda a todos cada vez
+// que se usa, aunque no cambie nada en el mundo (pegarle al aire, regar tierra
+// seca), así todos ven la misma animación. Va el objeto y no la animación: el
+// cliente decide cómo dibujarlo. El que la usó ya la animó al hacer click y lo
+// ignora.
+struct PlayerActionEvent {
+    PlayerId id;
+    ItemType item;
+    Position target;  // Hacia dónde mira el personaje.
+};
+
+// Un jugador cambió de condición (se desmayó, o se recuperó al empezar el día).
+// Se manda a todos, solo cuando cambia; también al propio jugador.
+struct PlayerConditionEvent {
+    PlayerId id;
+    PlayerCondition condition;
 };
 
 struct PlayerMovedEvent {
@@ -270,7 +297,7 @@ struct AnimalsEvent {
 
 struct FurnitureInfo {
     ItemType type;
-    Position pos; // esquina superior izquierda
+    Position pos;  // esquina superior izquierda
 };
 
 // Todos los muebles de la granja. Se manda entero, como los animales.
@@ -302,7 +329,8 @@ struct PlayerStatusEvent {
 using ServerMessage =
         std::variant<PlayerJoinedEvent, PlayerMovedEvent, PlayerLeftEvent, TimeUpdatedEvent,
                      InventoryUpdatedEvent, DayEndedEvent, NewDayEvent, ZoneEvent, SoilUpdatedEvent,
-                     ChatMessageEvent, PlayerStatusEvent, WorldMapEvent, AnimalsEvent, FurnitureEvent>;
+                     ChatMessageEvent, PlayerStatusEvent, WorldMapEvent, AnimalsEvent,
+                     FurnitureEvent, PlayerActionEvent, PlayerConditionEvent>;
 
 // Lobby: respuesta a un CreateCommand o JoinCommand exitoso.
 struct JoinedEvent {

@@ -22,12 +22,9 @@
 // En cada frame: update() con las posiciones del GameState, después la cámara
 // sigue a my_pixel(), y por último draw().
 //
-// Mi jugador inconsciente se dibuja acostado. Los demás no: el server solo
-// manda mi vida y energía. Lo mismo con las acciones (cavar, regar...): se ven
-// las mías, porque el server no avisa qué acción hace cada jugador.
-// TODO: dibujar inconscientes y acciones también de los demás cuando el server
-// mande el estado y las acciones de cada jugador (por ejemplo, con un evento a
-// todos).
+// Cualquier jugador desmayado (PLAYER_CONDITION) se dibuja acostado. Las
+// acciones (cavar, regar...) se animan con start_action(): las mías al hacer
+// click, las de los demás cuando llega su PLAYER_ACTION.
 class PlayerRenderer {
 public:
     // Punto en píxeles del mundo (no de la pantalla).
