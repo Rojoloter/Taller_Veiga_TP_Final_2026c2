@@ -10,6 +10,7 @@ enum class VampireType {
 class Vampire: public Enemy {
     static constexpr double BASE_MULTIPLIER = 1.5;
     static constexpr int RESURRECTION_TIME_MS = 3000;
+    static constexpr double BLOOD_DETECTION_RADIUS = 2.0;
 
     VampireType type;
     bool is_frenzy;
@@ -29,7 +30,7 @@ public:
     void enter_frenzy();
 
     //Avisa que hubo sangre cerca de un vampiro muerto para poder revivirlo
-    void notify_blood();
+    void notify_blood(WorldPosition blood_position);
 
     //Avanza el tiempo para el vampiro, en caso de que necesite revivir
     void add_time(int time) override;

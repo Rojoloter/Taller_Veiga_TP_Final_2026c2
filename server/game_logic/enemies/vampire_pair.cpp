@@ -64,15 +64,9 @@ double VampirePair::get_speed(const VampireType type) const {
     throw InvalidVampireTypeError();
 }
 
-void VampirePair::notify_blood(const VampireType type) {
-    if (type == VampireType::MAN) {
-        man.notify_blood();
-    }
-    else if (type == VampireType::WOMAN) {
-        woman.notify_blood();
-    } else {
-        throw InvalidVampireTypeError();
-    }
+void VampirePair::notify_blood(const WorldPosition blood_position) {
+    woman.notify_blood(blood_position);
+    man.notify_blood(blood_position);
 }
 
 void VampirePair::add_time(const int time) {

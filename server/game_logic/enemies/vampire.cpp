@@ -1,5 +1,5 @@
 #include "vampire.h"
-
+#include <cmath>
 #include "../../server_error.h"
 
 Vampire::Vampire(const EnemyStats& stats, const VampireType type, const WorldPosition initial_position):
@@ -36,8 +36,13 @@ void Vampire::enter_frenzy() {
     is_frenzy = true;
 }
 
-void Vampire::notify_blood() {
-    if (current_hp <= 0) {
+void Vampire::notify_blood(WorldPosition blood_position) {
+    if (current_hp > 0 || resurrection_pending) {
+        return;
+    }
+    const double distance = std::hypot(blood_position.x - position.x, blood_position.y - position.y);
+    if (distance <= BLOOD_DETECTION_RADIUS) {
+        time_since_blood = 0;
         resurrection_pending = true;
     }
 }

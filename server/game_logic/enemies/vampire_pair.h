@@ -24,7 +24,7 @@ public:
     double get_speed(VampireType type) const;
 
     //Le hace saber a uno de los dos vampiros que hay sangre cerca
-    void notify_blood(VampireType type);
+    void notify_blood(WorldPosition blood_position);
 
     //Hace pasar el tiempo a ambos vampiros, en caso de que lo necesiten para la resurrección
     void add_time(int time);
