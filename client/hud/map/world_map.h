@@ -65,4 +65,8 @@ std::vector<PointOfInterest> points_of_interest(const Zone& zona);
 // jugadores que están adentro), o nullopt si no tiene.
 std::optional<PointOfInterest> mine_entrance(const Zone& zona);
 
+// Dónde está la cabaña en una zona (para marcar ahí a los jugadores que están
+// adentro, como con la mina), o nullopt si no tiene.
+std::optional<PointOfInterest> cabin_location(const Zone& zona);
+
 #endif
