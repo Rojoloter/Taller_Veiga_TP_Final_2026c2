@@ -35,6 +35,7 @@ GameView::GameView(const std::string& title):
         vista_chat(renderer),
         vista_mapa(renderer),
         vista_fin_dia(renderer),
+        vista_regalo(renderer),
         vista_panel(renderer),
         vista_controles(renderer) {
     renderer.SetLogicalSize(ANCHO, ALTO);
@@ -42,8 +43,8 @@ GameView::GameView(const std::string& title):
 }
 
 void GameView::render(const GameState& partida, const SettingsPanel& panel,
-                      const DayEndPanel& fin_dia, const ChatBox& chat, const WorldMap& mapa_general,
-                      const ControlsPanel& controles) {
+                      const DayEndPanel& fin_dia, const GiftPanel& regalo, const ChatBox& chat,
+                      const WorldMap& mapa_general, const ControlsPanel& controles) {
     renderer.SetDrawColor(30, 34, 40, 255);
     renderer.Clear();
 
@@ -74,6 +75,7 @@ void GameView::render(const GameState& partida, const SettingsPanel& panel,
 
     // Los paneles, encima de todo.
     vista_mapa.draw(mapa_general, partida, ANCHO, ALTO);
+    vista_regalo.draw(regalo, partida);
     vista_fin_dia.draw(fin_dia, partida, ANCHO, ALTO);
     vista_panel.draw(panel, ANCHO, ALTO);
     vista_controles.draw(controles, ANCHO, ALTO);

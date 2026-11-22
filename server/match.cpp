@@ -18,7 +18,8 @@ Match::Match(const std::string& code, const std::string& name, uint8_t max_playe
         market(game),
         cheat_handler(game),
         action_handler(game, market),
-        chat_handler(market, cheat_handler) {}
+        chat_handler(market, cheat_handler),
+        gift_handler(game) {}
 
 
 void Match::run() {
@@ -70,6 +71,7 @@ void Match::handle(PlayerId id, const JoinCommand& cmd) {
     hairstyles[id] = cmd.hairstyle;
     conditions[id] = game.get_player_condition(id);
     chat_handler.add_player(id, cmd.player_name);
+    gift_handler.add_player(id, cmd.player_name);
 
     // al nuevo jugador: primero la zona, para que la tenga antes de dibujar a los jugadores.
     broadcaster.send_to(id, ZoneEvent{game.get_player_zone(id)});
@@ -121,6 +123,7 @@ void Match::handle(PlayerId id, const DisconnectCommand&) {
     hairstyles.erase(id);
     conditions.erase(id);
     chat_handler.remove_player(id);
+    send(gift_handler.remove_player(id));
     market.remove_player(id);
     const auto eventos = game.remove_player(id);
     // a todos los jugadores: el jugador se fue de la partida.
@@ -150,6 +153,12 @@ void Match::handle(PlayerId id, const InteractCommand& cmd) {
 }
 
 void Match::handle(PlayerId id, const ChatCommand& cmd) { send(chat_handler.handle(id, cmd.text)); }
+
+void Match::handle(PlayerId id, const OfferGiftCommand& cmd) { send(gift_handler.offer(id, cmd)); }
+
+void Match::handle(PlayerId id, const AnswerGiftCommand& cmd) {
+    send(gift_handler.answer(id, cmd));
+}
 
 void Match::send(const std::vector<TargetedEvent>& events) {
     for (const TargetedEvent& targeted: events) {

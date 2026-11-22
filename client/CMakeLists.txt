@@ -47,6 +47,8 @@ target_sources(taller_client
     hud/controls/controls_panel_view.cpp
     hud/day_end/day_end_panel.cpp
     hud/day_end/day_end_panel_view.cpp
+    hud/gift/gift_panel.cpp
+    hud/gift/gift_panel_view.cpp
     hud/hotbar_view.cpp
     hud/item_sprites.cpp
     hud/map/world_map.cpp
@@ -107,6 +109,8 @@ target_sources(taller_client
     hud/controls/controls_panel_view.h
     hud/day_end/day_end_panel.h
     hud/day_end/day_end_panel_view.h
+    hud/gift/gift_panel.h
+    hud/gift/gift_panel_view.h
     hud/game_clock.h
     hud/hotbar_view.h
     hud/hud_style.h

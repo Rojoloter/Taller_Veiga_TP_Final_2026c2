@@ -14,6 +14,7 @@ GameLoop::GameLoop(ClientProtocol& protocol, const LobbyResult& resultado, Audio
         audio(audio),
         panel(GameView::ANCHO, GameView::ALTO, audio.settings(), resultado.codigo),
         fin_dia(GameView::ANCHO, GameView::ALTO),
+        regalo(GameView::ANCHO, GameView::ALTO),
         controles(GameView::ANCHO, GameView::ALTO) {
     // SDL arranca recibiendo texto (SDL_TEXTINPUT): solo hace falta con el chat abierto.
     SDL_StopTextInput();
@@ -28,7 +29,7 @@ void GameLoop::run() {
         send_movement();
         process_server_events();
         update_music();
-        imagen.render(partida, panel, fin_dia, chat, mapa_general, controles);
+        imagen.render(partida, panel, fin_dia, regalo, chat, mapa_general, controles);
 
         next_frame += FRAME_DURATION;
         const auto now = clock::now();
@@ -76,6 +77,10 @@ void GameLoop::handle_input() {
             mapa_general.toggle();
         } else if (parser.is_controls_toggle(event)) {
             open_controls();
+        } else if (partida.get_gift_offer() && event.type == SDL_MOUSEBUTTONDOWN) {
+            // Con un regalo esperando respuesta, los clicks van al cartel (el
+            // teclado sigue: se puede caminar y chatear mientras se decide).
+            handle_gift_click(event.button.x, event.button.y);
         } else if (mapa_general.is_open() && event.type == SDL_MOUSEBUTTONDOWN) {
             // Con el mapa abierto, los clicks no llegan al mundo de abajo.
         } else if (auto direccion = parser.pressed_direction(event)) {
@@ -137,6 +142,16 @@ void GameLoop::handle_click(int x, int y) {
     // o el objeto no sirve ahí, el server lo ignora.
     const size_t slot_elegido = partida.get_selected_slot();
     const Position objetivo = imagen.tile_at(x, y);
+    // Click sobre otro jugador: regalarle lo elegido (todo el casillero). Si no
+    // se puede regalar (una herramienta, la cama), el server avisa por qué.
+    const InventorySlot& elegido = partida.get_inventory().at(slot_elegido);
+    if (const auto otro = partida.other_player_at(objetivo)) {
+        if (elegido.item != ItemType::NONE) {
+            conexion.send(
+                    OfferGiftCommand{static_cast<uint8_t>(slot_elegido), *otro, elegido.quantity});
+        }
+        return;
+    }
     conexion.send(UseItemCommand{static_cast<uint8_t>(slot_elegido), objetivo});
 
     // Con una herramienta, el personaje hace la acción (solo se ve: lo que pasa
@@ -158,6 +173,13 @@ void GameLoop::handle_right_click(int x, int y) {
     // ordeñar, hablar con un comerciante o dormir). Qué pasa lo decide el
     // server según lo que haya ahí; si está lejos o no hay nada, lo ignora.
     conexion.send(InteractCommand{imagen.tile_at(x, y)});
+}
+
+void GameLoop::handle_gift_click(int x, int y) {
+    if (regalo.is_accept_button(x, y) || regalo.is_reject_button(x, y)) {
+        conexion.send(AnswerGiftCommand{regalo.is_accept_button(x, y)});
+        partida.answer_gift();  // El resultado llega por el chat.
+    }
 }
 
 void GameLoop::handle_day_end_event(const SDL_Event& event) {
