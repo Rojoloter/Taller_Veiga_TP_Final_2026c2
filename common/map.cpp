@@ -34,6 +34,7 @@ ObjectSize object_size(ObjectType type) {
         case ObjectType::FLAMETHROWER:
         case ObjectType::ENEMY_SPAWN:
         case ObjectType::ORE_SPAWN:
+        case ObjectType::CABIN_EXIT:
             return {1, 1};
     }
     return {1, 1};
@@ -62,6 +63,8 @@ bool allowed_in(ObjectType type, ZoneKind kind) {
             return kind == ZoneKind::CAVE;
         case ObjectType::TREE:
             return kind != ZoneKind::CAVE;
+        case ObjectType::CABIN_EXIT:
+            return kind == ZoneKind::CABIN;
         case ObjectType::ROCK:
             return true;
     }
@@ -117,6 +120,7 @@ bool blocks_movement(ObjectType type) {
         case ObjectType::SPIKES:  // se pisan; el daño lo aplica el Game
         case ObjectType::ENEMY_SPAWN:
         case ObjectType::ORE_SPAWN:
+        case ObjectType::CABIN_EXIT:
             return false;
     }
     return true;
@@ -143,7 +147,16 @@ bool overlaps(const MapObject& object_a, const MapObject& object_b) {
 // Zona
 
 GroundType default_ground(ZoneKind kind) {
-    return kind == ZoneKind::CAVE ? GroundType::STONE : GroundType::GRASS;
+    switch (kind) {
+        case ZoneKind::CAVE:
+            return GroundType::STONE;
+        case ZoneKind::CABIN:
+            return GroundType::PATH;  // el piso de la cabaña
+        case ZoneKind::FARM:
+        case ZoneKind::TOWN:
+            return GroundType::GRASS;
+    }
+    return GroundType::GRASS;
 }
 
 Zone::Zone(ZoneKind kind, uint16_t width, uint16_t height):
@@ -279,6 +292,8 @@ const Zone& get_zone(const Map& map, ZoneId id) {
             return map.town;
         case ZoneKind::CAVE:
             return map.cave.at(id.level);
+        case ZoneKind::CABIN:
+            return map.cabin;
     }
     throw std::invalid_argument("zona inválida");
 }
@@ -321,6 +336,7 @@ std::optional<ExitDestination> exit_destination(ObjectType type, ZoneId from) {
         case ObjectType::FLAMETHROWER:
         case ObjectType::ENEMY_SPAWN:
         case ObjectType::ORE_SPAWN:
+        case ObjectType::CABIN_EXIT:
             return std::nullopt;
     }
     return std::nullopt;
@@ -402,4 +418,19 @@ std::vector<std::string> validate(const Map& map) {
         }
     }
     return errors;
+}
+
+Zone cabin_interior(uint16_t width, uint16_t height) {
+    Zone zone(ZoneKind::CABIN, width, height);
+    for (int16_t y = 0; y < height; ++y) {
+        for (int16_t x = 0; x < width; ++x) {
+            const bool border = x == 0 || y == 0 || x == width - 1 || y == height - 1;
+            zone.set_ground(x, y, border ? GroundType::WALL : GroundType::PATH);
+        }
+    }
+    const auto exit_x = static_cast<int16_t>(width / 2);
+    const auto exit_y = static_cast<int16_t>(height - 1);
+    zone.set_ground(exit_x, exit_y, GroundType::PATH);
+    zone.add_object({ObjectType::CABIN_EXIT, exit_x, exit_y});
+    return zone;
 }

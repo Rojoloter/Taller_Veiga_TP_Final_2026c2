@@ -62,6 +62,7 @@ std::optional<SpriteRef> object_sprite_ref(ObjectType tipo) {
         case ObjectType::TOWN_GATE:
         case ObjectType::ENEMY_SPAWN:
         case ObjectType::ORE_SPAWN:
+        case ObjectType::CABIN_EXIT:
             break;
     }
     return std::nullopt;

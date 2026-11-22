@@ -6,6 +6,7 @@
 MusicTrack music_for_zone(ZoneId zona) {
     switch (zona.kind) {
         case ZoneKind::FARM:
+        case ZoneKind::CABIN:
             return MusicTrack::FARM;
         case ZoneKind::TOWN:
             return MusicTrack::TOWN;

@@ -82,6 +82,8 @@ QString object_name(ObjectType type) {
             return "Spawn de enemigos";
         case ObjectType::ORE_SPAWN:
             return "Spawn de minerales";
+        case ObjectType::CABIN_EXIT:
+            return "Salida de la cabaña";
     }
     return "?";
 }

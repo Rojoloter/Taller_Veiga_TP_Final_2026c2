@@ -20,9 +20,9 @@ Map map_with_marnie_at_the_gate() {
 
 // Lleva al jugador 1 a la puerta del pueblo, al lado de Marnie, con oro de sobra.
 void walk_to_marnie(Game& game) {
-    game.add_player(1);  // (3, 7) en la granja
-    for (int i = 0; i < 6; ++i) {
-        game.move_player(1, Direction::RIGHT);
+    game.add_player(1);  // (4, 7) en la granja
+    for (int i = 0; i < 9 - SPAWN_X; ++i) {
+        game.move_player(1, Direction::RIGHT);  // hasta x = 9, la columna de la puerta
     }
     for (int i = 0; i < 2; ++i) {
         game.move_player(1, Direction::DOWN);  // el segundo paso lo lleva al pueblo

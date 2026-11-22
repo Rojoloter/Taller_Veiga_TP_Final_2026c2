@@ -77,6 +77,7 @@ SpriteRef object_ref(ObjectType type) {
             return {"Caverns/Mining/ore.png", QRect(3, 33, 28, 28)};
         case ObjectType::FARM_GATE:
         case ObjectType::TOWN_GATE:
+        case ObjectType::CABIN_EXIT:
             return {};  // sin sprite: se dibuja el recuadro con el nombre
     }
     return {};

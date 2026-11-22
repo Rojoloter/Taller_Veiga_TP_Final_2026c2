@@ -8,9 +8,9 @@ namespace {
 
 // Último valor de cada enum de map.h. Si se agrega un tipo al final de alguno,
 // hay que actualizarlo acá.
-constexpr uint8_t LAST_ZONE_KIND = static_cast<uint8_t>(ZoneKind::CAVE);
+constexpr uint8_t LAST_ZONE_KIND = static_cast<uint8_t>(ZoneKind::CABIN);
 constexpr uint8_t LAST_GROUND_TYPE = static_cast<uint8_t>(GroundType::WALL);
-constexpr uint8_t LAST_OBJECT_TYPE = static_cast<uint8_t>(ObjectType::ORE_SPAWN);
+constexpr uint8_t LAST_OBJECT_TYPE = static_cast<uint8_t>(ObjectType::CABIN_EXIT);
 
 }  // namespace
 
