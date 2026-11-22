@@ -30,6 +30,7 @@ GameView::GameView(const std::string& title):
         jugadores(renderer, TAM_BALDOSA),
         reloj(renderer),
         estado(renderer),
+        vista_desmayo(renderer),
         barra(renderer, ANCHO, ALTO),
         vista_chat(renderer),
         vista_mapa(renderer),
@@ -58,7 +59,7 @@ void GameView::render(const GameState& partida, const SettingsPanel& panel,
     // El mundo: mapa, baldosa apuntada y jugadores.
     mapa.render(zona, partida.get_soil(), partida.get_animals(), partida.get_furniture(), camara);
     if (!panel.is_open() && !partida.is_waiting_ok() && !mapa_general.is_open() &&
-        !controles.is_open()) {
+        !controles.is_open() && !partida.am_i_unconscious()) {
         draw_hovered_tile(partida);
     }
     jugadores.draw(partida, camara, ahora);
@@ -67,6 +68,8 @@ void GameView::render(const GameState& partida, const SettingsPanel& panel,
     reloj.draw(partida, ANCHO, ALTO);
     estado.draw(partida, ANCHO);
     barra.draw(partida);
+    // Desmayado: el cartel tapa el mundo y el HUD, pero no el chat ni los paneles.
+    vista_desmayo.draw(partida, ANCHO, ALTO);
     vista_chat.draw(chat, partida, ahora, ALTO);
 
     // Los paneles, encima de todo.

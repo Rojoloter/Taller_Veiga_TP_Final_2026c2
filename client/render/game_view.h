@@ -21,6 +21,7 @@
 #include "../hud/map/world_map.h"
 #include "../hud/map/world_map_view.h"
 #include "../hud/status_view.h"
+#include "../hud/unconscious_view.h"
 #include "../settings/settings_panel.h"
 #include "../settings/settings_panel_view.h"
 
@@ -43,6 +44,7 @@ class GameView {
     PlayerRenderer jugadores;
     ClockView reloj;
     StatusView estado;
+    UnconsciousView vista_desmayo;
     HotbarView barra;
     ChatView vista_chat;
     WorldMapView vista_mapa;

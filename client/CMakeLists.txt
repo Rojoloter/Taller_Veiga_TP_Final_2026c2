@@ -52,6 +52,7 @@ target_sources(taller_client
     hud/map/world_map.cpp
     hud/map/world_map_view.cpp
     hud/status_view.cpp
+    hud/unconscious_view.cpp
     # configuración
     settings/audio_mixer.cpp
     settings/audio_settings.cpp
@@ -114,6 +115,7 @@ target_sources(taller_client
     hud/map/world_map_view.h
     hud/status_bar.h
     hud/status_view.h
+    hud/unconscious_view.h
     # configuración
     settings/audio_mixer.h
     settings/audio_settings.h

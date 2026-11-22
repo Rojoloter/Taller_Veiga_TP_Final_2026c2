@@ -52,3 +52,40 @@ TEST(StatusBar, CoinIsInTheAssets) {
                                  ".png"));
     }
 }
+
+namespace {
+
+PlayerStatusEvent status(uint16_t vida, uint16_t energia) {
+    return PlayerStatusEvent{vida, 100, energia, 100, 0};
+}
+
+}  // namespace
+
+TEST(StatusBar, NoNotesWhenHealthy) {
+    EXPECT_TRUE(status_bar::weakness_notes(status(100, 100)).empty());
+    EXPECT_TRUE(status_bar::weakness_notes(PlayerStatusEvent{}).empty());  // sin estado todavía
+}
+
+// Cada debilidad tiene su aviso, que dice qué le pasa al jugador.
+TEST(StatusBar, OneNotePerWeakness) {
+    const auto herido = status_bar::weakness_notes(status(20, 100));
+    ASSERT_EQ(herido.size(), 1u);
+    EXPECT_NE(herido[0].find("daño"), std::string::npos);
+
+    const auto agotado = status_bar::weakness_notes(status(100, 10));
+    ASSERT_EQ(agotado.size(), 1u);
+    EXPECT_NE(agotado[0].find("lento"), std::string::npos);
+
+    EXPECT_EQ(status_bar::weakness_notes(status(5, 5)).size(), 2u);
+}
+
+// Inconsciente no hay avisos: lo explica el cartel de pantalla completa.
+TEST(StatusBar, NoNotesWhenUnconscious) {
+    EXPECT_TRUE(status_bar::weakness_notes(status(0, 50)).empty());
+    EXPECT_TRUE(status_bar::weakness_notes(status(50, 0)).empty());
+}
+
+TEST(StatusBar, FaintedReasonSaysWhatRanOut) {
+    EXPECT_NE(status_bar::fainted_reason(status(0, 50)).find("vida"), std::string::npos);
+    EXPECT_NE(status_bar::fainted_reason(status(50, 0)).find("energía"), std::string::npos);
+}

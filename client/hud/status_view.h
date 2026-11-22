@@ -3,6 +3,7 @@
 
 #include <array>
 #include <string>
+#include <vector>
 
 #include <SDL2pp/SDL2pp.hh>
 
@@ -11,7 +12,8 @@
 
 // Vida, energía y oro de mi jugador, arriba a la derecha: una barra por la vida
 // y otra por la energía, que se ponen naranja cuando el jugador queda
-// debilitado (ver status_bar.h), y el oro con una moneda girando.
+// debilitado (ver status_bar.h), y el oro con una moneda girando. Debilitado,
+// abajo del panel se explica qué significa.
 class StatusView {
     static constexpr int TAM_TEXTO = 12;
 
@@ -28,6 +30,8 @@ class StatusView {
                   const SDL_Color& color, bool baja);
     // La fila del oro: nombre, moneda girando y la cantidad.
     void draw_gold(uint32_t oro, int x, int y);
+    // Debajo del panel, qué significa estar debilitado (status_bar::weakness_notes).
+    void draw_weakness_notes(const std::vector<std::string>& avisos, const SDL2pp::Rect& panel);
 
 public:
     // SDL_ttf tiene que estar inicializado mientras viva (ver TextRenderer).

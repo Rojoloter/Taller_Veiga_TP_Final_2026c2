@@ -4,6 +4,9 @@
 #include <algorithm>
 #include <cstdint>
 #include <string>
+#include <vector>
+
+#include "../../common/message.h"
 
 // Cuentas de las barras de vida y energía del HUD, y cómo se muestra el oro. Los valores los manda
 // el server (PlayerStatusEvent): acá solo se calcula cómo mostrarlos.
@@ -37,6 +40,29 @@ inline std::string format_gold(uint32_t oro) {
         digitos.insert(static_cast<size_t>(i), ".");
     }
     return digitos;
+}
+
+// Qué le pasa al jugador debilitado, una línea por cada cosa, para mostrar
+// debajo de las barras: el color naranja solo no dice qué significa. Vacío si
+// está bien, si todavía no llegó el estado, o si está inconsciente (eso lo
+// muestra el cartel de pantalla completa).
+inline std::vector<std::string> weakness_notes(const PlayerStatusEvent& estado) {
+    std::vector<std::string> avisos;
+    if (estado.health == 0 || estado.energy == 0) {
+        return avisos;
+    }
+    if (is_low(estado.health, estado.max_health, LOW_HEALTH_PERCENT)) {
+        avisos.emplace_back("Herido: hacés la mitad de daño");
+    }
+    if (is_low(estado.energy, estado.max_energy, LOW_ENERGY_PERCENT)) {
+        avisos.emplace_back("Agotado: caminás más lento");
+    }
+    return avisos;
+}
+
+// Por qué se desmayó el jugador (vida o energía en 0), para el cartel.
+inline std::string fainted_reason(const PlayerStatusEvent& estado) {
+    return estado.health == 0 ? "Te quedaste sin vida." : "Te quedaste sin energía.";
 }
 
 }  // namespace status_bar
