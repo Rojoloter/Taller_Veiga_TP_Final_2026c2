@@ -1,7 +1,6 @@
 #include "player.h"
 
 #include <cmath>
-#include <utility>
 #include <vector>
 
 #include "../server_error.h"
@@ -254,20 +253,28 @@ void Player::set_energy(const int amount) {
 }
 
 void Player::collect_eggs_from(Farm& farm, const uint8_t chicken_index) {
+    if (is_unconscious() || energy < ANIMAL_COLLECTION_ENERGY_COST) {
+        return;
+    }
     const int quantity = farm.get_available_eggs(chicken_index);
     if (quantity == 0) {
         return;
     }
     inventory.add_item(Item(ItemType::EGG), quantity);
     farm.collect_chicken_eggs(chicken_index);
+    spend_energy(ANIMAL_COLLECTION_ENERGY_COST);
 }
 
 void Player::collect_milk_from(Farm& farm, const uint8_t cow_index) {
+    if (is_unconscious() || energy < ANIMAL_COLLECTION_ENERGY_COST) {
+        return;
+    }
     if (!farm.is_cow_ready_to_milk(cow_index)) {
         return;
     }
     inventory.add_item(Item(ItemType::MILK), 1);
     farm.collect_cow_milk(cow_index);
+    spend_energy(ANIMAL_COLLECTION_ENERGY_COST);
 }
 
 int Player::attack(const WorldPosition target) {

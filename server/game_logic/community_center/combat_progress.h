@@ -14,6 +14,8 @@ class CombatProgress {
     bool vampires_completed = false;
     bool orcs_completed = false;
     bool skull_completed = false;
+    bool room_has_skull = false;
+    bool received_enemy_damage = false;
 
 public:
     //Registra un esqueleto derrotado en una habitación
@@ -25,8 +27,14 @@ public:
     //Registra un orco derrotado, identificado dentro de su grupo
     void register_orc_defeat(int group_id, int orc_id);
 
-    //Registra haber sobrevivido a una sala con calavera sin recibir daño
-    void register_skull_survival();
+    //Inicia el seguimiento de una visita a una sala
+    void enter_room(bool has_skull);
+
+    //Registra daño recibido de cualquier enemigo durante la visita a una sala de la cueva
+    void register_enemy_damage();
+
+    //Finaliza la visita a una sala de la cueva
+    void leave_room(bool survived);
 
     //Reinicia la secuencia de esqueletos derrotados, por ejemplo al abandonar la mina
     void reset_skeleton_sequence();
