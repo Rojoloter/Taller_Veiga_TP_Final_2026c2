@@ -9,6 +9,10 @@
 
 namespace {
 
+// El interior de la cabaña (no importa para los animales, pero la Farm lo pide).
+constexpr int ANCHO_CABANA = 5;
+constexpr int ALTO_CABANA = 6;
+
 std::vector<Position> pastoreo_de(std::vector<std::pair<int16_t, int16_t>> baldosas) {
     std::vector<Position> resultado;
     for (const auto& [x, y]: baldosas) {
@@ -21,7 +25,7 @@ std::vector<Position> pastoreo_de(std::vector<std::pair<int16_t, int16_t>> baldo
 
 // Cada animal va a una baldosa distinta del pastoreo, en orden.
 TEST(FarmAnimals, AnimalsGoToTheFirstFreeTiles) {
-    Farm granja(10, 10);
+    Farm granja(10, 10, ANCHO_CABANA, ALTO_CABANA);
     granja.set_pasture(pastoreo_de({{4, 4}, {5, 4}, {6, 4}}));
     granja.add_cow();
     granja.add_chicken();
@@ -32,7 +36,7 @@ TEST(FarmAnimals, AnimalsGoToTheFirstFreeTiles) {
 
 // Los ids no se reusan: al vender un animal, el siguiente que llega tiene otro.
 TEST(FarmAnimals, IdsAreStable) {
-    Farm granja(10, 10);
+    Farm granja(10, 10, ANCHO_CABANA, ALTO_CABANA);
     granja.add_cow();
     granja.add_chicken();
     granja.add_cow();
@@ -50,7 +54,7 @@ TEST(FarmAnimals, IdsAreStable) {
 
 // Un animal no aparece sobre tierra arada.
 TEST(FarmAnimals, AnimalsAvoidTilledSoil) {
-    Farm granja(10, 10);
+    Farm granja(10, 10, ANCHO_CABANA, ALTO_CABANA);
     granja.set_pasture(pastoreo_de({{4, 4}, {5, 4}}));
     granja.treat_soil_block(4, 4);
     granja.add_chicken();
@@ -59,7 +63,7 @@ TEST(FarmAnimals, AnimalsAvoidTilledSoil) {
 
 // Si el pastoreo está lleno no entra otro animal, aunque no se llegó al máximo.
 TEST(FarmAnimals, FullPastureRejectsAnimals) {
-    Farm granja(10, 10);
+    Farm granja(10, 10, ANCHO_CABANA, ALTO_CABANA);
     granja.set_pasture(pastoreo_de({{4, 4}}));
     granja.add_cow();
     EXPECT_FALSE(granja.can_add_cow());
@@ -68,7 +72,7 @@ TEST(FarmAnimals, FullPastureRejectsAnimals) {
 }
 
 TEST(FarmAnimals, FindsAnimalsByTheirTile) {
-    Farm granja(10, 10);
+    Farm granja(10, 10, ANCHO_CABANA, ALTO_CABANA);
     granja.set_pasture(pastoreo_de({{4, 4}, {5, 4}}));
     granja.add_cow();
     granja.add_chicken();

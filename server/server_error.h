@@ -47,9 +47,9 @@ public:
 };
 
 class InvalidMapError: public ServerError {
-    public:
-        InvalidMapError(): ServerError("Error: El mapa de la partida no es válido") {}
-    };
+public:
+    InvalidMapError(): ServerError("Error: El mapa de la partida no es válido") {}
+};
 
 // Errores por un mensaje o estado inválido.
 class GameLogicError: public std::logic_error {
@@ -102,7 +102,7 @@ public:
     InsufficientGoldError(): GameLogicError("Error: Oro insuficiente") {}
 };
 
-//Errores de enemigos
+// Errores de enemigos
 
 class InvalidVampireTypeError: public GameLogicError {
 public:
@@ -139,7 +139,7 @@ public:
     InvalidGroupIDError(): GameLogicError("Error: El ID del grupo de enemigos es inválido") {}
 };
 
-//Errores de granja y minas
+// Errores de granja y minas
 
 class InvalidCropError: public GameLogicError {
 public:
@@ -176,7 +176,18 @@ public:
     MaxAnimalsError(): GameLogicError("Error: se llegó a la capacidad de animales máxima") {}
 };
 
-//Errores de inventario e items
+class PlayerAlreadyHasBedError: public GameLogicError {
+public:
+    PlayerAlreadyHasBedError(): GameLogicError("Error: este jugador ya tiene cama en la cabaña") {}
+};
+
+class OccupiedPositionError: public GameLogicError {
+public:
+    OccupiedPositionError():
+            GameLogicError("Error: se intentó colocar un objeto en una posicion ocupada") {}
+};
+
+// Errores de inventario e items
 
 class InvalidQuantityError: public GameLogicError {
 public:

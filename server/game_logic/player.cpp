@@ -1,12 +1,23 @@
 #include "player.h"
+
 #include <cmath>
+#include <utility>
+#include <vector>
+
 #include "../server_error.h"
 
 Player::Player(const PlayerStats& stats, const PlayerId player_id,
-    const WorldPosition initial_position, const ZoneId zone, const int gold_coins):
-stats(stats), player_id(player_id), player_position(initial_position), health(stats.max_health),
-energy(stats.max_energy), inventory(PLAYER_INVENTORY_SIZE), zone(zone),
-gold_coins(gold_coins), market_bonus_day(0), attack_cooldown_ms(0) {
+               const WorldPosition initial_position, const ZoneId zone, const int gold_coins):
+        stats(stats),
+        player_id(player_id),
+        player_position(initial_position),
+        health(stats.max_health),
+        energy(stats.max_energy),
+        inventory(PLAYER_INVENTORY_SIZE),
+        zone(zone),
+        gold_coins(gold_coins),
+        market_bonus_day(0),
+        attack_cooldown_ms(0) {
     if (stats.max_health <= 0 || stats.attack_damage < 0) {
         throw InvalidHpError();
     }
@@ -31,13 +42,9 @@ gold_coins(gold_coins), market_bonus_day(0), attack_cooldown_ms(0) {
     inventory.add_item(Item(ItemType::SWORD), 1);
 }
 
-WorldPosition Player::get_position() const {
-    return player_position;
-}
+WorldPosition Player::get_position() const { return player_position; }
 
-ZoneId Player::get_zone() const {
-    return zone;
-}
+ZoneId Player::get_zone() const { return zone; }
 
 WorldPosition Player::position_after(const Direction direction, const int miliseconds) const {
     if (miliseconds < 0) {
@@ -74,13 +81,9 @@ void Player::teleport(const ZoneId new_zone, const WorldPosition position) {
 }
 
 
-bool Player::is_unconscious() const {
-    return health <= 0 || energy <= 0;
-}
+bool Player::is_unconscious() const { return health <= 0 || energy <= 0; }
 
-const ItemInventory& Player::get_inventory() const {
-    return inventory;
-}
+const ItemInventory& Player::get_inventory() const { return inventory; }
 
 void Player::receive_damage(const int damage) {
     if (damage < 0) {
@@ -88,8 +91,7 @@ void Player::receive_damage(const int damage) {
     }
     if (damage >= health) {
         health = 0;
-    }
-    else {
+    } else {
         health -= damage;
     }
 }
@@ -100,19 +102,14 @@ void Player::spend_energy(const int amount) {
     }
     if (amount >= energy) {
         energy = 0;
-    }
-    else {
+    } else {
         energy -= amount;
     }
 }
 
-int Player::get_health() const {
-    return health;
-}
+int Player::get_health() const { return health; }
 
-int Player::get_energy() const {
-    return energy;
-}
+int Player::get_energy() const { return energy; }
 
 double Player::get_speed() const {
     if (is_unconscious()) {
@@ -150,9 +147,7 @@ void Player::rest(const bool slept_in_bed) {
     }
 }
 
-int Player::get_gold_coins() const {
-    return gold_coins;
-}
+int Player::get_gold_coins() const { return gold_coins; }
 
 void Player::add_gold_coins(const int amount) {
     if (amount < 0) {
@@ -171,7 +166,7 @@ void Player::spend_gold_coins(const int amount) {
     gold_coins -= amount;
 }
 
-void Player::buy_item(const Item &item, const int quantity, const int item_price) {
+void Player::buy_item(const Item& item, const int quantity, const int item_price) {
     if (item_price < 0) {
         throw InvalidGoldError();
     }
@@ -200,7 +195,7 @@ void Player::sell_item(const int slot, const int quantity, const int item_price)
     gold_coins += quantity * item_price;
 }
 
-void Player::donate_to(DonationSet &donation_set, const int slot, const int quantity) {
+void Player::donate_to(DonationSet& donation_set, const int slot, const int quantity) {
     if (quantity <= 0) {
         throw InvalidQuantityError();
     }
@@ -215,13 +210,9 @@ void Player::donate_to(DonationSet &donation_set, const int slot, const int quan
     inventory.remove_item(slot, quantity);
 }
 
-PlayerId Player::get_id() const {
-    return player_id;
-}
+PlayerId Player::get_id() const { return player_id; }
 
-void Player::receive_items(const std::vector<ItemStack>& items) {
-    inventory.add_items(items);
-}
+void Player::receive_items(const std::vector<ItemStack>& items) { inventory.add_items(items); }
 
 void Player::increase_max_stats(const int percentage) {
     if (percentage <= 0) {
@@ -242,17 +233,11 @@ bool Player::has_market_bonus(const int day) const {
     return market_bonus_day > 0 && day == market_bonus_day;
 }
 
-ItemInventory& Player::get_inventory() {
-    return inventory;
-}
+ItemInventory& Player::get_inventory() { return inventory; }
 
-int Player::get_max_health() const {
-    return stats.max_health;
-}
+int Player::get_max_health() const { return stats.max_health; }
 
-int Player::get_max_energy() const {
-    return stats.max_energy;
-}
+int Player::get_max_energy() const { return stats.max_energy; }
 
 void Player::set_health(const int amount) {
     if (amount < 0) {
@@ -289,7 +274,7 @@ int Player::attack(const WorldPosition target) {
     if (is_unconscious() || attack_cooldown_ms > 0 || energy < ATTACK_ENERGY_COST) {
         return 0;
     }
-    const double distance = std::hypot(target.x - player_position.x,target.y - player_position.y);
+    const double distance = std::hypot(target.x - player_position.x, target.y - player_position.y);
     if (distance > stats.attack_range) {
         return 0;
     }
@@ -310,8 +295,9 @@ void Player::add_time(const int time) {
     }
 }
 
-std::optional<MiningResult> Player::mine_rock_in(Mine &mine, const int level, const int x, const int y,
-                                                 const int duration, std::mt19937 &generator) {
+std::optional<MiningResult> Player::mine_rock_in(Mine& mine, const int level, const int x,
+                                                 const int y, const int duration,
+                                                 std::mt19937& generator) {
     if (duration < 0) {
         throw InvalidTimeError();
     }
@@ -330,8 +316,8 @@ std::optional<MiningResult> Player::mine_rock_in(Mine &mine, const int level, co
     if (effective_duration == 0) {
         return std::nullopt;
     }
-    const std::optional<MiningResult> result = mine.mine_rock(level, x, y, effective_duration,
-        generator, inventory);
+    const std::optional<MiningResult> result =
+            mine.mine_rock(level, x, y, effective_duration, generator, inventory);
 
     if (result.has_value()) {
         spend_energy(MINING_ENERGY_COST);
@@ -344,4 +330,52 @@ void Player::open_mine_chest(MineChest& chest) {
         return;
     }
     add_gold_coins(chest.collect_gold_coins());
+}
+
+void Player::place_furniture_in(Cabin& cabin, const int slot, const WorldPosition position,
+                                const int width, const int height) {
+    if (is_unconscious() || energy < FURNITURE_PLACEMENT_ENERGY_COST) {
+        return;
+    }
+    const std::optional<ItemStack>& selected = inventory.get_slot(slot);
+    if (!selected.has_value()) {
+        throw EmptySlotError();
+    }
+    const ItemType type = selected->item.get_type();
+    switch (type) {
+        case ItemType::BED: {
+            cabin.place_bed(Bed(player_id, position, width, height));
+            break;
+        }
+        case ItemType::CHEST: {
+            cabin.place_chest(Chest(position, width, height));
+            break;
+        }
+        default: {
+            cabin.place_decoration(Decoration(type, position, width, height));
+            break;
+        }
+    }
+    inventory.remove_item(slot, 1);
+    spend_energy(FURNITURE_PLACEMENT_ENERGY_COST);
+}
+
+void Player::place_furniture_in(Farm& farm, const Zone& farm_map, const int slot,
+                                const WorldPosition position, const int width, const int height) {
+    if (zone.kind != ZoneKind::FARM || is_unconscious() ||
+        energy < FURNITURE_PLACEMENT_ENERGY_COST) {
+        return;
+    }
+    const std::optional<ItemStack>& selected = inventory.get_slot(slot);
+    if (!selected.has_value()) {
+        throw EmptySlotError();
+    }
+    const ItemType type = selected->item.get_type();
+    if (type == ItemType::CHEST) {
+        farm.place_chest(Chest(position, width, height), farm_map);
+    } else {
+        farm.place_decoration(Decoration(type, position, width, height), farm_map);
+    }
+    inventory.remove_item(slot, 1);
+    spend_energy(FURNITURE_PLACEMENT_ENERGY_COST);
 }

@@ -1,10 +1,12 @@
 #include "donation_set.h"
 
+#include <algorithm>
+
 #include "../../server_error.h"
 
 DonationSet::DonationSet(const std::map<ItemType, int>& required_items,
-const std::optional<CropQuality> minimum_quality):
-    required_items(required_items), minimum_quality(minimum_quality) {
+                         const std::optional<CropQuality> minimum_quality):
+        required_items(required_items), minimum_quality(minimum_quality) {
 
     if (required_items.empty()) {
         throw InvalidItemError();
@@ -21,11 +23,10 @@ const std::optional<CropQuality> minimum_quality):
                 throw InvalidCropError();
         }
     }
-    for (const auto& requirement : required_items) {
-        if (requirement.first <= ItemType::NONE ||
-            requirement.first > ItemType::CHEST) {
+    for (const auto& requirement: required_items) {
+        if (requirement.first <= ItemType::NONE || requirement.first > ItemType::PAINTING) {
             throw InvalidItemError();
-            }
+        }
         if (requirement.second <= 0) {
             throw InvalidQuantityError();
         }
@@ -58,10 +59,8 @@ int DonationSet::get_remaining_quantity(const ItemType type) const {
 }
 
 bool DonationSet::is_complete() const {
-    for (const auto& requirement : required_items) {
-        if (get_remaining_quantity(requirement.first) > 0) {
-            return false;
-        }
-    }
-    return true;
+    return std::none_of(required_items.begin(), required_items.end(),
+                        [this](const auto& requirement) {
+                            return get_remaining_quantity(requirement.first) > 0;
+                        });
 }

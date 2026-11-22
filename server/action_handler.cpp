@@ -91,6 +91,13 @@ std::vector<TargetedEvent> ActionHandler::use_item(PlayerId id, const UseItemCom
         case ItemType::MILK:
         case ItemType::EGG:
         case ItemType::NONE:
+        case ItemType::CHAIR:
+        case ItemType::TABLE:
+        case ItemType::LAMP:
+        case ItemType::RUG:
+        case ItemType::PLANT:
+        case ItemType::BOOKCASE:
+        case ItemType::PAINTING:
             return {};
     }
     return {};

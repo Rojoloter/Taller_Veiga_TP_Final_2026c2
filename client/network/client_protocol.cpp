@@ -122,7 +122,7 @@ ServerMessage ClientProtocol::receive_event_from_server() {
             InventoryUpdatedEvent inventory;
             for (InventorySlot& slot: inventory.inventory_slots) {
                 const uint8_t item = recv_u8(socket);
-                if (item > static_cast<uint8_t>(ItemType::CHEST)) {
+                if (item > static_cast<uint8_t>(ItemType::PAINTING)) {  // El último ItemType.
                     throw std::invalid_argument("OBJETO DESCONOCIDO");
                 }
                 slot.item = static_cast<ItemType>(item);

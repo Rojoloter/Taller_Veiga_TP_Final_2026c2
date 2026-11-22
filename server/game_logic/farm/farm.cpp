@@ -1,12 +1,14 @@
 #include "farm.h"
 
 #include <algorithm>
+#include <cmath>
 #include <memory>
 #include <utility>
 
 #include "../../server_error.h"
 
-Farm::Farm(const int width, const int height): width(width), height(height) {
+Farm::Farm(const int width, const int height, const int cabin_width, const int cabin_height):
+        width(width), height(height), cabin(cabin_width, cabin_height) {
     if (width <= 0 || height <= 0) {
         throw InvalidPositionError();
     }
@@ -58,6 +60,39 @@ bool Farm::has_animal_at(Position baldosa) const {
     return find_cow_at(baldosa).has_value() || find_chicken_at(baldosa).has_value();
 }
 
+void Farm::check_available_space(const Furniture& furniture, const Zone& farm_map) const {
+    const WorldPosition position = furniture.get_position();
+    if (farm_map.get_kind() != ZoneKind::FARM || position.x < 0 || position.y < 0 ||
+        position.x + furniture.get_width() > width ||
+        position.y + furniture.get_height() > height) {
+        throw InvalidPositionError();
+    }
+    const int first_x = static_cast<int>(std::floor(position.x));
+    const int first_y = static_cast<int>(std::floor(position.y));
+    for (int y = first_y; y < position.y + furniture.get_height(); y++) {
+        for (int x = first_x; x < position.x + furniture.get_width(); x++) {
+            if (!farm_map.can_walk(x, y) || soil_blocks[y][x].has_crop()) {
+                throw OccupiedPositionError();
+            }
+        }
+    }
+    const auto se_superpone = [&furniture](const Furniture& otro) {
+        return furniture.overlaps(otro);
+    };
+    if (std::any_of(chests.begin(), chests.end(), se_superpone) ||
+        std::any_of(decorations.begin(), decorations.end(), se_superpone)) {
+        throw OccupiedPositionError();
+    }
+}
+
+void Farm::check_no_furniture(const int x, const int y) const {
+    const auto ocupa = [x, y](const Furniture& mueble) { return mueble.occupies_tile(x, y); };
+    if (std::any_of(chests.begin(), chests.end(), ocupa) ||
+        std::any_of(decorations.begin(), decorations.end(), ocupa)) {
+        throw OccupiedPositionError();
+    }
+}
+
 void Farm::check_valid_coordinates(const int x, const int y) const {
     if (x < 0 || x >= width || y < 0 || y >= height) {
         throw InvalidPositionError();
@@ -66,11 +101,13 @@ void Farm::check_valid_coordinates(const int x, const int y) const {
 
 void Farm::treat_soil_block(const int x, const int y) {
     check_valid_coordinates(x, y);
+    check_no_furniture(x, y);
     soil_blocks[y][x].treat_soil();
 }
 
 void Farm::plant_crop(const int x, const int y, std::unique_ptr<Crop> crop) {
     check_valid_coordinates(x, y);
+    check_no_furniture(x, y);
     soil_blocks[y][x].plant(std::move(crop));
 }
 
@@ -201,3 +238,22 @@ std::optional<CropType> Farm::get_crop_type(const int x, const int y) const {
 
 int Farm::get_cow_count() const { return static_cast<int>(cows.size()); }
 int Farm::get_chicken_count() const { return static_cast<int>(chickens.size()); }
+
+void Farm::place_chest(Chest chest, const Zone& farm_map) {
+    check_available_space(chest, farm_map);
+    chests.push_back(std::move(chest));
+}
+
+void Farm::place_decoration(Decoration decoration, const Zone& farm_map) {
+    check_available_space(decoration, farm_map);
+    decorations.push_back(std::move(decoration));
+}
+
+Chest& Farm::get_chest(const int index) {
+    if (index < 0 || static_cast<std::size_t>(index) >= chests.size()) {
+        throw InvalidIndexError();
+    }
+    return chests[index];
+}
+
+Cabin& Farm::get_cabin() { return cabin; }

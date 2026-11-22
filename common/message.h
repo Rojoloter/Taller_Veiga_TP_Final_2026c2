@@ -55,7 +55,15 @@ enum class ItemType : uint8_t {
     MILK,
     EGG,
     BED,
-    CHEST
+    CHEST,
+
+    CHAIR,
+    TABLE,
+    LAMP,
+    RUG,
+    PLANT,
+    BOOKCASE,
+    PAINTING
 };
 
 // Calidad de un objeto. Solo los cultivos cosechados tienen calidad; el resto

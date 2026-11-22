@@ -6,6 +6,10 @@ target_sources(taller_server
     game_logic/player.cpp
     game_logic/day_cycle.cpp
     game_logic/farm/farm.cpp
+    game_logic/farm/furniture.cpp
+    game_logic/farm/bed.cpp
+    game_logic/farm/decoration.cpp
+    game_logic/farm/cabin.cpp
     game_logic/farm/soil.cpp
     game_logic/farm/crop.cpp
     game_logic/farm/green_onion.cpp
@@ -64,6 +68,10 @@ target_sources(taller_server
     game_logic/player.h
     game_logic/day_cycle.h
     game_logic/farm/farm.h
+    game_logic/farm/furniture.h
+    game_logic/farm/bed.h
+    game_logic/farm/decoration.h
+    game_logic/farm/cabin.h
     game_logic/farm/soil.h
     game_logic/farm/crop.h
     game_logic/farm/green_onion.h

@@ -1,20 +1,27 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 
-#include "player_stats.h"
-#include "world_position.h"
+#include <utility>
+#include <vector>
+
 #include "../../common/map.h"
-#include "inventory/item_inventory.h"
 #include "../../common/message.h"
 #include "community_center/donation_set.h"
+#include "farm/cabin.h"
+#include "farm/decoration.h"
 #include "farm/farm.h"
+#include "inventory/item_inventory.h"
 #include "mining/mine.h"
 #include "mining/mine_chest.h"
+
+#include "player_stats.h"
+#include "world_position.h"
 
 class Player {
     static constexpr int PLAYER_INVENTORY_SIZE = 9;
     static constexpr int ATTACK_ENERGY_COST = 1;
     static constexpr int MINING_ENERGY_COST = 1;
+    static constexpr int FURNITURE_PLACEMENT_ENERGY_COST = 1;
 
     PlayerStats stats;
     PlayerId player_id;
@@ -28,7 +35,8 @@ class Player {
     int attack_cooldown_ms;
 
 public:
-    Player(const PlayerStats& stats, PlayerId player_id, WorldPosition initial_position, ZoneId zone, int gold_coins);
+    Player(const PlayerStats& stats, PlayerId player_id, WorldPosition initial_position,
+           ZoneId zone, int gold_coins);
 
     // Devuelve la posicion actual del jugador
     WorldPosition get_position() const;
@@ -45,96 +53,105 @@ public:
     // Lo pasa a otra zona, en esa posición.
     void teleport(ZoneId new_zone, WorldPosition position);
 
-    //Indica si el jugador se encuentra inconsciente
+    // Indica si el jugador se encuentra inconsciente
     bool is_unconscious() const;
 
-    //Devuelve el inventario del jugador
+    // Devuelve el inventario del jugador
     const ItemInventory& get_inventory() const;
     ItemInventory& get_inventory();
 
-    //Hace que el jugador reciba daño
+    // Hace que el jugador reciba daño
     void receive_damage(int damage);
 
-    //Gasta energía del jugador
+    // Gasta energía del jugador
     void spend_energy(int amount);
 
-    //Devuelve la vida actual del jugador
+    // Devuelve la vida actual del jugador
     int get_health() const;
 
-    //Devuelve la energía actual del jugador
+    // Devuelve la energía actual del jugador
     int get_energy() const;
 
-    //Devuelve la velocidad del jugador
+    // Devuelve la velocidad del jugador
     double get_speed() const;
 
-    //Devuelve la efectividad del jugador (se penaliza si está por debajo de 20% de hp, o es 0 si está inconsciente)
+    // Devuelve la efectividad del jugador (se penaliza si está por debajo de 20% de hp, o es 0 si
+    // está inconsciente)
     double get_effectiveness() const;
 
-    //Permite al jugador descansar para recuperar vida y energía
+    // Permite al jugador descansar para recuperar vida y energía
     void rest(bool slept_in_bed);
 
-    //Devuelve la cantidad de monedas que tiene el jugador
+    // Devuelve la cantidad de monedas que tiene el jugador
     int get_gold_coins() const;
 
-    //Agrega monedas al jugador
+    // Agrega monedas al jugador
     void add_gold_coins(int amount);
 
-    //Permite al jugador gastar monedas
+    // Permite al jugador gastar monedas
     void spend_gold_coins(int amount);
 
-    //Le permite al jugador comprar un item para su inventario, siempre y cuando tenga las monedas suficientes
+    // Le permite al jugador comprar un item para su inventario, siempre y cuando tenga las monedas
+    // suficientes
     void buy_item(const Item& item, int quantity, int item_price);
 
-    //Permite al jugador vender una cantidad determinada de un slot, siempre y cuando el slot tenga un item,
-    //contenga como mínimo esa cantidad, y este sea vendible
+    // Permite al jugador vender una cantidad determinada de un slot, siempre y cuando el slot tenga
+    // un item, contenga como mínimo esa cantidad, y este sea vendible
     void sell_item(int slot, int quantity, int item_price);
 
-    //Dona una cantidad de items de un slot indicado al donation set
+    // Dona una cantidad de items de un slot indicado al donation set
     void donate_to(DonationSet& donation_set, int slot, int quantity);
 
-    //Devuelve el ID del jugador
+    // Devuelve el ID del jugador
     PlayerId get_id() const;
 
-    //Agrega todos los items al jugador, o conserva el inventario original si falla
+    // Agrega todos los items al jugador, o conserva el inventario original si falla
     void receive_items(const std::vector<ItemStack>& items);
 
-    //Aumenta los máximos de vida y energía por un porcentaje indicado
+    // Aumenta los máximos de vida y energía por un porcentaje indicado
     void increase_max_stats(int percentage);
 
-    //Programa el beneficio del mercado para el día siguiente
+    // Programa el beneficio del mercado para el día siguiente
     void schedule_market_bonus(int current_day);
 
-    //Indica si el beneficio del mercado corresponde al día especificado
+    // Indica si el beneficio del mercado corresponde al día especificado
     bool has_market_bonus(int day) const;
 
-    //Devuelve la vida máxima del jugador
+    // Devuelve la vida máxima del jugador
     int get_max_health() const;
 
-    //Devuelve la energía máxima del jugador
+    // Devuelve la energía máxima del jugador
     int get_max_energy() const;
 
-    //Fija la vida o la energía en un valor (para los cheats)
+    // Fija la vida o la energía en un valor (para los cheats)
     void set_health(int amount);
     void set_energy(int amount);
 
-    //Recolecta los huevos de una gallina hacia el inventario
+    // Recolecta los huevos de una gallina hacia el inventario
     void collect_eggs_from(Farm& farm, uint8_t chicken_index);
 
-    //Ordeña una vaca y guarda la leche en el inventario
+    // Ordeña una vaca y guarda la leche en el inventario
     void collect_milk_from(Farm& farm, uint8_t cow_index);
 
-    //Intenta atacar una posición y devuelve el daño hecho. Devuelve 0 si no puede atacar
+    // Intenta atacar una posición y devuelve el daño hecho. Devuelve 0 si no puede atacar
     int attack(WorldPosition target);
 
-    //Avanza el tiempo del cooldown de ataque, en milisegundos
+    // Avanza el tiempo del cooldown de ataque, en milisegundos
     void add_time(int time);
 
-    //Abre el cofre de una mina y recibe las monedas si es la primera vez que fue abierto
+    // Abre el cofre de una mina y recibe las monedas si es la primera vez que fue abierto
     void open_mine_chest(MineChest& chest);
 
-    //Mina una roca y guarda el mineral obtenido en el inventario
-    std::optional<MiningResult> mine_rock_in(Mine& mine, int level, int x, int y,
-        int duration, std::mt19937& generator);
+    // Mina una roca y guarda el mineral obtenido en el inventario
+    std::optional<MiningResult> mine_rock_in(Mine& mine, int level, int x, int y, int duration,
+                                             std::mt19937& generator);
+
+    // Pone el mueble (o decoracion) del slot seleccionado dentro de la cabaña
+    void place_furniture_in(Cabin& cabin, int slot, WorldPosition position, int width, int height);
+
+    // Coloca el mueble (o decoracion) del slot seleccionado en el exterior de la granja
+    void place_furniture_in(Farm& farm, const Zone& farm_map, int slot, WorldPosition position,
+                            int width, int height);
 
     // Deshabilito copia
     Player(const Player&) = delete;

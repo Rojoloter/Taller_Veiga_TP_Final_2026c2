@@ -36,6 +36,10 @@ target_sources(taller_tests
     ../server/game_logic/player.cpp
     ../server/game_logic/day_cycle.cpp
     ../server/game_logic/farm/farm.cpp
+    ../server/game_logic/farm/furniture.cpp
+    ../server/game_logic/farm/bed.cpp
+    ../server/game_logic/farm/decoration.cpp
+    ../server/game_logic/farm/cabin.cpp
     ../server/game_logic/farm/soil.cpp
     ../server/game_logic/farm/crop.cpp
     ../server/game_logic/farm/green_onion.cpp

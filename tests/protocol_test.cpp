@@ -170,6 +170,8 @@ TEST(Protocol, InventoryUpdatedEventRoundTrip) {
     enviado.inventory_slots[0] = InventorySlot{ItemType::SHOVEL, 1, ItemQuality::NONE};
     enviado.inventory_slots[4] = InventorySlot{ItemType::STRAWBERRY, 12, ItemQuality::INCREDIBLE};
     enviado.inventory_slots[8] = InventorySlot{ItemType::CHEST, 2, ItemQuality::NONE};
+    // El último ItemType: si el cliente no lo conoce, se desconectaría al recibirlo.
+    enviado.inventory_slots[6] = InventorySlot{ItemType::PAINTING, 1, ItemQuality::NONE};
 
     conn.server.send_event_to_client(enviado);
     const ServerMessage message = conn.client.receive_event_from_server();
