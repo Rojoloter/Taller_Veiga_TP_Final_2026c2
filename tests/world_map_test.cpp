@@ -122,3 +122,11 @@ TEST(WorldMap, MineEntrance) {
     EXPECT_EQ(entrada->baldosa_x, 74);
     EXPECT_FALSE(mine_entrance(granja_de_prueba()).has_value());
 }
+
+// Los jugadores dentro de la cabaña se marcan sobre la casa, en la granja.
+TEST(WorldMap, CabinLocation) {
+    const auto casa = cabin_location(granja_de_prueba());
+    ASSERT_TRUE(casa.has_value());
+    EXPECT_EQ(casa->baldosa_x, 12);  // Centro de la cabaña de 5x6 en (10, 5).
+    EXPECT_FALSE(cabin_location(pueblo_de_prueba()).has_value());
+}

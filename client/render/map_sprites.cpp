@@ -5,11 +5,21 @@ namespace {
 const char* const TOWN_TILES = "Misc/town.png";
 const char* const DUNGEON_TILES = "Caverns/Environment/Dungeon_Tileset.png";
 const char* const FARM_GROUND = "Farm/Environment/ground_01_16x16.png";
+// El interior de la casa de la granja.
+const char* const FARMHOUSE = "Farm/Environment/Tilesets_Farmhouse.png";
 const char* const TOWN_BUILDINGS = "Market/World/StradewValley/PelicanTown_Buildings.png";
 
 }  // namespace
 
-SpriteRef ground_sprite_ref(GroundType tipo) {
+SpriteRef ground_sprite_ref(GroundType tipo, ZoneKind zona) {
+    if (zona == ZoneKind::CABIN) {
+        if (tipo == GroundType::PATH) {
+            return {FARMHOUSE, 16, 112, 16, 16};  // Piso de tablas.
+        }
+        if (tipo == GroundType::WALL) {
+            return {FARMHOUSE, 112, 32, 16, 16};  // Pared de tablas, más clara.
+        }
+    }
     switch (tipo) {
         case GroundType::GRASS:
             return {TOWN_TILES, 32, 32, 16, 16};

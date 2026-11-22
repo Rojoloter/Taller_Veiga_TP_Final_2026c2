@@ -97,6 +97,11 @@ int effect_variants(SoundEffect efecto) {
                                                                                    1;
 }
 
+int effect_volume(SoundEffect efecto) {
+    return efecto == SoundEffect::STEP_SOFT || efecto == SoundEffect::STEP_STONE ? VOLUMEN_PASOS :
+                                                                                   100;
+}
+
 std::string effect_file(SoundEffect efecto, int variante) {
     const std::string numero = std::to_string(variante + 1);
     switch (efecto) {
