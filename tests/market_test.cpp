@@ -16,7 +16,7 @@
 
 namespace {
 
-constexpr uint8_t FIRST_FREE_SLOT = 4;  // los slots 0 a 3 son las herramientas
+constexpr uint8_t FIRST_FREE_SLOT = 5;  // los slots 0 a 3 son las herramientas
 
 // El mapa de prueba con `near` al lado de la puerta del pueblo y, si se pide,
 // `far` a tres baldosas (lejos). test_map() ya trae a los cuatro comerciantes:

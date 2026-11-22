@@ -256,6 +256,7 @@ Chest& Farm::get_chest(const int index) {
 }
 
 Cabin& Farm::get_cabin() { return cabin; }
+const Cabin& Farm::get_cabin() const { return cabin; }
 
 bool Farm::has_furniture_at(const int x, const int y) const {
     const auto ocupa = [x, y](const Furniture& mueble) { return mueble.occupies_tile(x, y); };

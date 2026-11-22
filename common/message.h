@@ -180,7 +180,7 @@ enum class Event : uint8_t {
     PLAYER_STATUS = 13,  // Vida y energía de mi jugador.
     WORLD_MAP = 14,      // La granja y el pueblo enteros, para el mapa general (al entrar).
     ANIMALS = 15,        // Los animales de la granja (al entrar y cada vez que cambian).
-    FURNITURE = 16,      // Los muebles colocados en la granja (al entrar y al colocar uno).
+    FURNITURE = 16,      // Los muebles (granja y cabaña): al entrar y al colocar uno.
     PLAYER_ACTION = 17,  // Un jugador usó una herramienta (para animarlo en todos los clientes).
     PLAYER_CONDITION = 18,  // Un jugador se desmayó o se recuperó.
 };
@@ -295,12 +295,15 @@ struct AnimalsEvent {
     std::vector<AnimalInfo> animals;
 };
 
+// Un mueble colocado. zone: FARM (afuera) o CABIN (adentro de la cabaña);
+// el cliente dibuja solo los de la zona donde está.
 struct FurnitureInfo {
     ItemType type;
     Position pos;  // esquina superior izquierda
+    ZoneKind zone = ZoneKind::FARM;
 };
 
-// Todos los muebles de la granja. Se manda entero, como los animales.
+// Todos los muebles (de la granja y de la cabaña). Se manda entero, como los animales.
 struct FurnitureEvent {
     std::vector<FurnitureInfo> furniture;
 };

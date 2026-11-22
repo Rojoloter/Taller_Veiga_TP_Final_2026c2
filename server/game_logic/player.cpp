@@ -39,6 +39,7 @@ Player::Player(const PlayerStats& stats, const PlayerId player_id,
     inventory.add_item(Item(ItemType::WATERING_CAN), 1);
     inventory.add_item(Item(ItemType::SHOVEL), 1);
     inventory.add_item(Item(ItemType::SWORD), 1);
+    inventory.add_item(Item(ItemType::BED), 1);
 }
 
 WorldPosition Player::get_position() const { return player_position; }
