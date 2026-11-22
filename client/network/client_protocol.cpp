@@ -164,6 +164,20 @@ ServerMessage ClientProtocol::receive_event_from_server() {
             }
             return animales;
         }
+        case Event::FURNITURE: {
+            FurnitureEvent muebles;
+            const uint16_t cantidad = recv_u16(socket);
+            for (uint16_t i = 0; i < cantidad; ++i) {
+                const uint8_t tipo = recv_u8(socket);
+                if (tipo > static_cast<uint8_t>(ItemType::PAINTING)) {  // El último ItemType. TODO: reemplazar por cantidad de muebles
+                    throw std::invalid_argument("MUEBLE DESCONOCIDO");
+                }
+                const int16_t x = recv_i16(socket);
+                const int16_t y = recv_i16(socket);
+                muebles.furniture.push_back(FurnitureInfo{static_cast<ItemType>(tipo), {x, y}});
+            }
+            return muebles;
+        }
         case Event::WORLD_MAP: {
             Zone granja = recv_zone(socket);
             Zone pueblo = recv_zone(socket);

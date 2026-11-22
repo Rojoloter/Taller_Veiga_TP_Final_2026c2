@@ -31,6 +31,8 @@ class GameState {
     std::optional<WorldMapEvent> mapa_general;
     // Los animales de la granja (el server manda la lista entera cuando cambia).
     std::vector<AnimalInfo> animales;
+    // Muebles de la granja
+    std::vector<FurnitureInfo> muebles;
     uint16_t dia_ = 1;
     uint16_t minuto_del_dia_ = 0;
     Inventory inventario_{};
@@ -55,6 +57,7 @@ class GameState {
     void apply(const ZoneEvent& e);
     void apply(const WorldMapEvent& e);
     void apply(const AnimalsEvent& e);
+    void apply(const FurnitureEvent& e);
     void apply(const SoilUpdatedEvent& e);
     void apply(const ChatMessageEvent& e);
     void apply(const PlayerStatusEvent& e);
@@ -79,6 +82,7 @@ public:
     const std::optional<WorldMapEvent>& get_world_map() const { return mapa_general; }
     // Los animales de la granja (vacía hasta que el server los manda).
     const std::vector<AnimalInfo>& get_animals() const { return animales; }
+    const std::vector<FurnitureInfo>& get_furniture() const { return muebles; }
     Hairstyle get_hairstyle(PlayerId id) const;
     const Zone& get_zone() const { return zona; }
     uint16_t get_day() const { return dia_; }

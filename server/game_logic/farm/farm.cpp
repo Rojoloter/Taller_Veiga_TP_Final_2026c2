@@ -29,7 +29,7 @@ void Farm::set_pasture(std::vector<Position> baldosas) { pastoreo = std::move(ba
 
 std::optional<Position> Farm::free_pasture_tile() const {
     const auto libre = std::find_if(pastoreo.begin(), pastoreo.end(), [this](Position baldosa) {
-        return !is_soil_treated(baldosa.x, baldosa.y) && !has_animal_at(baldosa);
+        return !is_soil_treated(baldosa.x, baldosa.y) && !has_animal_at(baldosa) && !has_furniture_at(baldosa.x, baldosa.y);
     });
     if (libre == pastoreo.end()) {
         return std::nullopt;
@@ -71,7 +71,8 @@ void Farm::check_available_space(const Furniture& furniture, const Zone& farm_ma
     const int first_y = static_cast<int>(std::floor(position.y));
     for (int y = first_y; y < position.y + furniture.get_height(); y++) {
         for (int x = first_x; x < position.x + furniture.get_width(); x++) {
-            if (!farm_map.can_walk(x, y) || soil_blocks[y][x].has_crop()) {
+            if (!farm_map.can_walk(x, y) || soil_blocks[y][x].has_crop() ||
+                has_animal_at({static_cast<int16_t>(x), static_cast<int16_t>(y)})) {
                 throw OccupiedPositionError();
             }
         }
@@ -86,9 +87,7 @@ void Farm::check_available_space(const Furniture& furniture, const Zone& farm_ma
 }
 
 void Farm::check_no_furniture(const int x, const int y) const {
-    const auto ocupa = [x, y](const Furniture& mueble) { return mueble.occupies_tile(x, y); };
-    if (std::any_of(chests.begin(), chests.end(), ocupa) ||
-        std::any_of(decorations.begin(), decorations.end(), ocupa)) {
+    if (has_furniture_at(x, y)) {
         throw OccupiedPositionError();
     }
 }
@@ -257,3 +256,19 @@ Chest& Farm::get_chest(const int index) {
 }
 
 Cabin& Farm::get_cabin() { return cabin; }
+
+bool Farm::has_furniture_at(const int x, const int y) const {
+    const auto ocupa = [x, y](const Furniture& mueble) { return mueble.occupies_tile(x, y); };
+    return std::any_of(chests.begin(), chests.end(), ocupa) ||
+           std::any_of(decorations.begin(), decorations.end(), ocupa);
+}
+
+bool Farm::blocks_movement_at(const int x, const int y) const {
+    const auto ocupa = [x, y](const Furniture& mueble) { return mueble.occupies_tile(x, y); };
+    if (std::any_of(chests.begin(), chests.end(), ocupa)) {
+        return true;
+    }
+    return std::any_of(decorations.begin(), decorations.end(), [x, y](const Decoration& deco) {
+        return deco.occupies_tile(x, y) && !is_walkable_furniture(deco.get_type());
+    });
+}

@@ -100,6 +100,18 @@ Encoder encode(const AnimalsEvent& event) {
     return message;
 }
 
+Encoder encode(const FurnitureEvent& event) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::FURNITURE))
+            .put_u16(static_cast<uint16_t>(event.furniture.size()));
+    for (const FurnitureInfo& mueble: event.furniture) {
+        message.put_u8(static_cast<uint8_t>(mueble.type))
+                .put_i16(mueble.pos.x)
+                .put_i16(mueble.pos.y);
+    }
+    return message;
+}
+
 // [opcode][granja][pueblo], cada zona como en ZONE.
 Encoder encode(const WorldMapEvent& event) {
     Encoder message;

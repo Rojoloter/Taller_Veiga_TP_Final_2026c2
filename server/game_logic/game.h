@@ -115,6 +115,12 @@ public:
     // Vida y energía del jugador, como viajan al cliente.
     PlayerStatusEvent get_status(PlayerId player_id) const;
 
+    // Los muebles de la granja, para mandarlos al cliente.
+    FurnitureEvent get_furniture() const;
+
+    // Si hay algún jugador parado en esa baldosa de esa zona.
+    bool has_player_at(ZoneId zone, Position tile) const;
+
     // Deshabilito copia
     Game(const Game&) = delete;
     Game& operator=(const Game&) = delete;

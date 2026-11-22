@@ -76,10 +76,18 @@ std::vector<TargetedEvent> ActionHandler::use_item(PlayerId id, const UseItemCom
         case ItemType::POTATO_SEED:
         case ItemType::PUMPKIN_SEED:
             return plant(id, command.slot, *seed_crop(slot.item), command.target);
+        case ItemType::CHEST:   // TODO: colocar en la granja (decoración)
+        case ItemType::CHAIR:
+        case ItemType::TABLE:
+        case ItemType::LAMP:
+        case ItemType::RUG:
+        case ItemType::PLANT:
+        case ItemType::BOOKCASE:
+        case ItemType::PAINTING:
+            return place_furniture(id, command.slot, slot.item, command.target);
         case ItemType::PICKAXE:  // TODO: picar rocas en la caverna
         case ItemType::SWORD:    // TODO: atacar enemigos
-        case ItemType::BED:      // TODO: colocar en la granja (decoración)
-        case ItemType::CHEST:
+        case ItemType::BED:      // TODO: colocar en cabaña
         case ItemType::STRAWBERRY:  // productos: no se usan sobre baldosas
         case ItemType::GREEN_ONION:
         case ItemType::POTATO:
@@ -91,13 +99,6 @@ std::vector<TargetedEvent> ActionHandler::use_item(PlayerId id, const UseItemCom
         case ItemType::MILK:
         case ItemType::EGG:
         case ItemType::NONE:
-        case ItemType::CHAIR:
-        case ItemType::TABLE:
-        case ItemType::LAMP:
-        case ItemType::RUG:
-        case ItemType::PLANT:
-        case ItemType::BOOKCASE:
-        case ItemType::PAINTING:
             return {};
     }
     return {};
@@ -215,4 +216,36 @@ std::vector<TargetedEvent> ActionHandler::harvest(PlayerId id, Position target) 
 TargetedEvent ActionHandler::spend_action_energy(PlayerId id) {
     game.spend_energy(id, ACTION_ENERGY_COST);
     return to_player(id, game.get_status(id));
+}
+
+std::vector<TargetedEvent> ActionHandler::place_furniture(PlayerId id, uint8_t slot, ItemType type, Position target) {
+    const Zone& zone = game.get_player_zone(id);
+    if (zone.get_kind() != ZoneKind::FARM) {
+        return {};
+    }
+    const FurnitureSize size = furniture_size(type);
+    // Encima de un jugador no: lo dejaría encerrado.
+    const ZoneId zone_id = game.get_player_zone_id(id);
+    for (int dy = 0; dy < size.height; ++dy) {
+        for (int dx = 0; dx < size.width; ++dx) {
+            const Position tile{static_cast<int16_t>(target.x + dx),
+                                static_cast<int16_t>(target.y + dy)};
+            if (game.has_player_at(zone_id, tile)) {
+                return {};
+            }
+        }
+    }
+    try {
+        const WorldPosition corner{static_cast<double>(target.x), static_cast<double>(target.y)};
+        game.get_player(id).place_furniture_in(game.get_farm(), zone, slot, corner, size.width,
+                                               size.height);
+    } catch (const OccupiedPositionError&) {
+        return {};  // hay un mueble, un cultivo, un animal o no se camina
+    } catch (const InvalidPositionError&) {
+        return {};  // se sale de la granja
+    }
+    // Player ya gastó la energía: solo se manda el estado nuevo.
+    return {to_all(game.get_furniture()),
+            to_player(id, InventoryUpdatedEvent{game.get_inventory(id)}),
+            to_player(id, game.get_status(id))};
 }

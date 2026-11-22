@@ -292,3 +292,19 @@ TEST(Protocol, EmptyAnimalsEvent) {
     ASSERT_NE(recibido, nullptr);
     EXPECT_TRUE(recibido->animals.empty());
 }
+
+TEST(Protocol, FurnitureEventRoundTrip) {
+    Connection conn;
+    const FurnitureEvent enviado{{FurnitureInfo{ItemType::CHEST, Position{3, 4}},
+                                  FurnitureInfo{ItemType::RUG, Position{7, 2}}}};
+    conn.server.send_event_to_client(enviado);
+    const ServerMessage message = conn.client.receive_event_from_server();
+    const auto* recibido = std::get_if<FurnitureEvent>(&message);
+    ASSERT_NE(recibido, nullptr);
+    ASSERT_EQ(recibido->furniture.size(), 2u);
+    for (size_t i = 0; i < 2; ++i) {
+        EXPECT_EQ(recibido->furniture[i].type, enviado.furniture[i].type);
+        EXPECT_EQ(recibido->furniture[i].pos.x, enviado.furniture[i].pos.x);
+        EXPECT_EQ(recibido->furniture[i].pos.y, enviado.furniture[i].pos.y);
+    }
+}

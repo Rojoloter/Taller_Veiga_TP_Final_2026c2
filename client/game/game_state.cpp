@@ -75,6 +75,8 @@ void GameState::apply(const WorldMapEvent& e) { mapa_general = e; }
 
 void GameState::apply(const AnimalsEvent& e) { animales = e.animals; }
 
+void GameState::apply(const FurnitureEvent& e) { muebles = e.furniture; }
+
 std::optional<ZoneId> GameState::get_player_zone(PlayerId id) const {
     const auto it = zonas_jugadores.find(id);
     if (it == zonas_jugadores.end()) {
