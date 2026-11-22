@@ -6,6 +6,7 @@
 #include <optional>
 #include <random>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "../../common/map.h"
@@ -50,6 +51,11 @@ class Game {
     // objetos y sin la baldosa donde aparecen los jugadores, de la más cercana a
     // la puerta de la cabaña a la más lejana (así quedan agrupados cerca de casa).
     std::vector<Position> pasture() const;
+
+    // Si el jugador está parado sobre su propia cama, adentro de la cabaña.
+    bool is_in_own_bed(PlayerId player_id, const Player& player) const;
+    // Dónde se despierta: sobre su cama si la puso; si no, frente a la cabaña.
+    std::pair<ZoneId, Position> wake_up_place(PlayerId player_id) const;
 
 public:
     Game(const std::string& game_name, uint8_t max_players, Map game_map);

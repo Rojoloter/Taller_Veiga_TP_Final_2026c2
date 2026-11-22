@@ -244,15 +244,6 @@ TEST(GameTest, TilledSoilWithoutCropsSendsNothing) {
 
 // --- Día nuevo ---
 
-TEST(GameTest, NewDayRestoresEnergy) {
-    Game game("test", 1, test_map());
-    game.add_player(1);
-    game.spend_energy(1, 30);
-    game.tick(24 * ONE_HOUR_MS);  // termina el día
-    game.confirm_next_day(1);
-    EXPECT_EQ(game.get_status(1).energy, game.get_status(1).max_energy);
-}
-
 TEST(GameTest, FaintedPlayerRecoversHalf) {
     Game game("test", 1, test_map());
     game.add_player(1);
@@ -312,4 +303,78 @@ TEST(GameTest, PlayerConditionFollowsUnconsciousness) {
     game.spend_energy(1, 1000);
     EXPECT_EQ(game.get_player_condition(1), PlayerCondition::UNCONSCIOUS);
     EXPECT_THROW(game.get_player_condition(9), ClientNotInGameError);
+}
+
+// --- Dormir ---
+
+namespace {
+
+// Termina el día de una (el reloj llega a las 2 am) y el jugador da el Ok.
+void end_day(Game& game) {
+    game.tick(1'000'000'000);
+    game.confirm_next_day(1);
+}
+
+// Entra a la cabaña (aparece en (7,13)) y pone la cama inicial (slot 4) en (6,12)-(6,13).
+void place_bed(Game& game) {
+    ASSERT_EQ(game.move_player(1, Direction::UP), MoveResult::CHANGED_ZONE);
+    game.get_player(1).place_furniture_in(game.get_farm().get_cabin(), 4, WorldPosition{6, 12}, 1,
+                                          2);
+}
+
+}  // namespace
+
+TEST(GameTest, SleepingInYourBedRestoresEverything) {
+    Game game{"test", 1, test_map()};
+    game.add_player(1);
+    place_bed(game);
+    ASSERT_EQ(game.move_player(1, Direction::LEFT), MoveResult::MOVED);  // arriba de la cama
+    game.spend_energy(1, 60);
+    end_day(game);
+    EXPECT_EQ(game.get_status(1).energy, game.get_status(1).max_energy);
+}
+
+// Fuera de la cama (aunque no se haya desmayado) recupera la mitad.
+TEST(GameTest, OutOfBedRestoresHalf) {
+    Game game{"test", 1, test_map()};
+    game.add_player(1);
+    game.spend_energy(1, 60);
+    end_day(game);
+    EXPECT_EQ(game.get_status(1).energy, game.get_status(1).max_energy / 2);
+}
+
+// Solo sirve la propia: en la cama de otro descansa la mitad.
+TEST(GameTest, SomeoneElsesBedDoesNotCount) {
+    Game game{"test", 2, test_map()};
+    game.add_player(1);
+    game.add_player(2);
+    place_bed(game);  // la cama del jugador 1
+    ASSERT_EQ(game.move_player(2, Direction::UP), MoveResult::CHANGED_ZONE);
+    ASSERT_EQ(game.move_player(2, Direction::LEFT), MoveResult::MOVED);  // sobre la cama del 1
+    game.spend_energy(2, 60);
+    game.tick(1'000'000'000);
+    game.confirm_next_day(1);
+    game.confirm_next_day(2);
+    EXPECT_EQ(game.get_status(2).energy, game.get_status(2).max_energy / 2);
+}
+
+TEST(GameTest, WakesUpInTheirBed) {
+    Game game{"test", 1, test_map()};
+    game.add_player(1);
+    place_bed(game);
+    game.move_player(1, Direction::RIGHT);  // se aleja de la cama
+    end_day(game);
+    EXPECT_EQ(game.get_player_zone_id(1), (ZoneId{ZoneKind::CABIN}));
+    EXPECT_EQ(game.get_player_position(1).x, 6);
+    EXPECT_EQ(game.get_player_position(1).y, 12);
+}
+
+TEST(GameTest, WithoutABedWakesUpAtTheDoor) {
+    Game game{"test", 1, test_map()};
+    game.add_player(1);
+    game.move_player(1, Direction::RIGHT);
+    end_day(game);
+    EXPECT_EQ(game.get_player_zone_id(1), (ZoneId{ZoneKind::FARM}));
+    EXPECT_EQ(game.get_player_position(1).x, SPAWN_X);
+    EXPECT_EQ(game.get_player_position(1).y, SPAWN_Y);
 }
