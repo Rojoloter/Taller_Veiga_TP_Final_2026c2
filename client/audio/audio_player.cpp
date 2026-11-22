@@ -49,10 +49,11 @@ SDL2pp::Music& AudioPlayer::load(MusicTrack pista) {
     return it->second;
 }
 
-SDL2pp::Chunk& AudioPlayer::load(SoundEffect efecto) {
-    auto it = efectos.find(efecto);
+SDL2pp::Chunk& AudioPlayer::load(SoundEffect efecto, int variante) {
+    const auto clave = std::make_pair(efecto, variante);
+    auto it = efectos.find(clave);
     if (it == efectos.end()) {
-        it = efectos.emplace(efecto, SDL2pp::Chunk(resource(effect_file(efecto)))).first;
+        it = efectos.emplace(clave, SDL2pp::Chunk(resource(effect_file(efecto, variante)))).first;
     }
     return it->second;
 }
@@ -91,8 +92,11 @@ void AudioPlayer::play_effect(SoundEffect efecto) {
     if (!mixer) {
         return;
     }
+    int& variante = proxima_variante[efecto];
+    const int esta = variante;
+    variante = (variante + 1) % effect_variants(efecto);
     try {
-        mixer->PlayChannel(-1, load(efecto));  // -1: el primer canal libre
+        mixer->PlayChannel(-1, load(efecto, esta));  // -1: el primer canal libre
     } catch (const std::exception& e) {
         std::cerr << "No se pudo reproducir el sonido: " << e.what() << std::endl;
     }

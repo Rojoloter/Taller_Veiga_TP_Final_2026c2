@@ -17,8 +17,16 @@ GameState partida_en_la_granja() {
     return partida;
 }
 
-SoilUpdatedEvent baldosa(bool arada, bool cultivo, bool agua) {
-    return SoilUpdatedEvent{{3, 4}, arada, cultivo, agua, false, CropType::GREEN_ONION};
+const SoundEffect TODOS_LOS_EFECTOS[] = {
+        SoundEffect::TILL,      SoundEffect::WATER,      SoundEffect::PLANT,  SoundEffect::HARVEST,
+        SoundEffect::STEP_SOFT, SoundEffect::STEP_STONE, SoundEffect::DAY_END};
+
+SoilUpdatedEvent baldosa(bool arada, bool cultivo, bool agua, bool listo = false) {
+    return SoilUpdatedEvent{{3, 4}, arada, cultivo, agua, listo, CropType::GREEN_ONION};
+}
+
+PlayerMovedEvent paso(PlayerId id, int16_t x, int16_t y, ZoneId zona = ZoneId{ZoneKind::FARM}) {
+    return PlayerMovedEvent{id, Position{x, y}, zona};
 }
 
 }  // namespace
@@ -43,8 +51,12 @@ TEST(AudioTracks, EveryFileIsInTheAssets) {
                                   MusicTrack::CAVE, MusicTrack::CAVE_DEEP}) {
         EXPECT_NO_THROW(resource(music_file(pista))) << music_file(pista);
     }
-    for (const SoundEffect efecto: {SoundEffect::TILL, SoundEffect::WATER}) {
-        EXPECT_NO_THROW(resource(effect_file(efecto))) << effect_file(efecto);
+    for (const SoundEffect efecto: TODOS_LOS_EFECTOS) {
+        ASSERT_GE(effect_variants(efecto), 1);
+        for (int variante = 0; variante < effect_variants(efecto); ++variante) {
+            EXPECT_NO_THROW(resource(effect_file(efecto, variante)))
+                    << effect_file(efecto, variante);
+        }
     }
 }
 
@@ -97,4 +109,65 @@ TEST(AudioTracks, NoFarmSoundsFromAnotherZone) {
 TEST(AudioTracks, OtherEventsAreSilent) {
     const GameState partida = partida_en_la_granja();
     EXPECT_EQ(sound_for(partida, TimeUpdatedEvent{1, 30}), std::nullopt);
+}
+
+TEST(AudioTracks, PlantingSounds) {
+    GameState partida = partida_en_la_granja();
+    partida.update(baldosa(true, false, false));
+    EXPECT_EQ(sound_for(partida, baldosa(true, true, true)), SoundEffect::PLANT);
+}
+
+TEST(AudioTracks, HarvestingSounds) {
+    GameState partida = partida_en_la_granja();
+    partida.update(baldosa(true, true, false, true));  // Listo para cosechar.
+    EXPECT_EQ(sound_for(partida, baldosa(true, false, false)), SoundEffect::HARVEST);
+}
+
+// La frutilla queda plantada después de cosecharla: también suena.
+TEST(AudioTracks, HarvestingACropThatRegrowsSounds) {
+    GameState partida = partida_en_la_granja();
+    partida.update(baldosa(true, true, false, true));
+    EXPECT_EQ(sound_for(partida, baldosa(true, true, false, false)), SoundEffect::HARVEST);
+}
+
+// Que un cultivo quede listo (al empezar el día) no es cosechar.
+TEST(AudioTracks, GrowingIsSilent) {
+    GameState partida = partida_en_la_granja();
+    partida.update(baldosa(true, true, false, false));
+    EXPECT_EQ(sound_for(partida, baldosa(true, true, true, true)), std::nullopt);
+}
+
+TEST(AudioTracks, MyStepsSoundOnTheGround) {
+    const GameState partida = partida_en_la_granja();
+    EXPECT_EQ(sound_for(partida, paso(YO, 2, 1)), SoundEffect::STEP_SOFT);
+}
+
+TEST(AudioTracks, StepsInTheCaveSoundOnStone) {
+    GameState partida(YO);
+    const ZoneId cueva{ZoneKind::CAVE, 0};
+    partida.update(ZoneEvent{Zone(ZoneKind::CAVE, 10, 10)});
+    partida.update(PlayerJoinedEvent{YO, Position{1, 1}, cueva, 0});
+    partida.update(PlayerStatusEvent{100, 100, 100, 100});
+    EXPECT_EQ(sound_for(partida, paso(YO, 2, 1, cueva)), SoundEffect::STEP_STONE);
+}
+
+// Solo suenan mis pasos, y solo si de verdad me moví a otra baldosa de la zona.
+TEST(AudioTracks, OnlyMyRealStepsSound) {
+    const GameState partida = partida_en_la_granja();
+    EXPECT_EQ(sound_for(partida, paso(YO + 1, 2, 1)), std::nullopt);  // Otro jugador.
+    EXPECT_EQ(sound_for(partida, paso(YO, 1, 1)), std::nullopt);      // No se movió.
+    EXPECT_EQ(sound_for(partida, paso(YO, 0, 0, ZoneId{ZoneKind::TOWN})),
+              std::nullopt);  // Cambió de zona.
+}
+
+// Los pasos tienen pie izquierdo y derecho; los demás efectos, un solo archivo.
+TEST(AudioTracks, StepsAlternateBetweenSeveralFiles) {
+    EXPECT_GT(effect_variants(SoundEffect::STEP_SOFT), 1);
+    EXPECT_NE(effect_file(SoundEffect::STEP_SOFT, 0), effect_file(SoundEffect::STEP_SOFT, 1));
+    EXPECT_EQ(effect_variants(SoundEffect::TILL), 1);
+}
+
+TEST(AudioTracks, TheEndOfTheDaySounds) {
+    const GameState partida = partida_en_la_granja();
+    EXPECT_EQ(sound_for(partida, DayEndedEvent{1, DayEndReason::CLOCK}), SoundEffect::DAY_END);
 }

@@ -14,7 +14,15 @@
 // reproduce AudioPlayer.
 
 enum class MusicTrack { LOBBY, FARM, TOWN, CAVE, CAVE_DEEP };
-enum class SoundEffect { TILL, WATER };
+enum class SoundEffect {
+    TILL,
+    WATER,
+    PLANT,
+    HARVEST,
+    STEP_SOFT,   // Pasos sobre pasto, tierra o camino.
+    STEP_STONE,  // Pasos sobre piedra (la mazmorra).
+    DAY_END,
+};
 
 // A partir de este nivel de la mazmorra (0 = el primero) suena la música de la
 // parte profunda: es donde empieza a aparecer el oro (sala 6 en adelante).
@@ -25,11 +33,16 @@ MusicTrack music_for_zone(ZoneId zona);
 
 // Archivos, relativos a la carpeta de assets.
 std::string music_file(MusicTrack pista);
-std::string effect_file(SoundEffect efecto);
+// Algunos efectos tienen varias versiones que se van alternando (los pasos
+// tienen pie izquierdo y derecho, así no suenan siempre igual). `variante` va
+// de 0 a effect_variants(efecto) - 1.
+int effect_variants(SoundEffect efecto);
+std::string effect_file(SoundEffect efecto, int variante = 0);
 
 // El efecto que acompaña a un evento del server, o nullopt si no suena nada.
 // `antes` es el estado de la partida antes de aplicar el evento: el sonido sale
-// de lo que cambió (por ejemplo, una baldosa que pasó a estar arada).
+// de lo que cambió (una baldosa que pasó a estar arada, plantada o cosechada,
+// mi jugador que dio un paso, el día que terminó).
 //
 // Mientras se entra a la partida el server manda el estado de la granja (las
 // baldosas ya aradas): eso no suena. Se sabe que se terminó de entrar porque

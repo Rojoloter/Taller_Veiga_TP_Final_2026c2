@@ -5,6 +5,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 
 #include <SDL2pp/SDL2pp.hh>
 
@@ -36,13 +37,16 @@ class AudioPlayer {
     std::unique_ptr<SDL2pp::Mixer> mixer;
     // Cada archivo se carga la primera vez que se usa.
     std::map<MusicTrack, SDL2pp::Music> musicas;
-    std::map<SoundEffect, SDL2pp::Chunk> efectos;
+    // Cada versión de un efecto (ver effect_variants) es un archivo aparte.
+    std::map<std::pair<SoundEffect, int>, SDL2pp::Chunk> efectos;
+    // La próxima versión que suena de cada efecto: se van alternando.
+    std::map<SoundEffect, int> proxima_variante;
 
     std::optional<MusicTrack> actual;     // La que suena (o la que va a sonar).
     std::optional<MusicTrack> pendiente;  // Espera a que termine el fade de la anterior.
 
     SDL2pp::Music& load(MusicTrack pista);
-    SDL2pp::Chunk& load(SoundEffect efecto);
+    SDL2pp::Chunk& load(SoundEffect efecto, int variante);
     void start(MusicTrack pista);
 
 public:
