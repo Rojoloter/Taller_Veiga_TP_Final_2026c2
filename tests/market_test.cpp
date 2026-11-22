@@ -35,6 +35,7 @@ Map town_map(ObjectType near, std::optional<ObjectType> far) {
     }
     return map;
 }
+
 // El jugador 1, parado en la puerta del pueblo (29, 14), con 1000 de oro de más.
 struct TownGame {
     Game game;
@@ -42,9 +43,9 @@ struct TownGame {
 
     explicit TownGame(ObjectType near, std::optional<ObjectType> far = std::nullopt):
             game("test", 1, town_map(near, far)), market(game) {
-        game.add_player(1);  // (3, 7) en la granja
-        for (int i = 0; i < 6; ++i) {
-            game.move_player(1, Direction::RIGHT);
+        game.add_player(1);  // (4, 7) en la granja
+        for (int i = 0; i < 9 - SPAWN_X; ++i) {
+            game.move_player(1, Direction::RIGHT);  // hasta x = 9, la columna de la puerta
         }
         for (int i = 0; i < 2; ++i) {
             game.move_player(1, Direction::DOWN);  // el segundo paso lo lleva al pueblo
