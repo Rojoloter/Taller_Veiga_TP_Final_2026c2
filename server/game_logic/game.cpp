@@ -204,6 +204,10 @@ MoveResult Game::move_player(PlayerId player_id, Direction direction) {
     if (!zone.can_walk(target.x, target.y)) {
         return MoveResult::BLOCKED;
     }
+    // Los muebles de la granja no están en el mapa: se chequean aparte.
+    if (zone.get_kind() == ZoneKind::FARM && farm.blocks_movement_at(target.x, target.y)) {
+        return MoveResult::BLOCKED;
+    }
     // TODO: movimiento continuo (Player::move con la velocidad y el tiempo)
     // cuando el protocolo mande posiciones continuas. Por ahora, una baldosa
     // por comando.
@@ -366,4 +370,22 @@ PlayerStatusEvent Game::get_status(PlayerId player_id) const {
                              static_cast<uint16_t>(player.get_energy()),
                              static_cast<uint16_t>(player.get_max_energy()),
                              static_cast<uint32_t>(player.get_gold_coins())};
+}
+
+FurnitureEvent Game::get_furniture() const {
+    FurnitureEvent evento;
+    for (const Chest& cofre: farm.get_chests()) {
+        evento.furniture.push_back({ItemType::CHEST, to_tile(cofre.get_position())});
+    }
+    for (const Decoration& deco: farm.get_decorations()) {
+        evento.furniture.push_back({deco.get_type(), to_tile(deco.get_position())});
+    }
+    return evento;
+}
+
+bool Game::has_player_at(ZoneId zone, Position tile) const {
+    return std::any_of(players.begin(), players.end(), [zone, tile](const auto& par) {
+        const Position pos = to_tile(par.second.get_position());
+        return par.second.get_zone() == zone && pos.x == tile.x && pos.y == tile.y;
+    });
 }

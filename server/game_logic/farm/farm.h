@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "../../../common/map.h"
+#include "../../../common/furniture_rules.h"
 #include "../../../common/message.h"
 #include "../inventory/chest.h"
 
@@ -144,6 +145,14 @@ public:
 
     // Devuelve la cabaña de la granja
     Cabin& get_cabin();
+
+    // Los muebles colocados en el exterior de la granja
+    const std::vector<Chest>& get_chests() const { return chests; }
+    const std::vector<Decoration>& get_decorations() const { return decorations; }
+    // Si algún mueble ocupa la baldosa
+    bool has_furniture_at(int x, int y) const;
+    // Si un mueble que no se puede pisar ocupa la baldosa
+    bool blocks_movement_at(int x, int y) const;
 
     // Deshabilito copia
     Farm(const Farm&) = delete;

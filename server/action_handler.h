@@ -33,6 +33,8 @@ class ActionHandler {
     std::vector<TargetedEvent> collect_from_animal(PlayerId id, Position target);
     // Resta la energía de una acción y devuelve el estado nuevo, para el jugador.
     TargetedEvent spend_action_energy(PlayerId id);
+    // Coloca en la granja el mueble del slot, con su esquina superior izquierda en target
+    std::vector<TargetedEvent> place_furniture(PlayerId id, uint8_t slot, ItemType type, Position target);
 
 public:
     explicit ActionHandler(Game& game, Market& market);

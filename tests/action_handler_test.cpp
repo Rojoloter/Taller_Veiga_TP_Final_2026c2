@@ -344,3 +344,69 @@ TEST(ActionHandlerTest, CannotTillUnderAnAnimal) {
     EXPECT_TRUE(g.actions.use_item(1, {SHOVEL_SLOT, vaca}).empty());
     EXPECT_FALSE(g.game.get_farm().is_soil_treated(vaca.x, vaca.y));
 }
+
+// --- Muebles ---
+
+TEST(ActionHandlerTest, PlacingFurnitureShowsItToEveryone) {
+    OnePlayerGame g;
+    g.game.add_item(1, Item(ItemType::CHAIR), 1);
+    const Position tile{SPAWN_X + 1, SPAWN_Y};
+
+    const std::vector<TargetedEvent> events = g.actions.use_item(1, {SEEDS_SLOT, tile});
+
+    ASSERT_FALSE(events.empty());
+    EXPECT_FALSE(events[0].recipient.has_value());  // los muebles, a todos
+    const auto* muebles = std::get_if<FurnitureEvent>(&events[0].event);
+    ASSERT_NE(muebles, nullptr);
+    ASSERT_EQ(muebles->furniture.size(), 1u);
+    EXPECT_EQ(muebles->furniture[0].type, ItemType::CHAIR);
+    EXPECT_EQ(muebles->furniture[0].pos.x, tile.x);
+    EXPECT_EQ(g.game.get_inventory(1)[SEEDS_SLOT].item, ItemType::NONE);  // lo usó
+}
+
+TEST(ActionHandlerTest, CannotPlaceFurnitureOnAPlayer) {
+    OnePlayerGame g;
+    g.game.add_item(1, Item(ItemType::CHAIR), 1);
+    EXPECT_TRUE(g.actions.use_item(1, {SEEDS_SLOT, {SPAWN_X, SPAWN_Y}}).empty());
+    EXPECT_EQ(g.game.get_inventory(1)[SEEDS_SLOT].item, ItemType::CHAIR);  // no lo perdió
+}
+
+TEST(ActionHandlerTest, CannotPlaceFurnitureOnAnAnimal) {
+    OnePlayerGame g;
+    const Position tile{SPAWN_X + 1, SPAWN_Y};
+    g.game.get_farm().set_pasture({tile});
+    g.game.get_farm().add_cow();
+    g.game.add_item(1, Item(ItemType::CHAIR), 1);
+    EXPECT_TRUE(g.actions.use_item(1, {SEEDS_SLOT, tile}).empty());
+}
+
+TEST(ActionHandlerTest, AnimalsDoNotAppearOnFurniture) {
+    OnePlayerGame g;
+    const Position chair{SPAWN_X + 1, SPAWN_Y};
+    const Position free{SPAWN_X + 2, SPAWN_Y};
+    g.game.get_farm().set_pasture({chair, free});
+    g.game.add_item(1, Item(ItemType::CHAIR), 1);
+    g.actions.use_item(1, {SEEDS_SLOT, chair});
+    g.game.get_farm().add_chicken();
+    EXPECT_EQ(g.game.get_farm().get_chickens().at(0).get_position().x, free.x);
+}
+
+TEST(ActionHandlerTest, FurnitureBlocksTheWay) {
+    OnePlayerGame g;
+    g.game.add_item(1, Item(ItemType::CHAIR), 1);
+    g.actions.use_item(1, {SEEDS_SLOT, {SPAWN_X + 1, SPAWN_Y}});
+    EXPECT_EQ(g.game.move_player(1, Direction::RIGHT), MoveResult::BLOCKED);
+}
+
+TEST(ActionHandlerTest, RugsCanBeWalkedOver) {
+    OnePlayerGame g;
+    g.game.add_item(1, Item(ItemType::RUG), 1);
+    g.actions.use_item(1, {SEEDS_SLOT, {SPAWN_X + 1, SPAWN_Y}});  // ocupa 2x2
+    EXPECT_EQ(g.game.move_player(1, Direction::RIGHT), MoveResult::MOVED);
+}
+
+TEST(ActionHandlerTest, TheBedCannotBePlacedOutside) {
+    OnePlayerGame g;
+    g.game.add_item(1, Item(ItemType::BED), 1);
+    EXPECT_TRUE(g.actions.use_item(1, {SEEDS_SLOT, {SPAWN_X + 1, SPAWN_Y}}).empty());
+}

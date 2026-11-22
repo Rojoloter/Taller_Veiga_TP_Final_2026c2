@@ -180,6 +180,7 @@ enum class Event : uint8_t {
     PLAYER_STATUS = 13,  // Vida y energía de mi jugador.
     WORLD_MAP = 14,      // La granja y el pueblo enteros, para el mapa general (al entrar).
     ANIMALS = 15,        // Los animales de la granja (al entrar y cada vez que cambian).
+    FURNITURE = 16,      // Los muebles colocados en la granja (al entrar y al colocar uno).
 };
 enum class DayEndReason : uint8_t { CLOCK = 0, ALL_UNCONSCIOUS = 1 };
 
@@ -267,6 +268,16 @@ struct AnimalsEvent {
     std::vector<AnimalInfo> animals;
 };
 
+struct FurnitureInfo {
+    ItemType type;
+    Position pos; // esquina superior izquierda
+};
+
+// Todos los muebles de la granja. Se manda entero, como los animales.
+struct FurnitureEvent {
+    std::vector<FurnitureInfo> furniture;
+};
+
 struct SoilUpdatedEvent {
     Position pos;
     bool treated;  // tierra tratada (arada)
@@ -291,7 +302,7 @@ struct PlayerStatusEvent {
 using ServerMessage =
         std::variant<PlayerJoinedEvent, PlayerMovedEvent, PlayerLeftEvent, TimeUpdatedEvent,
                      InventoryUpdatedEvent, DayEndedEvent, NewDayEvent, ZoneEvent, SoilUpdatedEvent,
-                     ChatMessageEvent, PlayerStatusEvent, WorldMapEvent, AnimalsEvent>;
+                     ChatMessageEvent, PlayerStatusEvent, WorldMapEvent, AnimalsEvent, FurnitureEvent>;
 
 // Lobby: respuesta a un CreateCommand o JoinCommand exitoso.
 struct JoinedEvent {

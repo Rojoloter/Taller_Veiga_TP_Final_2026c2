@@ -103,6 +103,7 @@ target_sources(taller_tests
     ../client/hud/map/world_map.cpp
     ../client/hud/controls/controls_panel.cpp
     ../common/map.cpp
+    ../common/furniture_rules.cpp
     ../server/action_handler.cpp
     ../server/chat_handler.cpp
     ../server/market.cpp
