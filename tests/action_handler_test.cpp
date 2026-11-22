@@ -336,6 +336,34 @@ TEST(ActionHandlerTest, CollectingEggsTakesThemAll) {
     EXPECT_EQ(g.game.get_farm().get_chickens().at(0).get_available_eggs(), 0);
 }
 
+// Recolectar gasta 1 de energía, como cosechar (no se descuenta dos veces), y
+// al jugador le llega su estado nuevo.
+TEST(ActionHandlerTest, MilkingCostsOneEnergy) {
+    OnePlayerGame g;
+    const Position vaca = ready_cow(g);
+    const int antes = g.game.get_status(1).energy;
+
+    const std::vector<TargetedEvent> eventos = g.actions.interact(1, {vaca});
+
+    EXPECT_EQ(g.game.get_status(1).energy, antes - 1);
+    const auto* estado = std::get_if<PlayerStatusEvent>(&eventos.back().event);
+    ASSERT_NE(estado, nullptr);
+    EXPECT_EQ(eventos.back().recipient, std::optional<PlayerId>(1));
+    EXPECT_EQ(estado->energy, antes - 1);
+}
+
+TEST(ActionHandlerTest, CollectingEggsCostsOneEnergy) {
+    OnePlayerGame g;
+    g.game.get_farm().add_chicken();
+    g.game.get_farm().add_time(1200);  // Un día: un huevo.
+    const Position gallina = g.game.get_farm().get_chickens().at(0).get_position();
+    const int antes = g.game.get_status(1).energy;
+
+    g.actions.interact(1, {gallina});
+
+    EXPECT_EQ(g.game.get_status(1).energy, antes - 1);
+}
+
 // Debajo de un animal no se ara.
 TEST(ActionHandlerTest, CannotTillUnderAnAnimal) {
     OnePlayerGame g;

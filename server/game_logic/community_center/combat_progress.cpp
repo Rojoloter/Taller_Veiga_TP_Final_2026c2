@@ -45,9 +45,7 @@ void CombatProgress::enter_room(const bool has_skull) {
     received_enemy_damage = false;
 }
 
-void CombatProgress::register_enemy_damage() {
-    received_enemy_damage = true;
-}
+void CombatProgress::register_enemy_damage() { received_enemy_damage = true; }
 
 void CombatProgress::leave_room(const bool survived) {
     if (room_has_skull && survived && !received_enemy_damage) {
@@ -57,21 +55,13 @@ void CombatProgress::leave_room(const bool survived) {
     received_enemy_damage = false;
 }
 
-bool CombatProgress::has_completed_skeletons() const {
-    return skeletons_completed;
-}
+bool CombatProgress::has_completed_skeletons() const { return skeletons_completed; }
 
-bool CombatProgress::has_completed_vampires() const {
-    return vampires_completed;
-}
+bool CombatProgress::has_completed_vampires() const { return vampires_completed; }
 
-bool CombatProgress::has_completed_orcs() const {
-    return orcs_completed;
-}
+bool CombatProgress::has_completed_orcs() const { return orcs_completed; }
 
-bool CombatProgress::has_completed_skull() const {
-    return skull_completed;
-}
+bool CombatProgress::has_completed_skull() const { return skull_completed; }
 
 void CombatProgress::reset_skeleton_sequence() {
     last_skeleton_room = 0;

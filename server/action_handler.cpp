@@ -218,9 +218,11 @@ std::vector<TargetedEvent> ActionHandler::collect_from_animal(PlayerId id, Posit
     Farm& farm = game.get_farm();
     const std::optional<int> vaca = farm.find_cow_at(target);
     const std::optional<int> gallina = farm.find_chicken_at(target);
-    const bool tiene_producto = vaca ? farm.is_cow_ready_to_milk(static_cast<uint8_t>(*vaca)) :
-                                       farm.get_available_eggs(static_cast<uint8_t>(*gallina)) > 0;
-    if (!tiene_producto) {
+    const auto tiene_producto = [&farm, vaca, gallina]() {
+        return vaca ? farm.is_cow_ready_to_milk(static_cast<uint8_t>(*vaca)) :
+                      farm.get_available_eggs(static_cast<uint8_t>(*gallina)) > 0;
+    };
+    if (!tiene_producto()) {
         return {};
     }
     try {
@@ -233,9 +235,15 @@ std::vector<TargetedEvent> ActionHandler::collect_from_animal(PlayerId id, Posit
     } catch (const FullInventoryError&) {
         return {};  // TODO: avisarle con un ChatMessageEvent SYSTEM ("inventario lleno")
     }
-    // Los animales los ven todos; el inventario, solo el que recolectó.
+    // Player no recolecta (sin avisar) si no le alcanza la energía.
+    if (tiene_producto()) {
+        return {};
+    }
+    // Los animales los ven todos; el inventario y la energía, solo el que
+    // recolectó. Player ya gastó la energía: solo se manda el estado nuevo.
     return {to_all(game.get_animals()),
-            to_player(id, InventoryUpdatedEvent{game.get_inventory(id)}), spend_action_energy(id)};
+            to_player(id, InventoryUpdatedEvent{game.get_inventory(id)}),
+            to_player(id, game.get_status(id))};
 }
 
 std::vector<TargetedEvent> ActionHandler::harvest(PlayerId id, Position target) {

@@ -1,16 +1,17 @@
 #include "community_center.h"
+
 #include "../../server_error.h"
 
-CommunityCenter::CommunityCenter(const DonationSet &crops, const DonationSet &minerals,
- const DonationSet &animal_products) : crops(crops), minerals(minerals), animal_products(animal_products),
-donated_gold(0) {}
+CommunityCenter::CommunityCenter(const DonationSet& crops, const DonationSet& minerals,
+                                 const DonationSet& animal_products):
+        crops(crops), minerals(minerals), animal_products(animal_products), donated_gold(0) {}
 
 bool CommunityCenter::is_combat_complete() const {
     bool skeletons = false;
     bool vampires = false;
     bool orcs = false;
     bool skull = false;
-    for (const auto& pair : combat_progress) {
+    for (const auto& pair: combat_progress) {
         const CombatProgress& progress = pair.second;
         skeletons = skeletons || progress.has_completed_skeletons();
         vampires = vampires || progress.has_completed_vampires();
@@ -20,8 +21,8 @@ bool CommunityCenter::is_combat_complete() const {
     return skeletons && vampires && orcs && skull;
 }
 
-void CommunityCenter::donate_items_from(Player& player, const CommunitySetType type,
-const int slot, const int quantity) {
+void CommunityCenter::donate_items_from(Player& player, const CommunitySetType type, const int slot,
+                                        const int quantity) {
 
     switch (type) {
         case CommunitySetType::CROPS:
@@ -49,7 +50,7 @@ bool CommunityCenter::is_set_complete(const CommunitySetType type) const {
             return minerals.is_complete();
         }
         case CommunitySetType::CROPS: {
-            return  crops.is_complete();
+            return crops.is_complete();
         }
         case CommunitySetType::COMBAT: {
             return is_combat_complete();
@@ -78,11 +79,13 @@ void CommunityCenter::register_skeleton_defeat(const PlayerId player_id, const i
     combat_progress[player_id].register_skeleton_defeat(room);
 }
 
-void CommunityCenter::register_vampire_defeat(const PlayerId player_id, const int pair_id, const int vampire_id) {
+void CommunityCenter::register_vampire_defeat(const PlayerId player_id, const int pair_id,
+                                              const int vampire_id) {
     combat_progress[player_id].register_vampire_defeat(pair_id, vampire_id);
 }
 
-void CommunityCenter::register_orc_defeat(const PlayerId player_id, const int group_id, const int orc_id) {
+void CommunityCenter::register_orc_defeat(const PlayerId player_id, const int group_id,
+                                          const int orc_id) {
     combat_progress[player_id].register_orc_defeat(group_id, orc_id);
 }
 
@@ -116,12 +119,10 @@ void CommunityCenter::grant_reward_to(Player& player, const CommunitySetType typ
             break;
         }
         case CommunitySetType::CROPS: {
-            player.receive_items({
-                {Item(ItemType::STRAWBERRY_SEED), SEEDS_REWARD_QUANTITY},
-                {Item(ItemType::GREEN_ONION_SEED), SEEDS_REWARD_QUANTITY},
-                {Item(ItemType::POTATO_SEED), SEEDS_REWARD_QUANTITY},
-                {Item(ItemType::PUMPKIN_SEED), SEEDS_REWARD_QUANTITY}
-            });
+            player.receive_items({{Item(ItemType::STRAWBERRY_SEED), SEEDS_REWARD_QUANTITY},
+                                  {Item(ItemType::GREEN_ONION_SEED), SEEDS_REWARD_QUANTITY},
+                                  {Item(ItemType::POTATO_SEED), SEEDS_REWARD_QUANTITY},
+                                  {Item(ItemType::PUMPKIN_SEED), SEEDS_REWARD_QUANTITY}});
             break;
         }
         case CommunitySetType::COMBAT: {
@@ -156,7 +157,8 @@ void CommunityCenter::grant_reward_to(Player& player, const CommunitySetType typ
 }
 
 bool CommunityCenter::is_complete() const {
-    return is_set_complete(CommunitySetType::CROPS) && is_set_complete(CommunitySetType::MINERALS) &&
-           is_set_complete(CommunitySetType::ANIMAL_PRODUCTS) && is_set_complete(CommunitySetType::COMBAT) &&
-           is_set_complete(CommunitySetType::MONEY);
+    return is_set_complete(CommunitySetType::CROPS) &&
+           is_set_complete(CommunitySetType::MINERALS) &&
+           is_set_complete(CommunitySetType::ANIMAL_PRODUCTS) &&
+           is_set_complete(CommunitySetType::COMBAT) && is_set_complete(CommunitySetType::MONEY);
 }
