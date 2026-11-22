@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <utility>
 
+#include "../../../common/furniture_rules.h"
 #include "../../server_error.h"
 
 Cabin::Cabin(const int width, const int height): width(width), height(height) {
@@ -60,4 +61,15 @@ Chest& Cabin::get_chest(const int index) {
 void Cabin::place_decoration(Decoration decoration) {
     check_available_space(decoration);
     decorations.push_back(std::move(decoration));
+}
+
+bool Cabin::blocks_movement_at(const int x, const int y) const {
+    const auto ocupa = [x, y](const Furniture& mueble) { return mueble.occupies_tile(x, y); };
+    if (std::any_of(chests.begin(), chests.end(), ocupa)) {
+        return true;
+    }
+    // La cama no bloquea: hay que pararse encima para dormir.
+    return std::any_of(decorations.begin(), decorations.end(), [x, y](const Decoration& deco) {
+        return deco.occupies_tile(x, y) && !is_walkable_furniture(deco.get_type());
+    });
 }

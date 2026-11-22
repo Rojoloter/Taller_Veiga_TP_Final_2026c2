@@ -36,6 +36,14 @@ public:
     // Pone una decoración dentro de la cabaña
     void place_decoration(Decoration decoration);
 
+    // Los muebles colocados dentro de la cabaña
+    const std::map<PlayerId, Bed>& get_beds() const { return beds; }
+    const std::vector<Chest>& get_chests() const { return chests; }
+    const std::vector<Decoration>& get_decorations() const { return decorations; }
+
+    // Si un mueble que no se puede pisar ocupa la baldosa
+    bool blocks_movement_at(int x, int y) const;
+
     // Deshabilita copia
     Cabin(const Cabin&) = delete;
     Cabin& operator=(const Cabin&) = delete;

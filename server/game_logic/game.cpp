@@ -191,11 +191,28 @@ std::vector<ServerMessage> Game::confirm_next_day(PlayerId player_id) {
 
 std::vector<ServerMessage> Game::start_day() {
     for (auto& [id, player]: players) {
-        // El que se desmayó recupera la mitad; el resto, todo.
-        // TODO: recuperar todo solo si durmió en la cama de la cabaña.
-        player.rest(!player.is_unconscious());
+        // Recupera todo solo el que llegó a las 2 am a su cama (sin desmayarse);
+        // el resto, la mitad. Todos se despiertan en su cama.
+        player.rest(!player.is_unconscious() && is_in_own_bed(id, player));
+        const auto [zona, baldosa] = wake_up_place(id);
+        player.teleport(zona, to_world(baldosa));
     }
     return {NewDayEvent{day_cycle.get_day()}};
+}
+
+bool Game::is_in_own_bed(PlayerId player_id, const Player& player) const {
+    return player.get_zone().kind == ZoneKind::CABIN &&
+           farm.get_cabin().player_bed_contains(player_id, player.get_position());
+}
+
+std::pair<ZoneId, Position> Game::wake_up_place(PlayerId player_id) const {
+    const auto& camas = farm.get_cabin().get_beds();
+    const auto cama = camas.find(player_id);
+    if (cama == camas.end()) {
+        return {ZoneId{ZoneKind::FARM}, spawn_position()};
+    }
+    // La baldosa de arriba de la cama (la de la almohada).
+    return {ZoneId{ZoneKind::CABIN}, to_tile(cama->second.get_position())};
 }
 
 MoveResult Game::move_player(PlayerId player_id, Direction direction) {
@@ -221,7 +238,10 @@ MoveResult Game::move_player(PlayerId player_id, Direction direction) {
         return MoveResult::BLOCKED;
     }
     // Los muebles de la granja no están en el mapa: se chequean aparte.
-    if (zone.get_kind() == ZoneKind::FARM && farm.blocks_movement_at(target.x, target.y)) {
+    if (zone_id.kind == ZoneKind::FARM && farm.blocks_movement_at(target.x, target.y)) {
+        return MoveResult::BLOCKED;
+    }
+    if (zone_id.kind == ZoneKind::CABIN && farm.get_cabin().blocks_movement_at(target.x, target.y)) {
         return MoveResult::BLOCKED;
     }
     // TODO: movimiento continuo (Player::move con la velocidad y el tiempo)
@@ -402,14 +422,27 @@ PlayerStatusEvent Game::get_status(PlayerId player_id) const {
 }
 
 FurnitureEvent Game::get_furniture() const {
-    FurnitureEvent evento;
-    for (const Chest& cofre: farm.get_chests()) {
-        evento.furniture.push_back({ItemType::CHEST, to_tile(cofre.get_position())});
+    FurnitureEvent event;
+    const auto add = [&event](ItemType type, const Furniture& mueble, ZoneKind zone) {
+        event.furniture.push_back({type, to_tile(mueble.get_position()), zone});
+    };
+    for (const Chest& chest: farm.get_chests()) {
+        add(ItemType::CHEST, chest, ZoneKind::FARM);
     }
     for (const Decoration& deco: farm.get_decorations()) {
-        evento.furniture.push_back({deco.get_type(), to_tile(deco.get_position())});
+        add(deco.get_type(), deco, ZoneKind::FARM);
     }
-    return evento;
+    const Cabin& cabin = farm.get_cabin();
+    for (const auto& [owner, bed]: cabin.get_beds()) {
+        add(ItemType::BED, bed, ZoneKind::CABIN);
+    }
+    for (const Chest& chest: cabin.get_chests()) {
+        add(ItemType::CHEST, chest, ZoneKind::CABIN);
+    }
+    for (const Decoration& deco: cabin.get_decorations()) {
+        add(deco.get_type(), deco, ZoneKind::CABIN);
+    }
+    return event;
 }
 
 bool Game::has_player_at(ZoneId zone, Position tile) const {

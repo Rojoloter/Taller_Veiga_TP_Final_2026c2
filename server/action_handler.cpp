@@ -116,7 +116,8 @@ std::vector<TargetedEvent> ActionHandler::use_item(PlayerId id, const UseItemCom
         case ItemType::POTATO_SEED:
         case ItemType::PUMPKIN_SEED:
             return plant(id, command.slot, *seed_crop(slot.item), command.target);
-        case ItemType::CHEST:  // TODO: colocar en la granja (decoración)
+        case ItemType::BED:
+        case ItemType::CHEST:
         case ItemType::CHAIR:
         case ItemType::TABLE:
         case ItemType::LAMP:
@@ -127,7 +128,7 @@ std::vector<TargetedEvent> ActionHandler::use_item(PlayerId id, const UseItemCom
             return place_furniture(id, command.slot, slot.item, command.target);
         case ItemType::PICKAXE:     // TODO: picar rocas en la caverna
         case ItemType::SWORD:       // TODO: atacar enemigos
-        case ItemType::BED:         // TODO: colocar en cabaña
+
         case ItemType::STRAWBERRY:  // productos: no se usan sobre baldosas
         case ItemType::GREEN_ONION:
         case ItemType::POTATO:
@@ -269,31 +270,48 @@ TargetedEvent ActionHandler::spend_action_energy(PlayerId id) {
 std::vector<TargetedEvent> ActionHandler::place_furniture(PlayerId id, uint8_t slot, ItemType type,
                                                           Position target) {
     const Zone& zone = game.get_player_zone(id);
-    if (zone.get_kind() != ZoneKind::FARM) {
-        return {furniture_refused(id, "Los muebles solo se pueden poner en la granja.")};
+    const ZoneKind kind = zone.get_kind();
+    if (kind != ZoneKind::FARM && kind != ZoneKind::CABIN) {
+        return {furniture_refused(id, "Los muebles solo se pueden poner en la granja o en la cabaña.")};
+    }
+    if (kind == ZoneKind::FARM && !allowed_outside(type)) {
+        return {furniture_refused(id, "La cama va adentro de la cabaña.")};
     }
     const FurnitureSize size = furniture_size(type);
-    // Encima de un jugador no: lo dejaría encerrado.
     const ZoneId zone_id = game.get_player_zone_id(id);
     for (int dy = 0; dy < size.height; ++dy) {
         for (int dx = 0; dx < size.width; ++dx) {
             const Position tile{static_cast<int16_t>(target.x + dx),
                                 static_cast<int16_t>(target.y + dy)};
+            // Encima de un jugador no: lo dejaría encerrado.
             if (game.has_player_at(zone_id, tile)) {
                 return {furniture_refused(id, "No se puede poner un mueble encima de un jugador.")};
+            }
+            // Cabin no conoce el mapa: las paredes y la salida se chequean acá.
+            if (kind == ZoneKind::CABIN &&
+                (!zone.can_walk(tile.x, tile.y) || zone.object_at(tile.x, tile.y))) {
+                return {furniture_refused(id, no_room_message(size))};
             }
         }
     }
     const uint8_t cantidad_antes = game.get_inventory(id).at(slot).quantity;
     try {
         const WorldPosition corner{static_cast<double>(target.x), static_cast<double>(target.y)};
-        game.get_player(id).place_furniture_in(game.get_farm(), zone, slot, corner, size.width,
-                                               size.height);
+        Player& player = game.get_player(id);
+        if (kind == ZoneKind::CABIN) {
+            player.place_furniture_in(game.get_farm().get_cabin(), slot, corner, size.width,
+                                      size.height);
+        } else {
+            player.place_furniture_in(game.get_farm(), zone, slot, corner, size.width,
+                                      size.height);
+        }
+    } catch (const PlayerAlreadyHasBedError&) {
+        return {furniture_refused(id, "Ya tenés una cama en la cabaña.")};
     } catch (const OccupiedPositionError&) {
         // hay un mueble, un cultivo, un animal o no se camina
         return {furniture_refused(id, no_room_message(size))};
     } catch (const InvalidPositionError&) {
-        return {furniture_refused(id, "El mueble no entra ahí: se sale de la granja.")};
+        return {furniture_refused(id, "El mueble no entra ahí.")};
     }
     // Player no lo pone (sin avisar) si no le queda energía.
     if (game.get_inventory(id).at(slot).quantity == cantidad_antes) {

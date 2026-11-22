@@ -13,11 +13,12 @@
 
 namespace {
 
-// Inventario inicial: herramientas en los slots 0 a 3; el resto, vacío.
+// Inventario inicial: herramientas en los slots 0 a 3 y la cama en el 4; el resto, vacío.
 constexpr uint8_t PICKAXE_SLOT = 0;
 constexpr uint8_t WATERING_CAN_SLOT = 1;
 constexpr uint8_t SHOVEL_SLOT = 2;
-constexpr uint8_t SEEDS_SLOT = 4;  // primer slot libre
+constexpr uint8_t BED_SLOT = 4;
+constexpr uint8_t SEEDS_SLOT = 5;  // primer slot libre
 
 struct TwoPlayerGame {
     Game game{"test", 2, test_map()};
@@ -210,7 +211,7 @@ TEST(ActionHandlerTest, CannotHarvestWithAFullInventory) {
     OnePlayerGame g;
     const Position target{SPAWN_X + 1, SPAWN_Y};
     plant_ripe_potato(g, target);
-    g.game.add_item(1, Item(ItemType::COAL), 5 * 50);  // llena los 5 slots libres
+    g.game.add_item(1, Item(ItemType::COAL), 4 * 50);  // llena los 4 slots libres
 
     EXPECT_TRUE(g.actions.interact(1, {target}).empty());
     EXPECT_TRUE(g.game.get_farm().is_ready_to_harvest(target.x, target.y));  // no se perdió
@@ -406,6 +407,7 @@ TEST(ActionHandlerTest, PlacingFurnitureShowsItToEveryone) {
     ASSERT_EQ(muebles->furniture.size(), 1u);
     EXPECT_EQ(muebles->furniture[0].type, ItemType::CHAIR);
     EXPECT_EQ(muebles->furniture[0].pos.x, tile.x);
+    EXPECT_EQ(muebles->furniture[0].zone, ZoneKind::FARM);
     EXPECT_EQ(g.game.get_inventory(1)[SEEDS_SLOT].item, ItemType::NONE);  // lo usó
 }
 
@@ -450,10 +452,11 @@ TEST(ActionHandlerTest, RugsCanBeWalkedOver) {
     EXPECT_EQ(g.game.move_player(1, Direction::RIGHT), MoveResult::MOVED);
 }
 
+// La cama va solo adentro de la cabaña: afuera se avisa y no se pierde.
 TEST(ActionHandlerTest, TheBedCannotBePlacedOutside) {
     OnePlayerGame g;
-    g.game.add_item(1, Item(ItemType::BED), 1);
-    EXPECT_TRUE(g.actions.use_item(1, {SEEDS_SLOT, {SPAWN_X + 1, SPAWN_Y}}).empty());
+    expect_only_a_notice_to_player_1(g.actions.use_item(1, {BED_SLOT, {SPAWN_X + 1, SPAWN_Y}}));
+    EXPECT_EQ(g.game.get_inventory(1)[BED_SLOT].item, ItemType::BED);
 }
 
 // La mesa ocupa 2x1: a la izquierda del jugador, su segunda baldosa es la de él.
@@ -486,6 +489,119 @@ TEST(ActionHandlerTest, ToolsTooFarAwayDoNothing) {
     OnePlayerGame g;
     EXPECT_TRUE(g.actions.use_item(1, {SHOVEL_SLOT, {SPAWN_X + 3, SPAWN_Y}}).empty());
 }
+
+// --- Muebles en la cabaña ---
+//
+// El jugador entra subiendo desde el spawn (la puerta está justo arriba) y
+// aparece en (7,13), arriba de la salida (7,14). Las paredes son el borde.
+
+namespace {
+
+void enter_cabin(OnePlayerGame& g) {
+    ASSERT_EQ(g.game.move_player(1, Direction::UP), MoveResult::CHANGED_ZONE);
+    ASSERT_EQ(g.game.get_player_zone(1).get_kind(), ZoneKind::CABIN);
+}
+
+}  // namespace
+
+TEST(ActionHandlerTest, FurnitureCanBePlacedInsideTheCabin) {
+    OnePlayerGame g;
+    enter_cabin(g);
+    g.game.add_item(1, Item(ItemType::CHAIR), 1);
+
+    const std::vector<TargetedEvent> events = g.actions.use_item(1, {SEEDS_SLOT, {8, 13}});
+
+    ASSERT_FALSE(events.empty());
+    const auto* muebles = std::get_if<FurnitureEvent>(&events[0].event);
+    ASSERT_NE(muebles, nullptr);
+    ASSERT_EQ(muebles->furniture.size(), 1u);
+    EXPECT_EQ(muebles->furniture[0].type, ItemType::CHAIR);
+    EXPECT_EQ(muebles->furniture[0].zone, ZoneKind::CABIN);
+    EXPECT_EQ(g.game.get_inventory(1)[SEEDS_SLOT].item, ItemType::NONE);
+}
+
+TEST(ActionHandlerTest, FurnitureBlocksTheWayInsideTheCabin) {
+    OnePlayerGame g;
+    enter_cabin(g);
+    g.game.add_item(1, Item(ItemType::CHAIR), 1);
+    g.actions.use_item(1, {SEEDS_SLOT, {8, 13}});
+    EXPECT_EQ(g.game.move_player(1, Direction::RIGHT), MoveResult::BLOCKED);
+}
+
+// La cama ocupa 1x2: desde (6,12) hasta (6,13).
+TEST(ActionHandlerTest, TheBedCanBePlacedInsideTheCabin) {
+    OnePlayerGame g;
+    enter_cabin(g);
+
+    const std::vector<TargetedEvent> events = g.actions.use_item(1, {BED_SLOT, {6, 12}});
+
+    ASSERT_FALSE(events.empty());
+    const auto* muebles = std::get_if<FurnitureEvent>(&events[0].event);
+    ASSERT_NE(muebles, nullptr);
+    ASSERT_EQ(muebles->furniture.size(), 1u);
+    EXPECT_EQ(muebles->furniture[0].type, ItemType::BED);
+    EXPECT_EQ(muebles->furniture[0].zone, ZoneKind::CABIN);
+    EXPECT_EQ(g.game.get_inventory(1)[BED_SLOT].item, ItemType::NONE);
+    EXPECT_TRUE(g.game.get_farm().get_cabin().player_bed_contains(1, WorldPosition{6.5, 13.5}));
+}
+
+// Para dormir hay que pararse encima: la cama no bloquea el paso.
+TEST(ActionHandlerTest, TheBedCanBeWalkedOn) {
+    OnePlayerGame g;
+    enter_cabin(g);
+    g.actions.use_item(1, {BED_SLOT, {6, 12}});
+    EXPECT_EQ(g.game.move_player(1, Direction::LEFT), MoveResult::MOVED);
+}
+
+TEST(ActionHandlerTest, OnlyOneBedPerPlayer) {
+    OnePlayerGame g;
+    enter_cabin(g);
+    g.actions.use_item(1, {BED_SLOT, {6, 12}});
+    g.game.add_item(1, Item(ItemType::BED), 1);  // cae en el slot de la primera
+    const std::string aviso =
+            expect_only_a_notice_to_player_1(g.actions.use_item(1, {BED_SLOT, {8, 12}}));
+    EXPECT_NE(aviso.find("cama"), std::string::npos) << aviso;
+    EXPECT_EQ(g.game.get_inventory(1)[BED_SLOT].item, ItemType::BED);  // no la perdió
+}
+
+TEST(ActionHandlerTest, FurnitureCannotGoOnTheCabinWalls) {
+    OnePlayerGame g;
+    enter_cabin(g);
+    g.game.add_item(1, Item(ItemType::CHAIR), 1);
+    expect_only_a_notice_to_player_1(g.actions.use_item(1, {SEEDS_SLOT, {6, 14}}));
+    EXPECT_EQ(g.game.get_inventory(1)[SEEDS_SLOT].item, ItemType::CHAIR);
+}
+
+// Un mueble en la salida dejaría a todos encerrados.
+TEST(ActionHandlerTest, FurnitureCannotGoOnTheCabinExit) {
+    OnePlayerGame g;
+    enter_cabin(g);
+    g.game.add_item(1, Item(ItemType::CHAIR), 1);
+    expect_only_a_notice_to_player_1(g.actions.use_item(1, {SEEDS_SLOT, {7, 14}}));
+    EXPECT_EQ(g.game.get_inventory(1)[SEEDS_SLOT].item, ItemType::CHAIR);
+}
+
+// Los muebles de adentro y los de afuera viajan juntos, cada uno con su zona.
+TEST(ActionHandlerTest, FurnitureEventHasBothZones) {
+    OnePlayerGame g;
+    g.game.add_item(1, Item(ItemType::CHAIR), 1);
+    g.actions.use_item(1, {SEEDS_SLOT, {SPAWN_X + 1, SPAWN_Y}});
+    enter_cabin(g);
+    g.actions.use_item(1, {BED_SLOT, {6, 12}});
+
+    const FurnitureEvent muebles = g.game.get_furniture();
+    ASSERT_EQ(muebles.furniture.size(), 2u);
+    int afuera = 0;
+    int adentro = 0;
+    for (const FurnitureInfo& mueble: muebles.furniture) {
+        (mueble.zone == ZoneKind::CABIN ? adentro : afuera)++;
+    }
+    EXPECT_EQ(afuera, 1);
+    EXPECT_EQ(adentro, 1);
+}
+
+
+// --- Acciones que ven todos ---
 
 // Usar una herramienta se avisa a todos, aunque no tenga efecto (lejos, al aire).
 TEST(ActionHandlerTest, UsingAToolIsShownToEveryone) {

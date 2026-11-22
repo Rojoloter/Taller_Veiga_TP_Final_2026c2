@@ -72,9 +72,9 @@ class Match: public Thread {
 
     // Manda cada evento a su destinatario: a uno solo, en el momento, o a todos al final del tick.
     void send(const std::vector<TargetedEvent>& events);
-    // Si en los eventos empezó un día nuevo
-    // le manda a cada jugador su vida y energía (descansaron).
-    void send_status_if_new_day(const std::vector<ServerMessage>& eventos);
+    // Si en los eventos empezó un día nuevo: le manda a cada jugador su vida y
+    // energía (descansó) y la zona donde se despertó, y a todos dónde quedó cada uno.
+    void send_new_day_state(const std::vector<ServerMessage>& eventos);
     // Avisa a todos qué jugadores se desmayaron o se recuperaron desde el
     // tick anterior. Así no importa la causa: gastar la energía, un golpe, un
     // cheat o el día nuevo.

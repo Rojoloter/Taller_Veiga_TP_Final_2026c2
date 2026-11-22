@@ -126,7 +126,7 @@ void Match::handle(PlayerId id, const DisconnectCommand&) {
     // a todos los jugadores: el jugador se fue de la partida.
     pending.push_back(PlayerLeftEvent{id});
     pending.insert(pending.end(), eventos.begin(), eventos.end());
-    send_status_if_new_day(eventos);
+    send_new_day_state(eventos);
 }
 
 // TODO: pasarlo al action_hanlder
@@ -134,7 +134,7 @@ void Match::handle(PlayerId id, const ConfirmNextDayCommand&) {
     const auto eventos = game.confirm_next_day(id);
     // a todos los jugadores: si confirmaron todos, empezó el día nuevo.
     pending.insert(pending.end(), eventos.begin(), eventos.end());
-    send_status_if_new_day(eventos);
+    send_new_day_state(eventos);
 }
 
 void Match::handle(PlayerId id, const UseItemCommand& cmd) {
@@ -161,7 +161,7 @@ void Match::send(const std::vector<TargetedEvent>& events) {
     }
 }
 
-void Match::send_status_if_new_day(const std::vector<ServerMessage>& eventos) {
+void Match::send_new_day_state(const std::vector<ServerMessage>& eventos) {
     const bool new_day = std::any_of(eventos.begin(), eventos.end(), [](const ServerMessage& e) {
         return std::holds_alternative<NewDayEvent>(e);
     });
@@ -169,7 +169,12 @@ void Match::send_status_if_new_day(const std::vector<ServerMessage>& eventos) {
         return;
     }
     for (const auto& [player_id, pos]: game.get_players_positions()) {
+        // a cada jugador: su vida y energía (descansó) y la zona donde se despertó,
+        // antes que su posición (como al cambiar de zona caminando).
         broadcaster.send_to(player_id, game.get_status(player_id));
+        broadcaster.send_to(player_id, ZoneEvent{game.get_player_zone(player_id)});
+        // a todos los jugadores: dónde se despertó (en su cama o frente a la cabaña).
+        pending.push_back(PlayerMovedEvent{player_id, pos, game.get_player_zone_id(player_id)});
     }
 }
 
