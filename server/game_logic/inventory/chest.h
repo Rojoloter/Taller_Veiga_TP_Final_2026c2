@@ -3,15 +3,15 @@
 
 #include "item_inventory.h"
 #include "../world_position.h"
+#include "../farm/furniture.h"
 
-class Chest {
+class Chest : public Furniture {
     static constexpr int CHEST_CAPACITY = 30;
 
-    WorldPosition position;
     ItemInventory inventory;
 
 public:
-    explicit Chest(WorldPosition position);
+    explicit Chest(WorldPosition position, int width = 1, int height = 1);
 
     //Guarda un item de un inventario al cofre
     void store_from(ItemInventory& source, int slot, int quantity);
@@ -21,9 +21,6 @@ public:
 
     //Devuelve el slot solicitado del cofre, o nullopt si está vacio
     const std::optional<ItemStack>& get_slot(int slot) const;
-
-    //Devuelve la posición del cofre en el mundo
-    WorldPosition get_position() const;
 
     //Indica si el cofre está vacío.
     bool is_empty() const;
@@ -35,9 +32,6 @@ public:
     // Habilito movimiento
     Chest(Chest&&) noexcept = default;
     Chest& operator=(Chest&&) noexcept = default;
-
-    //Destructor
-    virtual ~Chest() = default;
 };
 
 #endif

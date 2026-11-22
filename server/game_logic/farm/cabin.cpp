@@ -1,0 +1,66 @@
+#include "cabin.h"
+#include <utility>
+#include "../../server_error.h"
+
+Cabin::Cabin(const int width, const int height): width(width), height(height) {
+    if (width <= 0 || height <= 0) {
+        throw InvalidPositionError();
+    }
+}
+
+void Cabin::check_available_space(const Furniture& furniture) const {
+    const WorldPosition position = furniture.get_position();
+    if (position.x < 0 || position.y < 0 || position.x + furniture.get_width() > width ||
+        position.y + furniture.get_height() > height) {
+
+        throw InvalidPositionError();
+    }
+    for (const auto& pair : beds) {
+        if (furniture.overlaps(pair.second)) {
+            throw OccupiedPositionError();
+        }
+    }
+    for (const Chest& chest : chests) {
+        if (furniture.overlaps(chest)) {
+            throw OccupiedPositionError();
+        }
+    }
+    for (const Decoration& decoration : decorations) {
+        if (furniture.overlaps(decoration)) {
+            throw OccupiedPositionError();
+        }
+    }
+}
+
+bool Cabin::player_bed_contains(const PlayerId player_id, const WorldPosition position) const {
+    if (!beds.count(player_id)) {
+        return false;
+    }
+    return beds.find(player_id)->second.contains(position);
+}
+
+void Cabin::place_bed(Bed bed) {
+    const PlayerId owner_id = bed.get_owner_id();
+    if (beds.count(owner_id) > 0) {
+        throw PlayerAlreadyHasBedError();
+    }
+    check_available_space(bed);
+    beds.emplace(owner_id, std::move(bed));
+}
+
+void Cabin::place_chest(Chest chest) {
+    check_available_space(chest);
+    chests.push_back(std::move(chest));
+}
+
+Chest& Cabin::get_chest(const int index) {
+    if (index < 0 || static_cast<std::size_t>(index) >= chests.size()) {
+        throw InvalidIndexError();
+    }
+    return chests[index];
+}
+
+void Cabin::place_decoration(Decoration decoration) {
+    check_available_space(decoration);
+    decorations.push_back(std::move(decoration));
+}

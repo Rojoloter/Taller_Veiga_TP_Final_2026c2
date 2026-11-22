@@ -22,8 +22,7 @@ const std::optional<CropQuality> minimum_quality):
         }
     }
     for (const auto& requirement : required_items) {
-        if (requirement.first <= ItemType::NONE ||
-            requirement.first > ItemType::CHEST) {
+        if (requirement.first <= ItemType::NONE || requirement.first > ItemType::PAINTING) {
             throw InvalidItemError();
             }
         if (requirement.second <= 0) {

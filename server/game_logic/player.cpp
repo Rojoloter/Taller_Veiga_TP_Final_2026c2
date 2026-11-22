@@ -345,3 +345,50 @@ void Player::open_mine_chest(MineChest& chest) {
     }
     add_gold_coins(chest.collect_gold_coins());
 }
+
+void Player::place_furniture_in(Cabin& cabin, const int slot, const WorldPosition position,
+const int width, const int height) {
+    if (is_unconscious() || energy < FURNITURE_PLACEMENT_ENERGY_COST) {
+        return;
+    }
+    const std::optional<ItemStack>& selected = inventory.get_slot(slot);
+    if (!selected.has_value()) {
+        throw EmptySlotError();
+    }
+    const ItemType type = selected->item.get_type();
+    switch (type) {
+        case ItemType::BED: {
+            cabin.place_bed(Bed(player_id, position, width, height));
+            break;
+        }
+        case ItemType::CHEST: {
+            cabin.place_chest(Chest(position, width, height));
+            break;
+        }
+        default: {
+            cabin.place_decoration(Decoration(type, position, width, height));
+            break;
+        }
+    }
+    inventory.remove_item(slot, 1);
+    spend_energy(FURNITURE_PLACEMENT_ENERGY_COST);
+}
+
+void Player::place_furniture_in(Farm& farm, const Zone& farm_map, const int slot, const WorldPosition position,
+                                const int width, const int height) {
+    if (zone.kind != ZoneKind::FARM || is_unconscious() || energy < FURNITURE_PLACEMENT_ENERGY_COST) {
+        return;
+    }
+    const std::optional<ItemStack>& selected = inventory.get_slot(slot);
+    if (!selected.has_value()) {
+        throw EmptySlotError();
+    }
+    const ItemType type = selected->item.get_type();
+    if (type == ItemType::CHEST) {
+        farm.place_chest(Chest(position, width, height), farm_map);
+    } else {
+        farm.place_decoration(Decoration(type, position, width, height), farm_map);
+    }
+    inventory.remove_item(slot, 1);
+    spend_energy(FURNITURE_PLACEMENT_ENERGY_COST);
+}

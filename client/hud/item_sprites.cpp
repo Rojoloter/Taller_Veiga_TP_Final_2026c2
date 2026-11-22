@@ -103,6 +103,13 @@ std::optional<SpriteRef> item_sprite_ref(ItemType tipo, ItemQuality calidad) {
 
         case ItemType::WATERING_CAN:  // No hay sprite: GameView la dibuja a mano.
         case ItemType::NONE:
+        case ItemType::CHAIR: //TODO: Falta agregar estos sprites
+        case ItemType::TABLE:
+        case ItemType::LAMP:
+        case ItemType::RUG:
+        case ItemType::PLANT:
+        case ItemType::BOOKCASE:
+        case ItemType::PAINTING:
             return std::nullopt;
     }
     return std::nullopt;

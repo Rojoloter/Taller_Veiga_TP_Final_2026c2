@@ -12,6 +12,8 @@ namespace {
 
 // TODO: sacar del .toml (vida, energía, velocidad en baldosas por segundo, daño).
 constexpr PlayerStats DEFAULT_PLAYER_STATS{100, 100, 4.0, 10, 2.0, 500};
+constexpr int DEFAULT_CABIN_WIDTH = 15;
+constexpr int DEFAULT_CABIN_HEIGHT = 15;
 constexpr int MAX_INITIAL_GOLD = 100;
 
 // Las posiciones del mundo están en baldosas: (3.5, 7.5) es el centro de la
@@ -66,7 +68,7 @@ Game::Game(const std::string& game_name, uint8_t max_players, Map game_map):
         game_name(game_name),
         max_players(max_players),
         map(std::move(game_map)),
-        farm(map.farm.get_width(), map.farm.get_height()),
+        farm(map.farm.get_width(), map.farm.get_height(), DEFAULT_CABIN_WIDTH, DEFAULT_CABIN_HEIGHT),
         generator(std::random_device{}()),
         day_cycle(MS_POR_MINUTO_DEFAULT) {}
 

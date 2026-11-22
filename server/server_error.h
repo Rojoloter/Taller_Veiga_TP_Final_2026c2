@@ -176,6 +176,16 @@ public:
     MaxAnimalsError(): GameLogicError("Error: se llegó a la capacidad de animales máxima") {}
 };
 
+class PlayerAlreadyHasBedError: public GameLogicError {
+public:
+    PlayerAlreadyHasBedError(): GameLogicError("Error: este jugador ya tiene cama en la cabaña") {}
+};
+
+class OccupiedPositionError: public GameLogicError {
+public:
+    OccupiedPositionError(): GameLogicError("Error: se intentó colocar un objeto en una posicion ocupada") {}
+};
+
 //Errores de inventario e items
 
 class InvalidQuantityError: public GameLogicError {

@@ -4,7 +4,7 @@
 #include "../../server_error.h"
 
 Item::Item(const ItemType type, const std::optional<CropQuality> quality):type(type), quality(quality) {
-    if (type <= ItemType::NONE || type > ItemType::CHEST) {
+    if (type <= ItemType::NONE || type > ItemType::PAINTING) {
         throw InvalidItemError();
     }
     const bool is_crop = type == ItemType::STRAWBERRY || type == ItemType::GREEN_ONION ||

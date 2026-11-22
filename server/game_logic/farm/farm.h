@@ -1,7 +1,10 @@
 #ifndef  FARM_H
 #define FARM_H
 #include <vector>
-
+#include "../inventory/chest.h"
+#include "decoration.h"
+#include "../../../common/map.h"
+#include "cabin.h"
 #include "chicken.h"
 #include "cow.h"
 #include "soil.h"
@@ -17,11 +20,18 @@ class Farm {
     std::vector<std::vector<Soil>> soil_blocks;
     std::vector<Chicken> chickens;
     std::vector<Cow> cows;
+    std::vector<Chest> chests;
+    std::vector<Decoration> decorations;
+    Cabin cabin;
+
+    void check_available_space(const Furniture& furniture, const Zone& farm_map) const;
+
+    void check_no_furniture(int x, int y) const;
 
     void check_valid_coordinates(int x, int y) const;
 
 public:
-    Farm(int width, int height);
+    Farm(int width, int height, int cabin_width, int cabin_height);
 
     //Trata un bloque de tierra para permitir su cultivo
     void treat_soil_block(int x, int y);
@@ -90,6 +100,18 @@ public:
     //Cantidad de vacas y gallinas que hay en la granja
     int get_cow_count() const;
     int get_chicken_count() const;
+
+    //Pone un cofre en el exterior de la granja
+    void place_chest(Chest chest, const Zone& farm_map);
+
+    //Pone una decoración en el exterior de la granja
+    void place_decoration(Decoration decoration, const Zone& farm_map);
+
+    //Devuelve un cofre del exterior de la granja para guardar o retirar objetos
+    Chest& get_chest(int index);
+
+    //Devuelve la cabaña de la granja
+    Cabin& get_cabin();
 
     // Deshabilito copia
     Farm(const Farm&) = delete;

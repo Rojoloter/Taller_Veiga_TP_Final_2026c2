@@ -10,11 +10,14 @@
 #include "farm/farm.h"
 #include "mining/mine.h"
 #include "mining/mine_chest.h"
+#include "farm/cabin.h"
+#include "farm/decoration.h"
 
 class Player {
     static constexpr int PLAYER_INVENTORY_SIZE = 9;
     static constexpr int ATTACK_ENERGY_COST = 1;
     static constexpr int MINING_ENERGY_COST = 1;
+    static constexpr int FURNITURE_PLACEMENT_ENERGY_COST = 1;
 
     PlayerStats stats;
     PlayerId player_id;
@@ -135,6 +138,12 @@ public:
     //Mina una roca y guarda el mineral obtenido en el inventario
     std::optional<MiningResult> mine_rock_in(Mine& mine, int level, int x, int y,
         int duration, std::mt19937& generator);
+
+    //Pone el mueble (o decoracion) del slot seleccionado dentro de la cabaña
+    void place_furniture_in(Cabin& cabin, int slot, WorldPosition position, int width, int height);
+
+    //Coloca el mueble (o decoracion) del slot seleccionado en el exterior de la granja
+    void place_furniture_in(Farm& farm, const Zone& farm_map, int slot, WorldPosition position, int width, int height);
 
     // Deshabilito copia
     Player(const Player&) = delete;
