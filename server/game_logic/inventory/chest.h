@@ -27,6 +27,17 @@ public:
 
     //Indica si el cofre está vacío.
     bool is_empty() const;
+
+    // Deshabilito copia
+    Chest(const Chest&) = delete;
+    Chest& operator=(const Chest&) = delete;
+
+    // Habilito movimiento
+    Chest(Chest&&) noexcept = default;
+    Chest& operator=(Chest&&) noexcept = default;
+
+    //Destructor
+    virtual ~Chest() = default;
 };
 
 #endif

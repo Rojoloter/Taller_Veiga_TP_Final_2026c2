@@ -9,10 +9,6 @@
 class ItemInventory {
     std::vector<std::optional<ItemStack>> slots; //Nullopt representa que no hay objeto en ese slot del inventario
 
-    //Metodo privado que se usa antes de agregar un item. Si no hay espacio suficiente en el inventario para
-    //agregar la cantidad pedida de dicho item, se lanza error y no se modifica ningun slot preexistente
-    void check_available_space(const Item& item, int quantity) const;
-
 public:
     explicit ItemInventory(int capacity);
 
@@ -37,6 +33,11 @@ public:
 
     //Agrega todos los items, o conserva el inventario original si falla
     void add_items(const std::vector<ItemStack>& items);
+
+    //Comprueba que toda la cantiad de cierto item entre en el inventario.
+    //Si no hay espacio suficiente en el inventario para agregar la cantidad pedida,
+    //se lanza error y no se modifica ningun slot
+    void check_available_space(const Item& item, int quantity) const;
 };
 
 

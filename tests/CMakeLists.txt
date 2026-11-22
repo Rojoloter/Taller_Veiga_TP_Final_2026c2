@@ -42,17 +42,19 @@ target_sources(taller_tests
     ../server/game_logic/farm/strawberry.cpp
     ../server/game_logic/farm/cow.cpp
     ../server/game_logic/farm/chicken.cpp
-    ../server/game_logic/farm/animal_product.cpp
     ../server/game_logic/farm/crop_factory.cpp
     ../server/game_logic/enemies/enemy.cpp
     ../server/game_logic/enemies/flame.cpp
     ../server/game_logic/enemies/orc.cpp
+    ../server/game_logic/enemies/orc_group.cpp
+    ../server/game_logic/enemies/loot_drop.cpp
     ../server/game_logic/enemies/skeleton.cpp
     ../server/game_logic/enemies/skull.cpp
     ../server/game_logic/enemies/vampire.cpp
     ../server/game_logic/enemies/vampire_pair.cpp
     ../server/game_logic/mining/mine.cpp
     ../server/game_logic/mining/mine_room.cpp
+    ../server/game_logic/mining/mine_chest.cpp
     ../server/game_logic/mining/mineral_rock.cpp
     ../server/game_logic/mining/coal_rock.cpp
     ../server/game_logic/mining/lapis_rock.cpp

@@ -20,6 +20,10 @@ class MineralRock {
 protected:
     MineralRock(MineralType type, int required_mining_time, int coins_sell_price);
 
+    // Habilito movimiento desde las clases hijas
+    MineralRock(MineralRock&&) noexcept = default;
+    MineralRock& operator=(MineralRock&&) noexcept = default;
+
 public:
     // Suma tiempo de minado a la roca
     void mine(int mine_duration);
@@ -32,6 +36,10 @@ public:
 
     // Devuelve el tipo de mineral que contiene la roca
     MineralType get_type() const;
+
+    // Deshabilito copia
+    MineralRock(const MineralRock&) = delete;
+    MineralRock& operator=(const MineralRock&) = delete;
 
     // Destructor
     virtual ~MineralRock() = default;

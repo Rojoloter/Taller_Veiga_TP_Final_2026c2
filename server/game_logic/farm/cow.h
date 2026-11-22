@@ -22,6 +22,14 @@ public:
 
     // Devuelve el precio de venta de la vaca
     static int get_sell_price();
+
+    // Deshabilito copia
+    Cow(const Cow&) = delete;
+    Cow& operator=(const Cow&) = delete;
+
+    // Habilito movimiento
+    Cow(Cow&&) noexcept = default;
+    Cow& operator=(Cow&&) noexcept = default;
 };
 
 

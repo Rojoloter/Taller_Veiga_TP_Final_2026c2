@@ -1,12 +1,12 @@
 #include "player.h"
-
+#include <cmath>
 #include "../server_error.h"
 
 Player::Player(const PlayerStats& stats, const PlayerId player_id,
     const WorldPosition initial_position, const ZoneId zone, const int gold_coins):
 stats(stats), player_id(player_id), player_position(initial_position), health(stats.max_health),
 energy(stats.max_energy), inventory(PLAYER_INVENTORY_SIZE), zone(zone),
-gold_coins(gold_coins), market_bonus_day(0) {
+gold_coins(gold_coins), market_bonus_day(0), attack_cooldown_ms(0) {
     if (stats.max_health <= 0 || stats.attack_damage < 0) {
         throw InvalidHpError();
     }
@@ -18,6 +18,12 @@ gold_coins(gold_coins), market_bonus_day(0) {
     }
     if (gold_coins < 0) {
         throw InvalidGoldError();
+    }
+    if (stats.attack_range <= 0.0) {
+        throw InvalidAttackRangeError();
+    }
+    if (stats.attack_interval_ms <= 0) {
+        throw InvalidTimeError();
     }
     inventory.add_item(Item(ItemType::PICKAXE), 1);
     inventory.add_item(Item(ItemType::WATERING_CAN), 1);
@@ -260,4 +266,82 @@ void Player::set_energy(const int amount) {
         throw InvalidEnergyError();
     }
     energy = amount;
+}
+
+void Player::collect_eggs_from(Farm& farm, const uint8_t chicken_index) {
+    const int quantity = farm.get_available_eggs(chicken_index);
+    if (quantity == 0) {
+        return;
+    }
+    inventory.add_item(Item(ItemType::EGG), quantity);
+    farm.collect_chicken_eggs(chicken_index);
+}
+
+void Player::collect_milk_from(Farm& farm, const uint8_t cow_index) {
+    if (!farm.is_cow_ready_to_milk(cow_index)) {
+        return;
+    }
+    inventory.add_item(Item(ItemType::MILK), 1);
+    farm.collect_cow_milk(cow_index);
+}
+
+int Player::attack(const WorldPosition target) {
+    if (is_unconscious() || attack_cooldown_ms > 0 || energy < ATTACK_ENERGY_COST) {
+        return 0;
+    }
+    const double distance = std::hypot(target.x - player_position.x,target.y - player_position.y);
+    if (distance > stats.attack_range) {
+        return 0;
+    }
+    const int damage = static_cast<int>(stats.attack_damage * get_effectiveness());
+    spend_energy(ATTACK_ENERGY_COST);
+    attack_cooldown_ms = stats.attack_interval_ms;
+    return damage;
+}
+
+void Player::add_time(const int time) {
+    if (time < 0) {
+        throw InvalidTimeError();
+    }
+    if (time >= attack_cooldown_ms) {
+        attack_cooldown_ms = 0;
+    } else {
+        attack_cooldown_ms -= time;
+    }
+}
+
+std::optional<MiningResult> Player::mine_rock_in(Mine &mine, const int level, const int x, const int y,
+                                                 const int duration, std::mt19937 &generator) {
+    if (duration < 0) {
+        throw InvalidTimeError();
+    }
+    if (zone.kind != ZoneKind::CAVE || level != static_cast<int>(zone.level) + 1) {
+        return std::nullopt;
+    }
+    if (is_unconscious() || duration == 0 || energy < MINING_ENERGY_COST) {
+        return std::nullopt;
+    }
+    const double player_tile_x = std::floor(player_position.x);
+    const double player_tile_y = std::floor(player_position.y);
+    if (std::abs(x - player_tile_x) > 1.0 || std::abs(y - player_tile_y) > 1.0) {
+        return std::nullopt;
+    }
+    const int effective_duration = static_cast<int>(duration * get_effectiveness());
+    if (effective_duration == 0) {
+        return std::nullopt;
+    }
+    const std::optional<MiningResult> result = mine.mine_rock(level, x, y, effective_duration,
+        generator, inventory);
+
+    if (result.has_value()) {
+        spend_energy(MINING_ENERGY_COST);
+    }
+    return result;
+}
+
+void Player::open_mine_chest(MineChest& chest) {
+    if (is_unconscious()) {
+        return;
+    }
+    add_gold_coins(chest.collect_gold_coins());
 }

@@ -83,16 +83,16 @@ void Farm::add_cow() {
     if (cows.size() >= MAX_COWS_ALLOWED) {
         throw MaxAnimalsError();
     }
-    const Cow new_cow = Cow();
-    cows.push_back(new_cow);
+    Cow new_cow = Cow();
+    cows.push_back(std::move(new_cow));
 }
 
 void Farm::add_chicken() {
     if (chickens.size() >= MAX_CHICKENS_ALLOWED) {
         throw MaxAnimalsError();
     }
-    const Chicken new_chicken = Chicken();
-    chickens.push_back(new_chicken);
+    Chicken new_chicken = Chicken();
+    chickens.push_back(std::move(new_chicken));
 }
 
 int Farm::get_available_eggs(const uint8_t index) const {
@@ -102,11 +102,11 @@ int Farm::get_available_eggs(const uint8_t index) const {
     return chickens[index].get_available_eggs();
 }
 
-AnimalProduct Farm::collect_chicken_eggs(const uint8_t index) {
+void Farm::collect_chicken_eggs(const uint8_t index) {
     if (index >= chickens.size()) {
         throw InvalidIndexError();
     }
-    return AnimalProduct{AnimalProductType::EGG, chickens[index].collect_eggs()};
+    chickens[index].collect_eggs();
 }
 
 bool Farm::is_cow_ready_to_milk(const uint8_t index) const {
@@ -116,11 +116,11 @@ bool Farm::is_cow_ready_to_milk(const uint8_t index) const {
     return cows[index].is_ready_to_milk();
 }
 
-AnimalProduct Farm::collect_cow_milk(const uint8_t index) {
+void Farm::collect_cow_milk(const uint8_t index) {
     if (index >= cows.size()) {
         throw InvalidIndexError();
     }
-    return AnimalProduct{AnimalProductType::MILK, cows[index].collect_milk()};
+    cows[index].collect_milk();
 }
 
 void Farm::remove_cow(const int index) {
