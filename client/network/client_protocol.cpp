@@ -147,6 +147,23 @@ ServerMessage ClientProtocol::receive_event_from_server() {
             return NewDayEvent{recv_u16(socket)};
         case Event::ZONE:
             return ZoneEvent{recv_zone(socket)};
+        case Event::ANIMALS: {
+            AnimalsEvent animales;
+            const uint16_t cantidad = recv_u16(socket);
+            for (uint16_t i = 0; i < cantidad; ++i) {
+                const uint16_t id = recv_u16(socket);
+                const uint8_t tipo = recv_u8(socket);
+                if (tipo > static_cast<uint8_t>(AnimalKind::CHICKEN)) {
+                    throw std::invalid_argument("ANIMAL DESCONOCIDO");
+                }
+                const int16_t x = recv_i16(socket);
+                const int16_t y = recv_i16(socket);
+                const bool tiene_producto = recv_u8(socket) != 0;
+                animales.animals.push_back(
+                        AnimalInfo{id, static_cast<AnimalKind>(tipo), {x, y}, tiene_producto});
+            }
+            return animales;
+        }
         case Event::WORLD_MAP: {
             Zone granja = recv_zone(socket);
             Zone pueblo = recv_zone(socket);

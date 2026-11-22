@@ -8,6 +8,7 @@
 
 #include "game_logic/farm/chicken.h"
 #include "game_logic/farm/cow.h"
+
 #include "server_error.h"
 
 // TODO: falta meter a robin
@@ -96,8 +97,8 @@ std::string merchant_name(ObjectType merchant) {
 }
 
 std::vector<TargetedEvent> answer(PlayerId id, ObjectType merchant, std::string text) {
-    return {to_player(id, ChatMessageEvent{ChatKind::MERCHANT, merchant_name(merchant),
-                                           std::move(text)})};
+    return {to_player(
+            id, ChatMessageEvent{ChatKind::MERCHANT, merchant_name(merchant), std::move(text)})};
 }
 
 std::vector<TargetedEvent> system_answer(PlayerId id, std::string text) {
@@ -153,8 +154,8 @@ Market::Market(Game& game):
         clint(ShopCatalog(std::map<ItemType, int>{}), ShopCatalog(clint_buys())) {}
 
 bool Market::is_merchant(ObjectType type) {
-    return type == ObjectType::PIERRE || type == ObjectType::CLINT ||
-           type == ObjectType::MARNIE || type == ObjectType::ROBIN;
+    return type == ObjectType::PIERRE || type == ObjectType::CLINT || type == ObjectType::MARNIE ||
+           type == ObjectType::ROBIN;
 }
 
 bool Market::is_market_command(const std::string& command) {
@@ -252,9 +253,8 @@ std::vector<TargetedEvent> Market::catalog(PlayerId id, ObjectType merchant) con
         case ObjectType::PIERRE: {
             std::vector<TargetedEvent> events =
                     answer(id, merchant, "Vendo: " + price_list(pierre_sells()));
-            const std::vector<TargetedEvent> buys = answer(
-                    id, merchant,
-                    "Compro: " + price_list(pierre_buys()));
+            const std::vector<TargetedEvent> buys =
+                    answer(id, merchant, "Compro: " + price_list(pierre_buys()));
             events.insert(events.end(), buys.begin(), buys.end());
             return events;
         }
@@ -270,8 +270,8 @@ std::vector<TargetedEvent> Market::catalog(PlayerId id, ObjectType merchant) con
     }
 }
 
-std::vector<TargetedEvent> Market::buy(PlayerId id, ObjectType merchant,
-                                       const std::string& product, int quantity) {
+std::vector<TargetedEvent> Market::buy(PlayerId id, ObjectType merchant, const std::string& product,
+                                       int quantity) {
     if (merchant == ObjectType::MARNIE) {
         return buy_animals(id, product, quantity);
     }
@@ -343,9 +343,8 @@ std::vector<TargetedEvent> Market::sell(PlayerId id, ObjectType merchant,
     }
     const int earned = player.get_gold_coins() - gold_before;
     return transaction_done(id, merchant,
-                            "¡Trato hecho! Te compré " + product + " x" +
-                                    std::to_string(quantity) + " por " + std::to_string(earned) +
-                                    " de oro.");
+                            "¡Trato hecho! Te compré " + product + " x" + std::to_string(quantity) +
+                                    " por " + std::to_string(earned) + " de oro.");
 }
 
 std::vector<TargetedEvent> Market::buy_animals(PlayerId id, const std::string& product,
@@ -384,7 +383,10 @@ std::vector<TargetedEvent> Market::buy_animals(PlayerId id, const std::string& p
     if (bought < quantity) {
         text += " " + reason;
     }
-    return transaction_done(id, ObjectType::MARNIE, text);
+    // Aparecieron animales en la granja: los ven todos.
+    std::vector<TargetedEvent> events = transaction_done(id, ObjectType::MARNIE, text);
+    events.push_back(to_all(game.get_animals()));
+    return events;
 }
 
 std::vector<TargetedEvent> Market::sell_animals(PlayerId id, const std::string& product,
@@ -410,10 +412,13 @@ std::vector<TargetedEvent> Market::sell_animals(PlayerId id, const std::string& 
         }
     }
     const int earned = player.get_gold_coins() - gold_before;
-    return transaction_done(id, ObjectType::MARNIE,
-                            "¡Trato hecho! Te compré " + product + " x" +
-                                    std::to_string(quantity) + " por " + std::to_string(earned) +
-                                    " de oro.");
+    std::vector<TargetedEvent> events = transaction_done(
+            id, ObjectType::MARNIE,
+            "¡Trato hecho! Te compré " + product + " x" + std::to_string(quantity) + " por " +
+                    std::to_string(earned) + " de oro.");
+    // Se fueron animales de la granja: los ven todos.
+    events.push_back(to_all(game.get_animals()));
+    return events;
 }
 
 std::vector<TargetedEvent> Market::transaction_done(PlayerId id, ObjectType merchant,

@@ -21,6 +21,8 @@ target_sources(taller_tests
     world_map_test.cpp
     window_size_test.cpp
     controls_panel_test.cpp
+    farm_animals_test.cpp
+    market_animals_test.cpp
     game_test.cpp
     match_test.cpp
     server_lobby_test.cpp
@@ -40,6 +42,7 @@ target_sources(taller_tests
     ../server/game_logic/farm/potato.cpp
     ../server/game_logic/farm/pumpkin.cpp
     ../server/game_logic/farm/strawberry.cpp
+    ../server/game_logic/farm/animal.cpp
     ../server/game_logic/farm/cow.cpp
     ../server/game_logic/farm/chicken.cpp
     ../server/game_logic/farm/crop_factory.cpp

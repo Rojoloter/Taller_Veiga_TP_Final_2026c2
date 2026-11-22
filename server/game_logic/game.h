@@ -38,6 +38,10 @@ class Game {
     void advance_farm(int minutes, std::vector<ServerMessage>& eventos);
 
     Position spawn_position() const;
+    // Las baldosas de la granja donde pueden ir los animales: caminables, sin
+    // objetos y sin la baldosa donde aparecen los jugadores, de la más cercana a
+    // la puerta de la cabaña a la más lejana (así quedan agrupados cerca de casa).
+    std::vector<Position> pasture() const;
 
 public:
     Game(const std::string& game_name, uint8_t max_players, Map game_map);
@@ -68,6 +72,9 @@ public:
 
     // Devuelve un mapa con las posiciones de todos los jugadores de la partida
     std::map<PlayerId, Position> get_players_positions() const;
+
+    // Todos los animales de la granja, para mandarlos al cliente.
+    AnimalsEvent get_animals() const;
 
     // El mapa entero de la partida.
     const Map& get_map() const { return map; }

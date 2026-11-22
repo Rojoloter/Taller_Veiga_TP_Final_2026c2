@@ -12,6 +12,7 @@ target_sources(taller_server
     game_logic/farm/potato.cpp
     game_logic/farm/pumpkin.cpp
     game_logic/farm/strawberry.cpp
+    game_logic/farm/animal.cpp
     game_logic/farm/cow.cpp
     game_logic/farm/chicken.cpp
     game_logic/farm/crop_factory.cpp
@@ -69,6 +70,7 @@ target_sources(taller_server
     game_logic/farm/potato.h
     game_logic/farm/pumpkin.h
     game_logic/farm/strawberry.h
+    game_logic/farm/animal.h
     game_logic/farm/cow.h
     game_logic/farm/chicken.h
     game_logic/farm/crop_factory.h

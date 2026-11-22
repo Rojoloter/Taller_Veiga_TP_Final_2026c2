@@ -1,20 +1,64 @@
 #include "farm.h"
 
-#include "../../server_error.h"
+#include <algorithm>
+#include <memory>
 #include <utility>
 
-Farm::Farm(const int width, const int height):
-width(width), height(height) {
+#include "../../server_error.h"
+
+Farm::Farm(const int width, const int height): width(width), height(height) {
     if (width <= 0 || height <= 0) {
         throw InvalidPositionError();
     }
     soil_blocks.resize(height);
-    for (auto& row : soil_blocks) {
+    for (auto& row: soil_blocks) {
         row.resize(width);
+    }
+    // Por defecto los animales pueden ir a cualquier baldosa (el Game después
+    // define un pastoreo con las baldosas caminables del mapa).
+    for (int y = 0; y < height; ++y) {
+        for (int x = 0; x < width; ++x) {
+            pastoreo.push_back(Position{static_cast<int16_t>(x), static_cast<int16_t>(y)});
+        }
     }
 }
 
-void Farm::check_valid_coordinates(const int x, const int y) const{
+void Farm::set_pasture(std::vector<Position> baldosas) { pastoreo = std::move(baldosas); }
+
+std::optional<Position> Farm::free_pasture_tile() const {
+    const auto libre = std::find_if(pastoreo.begin(), pastoreo.end(), [this](Position baldosa) {
+        return !is_soil_treated(baldosa.x, baldosa.y) && !has_animal_at(baldosa);
+    });
+    if (libre == pastoreo.end()) {
+        return std::nullopt;
+    }
+    return *libre;
+}
+
+std::optional<int> Farm::find_cow_at(Position baldosa) const {
+    const auto it = std::find_if(cows.begin(), cows.end(),
+                                 [baldosa](const Cow& vaca) { return vaca.is_at(baldosa); });
+    if (it == cows.end()) {
+        return std::nullopt;
+    }
+    return static_cast<int>(it - cows.begin());
+}
+
+std::optional<int> Farm::find_chicken_at(Position baldosa) const {
+    const auto it =
+            std::find_if(chickens.begin(), chickens.end(),
+                         [baldosa](const Chicken& gallina) { return gallina.is_at(baldosa); });
+    if (it == chickens.end()) {
+        return std::nullopt;
+    }
+    return static_cast<int>(it - chickens.begin());
+}
+
+bool Farm::has_animal_at(Position baldosa) const {
+    return find_cow_at(baldosa).has_value() || find_chicken_at(baldosa).has_value();
+}
+
+void Farm::check_valid_coordinates(const int x, const int y) const {
     if (x < 0 || x >= width || y < 0 || y >= height) {
         throw InvalidPositionError();
     }
@@ -35,7 +79,8 @@ void Farm::water_soil_block(const int x, const int y) {
     soil_blocks[y][x].water();
 }
 
-std::optional<HarvestedCrop> Farm::harvest_soil_block(const int x, const int y, std::mt19937& generator) {
+std::optional<HarvestedCrop> Farm::harvest_soil_block(const int x, const int y,
+                                                      std::mt19937& generator) {
     check_valid_coordinates(x, y);
     std::uniform_real_distribution<double> distribution(0.8, 1.2);
     const double random_mult = distribution(generator);
@@ -80,19 +125,19 @@ bool Farm::is_ready_to_harvest(const int x, const int y) const {
 }
 
 void Farm::add_cow() {
-    if (cows.size() >= MAX_COWS_ALLOWED) {
+    const std::optional<Position> lugar = free_pasture_tile();
+    if (cows.size() >= MAX_COWS_ALLOWED || !lugar) {
         throw MaxAnimalsError();
     }
-    Cow new_cow = Cow();
-    cows.push_back(std::move(new_cow));
+    cows.push_back(Cow(proximo_id++, *lugar));
 }
 
 void Farm::add_chicken() {
-    if (chickens.size() >= MAX_CHICKENS_ALLOWED) {
+    const std::optional<Position> lugar = free_pasture_tile();
+    if (chickens.size() >= MAX_CHICKENS_ALLOWED || !lugar) {
         throw MaxAnimalsError();
     }
-    Chicken new_chicken = Chicken();
-    chickens.push_back(std::move(new_chicken));
+    chickens.push_back(Chicken(proximo_id++, *lugar));
 }
 
 int Farm::get_available_eggs(const uint8_t index) const {
@@ -138,20 +183,16 @@ void Farm::remove_chicken(const int index) {
 }
 
 bool Farm::can_add_cow() const {
-    return cows.size() < MAX_COWS_ALLOWED;
+    return cows.size() < MAX_COWS_ALLOWED && free_pasture_tile().has_value();
 }
 
 bool Farm::can_add_chicken() const {
-    return chickens.size() < MAX_CHICKENS_ALLOWED;
+    return chickens.size() < MAX_CHICKENS_ALLOWED && free_pasture_tile().has_value();
 }
 
-int Farm::get_width() const {
-    return width;
-}
+int Farm::get_width() const { return width; }
 
-int Farm::get_height() const {
-    return height;
-}
+int Farm::get_height() const { return height; }
 
 std::optional<CropType> Farm::get_crop_type(const int x, const int y) const {
     check_valid_coordinates(x, y);

@@ -2,7 +2,8 @@
 
 #include "../../server_error.h"
 
-Chicken::Chicken(): time_since_last_production(0), available_eggs(0) {}
+Chicken::Chicken(uint16_t id, Position posicion):
+        Animal(id, posicion), time_since_last_production(0), available_eggs(0) {}
 
 void Chicken::add_time(int time) {
     if (time < 0) {

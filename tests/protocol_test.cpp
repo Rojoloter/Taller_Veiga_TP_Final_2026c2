@@ -259,3 +259,34 @@ TEST(Protocol, WorldMapEventRoundTrip) {
     EXPECT_EQ(mundo->town.get_height(), 5);
     EXPECT_EQ(mundo->town.count(ObjectType::MINE_ENTRANCE), 1u);
 }
+
+// Los animales viajan con su id, tipo, posición y si tienen algo para recolectar.
+TEST(Protocol, AnimalsEventRoundTrip) {
+    Connection conn;
+    const AnimalsEvent enviado{{AnimalInfo{0, AnimalKind::COW, Position{12, 7}, true},
+                                AnimalInfo{3, AnimalKind::CHICKEN, Position{14, 9}, false}}};
+
+    conn.server.send_event_to_client(enviado);
+    const ServerMessage message = conn.client.receive_event_from_server();
+
+    const auto* recibido = std::get_if<AnimalsEvent>(&message);
+    ASSERT_NE(recibido, nullptr);
+    ASSERT_EQ(recibido->animals.size(), 2u);
+    for (size_t i = 0; i < 2; ++i) {
+        EXPECT_EQ(recibido->animals[i].id, enviado.animals[i].id);
+        EXPECT_EQ(recibido->animals[i].kind, enviado.animals[i].kind);
+        EXPECT_EQ(recibido->animals[i].pos.x, enviado.animals[i].pos.x);
+        EXPECT_EQ(recibido->animals[i].pos.y, enviado.animals[i].pos.y);
+        EXPECT_EQ(recibido->animals[i].has_product, enviado.animals[i].has_product);
+    }
+}
+
+// Sin animales: la lista llega vacía.
+TEST(Protocol, EmptyAnimalsEvent) {
+    Connection conn;
+    conn.server.send_event_to_client(AnimalsEvent{});
+    const ServerMessage message = conn.client.receive_event_from_server();
+    const auto* recibido = std::get_if<AnimalsEvent>(&message);
+    ASSERT_NE(recibido, nullptr);
+    EXPECT_TRUE(recibido->animals.empty());
+}

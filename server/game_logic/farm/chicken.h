@@ -1,8 +1,12 @@
 #ifndef CHICKEN_H
 #define CHICKEN_H
 
+#include <cstdint>
 
-class Chicken {
+#include "animal.h"
+
+
+class Chicken: public Animal {
     static constexpr int MINUTES_PER_DAY = 1200;
     static constexpr int BASE_GOLD_PRICE = 20;
 
@@ -10,7 +14,8 @@ class Chicken {
     int available_eggs;
 
 public:
-    Chicken();
+    // Un animal nuevo, con su id y la baldosa de la granja donde vive.
+    Chicken(uint16_t id, Position posicion);
 
     // Avanza el tiempo en minutos del juego para que se produzcan huevos automaticamente
     void add_time(int time);

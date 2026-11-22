@@ -85,6 +85,21 @@ Encoder encode(const NewDayEvent& event) {
     return message;
 }
 
+// [opcode][cantidad u16] + por animal: [id u16][tipo u8][x i16][y i16][tiene producto u8]
+Encoder encode(const AnimalsEvent& event) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::ANIMALS))
+            .put_u16(static_cast<uint16_t>(event.animals.size()));
+    for (const AnimalInfo& animal: event.animals) {
+        message.put_u16(animal.id)
+                .put_u8(static_cast<uint8_t>(animal.kind))
+                .put_i16(animal.pos.x)
+                .put_i16(animal.pos.y)
+                .put_u8(animal.has_product ? 1 : 0);
+    }
+    return message;
+}
+
 // [opcode][granja][pueblo], cada zona como en ZONE.
 Encoder encode(const WorldMapEvent& event) {
     Encoder message;

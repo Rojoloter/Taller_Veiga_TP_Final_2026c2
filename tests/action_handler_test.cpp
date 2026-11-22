@@ -1,5 +1,6 @@
 #include "server/action_handler.h"
 
+#include <numeric>
 #include <optional>
 #include <variant>
 #include <vector>
@@ -272,4 +273,74 @@ TEST(ActionHandlerTest, SnapshotHasTheTilledSoil) {
 TEST(ActionHandlerTest, SnapshotOfAnUntouchedFarmIsEmpty) {
     OnePlayerGame g;
     EXPECT_TRUE(g.actions.farm_soil_snapshot(1).empty());
+}
+
+// --- Animales ---
+
+namespace {
+
+// Una vaca (o gallina) al lado del jugador, con su producto listo para recolectar.
+Position ready_cow(OnePlayerGame& g) {
+    g.game.get_farm().add_cow();
+    g.game.get_farm().add_time(2 * 1200);  // Dos días: ya se puede ordeñar.
+    return g.game.get_farm().get_cows().at(0).get_position();
+}
+
+int count_of(const Inventory& inventario, ItemType objeto) {
+    return std::accumulate(inventario.begin(), inventario.end(), 0,
+                           [objeto](int total, const InventorySlot& slot) {
+                               return slot.item == objeto ? total + slot.quantity : total;
+                           });
+}
+
+}  // namespace
+
+TEST(ActionHandlerTest, MilkingAReadyCowGivesMilk) {
+    OnePlayerGame g;
+    const Position vaca = ready_cow(g);
+
+    const std::vector<TargetedEvent> eventos = g.actions.interact(1, {vaca});
+
+    EXPECT_EQ(count_of(g.game.get_inventory(1), ItemType::MILK), 1);
+    EXPECT_FALSE(g.game.get_farm().get_cows().at(0).is_ready_to_milk());
+    // Todos ven que la vaca ya no tiene leche; el inventario, solo el jugador.
+    bool aviso_a_todos = false;
+    for (const TargetedEvent& evento: eventos) {
+        if (const auto* animales = std::get_if<AnimalsEvent>(&evento.event)) {
+            aviso_a_todos = !evento.recipient.has_value();
+            EXPECT_FALSE(animales->animals.at(0).has_product);
+        }
+    }
+    EXPECT_TRUE(aviso_a_todos);
+}
+
+TEST(ActionHandlerTest, CowThatIsNotReadyGivesNothing) {
+    OnePlayerGame g;
+    g.game.get_farm().add_cow();
+    const Position vaca = g.game.get_farm().get_cows().at(0).get_position();
+
+    EXPECT_TRUE(g.actions.interact(1, {vaca}).empty());
+    EXPECT_EQ(count_of(g.game.get_inventory(1), ItemType::MILK), 0);
+}
+
+// Se juntan todos los huevos de una vez.
+TEST(ActionHandlerTest, CollectingEggsTakesThemAll) {
+    OnePlayerGame g;
+    g.game.get_farm().add_chicken();
+    g.game.get_farm().add_time(2 * 1200);  // Dos días: dos huevos.
+    const Position gallina = g.game.get_farm().get_chickens().at(0).get_position();
+
+    EXPECT_FALSE(g.actions.interact(1, {gallina}).empty());
+    EXPECT_EQ(count_of(g.game.get_inventory(1), ItemType::EGG), 2);
+    EXPECT_EQ(g.game.get_farm().get_chickens().at(0).get_available_eggs(), 0);
+}
+
+// Debajo de un animal no se ara.
+TEST(ActionHandlerTest, CannotTillUnderAnAnimal) {
+    OnePlayerGame g;
+    g.game.get_farm().add_cow();
+    const Position vaca = g.game.get_farm().get_cows().at(0).get_position();
+
+    EXPECT_TRUE(g.actions.use_item(1, {SHOVEL_SLOT, vaca}).empty());
+    EXPECT_FALSE(g.game.get_farm().is_soil_treated(vaca.x, vaca.y));
 }

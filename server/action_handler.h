@@ -5,6 +5,7 @@
 
 #include "../common/message.h"
 #include "game_logic/game.h"
+
 #include "market.h"
 #include "targeted_event.h"
 
@@ -27,6 +28,9 @@ class ActionHandler {
     std::vector<TargetedEvent> plant(PlayerId id, uint8_t slot, CropType crop, Position target);
     // Cosecha el cultivo listo de la baldosa y lo guarda en el inventario.
     std::vector<TargetedEvent> harvest(PlayerId id, Position target);
+    // Ordeña la vaca o junta los huevos de la gallina que está en la baldosa.
+    // Vacío si no tiene nada para recolectar o no hay lugar en el inventario.
+    std::vector<TargetedEvent> collect_from_animal(PlayerId id, Position target);
     // Resta la energía de una acción y devuelve el estado nuevo, para el jugador.
     TargetedEvent spend_action_energy(PlayerId id);
 

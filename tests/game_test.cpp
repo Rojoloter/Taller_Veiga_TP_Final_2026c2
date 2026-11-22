@@ -228,7 +228,49 @@ TEST(GameTest, FaintedPlayerRecoversHalf) {
     Game game("test", 1, test_map());
     game.add_player(1);
     game.spend_energy(1, game.get_status(1).energy);  // se desmaya
-    game.tick(1);  // todos desmayados: termina el día
+    game.tick(1);                                     // todos desmayados: termina el día
     game.confirm_next_day(1);
     EXPECT_EQ(game.get_status(1).energy, game.get_status(1).max_energy / 2);
+}
+
+// --- Animales ---
+
+// Los animales aparecen agrupados al lado de la puerta de la cabaña, sobre una
+// baldosa caminable y sin objetos, y nunca en la baldosa donde aparecen los jugadores.
+TEST(GameTest, AnimalsAppearNextToTheCabinDoor) {
+    Game game("test", 1, test_map());
+    game.get_farm().add_cow();
+    game.get_farm().add_chicken();
+
+    const AnimalsEvent animales = game.get_animals();
+    ASSERT_EQ(animales.animals.size(), 2u);
+    for (const AnimalInfo& animal: animales.animals) {
+        const int dx = animal.pos.x - SPAWN_X;
+        const int dy = animal.pos.y - SPAWN_Y;
+        EXPECT_LE(dx * dx + dy * dy, 2) << "lejos de la puerta";
+        EXPECT_FALSE(animal.pos.x == SPAWN_X && animal.pos.y == SPAWN_Y);
+        EXPECT_TRUE(test_map().farm.can_walk(animal.pos.x, animal.pos.y));
+        EXPECT_FALSE(animal.has_product);
+    }
+    EXPECT_EQ(animales.animals[0].kind, AnimalKind::COW);
+    EXPECT_EQ(animales.animals[1].kind, AnimalKind::CHICKEN);
+}
+
+// Cuando una gallina pone huevos, el tick avisa con la lista de animales.
+TEST(GameTest, TickReportsWhenAnAnimalHasAProduct) {
+    Game game("test", 1, test_map());
+    game.add_player(1);
+    game.get_farm().add_chicken();
+
+    // Un día entero de juego de una vez: a la medianoche del juego pone un huevo.
+    const std::vector<ServerMessage> eventos = game.tick(10'000'000);
+
+    bool avisado = false;
+    for (const ServerMessage& evento: eventos) {
+        if (const auto* animales = std::get_if<AnimalsEvent>(&evento)) {
+            avisado = true;
+            EXPECT_TRUE(animales->animals.at(0).has_product);
+        }
+    }
+    EXPECT_TRUE(avisado);
 }

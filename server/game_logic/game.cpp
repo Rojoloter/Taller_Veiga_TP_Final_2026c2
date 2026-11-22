@@ -68,7 +68,45 @@ Game::Game(const std::string& game_name, uint8_t max_players, Map game_map):
         map(std::move(game_map)),
         farm(map.farm.get_width(), map.farm.get_height()),
         generator(std::random_device{}()),
-        day_cycle(MS_POR_MINUTO_DEFAULT) {}
+        day_cycle(MS_POR_MINUTO_DEFAULT) {
+    farm.set_pasture(pasture());
+}
+
+std::vector<Position> Game::pasture() const {
+    const Zone& zona = map.farm;
+    const Position puerta = spawn_position();
+    std::vector<Position> baldosas;
+    for (int16_t y = 0; y < zona.get_height(); ++y) {
+        for (int16_t x = 0; x < zona.get_width(); ++x) {
+            const bool es_la_puerta = x == puerta.x && y == puerta.y;
+            if (zona.can_walk(x, y) && !zona.object_at(x, y) && !es_la_puerta) {
+                baldosas.push_back({x, y});
+            }
+        }
+    }
+    auto distancia = [puerta](Position baldosa) {
+        const int dx = baldosa.x - puerta.x;
+        const int dy = baldosa.y - puerta.y;
+        return dx * dx + dy * dy;
+    };
+    // stable_sort: a igual distancia, el orden de recorrido (el resultado es siempre el mismo).
+    std::stable_sort(baldosas.begin(), baldosas.end(),
+                     [&](Position a, Position b) { return distancia(a) < distancia(b); });
+    return baldosas;
+}
+
+AnimalsEvent Game::get_animals() const {
+    AnimalsEvent evento;
+    for (const Cow& vaca: farm.get_cows()) {
+        evento.animals.push_back(
+                {vaca.get_id(), AnimalKind::COW, vaca.get_position(), vaca.is_ready_to_milk()});
+    }
+    for (const Chicken& gallina: farm.get_chickens()) {
+        evento.animals.push_back({gallina.get_id(), AnimalKind::CHICKEN, gallina.get_position(),
+                                  gallina.get_available_eggs() > 0});
+    }
+    return evento;
+}
 
 Position Game::spawn_position() const {
     const Zone& zone = map.farm;
@@ -288,7 +326,16 @@ void Game::advance_farm(int minutes, std::vector<ServerMessage>& eventos) {
             }
         }
     }
+    const AnimalsEvent animales_antes = get_animals();
     farm.add_time(minutes);
+    // Una vaca quedó lista para ordeñar o una gallina puso huevos: se avisa a todos.
+    const AnimalsEvent animales_ahora = get_animals();
+    for (size_t i = 0; i < animales_ahora.animals.size(); ++i) {
+        if (animales_ahora.animals[i].has_product != animales_antes.animals[i].has_product) {
+            eventos.push_back(animales_ahora);
+            break;
+        }
+    }
     for (const SoilUpdatedEvent& previo: antes) {
         const SoilUpdatedEvent ahora = get_soil_state(previo.pos);
         if (ahora.needs_watering != previo.needs_watering || ahora.ready != previo.ready) {

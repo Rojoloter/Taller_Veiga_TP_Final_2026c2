@@ -1,15 +1,20 @@
 #ifndef COW_H
 #define COW_H
 
+#include <cstdint>
 
-class Cow {
+#include "animal.h"
+
+
+class Cow: public Animal {
     static constexpr int MINUTES_PER_DAY = 1200;
     static constexpr int BASE_GOLD_PRICE = 80;
 
     int time_since_last_production;
 
 public:
-    Cow();
+    // Un animal nuevo, con su id y la baldosa de la granja donde vive.
+    Cow(uint16_t id, Position posicion);
 
     // Avisa si la vaca ya se puede ordeñar
     bool is_ready_to_milk() const;

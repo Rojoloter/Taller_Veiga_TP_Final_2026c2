@@ -7,6 +7,8 @@
 #include "game_logic/farm/crop_factory.h"
 #include "game_logic/inventory/item.h"
 
+#include "server_error.h"
+
 namespace {
 
 // Distancia máxima (en baldosas, también en diagonal) a la que se puede usar un objeto
@@ -97,8 +99,9 @@ std::vector<TargetedEvent> ActionHandler::use_item(PlayerId id, const UseItemCom
 std::vector<TargetedEvent> ActionHandler::till(PlayerId id, Position target) {
     const Zone& zone = game.get_player_zone(id);
     Farm& farm = game.get_farm();
-    if (!can_till(zone, target.x, target.y) || farm.is_soil_treated(target.x, target.y)) {
-        return {};
+    if (!can_till(zone, target.x, target.y) || farm.is_soil_treated(target.x, target.y) ||
+        farm.has_animal_at(target)) {
+        return {};  // Debajo de un animal no se ara.
     }
     farm.treat_soil_block(target.x, target.y);
     return {to_all(game.get_soil_state(target)), spend_action_energy(id)};
@@ -128,19 +131,19 @@ std::vector<TargetedEvent> ActionHandler::farm_soil_snapshot(PlayerId id) const 
     return eventos;
 }
 
-std::vector<TargetedEvent> ActionHandler::plant(PlayerId id, uint8_t slot, CropType crop, Position target) {
+std::vector<TargetedEvent> ActionHandler::plant(PlayerId id, uint8_t slot, CropType crop,
+                                                Position target) {
     const Zone& zone = game.get_player_zone(id);
     Farm& farm = game.get_farm();
     if (zone.get_kind() != ZoneKind::FARM || !zone.can_walk(target.x, target.y) ||
-    !farm.is_soil_treated(target.x, target.y) || farm.has_crop(target.x, target.y)) {
+        !farm.is_soil_treated(target.x, target.y) || farm.has_crop(target.x, target.y)) {
         return {};
     }
     farm.plant_crop(target.x, target.y, make_crop(crop));
     game.remove_item(id, slot);
     // La tierra la ven todos; el inventario, solo el que plantó.
     return {to_all(game.get_soil_state(target)),
-        to_player(id, InventoryUpdatedEvent{game.get_inventory(id)}),
-        spend_action_energy(id)};
+            to_player(id, InventoryUpdatedEvent{game.get_inventory(id)}), spend_action_energy(id)};
 }
 
 std::vector<TargetedEvent> ActionHandler::interact(PlayerId id, const InteractCommand& command) {
@@ -156,8 +159,35 @@ std::vector<TargetedEvent> ActionHandler::interact(PlayerId id, const InteractCo
         game.get_farm().is_ready_to_harvest(command.target.x, command.target.y)) {
         return harvest(id, command.target);
     }
-    // TODO: animales, cama.
+    if (zone.get_kind() == ZoneKind::FARM && game.get_farm().has_animal_at(command.target)) {
+        return collect_from_animal(id, command.target);
+    }
+    // TODO: cama.
     return {};
+}
+
+std::vector<TargetedEvent> ActionHandler::collect_from_animal(PlayerId id, Position target) {
+    Farm& farm = game.get_farm();
+    const std::optional<int> vaca = farm.find_cow_at(target);
+    const std::optional<int> gallina = farm.find_chicken_at(target);
+    const bool tiene_producto = vaca ? farm.is_cow_ready_to_milk(static_cast<uint8_t>(*vaca)) :
+                                       farm.get_available_eggs(static_cast<uint8_t>(*gallina)) > 0;
+    if (!tiene_producto) {
+        return {};
+    }
+    try {
+        // Player suma la leche o los huevos a su inventario y se los saca al animal.
+        if (vaca) {
+            game.get_player(id).collect_milk_from(farm, static_cast<uint8_t>(*vaca));
+        } else {
+            game.get_player(id).collect_eggs_from(farm, static_cast<uint8_t>(*gallina));
+        }
+    } catch (const FullInventoryError&) {
+        return {};  // TODO: avisarle con un ChatMessageEvent SYSTEM ("inventario lleno")
+    }
+    // Los animales los ven todos; el inventario, solo el que recolectó.
+    return {to_all(game.get_animals()),
+            to_player(id, InventoryUpdatedEvent{game.get_inventory(id)}), spend_action_energy(id)};
 }
 
 std::vector<TargetedEvent> ActionHandler::harvest(PlayerId id, Position target) {
@@ -172,8 +202,7 @@ std::vector<TargetedEvent> ActionHandler::harvest(PlayerId id, Position target) 
     }
     game.add_item(id, Item(harvested_item(crop->type), crop->quality), 1);
     return {to_all(game.get_soil_state(target)),
-        to_player(id, InventoryUpdatedEvent{game.get_inventory(id)}),
-        spend_action_energy(id)};
+            to_player(id, InventoryUpdatedEvent{game.get_inventory(id)}), spend_action_energy(id)};
 }
 
 TargetedEvent ActionHandler::spend_action_energy(PlayerId id) {

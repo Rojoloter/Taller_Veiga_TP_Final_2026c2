@@ -2,7 +2,7 @@
 
 #include "../../server_error.h"
 
-Cow::Cow(): time_since_last_production(0) {}
+Cow::Cow(uint16_t id, Position posicion): Animal(id, posicion), time_since_last_production(0) {}
 
 bool Cow::is_ready_to_milk() const { return time_since_last_production >= MINUTES_PER_DAY * 2; }
 

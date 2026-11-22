@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <string>
 #include <variant>
+#include <vector>
 
 #include "crop_type.h"
 #include "map.h"
@@ -170,6 +171,7 @@ enum class Event : uint8_t {
     CHAT_MESSAGE = 12,   // Un mensaje para mostrar en el chat.
     PLAYER_STATUS = 13,  // Vida y energía de mi jugador.
     WORLD_MAP = 14,      // La granja y el pueblo enteros, para el mapa general (al entrar).
+    ANIMALS = 15,        // Los animales de la granja (al entrar y cada vez que cambian).
 };
 enum class DayEndReason : uint8_t { CLOCK = 0, ALL_UNCONSCIOUS = 1 };
 
@@ -239,6 +241,24 @@ struct WorldMapEvent {
     Zone town;
 };
 
+enum class AnimalKind : uint8_t { COW = 0, CHICKEN = 1 };
+
+// Un animal de la granja. El id es estable: no cambia aunque se vendan otros.
+// has_product: la vaca se puede ordeñar, o la gallina tiene huevos.
+struct AnimalInfo {
+    uint16_t id;
+    AnimalKind kind;
+    Position pos;
+    bool has_product;
+};
+
+// Todos los animales de la granja (son pocos: 5 vacas y 10 gallinas como mucho).
+// Se manda entero al entrar a la partida y cada vez que algo cambia: se compra
+// o vende un animal, uno queda listo o se recolecta su producto.
+struct AnimalsEvent {
+    std::vector<AnimalInfo> animals;
+};
+
 struct SoilUpdatedEvent {
     Position pos;
     bool treated;  // tierra tratada (arada)
@@ -263,7 +283,7 @@ struct PlayerStatusEvent {
 using ServerMessage =
         std::variant<PlayerJoinedEvent, PlayerMovedEvent, PlayerLeftEvent, TimeUpdatedEvent,
                      InventoryUpdatedEvent, DayEndedEvent, NewDayEvent, ZoneEvent, SoilUpdatedEvent,
-                     ChatMessageEvent, PlayerStatusEvent, WorldMapEvent>;
+                     ChatMessageEvent, PlayerStatusEvent, WorldMapEvent, AnimalsEvent>;
 
 // Lobby: respuesta a un CreateCommand o JoinCommand exitoso.
 struct JoinedEvent {
