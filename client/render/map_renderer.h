@@ -36,7 +36,7 @@ class MapRenderer {
     void draw_ready_icon(const SDL2pp::Rect& sobre);
     // No hay ícono de gota en los assets: se dibuja con rectángulos.
     void draw_water_drop(int x, int y);
-    // Los muebles de la granja. La alfombra (que se pisa) se estira a sus
+    // Los muebles de la zona (granja o cabaña). La alfombra (que se pisa) se estira a sus
     // baldosas y va debajo de todo; el resto se dibuja al mismo aumento que el
     // mapa, apoyado en su última fila (puede sobresalir hacia arriba).
     void draw_furniture(const Zone& zona, const std::vector<FurnitureInfo>& muebles,
@@ -46,8 +46,8 @@ class MapRenderer {
 public:
     explicit MapRenderer(SDL2pp::Renderer& renderer);
 
-    // Dibuja el suelo, la tierra arada y los cultivos, los muebles y los
-    // animales (solo en la granja) y los objetos.
+    // Dibuja el suelo, la tierra arada y los cultivos y los animales (solo en
+    // la granja), los muebles de la zona y los objetos.
     void render(const Zone& zona, const SoilTiles& tierra, const std::vector<AnimalInfo>& animales,
                 const std::vector<FurnitureInfo>& muebles, const Camera& camara);
 

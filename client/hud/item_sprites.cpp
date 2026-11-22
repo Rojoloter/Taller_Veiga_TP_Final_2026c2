@@ -95,9 +95,8 @@ std::optional<SpriteRef> item_sprite_ref(ItemType tipo, ItemQuality calidad) {
             return SpriteRef{"Farm/Animals/milk.png", 0, 0, 0, 0};
         case ItemType::EGG:
             return SpriteRef{"Farm/Animals/egg.png", 0, 0, 0, 0};
+        // Los muebles: el mismo dibujo que en la granja o la cabaña.
         case ItemType::BED:
-            return SpriteRef{"Farm/Environment/Interior.png", 87, 8, 18, 34};
-        // Los muebles: el mismo dibujo que en la granja.
         case ItemType::CHEST:
         case ItemType::CHAIR:
         case ItemType::TABLE:

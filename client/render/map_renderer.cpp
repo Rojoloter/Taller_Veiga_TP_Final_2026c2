@@ -1,6 +1,7 @@
 #include "map_renderer.h"
 
 #include <algorithm>
+#include <iterator>
 #include <vector>
 
 #include "../../common/furniture_rules.h"
@@ -29,13 +30,13 @@ void MapRenderer::render(const Zone& zona, const SoilTiles& tierra,
 
 void MapRenderer::draw_furniture(const Zone& zona, const std::vector<FurnitureInfo>& muebles,
                                  const Camera& camara) {
-    // Los muebles son de la granja: en otra zona esas baldosas son otra cosa.
-    if (zona.get_kind() != ZoneKind::FARM) {
-        return;
-    }
+    // Solo los de esta zona: los de la cabaña no se ven desde la granja ni al
+    // revés (sus baldosas son de otro mapa).
+    std::vector<FurnitureInfo> orden;
+    std::copy_if(muebles.begin(), muebles.end(), std::back_inserter(orden),
+                 [&zona](const FurnitureInfo& mueble) { return mueble.zone == zona.get_kind(); });
     // Primero lo que se pisa; después de arriba hacia abajo según la última
     // fila, así los de más abajo tapan a los de atrás.
-    std::vector<FurnitureInfo> orden = muebles;
     std::sort(orden.begin(), orden.end(), [](const FurnitureInfo& a, const FurnitureInfo& b) {
         const bool a_se_pisa = is_walkable_furniture(a.type);
         const bool b_se_pisa = is_walkable_furniture(b.type);
