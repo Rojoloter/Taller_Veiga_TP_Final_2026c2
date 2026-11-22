@@ -11,6 +11,10 @@ protected:
     int cycle_time_ms;
 
     Trap(WorldPosition position, int inactive_ms, int active_ms);
+
+    // Habilito movimiento desde las clases hijas
+    Trap(Trap&&) noexcept = default;
+    Trap& operator=(Trap&&) noexcept = default;
 public:
 
     //Transcurre el tiempo para las trampas
@@ -21,6 +25,10 @@ public:
 
     //Devuelve la posicion de la trampa
     WorldPosition get_position() const;
+
+    // Deshabilito copia
+    Trap(const Trap&) = delete;
+    Trap& operator=(const Trap&) = delete;
 
     virtual ~Trap() = default;
 };

@@ -134,6 +134,11 @@ public:
     InvalidAttackRangeError(): GameLogicError("Error: Rango de ataque inválido") {}
 };
 
+class InvalidGroupIDError: public GameLogicError {
+public:
+    InvalidGroupIDError(): GameLogicError("Error: El ID del grupo de enemigos es inválido") {}
+};
+
 //Errores de granja y minas
 
 class InvalidCropError: public GameLogicError {
@@ -169,11 +174,6 @@ public:
 class MaxAnimalsError: public GameLogicError {
 public:
     MaxAnimalsError(): GameLogicError("Error: se llegó a la capacidad de animales máxima") {}
-};
-
-class InvalidAnimalProductError: public GameLogicError {
-public:
-    InvalidAnimalProductError(): GameLogicError("Error: el producto animal es inválido") {}
 };
 
 //Errores de inventario e items

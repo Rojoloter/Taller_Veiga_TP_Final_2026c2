@@ -7,9 +7,14 @@
 #include "inventory/item_inventory.h"
 #include "../../common/message.h"
 #include "community_center/donation_set.h"
+#include "farm/farm.h"
+#include "mining/mine.h"
+#include "mining/mine_chest.h"
 
 class Player {
     static constexpr int PLAYER_INVENTORY_SIZE = 9;
+    static constexpr int ATTACK_ENERGY_COST = 1;
+    static constexpr int MINING_ENERGY_COST = 1;
 
     PlayerStats stats;
     PlayerId player_id;
@@ -20,6 +25,7 @@ class Player {
     ZoneId zone;
     int gold_coins;
     int market_bonus_day;
+    int attack_cooldown_ms;
 
 public:
     Player(const PlayerStats& stats, PlayerId player_id, WorldPosition initial_position, ZoneId zone, int gold_coins);
@@ -101,13 +107,34 @@ public:
     //Indica si el beneficio del mercado corresponde al día especificado
     bool has_market_bonus(int day) const;
 
-    //Devuelven la vida y energía máximas del jugador
+    //Devuelve la vida máxima del jugador
     int get_max_health() const;
+
+    //Devuelve la energía máxima del jugador
     int get_max_energy() const;
 
     //Fija la vida o la energía en un valor (para los cheats)
     void set_health(int amount);
     void set_energy(int amount);
+
+    //Recolecta los huevos de una gallina hacia el inventario
+    void collect_eggs_from(Farm& farm, uint8_t chicken_index);
+
+    //Ordeña una vaca y guarda la leche en el inventario
+    void collect_milk_from(Farm& farm, uint8_t cow_index);
+
+    //Intenta atacar una posición y devuelve el daño hecho. Devuelve 0 si no puede atacar
+    int attack(WorldPosition target);
+
+    //Avanza el tiempo del cooldown de ataque, en milisegundos
+    void add_time(int time);
+
+    //Abre el cofre de una mina y recibe las monedas si es la primera vez que fue abierto
+    void open_mine_chest(MineChest& chest);
+
+    //Mina una roca y guarda el mineral obtenido en el inventario
+    std::optional<MiningResult> mine_rock_in(Mine& mine, int level, int x, int y,
+        int duration, std::mt19937& generator);
 
     // Deshabilito copia
     Player(const Player&) = delete;

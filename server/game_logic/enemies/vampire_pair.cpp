@@ -2,9 +2,13 @@
 
 #include "../../server_error.h"
 
-VampirePair::VampirePair(const EnemyStats& stats, const WorldPosition woman_position, const WorldPosition man_position):
-woman(stats, VampireType::WOMAN, woman_position),
-man(stats, VampireType::MAN, man_position) {}
+VampirePair::VampirePair(const int pair_id, const EnemyStats& stats,
+    const WorldPosition woman_position, const WorldPosition man_position):
+pair_id(pair_id), woman(stats, VampireType::WOMAN, woman_position), man(stats, VampireType::MAN, man_position) {
+    if (pair_id < 0) {
+        throw InvalidGroupIDError();
+    }
+}
 
 void VampirePair::receive_damage(const VampireType target, const int damage) {
     switch (target) {
@@ -60,15 +64,9 @@ double VampirePair::get_speed(const VampireType type) const {
     throw InvalidVampireTypeError();
 }
 
-void VampirePair::notify_blood(const VampireType type) {
-    if (type == VampireType::MAN) {
-        man.notify_blood();
-    }
-    else if (type == VampireType::WOMAN) {
-        woman.notify_blood();
-    } else {
-        throw InvalidVampireTypeError();
-    }
+void VampirePair::notify_blood(const WorldPosition blood_position) {
+    woman.notify_blood(blood_position);
+    man.notify_blood(blood_position);
 }
 
 void VampirePair::add_time(const int time) {
@@ -76,12 +74,26 @@ void VampirePair::add_time(const int time) {
     man.add_time(time);
 }
 
-EnemyLoot VampirePair::generate_loot(const VampireType type, std::mt19937& generator) const {
+std::optional<EnemyLoot> VampirePair::drop_loot(const VampireType type, std::mt19937& generator) {
     if (type == VampireType::MAN) {
-        return man.generate_loot(generator);
+        return man.drop_loot(generator);
     }
     if (type == VampireType::WOMAN) {
-        return woman.generate_loot(generator);
+        return woman.drop_loot(generator);
     }
     throw InvalidVampireTypeError();
+}
+
+Vampire& VampirePair::get_vampire(const VampireType type) {
+    if (type == VampireType::MAN) {
+        return man;
+    }
+    if (type == VampireType::WOMAN) {
+        return woman;
+    }
+    throw InvalidVampireTypeError();
+}
+
+int VampirePair::get_id() const {
+    return pair_id;
 }

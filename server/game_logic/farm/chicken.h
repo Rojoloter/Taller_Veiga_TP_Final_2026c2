@@ -23,6 +23,14 @@ public:
 
     // Devuelve el precio de venta de la gallina
     static int get_sell_price();
+
+    // Deshabilito copia
+    Chicken(const Chicken&) = delete;
+    Chicken& operator=(const Chicken&) = delete;
+
+    // Habilito movimiento
+    Chicken(Chicken&&) noexcept = default;
+    Chicken& operator=(Chicken&&) noexcept = default;
 };
 
 

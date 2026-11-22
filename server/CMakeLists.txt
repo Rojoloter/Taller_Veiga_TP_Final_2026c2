@@ -14,17 +14,19 @@ target_sources(taller_server
     game_logic/farm/strawberry.cpp
     game_logic/farm/cow.cpp
     game_logic/farm/chicken.cpp
-    game_logic/farm/animal_product.cpp
     game_logic/farm/crop_factory.cpp
     game_logic/enemies/enemy.cpp
     game_logic/enemies/flame.cpp
     game_logic/enemies/orc.cpp
+    game_logic/enemies/orc_group.cpp
+    game_logic/enemies/loot_drop.cpp
     game_logic/enemies/skeleton.cpp
     game_logic/enemies/skull.cpp
     game_logic/enemies/vampire.cpp
     game_logic/enemies/vampire_pair.cpp
     game_logic/mining/mine.cpp
     game_logic/mining/mine_room.cpp
+    game_logic/mining/mine_chest.cpp
     game_logic/mining/mineral_rock.cpp
     game_logic/mining/coal_rock.cpp
     game_logic/mining/lapis_rock.cpp
@@ -69,17 +71,19 @@ target_sources(taller_server
     game_logic/farm/strawberry.h
     game_logic/farm/cow.h
     game_logic/farm/chicken.h
-    game_logic/farm/animal_product.h
     game_logic/farm/crop_factory.h
     game_logic/enemies/enemy.h
     game_logic/enemies/flame.h
     game_logic/enemies/orc.h
+    game_logic/enemies/orc_group.h
+    game_logic/enemies/loot_drop.h
     game_logic/enemies/skeleton.h
     game_logic/enemies/skull.h
     game_logic/enemies/vampire.h
     game_logic/enemies/vampire_pair.h
     game_logic/mining/mine.h
     game_logic/mining/mine_room.h
+    game_logic/mining/mine_chest.h
     game_logic/mining/mineral_rock.h
     game_logic/mining/coal_rock.h
     game_logic/mining/lapis_rock.h
