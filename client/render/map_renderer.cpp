@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <vector>
 
+#include "../../common/furniture_rules.h"
 
 MapRenderer::MapRenderer(SDL2pp::Renderer& renderer): renderer(renderer), texturas(renderer) {}
 
@@ -17,11 +18,52 @@ void MapRenderer::draw_sprite(const SpriteRef& sprite, const SDL2pp::Rect& desti
 }
 
 void MapRenderer::render(const Zone& zona, const SoilTiles& tierra,
-                         const std::vector<AnimalInfo>& animales, const Camera& camara) {
+                         const std::vector<AnimalInfo>& animales,
+                         const std::vector<FurnitureInfo>& muebles, const Camera& camara) {
     draw_ground(zona, camara);
     draw_soil(zona, tierra, camara);
+    draw_furniture(zona, muebles, camara);
     draw_animals(zona, animales, camara);
     draw_objects(zona, camara);
+}
+
+void MapRenderer::draw_furniture(const Zone& zona, const std::vector<FurnitureInfo>& muebles,
+                                 const Camera& camara) {
+    // Los muebles son de la granja: en otra zona esas baldosas son otra cosa.
+    if (zona.get_kind() != ZoneKind::FARM) {
+        return;
+    }
+    // Primero lo que se pisa; después de arriba hacia abajo según la última
+    // fila, así los de más abajo tapan a los de atrás.
+    std::vector<FurnitureInfo> orden = muebles;
+    std::sort(orden.begin(), orden.end(), [](const FurnitureInfo& a, const FurnitureInfo& b) {
+        const bool a_se_pisa = is_walkable_furniture(a.type);
+        const bool b_se_pisa = is_walkable_furniture(b.type);
+        if (a_se_pisa != b_se_pisa) {
+            return a_se_pisa;
+        }
+        return a.pos.y + furniture_size(a.type).height < b.pos.y + furniture_size(b.type).height;
+    });
+
+    const int tam = camara.get_tile_size();
+    for (const FurnitureInfo& mueble: orden) {
+        const std::optional<SpriteRef> sprite = furniture_sprite_ref(mueble.type);
+        if (!sprite) {
+            continue;
+        }
+        const FurnitureSize medida = furniture_size(mueble.type);
+        const ScreenPoint esquina = camara.to_screen(mueble.pos.x, mueble.pos.y);
+        const SDL2pp::Rect lugar(esquina.x, esquina.y, medida.width * tam, medida.height * tam);
+        if (is_walkable_furniture(mueble.type)) {
+            draw_sprite(*sprite, lugar);
+            continue;
+        }
+        // 16 px de asset = una baldosa; centrado y apoyado en el borde de abajo.
+        const int ancho = sprite->ancho * tam / 16;
+        const int alto = sprite->alto * tam / 16;
+        draw_sprite(*sprite, SDL2pp::Rect(lugar.x + (lugar.w - ancho) / 2, lugar.y + lugar.h - alto,
+                                          ancho, alto));
+    }
 }
 
 void MapRenderer::draw_animals(const Zone& zona, const std::vector<AnimalInfo>& animales,

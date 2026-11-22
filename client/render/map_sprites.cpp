@@ -119,3 +119,29 @@ SpriteRef animal_sprite_ref(AnimalKind tipo, int frame) {
 }
 
 int animal_top_margin(AnimalKind tipo) { return tipo == AnimalKind::COW ? 12 : 0; }
+
+std::optional<SpriteRef> furniture_sprite_ref(ItemType tipo) {
+    // Casi todos salen de la hoja del interior de la cabaña (la misma de la cama).
+    const char* const INTERIOR = "Farm/Environment/Interior.png";
+    switch (tipo) {
+        case ItemType::CHEST:
+            // chest.png tiene dos cofres, uno arriba del otro: se usa el de abajo.
+            return SpriteRef{"Misc/chest.png", 8, 18, 15, 14};
+        case ItemType::CHAIR:
+            return SpriteRef{INTERIOR, 2, 125, 11, 18};
+        case ItemType::TABLE:
+            return SpriteRef{INTERIOR, 68, 120, 24, 23};
+        case ItemType::LAMP:
+            return SpriteRef{INTERIOR, 34, 0, 11, 16};
+        case ItemType::RUG:
+            return SpriteRef{INTERIOR, 0, 82, 48, 30};
+        case ItemType::PLANT:
+            return SpriteRef{INTERIOR, 4, 1, 8, 15};
+        case ItemType::BOOKCASE:
+            return SpriteRef{"Farm/Environment/Tilesets_Furniture.png", 80, 640, 32, 48};
+        case ItemType::PAINTING:
+            return SpriteRef{INTERIOR, 18, 1, 12, 15};
+        default:
+            return std::nullopt;
+    }
+}

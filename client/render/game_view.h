@@ -51,7 +51,8 @@ class GameView {
     ControlsPanelView vista_controles;
 
     // Marca la baldosa que está bajo el mouse: es a la que apuntan los clicks.
-    void draw_hovered_tile(const Zone& zona);
+    // Si hay un mueble seleccionado, marca todas las baldosas que ocuparía.
+    void draw_hovered_tile(const GameState& partida);
 
 public:
     static constexpr int ANCHO = 640;

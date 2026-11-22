@@ -47,4 +47,8 @@ int animal_top_margin(AnimalKind tipo);
 // Globo "!" que se dibuja sobre un cultivo listo para cosechar.
 SpriteRef ready_icon_sprite_ref();
 
+// Un mueble de la granja (el cofre también lo es). El mismo recorte es su ícono
+// en la barra de inventario. nullopt si `tipo` no es un mueble (is_furniture).
+std::optional<SpriteRef> furniture_sprite_ref(ItemType tipo);
+
 #endif

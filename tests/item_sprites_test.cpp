@@ -7,6 +7,8 @@
 
 #include <gtest/gtest.h>
 
+#include "client/render/map_sprites.h"
+#include "common/furniture_rules.h"
 #include "common/resources_path.h"
 
 namespace {
@@ -33,15 +35,17 @@ const ItemType CON_ICONO[] = {
         ItemType::EGG,
         ItemType::BED,
         ItemType::CHEST,
+        ItemType::CHAIR,
+        ItemType::TABLE,
+        ItemType::LAMP,
+        ItemType::RUG,
+        ItemType::PLANT,
+        ItemType::BOOKCASE,
+        ItemType::PAINTING,
 };
 
 // El último valor de ItemType: si se agrega uno al final, este test avisa.
 constexpr ItemType ULTIMO_ITEM = ItemType::PAINTING;
-
-// Los muebles todavía no tienen ícono (TODO en item_sprites.cpp).
-const ItemType SIN_ICONO_TODAVIA[] = {ItemType::CHAIR,   ItemType::TABLE, ItemType::LAMP,
-                                      ItemType::RUG,     ItemType::PLANT, ItemType::BOOKCASE,
-                                      ItemType::PAINTING};
 
 }  // namespace
 
@@ -56,9 +60,7 @@ TEST(ItemSprites, EveryItemHasAnIconInTheAssets) {
 TEST(ItemSprites, NoItemWasLeftOut) {
     // Cada ItemType es NONE, la regadera, o está en CON_ICONO.
     const std::set<ItemType> listados(std::begin(CON_ICONO), std::end(CON_ICONO));
-    // NONE y la regadera no tienen ícono; los muebles, todavía tampoco.
-    EXPECT_EQ(listados.size() + 2 + std::size(SIN_ICONO_TODAVIA),
-              static_cast<size_t>(ULTIMO_ITEM) + 1);
+    EXPECT_EQ(listados.size() + 2, static_cast<size_t>(ULTIMO_ITEM) + 1);
 }
 
 TEST(ItemSprites, NothingToDrawForEmptySlotsAndTheWateringCan) {
@@ -88,4 +90,18 @@ TEST(ItemSprites, SeedsAreNotTheProduct) {
     const auto calabaza = item_sprite_ref(ItemType::PUMPKIN, ItemQuality::NONE);
     EXPECT_EQ(semilla->y, calabaza->y);
     EXPECT_NE(semilla->x, calabaza->x);
+}
+
+// Los muebles tienen dibujo para la granja, y su ícono es ese mismo dibujo.
+TEST(ItemSprites, FurnitureIconIsItsSpriteOnTheFarm) {
+    for (const ItemType tipo: CON_ICONO) {
+        const auto en_la_granja = furniture_sprite_ref(tipo);
+        ASSERT_EQ(en_la_granja.has_value(), is_furniture(tipo)) << static_cast<int>(tipo);
+        if (en_la_granja) {
+            const auto icono = item_sprite_ref(tipo, ItemQuality::NONE);
+            EXPECT_EQ(icono->archivo, en_la_granja->archivo);
+            EXPECT_EQ(icono->x, en_la_granja->x);
+            EXPECT_EQ(icono->y, en_la_granja->y);
+        }
+    }
 }

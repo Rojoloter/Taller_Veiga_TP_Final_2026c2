@@ -1,5 +1,7 @@
 #include "game_view.h"
 
+#include "../../common/furniture_rules.h"
+
 #include "window_size.h"
 
 namespace {
@@ -54,10 +56,10 @@ void GameView::render(const GameState& partida, const SettingsPanel& panel,
     }
 
     // El mundo: mapa, baldosa apuntada y jugadores.
-    mapa.render(zona, partida.get_soil(), partida.get_animals(), camara);
+    mapa.render(zona, partida.get_soil(), partida.get_animals(), partida.get_furniture(), camara);
     if (!panel.is_open() && !partida.is_waiting_ok() && !mapa_general.is_open() &&
         !controles.is_open()) {
-        draw_hovered_tile(zona);
+        draw_hovered_tile(partida);
     }
     jugadores.draw(partida, camara, ahora);
 
@@ -83,7 +85,8 @@ void GameView::play_action(PlayerId id, CharacterAnimation animacion, const Posi
     jugadores.start_action(id, animacion, objetivo, SDL_GetTicks());
 }
 
-void GameView::draw_hovered_tile(const Zone& zona) {
+void GameView::draw_hovered_tile(const GameState& partida) {
+    const Zone& zona = partida.get_zone();
     // SDL_GetMouseState da coordenadas de la ventana (no de los eventos): hay
     // que pasarlas a la vista lógica.
     int ventana_x = 0;
@@ -104,10 +107,19 @@ void GameView::draw_hovered_tile(const Zone& zona) {
     if (!en_la_zona) {
         return;
     }
+    // Con un mueble en la mano se marca todo lo que va a ocupar: la baldosa
+    // apuntada es su esquina de arriba a la izquierda.
+    FurnitureSize medida{1, 1};
+    const Inventory& inventario = partida.get_inventory();
+    const size_t slot = partida.get_selected_slot();
+    if (slot < inventario.size() && is_furniture(inventario[slot].item)) {
+        medida = furniture_size(inventario[slot].item);
+    }
     const ScreenPoint esquina = camara.to_screen(baldosa.x, baldosa.y);
     renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
     renderer.SetDrawColor(255, 255, 255, 140);
-    renderer.DrawRect(SDL2pp::Rect(esquina.x, esquina.y, TAM_BALDOSA, TAM_BALDOSA));
+    renderer.DrawRect(SDL2pp::Rect(esquina.x, esquina.y, medida.width * TAM_BALDOSA,
+                                   medida.height * TAM_BALDOSA));
     renderer.SetDrawBlendMode(SDL_BLENDMODE_NONE);
 }
 

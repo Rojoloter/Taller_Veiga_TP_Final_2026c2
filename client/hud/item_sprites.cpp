@@ -97,19 +97,19 @@ std::optional<SpriteRef> item_sprite_ref(ItemType tipo, ItemQuality calidad) {
             return SpriteRef{"Farm/Animals/egg.png", 0, 0, 0, 0};
         case ItemType::BED:
             return SpriteRef{"Farm/Environment/Interior.png", 87, 8, 18, 34};
+        // Los muebles: el mismo dibujo que en la granja.
         case ItemType::CHEST:
-            // La imagen tiene margen transparente: se recorta solo el cofre.
-            return SpriteRef{"Misc/chest.png", 8, 3, 15, 29};
-
-        case ItemType::WATERING_CAN:  // No hay sprite: GameView la dibuja a mano.
-        case ItemType::NONE:
-        case ItemType::CHAIR:  // TODO: Falta agregar estos sprites
+        case ItemType::CHAIR:
         case ItemType::TABLE:
         case ItemType::LAMP:
         case ItemType::RUG:
         case ItemType::PLANT:
         case ItemType::BOOKCASE:
         case ItemType::PAINTING:
+            return furniture_sprite_ref(tipo);
+
+        case ItemType::WATERING_CAN:  // No hay sprite: GameView la dibuja a mano.
+        case ItemType::NONE:
             return std::nullopt;
     }
     return std::nullopt;

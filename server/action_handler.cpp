@@ -3,7 +3,9 @@
 #include <algorithm>
 #include <cstdlib>
 #include <optional>
+#include <string>
 
+#include "../common/furniture_rules.h"
 #include "game_logic/farm/crop_factory.h"
 #include "game_logic/inventory/item.h"
 
@@ -57,15 +59,36 @@ bool has_empty_slot(const Inventory& inventory) {
                        [](const InventorySlot& slot) { return slot.item == ItemType::NONE; });
 }
 
+// Aviso al jugador de por qué no se pudo poner un mueble (si no, parece que
+// el click no hizo nada).
+TargetedEvent furniture_refused(PlayerId id, const std::string& motivo) {
+    return to_player(id, ChatMessageEvent{ChatKind::SYSTEM, "", motivo});
+}
+
+std::string no_room_message(FurnitureSize size) {
+    if (size.width == 1 && size.height == 1) {
+        return "No hay lugar para el mueble ahí.";
+    }
+    return "No hay lugar ahí: el mueble ocupa " + std::to_string(size.width) + "x" +
+           std::to_string(size.height) +
+           " baldosas desde la que elegiste hacia la derecha y abajo, y alguna está ocupada.";
+}
+
 }  // namespace
 
 ActionHandler::ActionHandler(Game& game, Market& market): game(game), market(market) {}
 
 std::vector<TargetedEvent> ActionHandler::use_item(PlayerId id, const UseItemCommand& command) {
-    if (!game.can_act(id) || !in_reach(game.get_player_position(id), command.target)) {
+    if (!game.can_act(id)) {
         return {};
     }
     const InventorySlot slot = game.get_inventory(id).at(command.slot);
+    if (!in_reach(game.get_player_position(id), command.target)) {
+        if (is_furniture(slot.item)) {
+            return {furniture_refused(id, "Acercate más para poner el mueble.")};
+        }
+        return {};
+    }
     switch (slot.item) {
         case ItemType::SHOVEL:
             return till(id, command.target);
@@ -76,7 +99,7 @@ std::vector<TargetedEvent> ActionHandler::use_item(PlayerId id, const UseItemCom
         case ItemType::POTATO_SEED:
         case ItemType::PUMPKIN_SEED:
             return plant(id, command.slot, *seed_crop(slot.item), command.target);
-        case ItemType::CHEST:   // TODO: colocar en la granja (decoración)
+        case ItemType::CHEST:  // TODO: colocar en la granja (decoración)
         case ItemType::CHAIR:
         case ItemType::TABLE:
         case ItemType::LAMP:
@@ -85,9 +108,9 @@ std::vector<TargetedEvent> ActionHandler::use_item(PlayerId id, const UseItemCom
         case ItemType::BOOKCASE:
         case ItemType::PAINTING:
             return place_furniture(id, command.slot, slot.item, command.target);
-        case ItemType::PICKAXE:  // TODO: picar rocas en la caverna
-        case ItemType::SWORD:    // TODO: atacar enemigos
-        case ItemType::BED:      // TODO: colocar en cabaña
+        case ItemType::PICKAXE:     // TODO: picar rocas en la caverna
+        case ItemType::SWORD:       // TODO: atacar enemigos
+        case ItemType::BED:         // TODO: colocar en cabaña
         case ItemType::STRAWBERRY:  // productos: no se usan sobre baldosas
         case ItemType::GREEN_ONION:
         case ItemType::POTATO:
@@ -218,10 +241,11 @@ TargetedEvent ActionHandler::spend_action_energy(PlayerId id) {
     return to_player(id, game.get_status(id));
 }
 
-std::vector<TargetedEvent> ActionHandler::place_furniture(PlayerId id, uint8_t slot, ItemType type, Position target) {
+std::vector<TargetedEvent> ActionHandler::place_furniture(PlayerId id, uint8_t slot, ItemType type,
+                                                          Position target) {
     const Zone& zone = game.get_player_zone(id);
     if (zone.get_kind() != ZoneKind::FARM) {
-        return {};
+        return {furniture_refused(id, "Los muebles solo se pueden poner en la granja.")};
     }
     const FurnitureSize size = furniture_size(type);
     // Encima de un jugador no: lo dejaría encerrado.
@@ -231,18 +255,24 @@ std::vector<TargetedEvent> ActionHandler::place_furniture(PlayerId id, uint8_t s
             const Position tile{static_cast<int16_t>(target.x + dx),
                                 static_cast<int16_t>(target.y + dy)};
             if (game.has_player_at(zone_id, tile)) {
-                return {};
+                return {furniture_refused(id, "No se puede poner un mueble encima de un jugador.")};
             }
         }
     }
+    const uint8_t cantidad_antes = game.get_inventory(id).at(slot).quantity;
     try {
         const WorldPosition corner{static_cast<double>(target.x), static_cast<double>(target.y)};
         game.get_player(id).place_furniture_in(game.get_farm(), zone, slot, corner, size.width,
                                                size.height);
     } catch (const OccupiedPositionError&) {
-        return {};  // hay un mueble, un cultivo, un animal o no se camina
+        // hay un mueble, un cultivo, un animal o no se camina
+        return {furniture_refused(id, no_room_message(size))};
     } catch (const InvalidPositionError&) {
-        return {};  // se sale de la granja
+        return {furniture_refused(id, "El mueble no entra ahí: se sale de la granja.")};
+    }
+    // Player no lo pone (sin avisar) si no le queda energía.
+    if (game.get_inventory(id).at(slot).quantity == cantidad_antes) {
+        return {furniture_refused(id, "Estás demasiado cansado para poner el mueble.")};
     }
     // Player ya gastó la energía: solo se manda el estado nuevo.
     return {to_all(game.get_furniture()),

@@ -2,6 +2,7 @@
 
 #include <numeric>
 #include <optional>
+#include <string>
 #include <variant>
 #include <vector>
 
@@ -347,6 +348,22 @@ TEST(ActionHandlerTest, CannotTillUnderAnAnimal) {
 
 // --- Muebles ---
 
+// Un mueble que no se pudo poner: solo un aviso del sistema para quien lo intentó.
+std::string expect_only_a_notice_to_player_1(const std::vector<TargetedEvent>& events) {
+    EXPECT_EQ(events.size(), 1u);
+    if (events.size() != 1) {
+        return "";
+    }
+    EXPECT_EQ(events[0].recipient, std::optional<PlayerId>(1));
+    const auto* aviso = std::get_if<ChatMessageEvent>(&events[0].event);
+    EXPECT_NE(aviso, nullptr);
+    if (aviso == nullptr) {
+        return "";
+    }
+    EXPECT_EQ(aviso->kind, ChatKind::SYSTEM);
+    return aviso->text;
+}
+
 TEST(ActionHandlerTest, PlacingFurnitureShowsItToEveryone) {
     OnePlayerGame g;
     g.game.add_item(1, Item(ItemType::CHAIR), 1);
@@ -367,7 +384,7 @@ TEST(ActionHandlerTest, PlacingFurnitureShowsItToEveryone) {
 TEST(ActionHandlerTest, CannotPlaceFurnitureOnAPlayer) {
     OnePlayerGame g;
     g.game.add_item(1, Item(ItemType::CHAIR), 1);
-    EXPECT_TRUE(g.actions.use_item(1, {SEEDS_SLOT, {SPAWN_X, SPAWN_Y}}).empty());
+    expect_only_a_notice_to_player_1(g.actions.use_item(1, {SEEDS_SLOT, {SPAWN_X, SPAWN_Y}}));
     EXPECT_EQ(g.game.get_inventory(1)[SEEDS_SLOT].item, ItemType::CHAIR);  // no lo perdió
 }
 
@@ -377,7 +394,7 @@ TEST(ActionHandlerTest, CannotPlaceFurnitureOnAnAnimal) {
     g.game.get_farm().set_pasture({tile});
     g.game.get_farm().add_cow();
     g.game.add_item(1, Item(ItemType::CHAIR), 1);
-    EXPECT_TRUE(g.actions.use_item(1, {SEEDS_SLOT, tile}).empty());
+    expect_only_a_notice_to_player_1(g.actions.use_item(1, {SEEDS_SLOT, tile}));
 }
 
 TEST(ActionHandlerTest, AnimalsDoNotAppearOnFurniture) {
@@ -409,4 +426,35 @@ TEST(ActionHandlerTest, TheBedCannotBePlacedOutside) {
     OnePlayerGame g;
     g.game.add_item(1, Item(ItemType::BED), 1);
     EXPECT_TRUE(g.actions.use_item(1, {SEEDS_SLOT, {SPAWN_X + 1, SPAWN_Y}}).empty());
+}
+
+// La mesa ocupa 2x1: a la izquierda del jugador, su segunda baldosa es la de él.
+TEST(ActionHandlerTest, BigFurnitureCannotCoverThePlayer) {
+    OnePlayerGame g;
+    g.game.add_item(1, Item(ItemType::TABLE), 1);
+    expect_only_a_notice_to_player_1(g.actions.use_item(1, {SEEDS_SLOT, {SPAWN_X - 1, SPAWN_Y}}));
+    EXPECT_FALSE(g.actions.use_item(1, {SEEDS_SLOT, {SPAWN_X + 1, SPAWN_Y}}).empty());
+    EXPECT_EQ(g.game.get_inventory(1)[SEEDS_SLOT].item, ItemType::NONE);  // a la derecha, sí
+}
+
+// Arriba del jugador está la cabaña: el aviso dice cuánto ocupa el mueble.
+TEST(ActionHandlerTest, TheNoticeSaysHowMuchRoomTheFurnitureNeeds) {
+    OnePlayerGame g;
+    g.game.add_item(1, Item(ItemType::TABLE), 1);
+    const std::string aviso = expect_only_a_notice_to_player_1(
+            g.actions.use_item(1, {SEEDS_SLOT, {SPAWN_X, SPAWN_Y - 1}}));
+    EXPECT_NE(aviso.find("2x1"), std::string::npos) << aviso;
+}
+
+TEST(ActionHandlerTest, FurnitureTooFarAwayGetsANotice) {
+    OnePlayerGame g;
+    g.game.add_item(1, Item(ItemType::CHAIR), 1);
+    expect_only_a_notice_to_player_1(g.actions.use_item(1, {SEEDS_SLOT, {SPAWN_X + 3, SPAWN_Y}}));
+    EXPECT_EQ(g.game.get_inventory(1)[SEEDS_SLOT].item, ItemType::CHAIR);
+}
+
+// Con las herramientas no se avisa: un click lejos no es un error.
+TEST(ActionHandlerTest, ToolsTooFarAwayDoNothing) {
+    OnePlayerGame g;
+    EXPECT_TRUE(g.actions.use_item(1, {SHOVEL_SLOT, {SPAWN_X + 3, SPAWN_Y}}).empty());
 }
