@@ -188,7 +188,7 @@ void Player::sell_item(const int slot, const int quantity, const int item_price)
     if (!stack.has_value()) {
         throw EmptySlotError();
     }
-    if (!stack->item.can_be_sold()) {
+    if (!stack->item.can_be_given()) {
         throw UnsellableItemError();
     }
     inventory.remove_item(slot, quantity);
