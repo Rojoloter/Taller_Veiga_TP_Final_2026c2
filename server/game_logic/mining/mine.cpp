@@ -119,3 +119,13 @@ VampirePair& Mine::get_vampire_pair(const int level, const int pair_id) {
     check_valid_level(level);
     return rooms[level - 1].get_vampire_pair(pair_id);
 }
+
+const MineRoom& Mine::get_room(const int level) const {
+    check_valid_level(level);
+    return rooms[level - 1];
+}
+
+bool Mine::has_mineral_rock(const int level, const int x, const int y) const {
+    check_valid_level(level);
+    return rooms[level - 1].has_mineral_rock(x, y);
+}

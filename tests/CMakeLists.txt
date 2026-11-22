@@ -34,6 +34,7 @@ target_sources(taller_tests
     gift_handler_test.cpp
     market_test.cpp
     cheat_handler_test.cpp
+    mine_test.cpp
     ../server/game_logic/game.cpp
     ../server/game_logic/player.cpp
     ../server/game_logic/day_cycle.cpp

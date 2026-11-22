@@ -11,6 +11,12 @@
 #include "../enemies/orc_group.h"
 #include "../enemies/vampire_pair.h"
 
+struct RockTile {
+    int x;
+    int y;
+    MineralType type;
+};
+
 class MineRoom {
     int width;
     int height;
@@ -66,6 +72,15 @@ public:
 
     //Devuelve un par de vampiros de la sala segun su id
     VampirePair& get_vampire_pair(int pair_id);
+
+    // Las rocas con mineral que quedan en la sala
+    std::vector<RockTile> get_rocks() const;
+
+    // Los cofres de la sala
+    const std::vector<MineChest>& get_chests() const { return chests; }
+
+    // El loot tirado en la sala (incluye el ya agarrado)
+    const std::vector<LootDrop>& get_loot_drops() const { return loot_drops; }
 
     // Deshabilita copia
     MineRoom(const MineRoom&) = delete;

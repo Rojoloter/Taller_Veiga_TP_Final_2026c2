@@ -320,16 +320,17 @@ std::optional<MiningResult> Player::mine_rock_in(Mine& mine, const int level, co
     if (std::abs(x - player_tile_x) > 1.0 || std::abs(y - player_tile_y) > 1.0) {
         return std::nullopt;
     }
+    if (!mine.has_mineral_rock(level, x, y)) {
+        return std::nullopt;  // picar el aire no cansa
+    }
     const int effective_duration = static_cast<int>(duration * get_effectiveness());
     if (effective_duration == 0) {
         return std::nullopt;
     }
     const std::optional<MiningResult> result =
             mine.mine_rock(level, x, y, effective_duration, generator, inventory);
-
-    if (result.has_value()) {
-        spend_energy(MINING_ENERGY_COST);
-    }
+    // Cada golpe cansa, haya terminado la roca o no.
+    spend_energy(MINING_ENERGY_COST);
     return result;
 }
 

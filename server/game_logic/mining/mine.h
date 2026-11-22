@@ -66,6 +66,12 @@ public:
     //Devuelve un par de vampiros según el nivel de la mina y el ID del par
     VampirePair& get_vampire_pair(int level, int pair_id);
 
+    // Una sala, para leer su estado (rocas, cofres, loot)
+    const MineRoom& get_room(int level) const;
+
+    // Indica si hay una roca con mineral en esa baldosa de la sala
+    bool has_mineral_rock(int level, int x, int y) const;
+
     // Deshabilito copia
     Mine(const Mine&) = delete;
     Mine& operator=(const Mine&) = delete;

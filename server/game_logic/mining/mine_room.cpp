@@ -146,3 +146,15 @@ VampirePair& MineRoom::get_vampire_pair(const int pair_id) {
     }
     return vampire_pairs.find(pair_id)->second;
 }
+
+std::vector<RockTile> MineRoom::get_rocks() const {
+    std::vector<RockTile> rocks;
+    for (int y = 0; y < height; ++y) {
+        for (int x = 0; x < width; ++x) {
+            if (mineral_rocks[y][x] != nullptr) {
+                rocks.push_back({x, y, mineral_rocks[y][x]->get_type()});
+            }
+        }
+    }
+    return rocks;
+}
