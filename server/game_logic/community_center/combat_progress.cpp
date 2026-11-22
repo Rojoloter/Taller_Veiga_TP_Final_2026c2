@@ -40,8 +40,21 @@ void CombatProgress::register_orc_defeat(const int group_id, const int orc_id) {
     }
 }
 
-void CombatProgress::register_skull_survival() {
-    skull_completed = true;
+void CombatProgress::enter_room(const bool has_skull) {
+    room_has_skull = has_skull;
+    received_enemy_damage = false;
+}
+
+void CombatProgress::register_enemy_damage() {
+    received_enemy_damage = true;
+}
+
+void CombatProgress::leave_room(const bool survived) {
+    if (room_has_skull && survived && !received_enemy_damage) {
+        skull_completed = true;
+    }
+    room_has_skull = false;
+    received_enemy_damage = false;
 }
 
 bool CombatProgress::has_completed_skeletons() const {

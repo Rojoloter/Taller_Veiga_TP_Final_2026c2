@@ -571,3 +571,34 @@ TEST(ActionHandlerTest, FurnitureEventHasBothZones) {
     EXPECT_EQ(afuera, 1);
     EXPECT_EQ(adentro, 1);
 }
+
+
+// --- Acciones que ven todos ---
+
+// Usar una herramienta se avisa a todos, aunque no tenga efecto (lejos, al aire).
+TEST(ActionHandlerTest, UsingAToolIsShownToEveryone) {
+    OnePlayerGame g;
+    const Position lejos{SPAWN_X + 3, SPAWN_Y};
+    const auto aviso = g.actions.tool_used(1, {SHOVEL_SLOT, lejos});
+    ASSERT_TRUE(aviso.has_value());
+    EXPECT_FALSE(aviso->recipient.has_value());  // a todos
+    const auto* accion = std::get_if<PlayerActionEvent>(&aviso->event);
+    ASSERT_NE(accion, nullptr);
+    EXPECT_EQ(accion->id, 1);
+    EXPECT_EQ(accion->item, ItemType::SHOVEL);
+    EXPECT_EQ(accion->target.x, lejos.x);
+}
+
+// Las semillas y los muebles no son herramientas: no hay animación que mostrar.
+TEST(ActionHandlerTest, OnlyToolsAreShown) {
+    OnePlayerGame g;
+    give_seeds(g.game, 1, ItemType::POTATO_SEED, 1);
+    EXPECT_FALSE(g.actions.tool_used(1, {SEEDS_SLOT, {SPAWN_X + 1, SPAWN_Y}}).has_value());
+}
+
+// Desmayado no puede usar nada: tampoco se lo ve haciéndolo.
+TEST(ActionHandlerTest, UnconsciousPlayersUseNoTools) {
+    OnePlayerGame g;
+    g.game.spend_energy(1, 1000);
+    EXPECT_FALSE(g.actions.tool_used(1, {SHOVEL_SLOT, {SPAWN_X + 1, SPAWN_Y}}).has_value());
+}

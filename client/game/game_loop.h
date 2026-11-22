@@ -84,6 +84,8 @@ class GameLoop {
     void do_panel_action(PanelAction accion);
     // Aplica al GameState los eventos del server y hace sonar lo que corresponda.
     void process_server_events();
+    // Otro jugador usó una herramienta: se lo ve haciendo la acción.
+    void animate_other_player(const PlayerActionEvent& accion);
     // La música de la zona donde estoy.
     void update_music();
 

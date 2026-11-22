@@ -78,6 +78,23 @@ std::string no_room_message(FurnitureSize size) {
 
 ActionHandler::ActionHandler(Game& game, Market& market): game(game), market(market) {}
 
+std::optional<TargetedEvent> ActionHandler::tool_used(PlayerId id,
+                                                      const UseItemCommand& command) const {
+    if (!game.can_act(id)) {
+        return std::nullopt;
+    }
+    const ItemType item = game.get_inventory(id).at(command.slot).item;
+    switch (item) {
+        case ItemType::PICKAXE:
+        case ItemType::WATERING_CAN:
+        case ItemType::SHOVEL:
+        case ItemType::SWORD:
+            return to_all(PlayerActionEvent{id, item, command.target});
+        default:
+            return std::nullopt;
+    }
+}
+
 std::vector<TargetedEvent> ActionHandler::use_item(PlayerId id, const UseItemCommand& command) {
     if (!game.can_act(id)) {
         return {};

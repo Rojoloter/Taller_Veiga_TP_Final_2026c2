@@ -20,7 +20,7 @@ Encoder encode(const PlayerJoinedEvent& event) {
             .put_i16(event.pos.x)
             .put_i16(event.pos.y);
     put_zone_id(message, event.zone);
-    message.put_u8(event.hairstyle);
+    message.put_u8(event.hairstyle).put_u8(static_cast<uint8_t>(event.condition));
     return message;
 }
 
@@ -159,6 +159,26 @@ Encoder encode(const PlayerStatusEvent& event) {
             .put_u16(event.energy)
             .put_u16(event.max_energy)
             .put_u32(event.gold);
+    return message;
+}
+
+// [opcode][id u8][objeto u8][x i16][y i16]
+Encoder encode(const PlayerActionEvent& event) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::PLAYER_ACTION))
+            .put_u8(event.id)
+            .put_u8(static_cast<uint8_t>(event.item))
+            .put_i16(event.target.x)
+            .put_i16(event.target.y);
+    return message;
+}
+
+// [opcode][id u8][condición u8]
+Encoder encode(const PlayerConditionEvent& event) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::PLAYER_CONDITION))
+            .put_u8(event.id)
+            .put_u8(static_cast<uint8_t>(event.condition));
     return message;
 }
 

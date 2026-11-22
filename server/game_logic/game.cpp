@@ -313,6 +313,14 @@ bool Game::can_act(PlayerId player_id) const {
     return !day_cycle.is_waiting_ok() && !it->second.is_unconscious();
 }
 
+PlayerCondition Game::get_player_condition(PlayerId player_id) const {
+    const auto it = players.find(player_id);
+    if (it == players.end()) {
+        throw ClientNotInGameError();
+    }
+    return it->second.is_unconscious() ? PlayerCondition::UNCONSCIOUS : PlayerCondition::AWAKE;
+}
+
 Position Game::get_player_position(PlayerId player_id) const {
     const auto it = players.find(player_id);
     if (it == players.end()) {

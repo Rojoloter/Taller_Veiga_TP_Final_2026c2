@@ -102,6 +102,10 @@ public:
     // Si el jugador puede hacer acciones: no terminó el día y no está desmayado.
     bool can_act(PlayerId player_id) const;
 
+    // Si el jugador está desmayado o despierto, para que todos lo dibujen así.
+    // Lanza ClientNotInGameError si no está en la partida.
+    PlayerCondition get_player_condition(PlayerId player_id) const;
+
     // La granja (tierra, cultivos y animales).
     Farm& get_farm() { return farm; }
     const Farm& get_farm() const { return farm; }

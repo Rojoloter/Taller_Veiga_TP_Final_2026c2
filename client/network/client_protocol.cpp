@@ -68,6 +68,14 @@ Encoder encode(const ChatCommand& command) {
 // viaja por el socket.
 Encoder encode(const DisconnectCommand&) { throw std::logic_error("MENSAJE DESCONOCIDO"); }
 
+PlayerCondition recv_condition(Socket& socket) {
+    const uint8_t condicion = recv_u8(socket);
+    if (condicion > static_cast<uint8_t>(PlayerCondition::UNCONSCIOUS)) {
+        throw std::invalid_argument("CONDICIÓN DE JUGADOR DESCONOCIDA");
+    }
+    return static_cast<PlayerCondition>(condicion);
+}
+
 }  // namespace
 
 void ClientProtocol::send_lobby_command(const LobbyCommand& command) {
@@ -102,7 +110,8 @@ ServerMessage ClientProtocol::receive_event_from_server() {
             const int16_t y = recv_i16(socket);
             const ZoneId zone = recv_zone_id(socket);
             const HairstyleId hairstyle = recv_u8(socket);
-            return PlayerJoinedEvent{id, {x, y}, zone, hairstyle};
+            const PlayerCondition condition = recv_condition(socket);
+            return PlayerJoinedEvent{id, {x, y}, zone, hairstyle, condition};
         }
         case Event::PLAYER_MOVED: {
             const PlayerId id = recv_u8(socket);
@@ -169,7 +178,9 @@ ServerMessage ClientProtocol::receive_event_from_server() {
             const uint16_t cantidad = recv_u16(socket);
             for (uint16_t i = 0; i < cantidad; ++i) {
                 const uint8_t tipo = recv_u8(socket);
-                if (tipo > static_cast<uint8_t>(ItemType::PAINTING)) {  // El último ItemType. TODO: reemplazar por cantidad de muebles
+                if (tipo > static_cast<uint8_t>(
+                                   ItemType::PAINTING)) {  // El último ItemType. TODO: reemplazar
+                                                           // por cantidad de muebles
                     throw std::invalid_argument("MUEBLE DESCONOCIDO");
                 }
                 const int16_t x = recv_i16(socket);
@@ -218,6 +229,20 @@ ServerMessage ClientProtocol::receive_event_from_server() {
             const uint16_t max_energy = recv_u16(socket);
             const uint32_t gold = recv_u32(socket);
             return PlayerStatusEvent{health, max_health, energy, max_energy, gold};
+        }
+        case Event::PLAYER_ACTION: {
+            const PlayerId id = recv_u8(socket);
+            const uint8_t item = recv_u8(socket);
+            if (item > static_cast<uint8_t>(ItemType::PAINTING)) {  // El último ItemType.
+                throw std::invalid_argument("OBJETO DESCONOCIDO");
+            }
+            const int16_t x = recv_i16(socket);
+            const int16_t y = recv_i16(socket);
+            return PlayerActionEvent{id, static_cast<ItemType>(item), {x, y}};
+        }
+        case Event::PLAYER_CONDITION: {
+            const PlayerId id = recv_u8(socket);
+            return PlayerConditionEvent{id, recv_condition(socket)};
         }
         default:
             throw std::invalid_argument("EVENTO DESCONOCIDO");

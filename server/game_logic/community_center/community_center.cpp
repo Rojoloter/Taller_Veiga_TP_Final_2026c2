@@ -60,12 +60,18 @@ bool CommunityCenter::is_set_complete(const CommunitySetType type) const {
     }
 }
 
-void CommunityCenter::donate_gold_from(Player& player, const int amount) {
+void CommunityCenter::donate_gold_from(Player& player, const int amount, const int current_day) {
+    if (current_day < 1) {
+        throw InvalidTimeError();
+    }
     if (amount <= 0 || amount > REQUIRED_GOLD - donated_gold) {
         throw InvalidQuantityError();
     }
     player.spend_gold_coins(amount);
     donated_gold += amount;
+    if (donated_gold == REQUIRED_GOLD) {
+        money_completion_day = current_day;
+    }
 }
 
 void CommunityCenter::register_skeleton_defeat(const PlayerId player_id, const int room) {
@@ -80,15 +86,23 @@ void CommunityCenter::register_orc_defeat(const PlayerId player_id, const int gr
     combat_progress[player_id].register_orc_defeat(group_id, orc_id);
 }
 
-void CommunityCenter::register_skull_survival(const PlayerId player_id) {
-    combat_progress[player_id].register_skull_survival();
+void CommunityCenter::enter_room(const PlayerId player_id, const bool has_skull) {
+    combat_progress[player_id].enter_room(has_skull);
+}
+
+void CommunityCenter::register_enemy_damage(const PlayerId player_id) {
+    combat_progress[player_id].register_enemy_damage();
+}
+
+void CommunityCenter::leave_room(const PlayerId player_id, const bool survived) {
+    combat_progress[player_id].leave_room(survived);
 }
 
 void CommunityCenter::reset_skeleton_sequence(const PlayerId player_id) {
     combat_progress[player_id].reset_skeleton_sequence();
 }
 
-void CommunityCenter::grant_reward_to(Player& player, const CommunitySetType type, Farm& farm, int current_day) {
+void CommunityCenter::grant_reward_to(Player& player, const CommunitySetType type, Farm& farm) {
     if (!is_set_complete(type)) {
         throw CommunitySetNotCompleteError();
     }
@@ -132,7 +146,7 @@ void CommunityCenter::grant_reward_to(Player& player, const CommunitySetType typ
             break;
         }
         case CommunitySetType::MONEY: {
-            player.schedule_market_bonus(current_day);
+            player.schedule_market_bonus(money_completion_day);
             break;
         }
         default:
