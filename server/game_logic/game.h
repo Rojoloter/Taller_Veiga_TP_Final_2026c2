@@ -1,7 +1,9 @@
 #ifndef GAME_H
 #define GAME_H
+
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <random>
 #include <string>
 #include <vector>
@@ -38,6 +40,12 @@ class Game {
     void advance_farm(int minutes, std::vector<ServerMessage>& eventos);
 
     Position spawn_position() const;
+
+    // La baldosa de la puerta de la cabaña en la granja
+    std::optional<Position> cabin_door() const;
+    // Dónde aparece el jugador al entrar: justo arriba de la salida.
+    Position cabin_entrance() const;
+
     // Las baldosas de la granja donde pueden ir los animales: caminables, sin
     // objetos y sin la baldosa donde aparecen los jugadores, de la más cercana a
     // la puerta de la cabaña a la más lejana (así quedan agrupados cerca de casa).

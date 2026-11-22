@@ -12,8 +12,6 @@ namespace {
 
 // TODO: sacar del .toml (vida, energía, velocidad en baldosas por segundo, daño).
 constexpr PlayerStats DEFAULT_PLAYER_STATS{100, 100, 4.0, 10, 2.0, 500};
-constexpr int DEFAULT_CABIN_WIDTH = 15;
-constexpr int DEFAULT_CABIN_HEIGHT = 15;
 constexpr int MAX_INITIAL_GOLD = 100;
 
 // Las posiciones del mundo están en baldosas: (3.5, 7.5) es el centro de la
@@ -68,8 +66,8 @@ Game::Game(const std::string& game_name, uint8_t max_players, Map game_map):
         game_name(game_name),
         max_players(max_players),
         map(std::move(game_map)),
-        farm(map.farm.get_width(), map.farm.get_height(), DEFAULT_CABIN_WIDTH,
-             DEFAULT_CABIN_HEIGHT),
+        farm(map.farm.get_width(), map.farm.get_height(), CABIN_INTERIOR_WIDTH,
+             CABIN_INTERIOR_HEIGHT),
         generator(std::random_device{}()),
         day_cycle(MS_POR_MINUTO_DEFAULT) {
     farm.set_pasture(pasture());
@@ -113,15 +111,11 @@ AnimalsEvent Game::get_animals() const {
 
 Position Game::spawn_position() const {
     const Zone& zone = map.farm;
-    const std::vector<MapObject>& objects = zone.get_objects();
-    const auto cabin = std::find_if(objects.begin(), objects.end(),
-                                    [](const MapObject& o) { return o.type == ObjectType::CABIN; });
-    if (cabin != objects.end()) {
-        const ObjectSize size = object_size(ObjectType::CABIN);
-        const Position door{static_cast<int16_t>(cabin->x + size.width / 2),
-                            static_cast<int16_t>(cabin->y + size.height)};
-        if (zone.can_walk(door.x, door.y)) {
-            return door;
+    // Frente a la puerta de la cabaña, si se puede pisar.
+    if (const std::optional<Position> door = cabin_door()) {
+        const Position front{door->x, static_cast<int16_t>(door->y + 1)};
+        if (zone.can_walk(front.x, front.y)) {
+            return front;
         }
     }
     // La puerta da al borde o a algo que no se camina: la primera baldosa libre.
@@ -133,6 +127,21 @@ Position Game::spawn_position() const {
         }
     }
     throw InvalidPositionError();
+}
+
+std::optional<Position> Game::cabin_door() const {
+    const std::optional<MapObject> cabin = map.farm.find_object(ObjectType::CABIN);
+    if (!cabin) {
+        return std::nullopt;
+    }
+    const ObjectSize size = object_size(ObjectType::CABIN);
+    return Position{static_cast<int16_t>(cabin->x + CABIN_DOOR_COLUMN),
+                    static_cast<int16_t>(cabin->y + size.height - 1)};
+}
+
+Position Game::cabin_entrance() const {
+    const std::optional<MapObject> exit = map.cabin.find_object(ObjectType::CABIN_EXIT);
+    return {exit->x, static_cast<int16_t>(exit->y - 1)};
 }
 
 Position Game::add_player(PlayerId player_id) {
@@ -199,8 +208,15 @@ MoveResult Game::move_player(PlayerId player_id, Direction direction) {
     if (day_cycle.is_waiting_ok() || player.is_unconscious()) {
         return MoveResult::BLOCKED;
     }
-    const Zone& zone = get_zone(map, player.get_zone());
+    const ZoneId zone_id = player.get_zone();
+    const Zone& zone = get_zone(map, zone_id);
     const Position target = step(to_tile(player.get_position()), direction);
+    // La puerta es parte de la cabaña (bloquea), pero caminar hacia ella es entrar.
+    const std::optional<Position> door = cabin_door();
+    if (zone_id.kind == ZoneKind::FARM && door && door->x == target.x && door->y == target.y) {
+        player.teleport(ZoneId{ZoneKind::CABIN}, to_world(cabin_entrance()));
+        return MoveResult::CHANGED_ZONE;
+    }
     if (!zone.can_walk(target.x, target.y)) {
         return MoveResult::BLOCKED;
     }
@@ -211,12 +227,17 @@ MoveResult Game::move_player(PlayerId player_id, Direction direction) {
     // TODO: movimiento continuo (Player::move con la velocidad y el tiempo)
     // cuando el protocolo mande posiciones continuas. Por ahora, una baldosa
     // por comando.
-    player.teleport(player.get_zone(), to_world(target));
+    player.teleport(zone_id, to_world(target));
     const std::optional<MapObject> object = zone.object_at(target.x, target.y);
     if (!object) {
         return MoveResult::MOVED;
     }
-    const std::optional<ExitDestination> exit = exit_destination(object->type, player.get_zone());
+    // Salir de la cabaña: aparece frente a la puerta.
+    if (object->type == ObjectType::CABIN_EXIT) {
+        player.teleport(ZoneId{ZoneKind::FARM}, to_world(spawn_position()));
+        return MoveResult::CHANGED_ZONE;
+    }
+    const std::optional<ExitDestination> exit = exit_destination(object->type, zone_id);
     if (!exit) {
         return MoveResult::MOVED;
     }

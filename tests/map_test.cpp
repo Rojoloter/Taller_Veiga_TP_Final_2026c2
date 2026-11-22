@@ -204,6 +204,31 @@ TEST(ZoneTest, SpawnsOnlyInCaveAndUnlimited) {
     EXPECT_NO_THROW(cave.add_object({ObjectType::ORE_SPAWN, 3, 0}));
 }
 
+// --- Cabaña ---
+
+// El interior lo arma el server: paredes alrededor, piso adentro y la salida
+// en el medio de la fila de abajo.
+TEST(ZoneTest, CabinInteriorHasWallsAndAnExit) {
+    const Zone cabin = cabin_interior(15, 15);
+    EXPECT_EQ(cabin.get_kind(), ZoneKind::CABIN);
+    EXPECT_FALSE(cabin.can_walk(0, 0));    // pared
+    EXPECT_FALSE(cabin.can_walk(14, 7));   // pared
+    EXPECT_TRUE(cabin.can_walk(7, 7));     // piso
+    EXPECT_EQ(cabin.count(ObjectType::CABIN_EXIT), 1u);
+    EXPECT_TRUE(cabin.can_walk(7, 14));    // la salida se pisa
+}
+
+// Todo mapa trae su cabaña, aunque el editor no la arme.
+TEST(ZoneTest, EveryMapHasACabin) {
+    const Map map = valid_map();
+    EXPECT_EQ(get_zone(map, ZoneId{ZoneKind::CABIN}).get_kind(), ZoneKind::CABIN);
+}
+
+TEST(ZoneTest, CabinExitOnlyInTheCabin) {
+    Zone farm(ZoneKind::FARM, 5, 5);
+    EXPECT_THROW(farm.add_object({ObjectType::CABIN_EXIT, 0, 0}), std::invalid_argument);
+}
+
 // --- Validación ---
 
 TEST(ValidateTest, ValidMapHasNoErrors) { EXPECT_TRUE(validate(valid_map()).empty()); }
@@ -272,8 +297,6 @@ TEST(ValidateTest, ReportsAllErrorsTogether) {
 TEST(ValidateTest, CheckMapListsEveryRule) {
     const std::vector<ValidationCheck> checks = check_map(valid_map());
     // nombre + 2 granja + 8 pueblo + cantidad de niveles + 9 escaleras + 10 salidas
-    // + 10 spawns de enemigos + 10 spawns de minerales
-    EXPECT_EQ(checks.size(), 51u);
     // + 10 spawns de enemigos + 10 spawns de minerales
     EXPECT_EQ(checks.size(), 51u);
     for (const ValidationCheck& check: checks) {

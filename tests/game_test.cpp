@@ -89,8 +89,10 @@ TEST(GameTest, MovingOnePlayerDoesNotMoveTheOther) {
 TEST(GameTest, CannotWalkIntoObjects) {
     Game game("test", 1, test_map());
     game.add_player(1);
+    EXPECT_EQ(game.move_player(1, Direction::RIGHT), MoveResult::MOVED);  // (5, 7)
 
-    EXPECT_EQ(game.move_player(1, Direction::UP), MoveResult::BLOCKED);  // arriba está la cabaña
+    // Arriba está la cabaña, pero no su puerta (la puerta está en x = 4).
+    EXPECT_EQ(game.move_player(1, Direction::UP), MoveResult::BLOCKED);
     EXPECT_EQ(game.get_players_positions().at(1).y, SPAWN_Y);
 }
 
@@ -121,9 +123,9 @@ TEST(GameTest, CannotLeaveTheZone) {
 
 TEST(GameTest, FarmGateTakesYouToTown) {
     Game game("test", 1, test_map());
-    game.add_player(1);                  // (3, 7)
-    walk(game, 1, Direction::RIGHT, 6);  // (9, 7)
-    walk(game, 1, Direction::DOWN, 1);   // (9, 8)
+    game.add_player(1);                            // (4, 7)
+    walk(game, 1, Direction::RIGHT, 9 - SPAWN_X);  // (9, 7)
+    walk(game, 1, Direction::DOWN, 1);             // (9, 8)
 
     EXPECT_EQ(game.move_player(1, Direction::DOWN), MoveResult::CHANGED_ZONE);
     EXPECT_EQ(game.get_player_zone(1).get_kind(), ZoneKind::TOWN);
@@ -134,7 +136,7 @@ TEST(GameTest, FarmGateTakesYouToTown) {
 TEST(GameTest, TownGateTakesYouBackToTheFarm) {
     Game game("test", 1, test_map());
     game.add_player(1);
-    walk(game, 1, Direction::RIGHT, 6);
+    walk(game, 1, Direction::RIGHT, 9 - SPAWN_X);
     walk(game, 1, Direction::DOWN, 2);  // al pueblo, en (29, 14)
     walk(game, 1, Direction::LEFT, 1);  // se baja de la puerta
 
@@ -147,7 +149,7 @@ TEST(GameTest, TownGateTakesYouBackToTheFarm) {
 TEST(GameTest, MineAndStairsTakeYouDownTheCave) {
     Game game("test", 1, test_map());
     game.add_player(1);
-    walk(game, 1, Direction::RIGHT, 6);
+    walk(game, 1, Direction::RIGHT, 9 - SPAWN_X);
     walk(game, 1, Direction::DOWN, 2);  // al pueblo, en (29, 14)
     walk(game, 1, Direction::LEFT, 3);  // (26, 14)
 
@@ -170,7 +172,7 @@ TEST(GameTest, EachPlayerKnowsItsZoneId) {
     game.add_player(2);
     EXPECT_EQ(game.get_player_zone_id(1), (ZoneId{ZoneKind::FARM}));
 
-    walk(game, 1, Direction::RIGHT, 6);
+    walk(game, 1, Direction::RIGHT, 9 - SPAWN_X);
     walk(game, 1, Direction::DOWN, 2);  // al pueblo
     walk(game, 1, Direction::LEFT, 4);  // a la caverna, nivel 1
     EXPECT_EQ(game.get_player_zone_id(1), (ZoneId{ZoneKind::CAVE, 0}));
@@ -181,6 +183,33 @@ TEST(GameTest, EachPlayerKnowsItsZoneId) {
 
     EXPECT_EQ(game.get_player_zone_id(2), (ZoneId{ZoneKind::FARM}));
     EXPECT_THROW(game.get_player_zone_id(3), ClientNotInGameError);
+}
+
+// --- Cabaña ---
+// En test_map() la cabaña está en (1, 1) y mide 5x6: su puerta es (4, 6),
+// justo arriba de donde aparecen los jugadores. El interior mide 15x15: la
+// salida está en (7, 14) y se entra en (7, 13).
+
+TEST(GameTest, WalkingIntoTheDoorEntersTheCabin) {
+    Game game("test", 1, test_map());
+    game.add_player(1);
+
+    EXPECT_EQ(game.move_player(1, Direction::UP), MoveResult::CHANGED_ZONE);
+    EXPECT_EQ(game.get_player_zone_id(1), (ZoneId{ZoneKind::CABIN}));
+    EXPECT_EQ(game.get_player_zone(1).get_kind(), ZoneKind::CABIN);
+    EXPECT_EQ(game.get_players_positions().at(1).x, 7);
+    EXPECT_EQ(game.get_players_positions().at(1).y, 13);
+}
+
+TEST(GameTest, TheExitTakesYouBackToTheDoor) {
+    Game game("test", 1, test_map());
+    game.add_player(1);
+    game.move_player(1, Direction::UP);  // adentro, en (7, 13)
+
+    EXPECT_EQ(game.move_player(1, Direction::DOWN), MoveResult::CHANGED_ZONE);
+    EXPECT_EQ(game.get_player_zone_id(1), (ZoneId{ZoneKind::FARM}));
+    EXPECT_EQ(game.get_players_positions().at(1).x, SPAWN_X);
+    EXPECT_EQ(game.get_players_positions().at(1).y, SPAWN_Y);
 }
 
 // --- Granja ---

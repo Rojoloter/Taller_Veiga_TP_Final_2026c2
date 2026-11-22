@@ -11,6 +11,10 @@
 
 constexpr size_t CAVE_LEVELS = 10;
 
+constexpr uint16_t CABIN_INTERIOR_WIDTH = 15;
+constexpr uint16_t CABIN_INTERIOR_HEIGHT = 15;
+constexpr int16_t CABIN_DOOR_COLUMN = 3;
+
 // Capa de suelo: qué hay en cada casilla.
 enum class GroundType : uint8_t { GRASS, DIRT, WATER, STONE, PATH, WALL };
 
@@ -35,10 +39,11 @@ enum class ObjectType : uint8_t {
     FLAMETHROWER,
     ENEMY_SPAWN,
     ORE_SPAWN,
+    CABIN_EXIT,
 };
 
 // Qué parte del mundo es una zona.
-enum class ZoneKind : uint8_t { FARM, TOWN, CAVE };
+enum class ZoneKind : uint8_t { FARM, TOWN, CAVE, CABIN };
 
 // Suelo con el que arranca una zona
 GroundType default_ground(ZoneKind kind);
@@ -108,11 +113,15 @@ public:
     std::optional<MapObject> find_object(ObjectType type) const;
 };
 
+// El interior de la cabaña: paredes alrededor, piso adentro y la salida
+Zone cabin_interior(uint16_t width, uint16_t height);
+
 struct Map {
     std::string name;
     Zone farm;
     Zone town;
     std::vector<Zone> cave;  // la cueva tiene varios niveles
+    Zone cabin = cabin_interior(CABIN_INTERIOR_WIDTH, CABIN_INTERIOR_HEIGHT); // mismo en todos los mapas
 };
 
 // Para identificar en que zona estamos

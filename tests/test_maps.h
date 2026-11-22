@@ -5,7 +5,7 @@
 
 // Donde aparece un jugador en test_map(): debajo de la puerta de la cabaña
 // (la cabaña es de 5x6 y está en (1, 1)).
-constexpr int16_t SPAWN_X = 3;
+constexpr int16_t SPAWN_X = 4;
 constexpr int16_t SPAWN_Y = 7;
 
 // Un mapa chico que cumple todas las reglas de validate(). La granja es de
