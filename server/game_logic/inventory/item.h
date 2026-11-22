@@ -10,7 +10,7 @@ class Item {
         ItemType::SWORD, ItemType::WATERING_CAN};
 
     //Es la misma lista que la de objetos que no se pueden stackear pero son reglas distintas asi que quedan separadas
-    static constexpr ItemType UNSELLABLE_ITEMS[] = {ItemType::BED, ItemType::PICKAXE, ItemType::SHOVEL,
+    static constexpr ItemType UNGIVEABLE_ITEMS[] = {ItemType::BED, ItemType::PICKAXE, ItemType::SHOVEL,
         ItemType::SWORD, ItemType::WATERING_CAN};
 
     ItemType type;
@@ -32,7 +32,7 @@ public:
     int get_stack_limit() const;
 
     //Indica si el item se puede vender
-    bool can_be_sold() const;
+    bool can_be_given() const;
 };
 
 #endif

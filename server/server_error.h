@@ -249,4 +249,9 @@ public:
     RewardAlreadyGrantedError(): GameLogicError("Error: el jugador ya recibió esta recompensa") {}
 };
 
+class InvalidGiftError: public GameLogicError {
+public:
+    InvalidGiftError(): GameLogicError("Error: el regalo es inválido") {}
+};
+
 #endif

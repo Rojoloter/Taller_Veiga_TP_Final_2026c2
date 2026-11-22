@@ -46,10 +46,9 @@ int Item::get_stack_limit() const {
     return DEFAULT_MAX_STACK;
 }
 
-bool Item::can_be_sold() const {
-    const ItemType* item =
-            std::find(std::begin(UNSELLABLE_ITEMS), std::end(UNSELLABLE_ITEMS), type);
-    if (item != std::end(UNSELLABLE_ITEMS)) {
+bool Item::can_be_given() const {
+    const ItemType* item = std::find(std::begin(UNGIVEABLE_ITEMS), std::end(UNGIVEABLE_ITEMS), type);
+    if (item != std::end(UNGIVEABLE_ITEMS)) {
         return false;
     }
     return true;
