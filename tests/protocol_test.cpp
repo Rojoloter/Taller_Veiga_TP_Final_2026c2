@@ -293,18 +293,21 @@ TEST(Protocol, EmptyAnimalsEvent) {
     EXPECT_TRUE(recibido->animals.empty());
 }
 
+// Los muebles viajan con su zona: afuera (granja) o adentro de la cabaña.
 TEST(Protocol, FurnitureEventRoundTrip) {
     Connection conn;
-    const FurnitureEvent enviado{{FurnitureInfo{ItemType::CHEST, Position{3, 4}},
-                                  FurnitureInfo{ItemType::RUG, Position{7, 2}}}};
+    const FurnitureEvent enviado{{FurnitureInfo{ItemType::CHEST, Position{3, 4}, ZoneKind::FARM},
+                                  FurnitureInfo{ItemType::RUG, Position{7, 2}, ZoneKind::FARM},
+                                  FurnitureInfo{ItemType::BED, Position{6, 11}, ZoneKind::CABIN}}};
     conn.server.send_event_to_client(enviado);
     const ServerMessage message = conn.client.receive_event_from_server();
     const auto* recibido = std::get_if<FurnitureEvent>(&message);
     ASSERT_NE(recibido, nullptr);
-    ASSERT_EQ(recibido->furniture.size(), 2u);
-    for (size_t i = 0; i < 2; ++i) {
-        EXPECT_EQ(recibido->furniture[i].type, enviado.furniture[i].type);
-        EXPECT_EQ(recibido->furniture[i].pos.x, enviado.furniture[i].pos.x);
-        EXPECT_EQ(recibido->furniture[i].pos.y, enviado.furniture[i].pos.y);
+    ASSERT_EQ(recibido->furniture.size(), 3u);
+    for (size_t i = 0; i < 3; ++i) {
+        EXPECT_EQ(recibido->furniture[i].type, enviado.furniture[i].type) << i;
+        EXPECT_EQ(recibido->furniture[i].pos.x, enviado.furniture[i].pos.x) << i;
+        EXPECT_EQ(recibido->furniture[i].pos.y, enviado.furniture[i].pos.y) << i;
+        EXPECT_EQ(recibido->furniture[i].zone, enviado.furniture[i].zone) << i;
     }
 }

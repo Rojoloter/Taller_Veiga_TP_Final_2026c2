@@ -221,7 +221,10 @@ MoveResult Game::move_player(PlayerId player_id, Direction direction) {
         return MoveResult::BLOCKED;
     }
     // Los muebles de la granja no están en el mapa: se chequean aparte.
-    if (zone.get_kind() == ZoneKind::FARM && farm.blocks_movement_at(target.x, target.y)) {
+    if (zone_id.kind == ZoneKind::FARM && farm.blocks_movement_at(target.x, target.y)) {
+        return MoveResult::BLOCKED;
+    }
+    if (zone_id.kind == ZoneKind::CABIN && farm.get_cabin().blocks_movement_at(target.x, target.y)) {
         return MoveResult::BLOCKED;
     }
     // TODO: movimiento continuo (Player::move con la velocidad y el tiempo)
@@ -394,14 +397,27 @@ PlayerStatusEvent Game::get_status(PlayerId player_id) const {
 }
 
 FurnitureEvent Game::get_furniture() const {
-    FurnitureEvent evento;
-    for (const Chest& cofre: farm.get_chests()) {
-        evento.furniture.push_back({ItemType::CHEST, to_tile(cofre.get_position())});
+    FurnitureEvent event;
+    const auto add = [&event](ItemType type, const Furniture& mueble, ZoneKind zone) {
+        event.furniture.push_back({type, to_tile(mueble.get_position()), zone});
+    };
+    for (const Chest& chest: farm.get_chests()) {
+        add(ItemType::CHEST, chest, ZoneKind::FARM);
     }
     for (const Decoration& deco: farm.get_decorations()) {
-        evento.furniture.push_back({deco.get_type(), to_tile(deco.get_position())});
+        add(deco.get_type(), deco, ZoneKind::FARM);
     }
-    return evento;
+    const Cabin& cabin = farm.get_cabin();
+    for (const auto& [owner, bed]: cabin.get_beds()) {
+        add(ItemType::BED, bed, ZoneKind::CABIN);
+    }
+    for (const Chest& chest: cabin.get_chests()) {
+        add(ItemType::CHEST, chest, ZoneKind::CABIN);
+    }
+    for (const Decoration& deco: cabin.get_decorations()) {
+        add(deco.get_type(), deco, ZoneKind::CABIN);
+    }
+    return event;
 }
 
 bool Game::has_player_at(ZoneId zone, Position tile) const {

@@ -145,6 +145,7 @@ public:
 
     // Devuelve la cabaña de la granja
     Cabin& get_cabin();
+    const Cabin& get_cabin() const;
 
     // Los muebles colocados en el exterior de la granja
     const std::vector<Chest>& get_chests() const { return chests; }

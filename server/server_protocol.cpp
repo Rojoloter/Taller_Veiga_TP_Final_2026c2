@@ -107,7 +107,8 @@ Encoder encode(const FurnitureEvent& event) {
     for (const FurnitureInfo& mueble: event.furniture) {
         message.put_u8(static_cast<uint8_t>(mueble.type))
                 .put_i16(mueble.pos.x)
-                .put_i16(mueble.pos.y);
+                .put_i16(mueble.pos.y)
+                .put_u8(static_cast<uint8_t>(mueble.zone));
     }
     return message;
 }

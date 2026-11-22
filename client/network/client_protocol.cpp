@@ -174,7 +174,12 @@ ServerMessage ClientProtocol::receive_event_from_server() {
                 }
                 const int16_t x = recv_i16(socket);
                 const int16_t y = recv_i16(socket);
-                muebles.furniture.push_back(FurnitureInfo{static_cast<ItemType>(tipo), {x, y}});
+                const uint8_t zona = recv_u8(socket);
+                if (zona > static_cast<uint8_t>(ZoneKind::CABIN)) {  // El último ZoneKind.
+                    throw std::invalid_argument("ZONA DE MUEBLE DESCONOCIDA");
+                }
+                muebles.furniture.push_back(FurnitureInfo{static_cast<ItemType>(tipo), {x, y},
+                                                          static_cast<ZoneKind>(zona)});
             }
             return muebles;
         }

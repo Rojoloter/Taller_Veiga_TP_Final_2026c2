@@ -18,4 +18,6 @@ FurnitureSize furniture_size(ItemType type);
 
 bool is_walkable_furniture(ItemType type);
 
+bool allowed_outside(ItemType type);
+
 #endif

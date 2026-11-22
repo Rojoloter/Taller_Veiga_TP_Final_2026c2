@@ -270,7 +270,8 @@ struct AnimalsEvent {
 
 struct FurnitureInfo {
     ItemType type;
-    Position pos; // esquina superior izquierda
+    Position pos;  // esquina superior izquierda
+    ZoneKind zone = ZoneKind::FARM;
 };
 
 // Todos los muebles de la granja. Se manda entero, como los animales.
