@@ -39,6 +39,12 @@ std::string music_file(MusicTrack pista);
 int effect_variants(SoundEffect efecto);
 std::string effect_file(SoundEffect efecto, int variante = 0);
 
+// Volumen propio de cada efecto, en porcentaje (100 = como está el archivo). Se
+// multiplica con el volumen de sonido del panel de configuración. Los pasos van
+// más bajos porque suenan en cada baldosa.
+constexpr int VOLUMEN_PASOS = 45;
+int effect_volume(SoundEffect efecto);
+
 // El efecto que acompaña a un evento del server, o nullopt si no suena nada.
 // `antes` es el estado de la partida antes de aplicar el evento: el sonido sale
 // de lo que cambió (una baldosa que pasó a estar arada, plantada o cosechada,
