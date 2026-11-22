@@ -30,6 +30,7 @@ class CommunityCenter {
     int donated_gold;
     std::map<PlayerId, CombatProgress> combat_progress;
     std::map<CommunitySetType, std::set<PlayerId>> rewarded_players;
+    int money_completion_day = 0;
 
     bool is_combat_complete() const;
 
@@ -43,7 +44,7 @@ public:
     bool is_set_complete(CommunitySetType type) const;
 
     //Permite donar oro del jugador indicado
-    void donate_gold_from(Player& player, int amount);
+    void donate_gold_from(Player& player, int amount, int current_day);
 
     //Registra un esqueleto derrotado en una habitación por cierto jugador
     void register_skeleton_defeat(PlayerId player_id, int room);
@@ -54,14 +55,20 @@ public:
     //Registra un orco derrotado, identificado dentro de su grupo, por cierto jugador
     void register_orc_defeat(PlayerId player_id, int group_id, int orc_id);
 
-    //Registra haber sobrevivido a una sala con calavera sin recibir daño, para cierto jugador
-    void register_skull_survival(PlayerId player_id);
+    //Inicia el seguimiento de cierto jugador entrando a una sala de la cueva
+    void enter_room(PlayerId player_id, bool has_skull);
+
+    //Registra daño recibido de cualquier enemigo durante la visita a una sala de la cueva
+    void register_enemy_damage(PlayerId player_id);
+
+    //Finaliza la visita a una sala de la cueva
+    void leave_room(PlayerId player_id, bool survived);
 
     //Reinicia la secuencia de esqueletos derrotados, por ejemplo al abandonar la mina, para cierto jugador
     void reset_skeleton_sequence(PlayerId player_id);
 
     //Entrega la recompensa de un set completado al jugador indicado
-    void grant_reward_to(Player& player, CommunitySetType type, Farm& farm, int current_day);
+    void grant_reward_to(Player& player, CommunitySetType type, Farm& farm);
 
     //Indica si se completaron los cinco sets del centro comunitario
     bool is_complete() const;
