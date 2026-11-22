@@ -1,6 +1,8 @@
 #include "server/market.h"
 
+#include <algorithm>
 #include <optional>
+#include <string>
 #include <variant>
 #include <vector>
 
@@ -229,4 +231,51 @@ TEST(MarketTest, SellingAnimalsTakesThemFromTheFarm) {
     t.market.handle(1, "vender", "gallina 1");
     EXPECT_EQ(t.game.get_farm().get_chicken_count(), 0);
     EXPECT_EQ(t.game.get_status(1).gold, before);  // al mismo precio
+}
+
+// --- Robin ---
+
+TEST(MarketTest, RobinGreets) {
+    TownGame t(ObjectType::ROBIN);
+    const std::vector<TargetedEvent> events = t.market.greet(1, ObjectType::ROBIN);
+    ASSERT_FALSE(events.empty());
+    EXPECT_EQ(first_message(events).from, "Robin");
+}
+
+TEST(MarketTest, RobinOffersSevenProductsADay) {
+    TownGame t(ObjectType::ROBIN);
+    t.market.greet(1, ObjectType::ROBIN);
+    const std::string catalog = first_message(t.market.handle(1, "consultar_catalogo", "")).text;
+    // "Hoy vendo: a 1, b 2, ...": 7 productos, 6 comas.
+    EXPECT_EQ(std::count(catalog.begin(), catalog.end(), ','), 6);
+}
+
+TEST(MarketTest, BuyingFurnitureFromRobin) {
+    TownGame t(ObjectType::ROBIN);
+    t.market.greet(1, ObjectType::ROBIN);
+    const uint32_t before = t.game.get_status(1).gold;
+    t.market.handle(1, "comprar", "silla 1");  // el día 1 la silla está en el catálogo
+    EXPECT_EQ(t.game.get_status(1).gold, before - 25);
+    EXPECT_EQ(t.game.get_inventory(1)[FIRST_FREE_SLOT].item, ItemType::CHAIR);
+}
+
+// El día 1 vende los primeros 7: el cuadro queda afuera.
+TEST(MarketTest, RobinDoesNotSellWhatIsNotInTodaysCatalog) {
+    TownGame t(ObjectType::ROBIN);
+    t.market.greet(1, ObjectType::ROBIN);
+    const uint32_t before = t.game.get_status(1).gold;
+    const std::vector<TargetedEvent> events = t.market.handle(1, "comprar", "cuadro 1");
+    EXPECT_EQ(first_message(events).kind, ChatKind::MERCHANT);
+    EXPECT_EQ(t.game.get_status(1).gold, before);
+    EXPECT_EQ(t.game.get_inventory(1)[FIRST_FREE_SLOT].item, ItemType::NONE);
+}
+
+TEST(MarketTest, RobinDoesNotBuy) {
+    TownGame t(ObjectType::ROBIN);
+    t.game.add_item(1, Item(ItemType::COAL), 1);
+    t.market.greet(1, ObjectType::ROBIN);
+    const uint32_t before = t.game.get_status(1).gold;
+    t.market.handle(1, "vender", "orbe_carbon 1");
+    EXPECT_EQ(t.game.get_status(1).gold, before);
+    EXPECT_EQ(t.game.get_inventory(1)[FIRST_FREE_SLOT].item, ItemType::COAL);
 }

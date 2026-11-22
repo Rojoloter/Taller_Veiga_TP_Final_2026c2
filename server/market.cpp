@@ -11,8 +11,6 @@
 
 #include "server_error.h"
 
-// TODO: falta meter a robin
-
 namespace {
 
 // Distancia máxima para hablar con un comerciante.
@@ -41,6 +39,14 @@ const std::map<std::string, ItemType> PRODUCTS = {
         {"orbe_lapislazuli", ItemType::LAPIS_LAZULI},
         {"orbe_plata", ItemType::SILVER},
         {"orbe_oro", ItemType::GOLD},
+        {"cofre", ItemType::CHEST},
+        {"silla", ItemType::CHAIR},
+        {"mesa", ItemType::TABLE},
+        {"lampara", ItemType::LAMP},
+        {"alfombra", ItemType::RUG},
+        {"planta", ItemType::PLANT},
+        {"biblioteca", ItemType::BOOKCASE},
+        {"cuadro", ItemType::PAINTING},
 };
 
 // Traducciones de nombre a producto y producto a nombre
@@ -79,6 +85,12 @@ std::map<ItemType, int> clint_buys() {
             {ItemType::LAPIS_LAZULI, 40},
             {ItemType::SILVER, 50},
             {ItemType::GOLD, 80}};
+}
+
+std::map<ItemType, int> robin_sells() {
+    return {{ItemType::CHEST, 25}, {ItemType::CHAIR, 25},     {ItemType::TABLE, 25},
+            {ItemType::LAMP, 25},   {ItemType::RUG, 25},       {ItemType::PLANT, 25},
+            {ItemType::BOOKCASE, 25}, {ItemType::PAINTING, 25}};
 }
 
 std::string merchant_name(ObjectType merchant) {
@@ -151,7 +163,8 @@ std::optional<Order> parse_order(const std::string& args) {
 Market::Market(Game& game):
         game(game),
         pierre(ShopCatalog(pierre_sells()), ShopCatalog(pierre_buys())),
-        clint(ShopCatalog(std::map<ItemType, int>{}), ShopCatalog(clint_buys())) {}
+        clint(ShopCatalog(std::map<ItemType, int>{}), ShopCatalog(clint_buys())),
+        robin(robin_sells()) {}
 
 bool Market::is_merchant(ObjectType type) {
     return type == ObjectType::PIERRE || type == ObjectType::CLINT || type == ObjectType::MARNIE ||
@@ -162,7 +175,7 @@ bool Market::is_market_command(const std::string& command) {
     return command == "consultar_catalogo" || command == "comprar" || command == "vender";
 }
 
-int Market::current_day() const { return game.get_time().day; }
+int Market::current_day() const { return std::max(1, static_cast<int>(game.get_time().day)); }
 
 bool Market::is_near(PlayerId id, ObjectType merchant) const {
     const Zone& zone = game.get_player_zone(id);
@@ -204,8 +217,12 @@ std::vector<TargetedEvent> Market::greet(PlayerId id, ObjectType merchant) {
             text += " Te compro minerales. Comandos: /consultar_catalogo, "
                     "/vender <producto> <cantidad>";
             break;
+        case ObjectType::ROBIN:
+            text += " Vendo mubles y decoraciones; lo que vendo cambia cada día. Comandos: "
+                    "/consultar_catalogo, /comprar <producto> <cantidad>";
+            break;
         default:
-            text += " Todavía estoy armando mi catálogo: ¡volvé pronto!";  // TODO: Robin
+            text += " Todavía estoy armando mi catálogo: ¡volvé pronto!";
             break;
     }
     std::vector<TargetedEvent> events = answer(id, merchant, text);
@@ -227,9 +244,6 @@ std::vector<TargetedEvent> Market::handle(PlayerId id, const std::string& comman
     }
     if (!game.can_act(id)) {
         return {};
-    }
-    if (merchant == ObjectType::ROBIN) {  // TODO: catálogo de decoración
-        return answer(id, merchant, "Todavía estoy armando mi catálogo: ¡volvé pronto!");
     }
     if (command == "consultar_catalogo") {
         return catalog(id, merchant);
@@ -262,20 +276,22 @@ std::vector<TargetedEvent> Market::catalog(PlayerId id, ObjectType merchant) con
             return answer(id, merchant, "Compro: " + price_list(clint_buys()));
         case ObjectType::MARNIE:
             return answer(id, merchant,
-                          std::string("Vendo y compro: ") + COW + " " +
-                                  std::to_string(Cow::get_sell_price()) + ", " + CHICKEN + " " +
-                                  std::to_string(Chicken::get_sell_price()));
+                          std::string("Vendo y compro: ") + 
+                          COW + " " + std::to_string(Cow::get_sell_price()) + ", " + 
+                          CHICKEN + " " + std::to_string(Chicken::get_sell_price()));
+        case ObjectType::ROBIN:
+            return answer(id, merchant, "Hoy vendo: " +
+                        price_list(robin.get_catalog_for_day(current_day()).get_products()));
         default:
             return {};
     }
 }
 
-std::vector<TargetedEvent> Market::buy(PlayerId id, ObjectType merchant, const std::string& product,
-                                       int quantity) {
+std::vector<TargetedEvent> Market::buy(PlayerId id, ObjectType merchant, const std::string& product, int quantity) {
     if (merchant == ObjectType::MARNIE) {
         return buy_animals(id, product, quantity);
     }
-    if (merchant != ObjectType::PIERRE) {
+    if (merchant != ObjectType::PIERRE && merchant != ObjectType::ROBIN) {
         return answer(id, merchant, "Yo no vendo nada, solo compro.");
     }
     const std::optional<ItemType> type = product_type(product);
@@ -283,8 +299,18 @@ std::vector<TargetedEvent> Market::buy(PlayerId id, ObjectType merchant, const s
         return answer(id, merchant, "No conozco ningún producto llamado " + product + ".");
     }
     try {
-        pierre.sell_to(game.get_player(id), *type, quantity, current_day());
+        if (merchant == ObjectType::ROBIN) {
+            // El catálogo de Robin cambia cada día: la tienda se arma con el de hoy.
+            const ItemShop todays_catalog(robin.get_catalog_for_day(current_day()),
+                                 ShopCatalog(std::map<ItemType, int>{}));
+            todays_catalog.sell_to(game.get_player(id), *type, quantity, current_day());
+        } else {
+            pierre.sell_to(game.get_player(id), *type, quantity, current_day());
+        }
     } catch (const ProductNotOfferedError&) {
+        if (merchant == ObjectType::ROBIN) {
+            return answer(id, merchant, "Hoy no tengo " + product + ": volvé otro día.");
+        }
         return answer(id, merchant, "No vendo " + product + ".");
     } catch (const InsufficientGoldError&) {
         return answer(id, merchant, "No te alcanza el oro para eso.");
@@ -299,6 +325,9 @@ std::vector<TargetedEvent> Market::sell(PlayerId id, ObjectType merchant,
                                         const std::string& product, int quantity) {
     if (merchant == ObjectType::MARNIE) {
         return sell_animals(id, product, quantity);
+    }
+    if (merchant == ObjectType::ROBIN) {
+        return answer(id, merchant, "Yo no compro nada, solo vendo.");
     }
     const std::optional<ItemType> type = product_type(product);
     if (!type) {

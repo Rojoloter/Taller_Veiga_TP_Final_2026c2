@@ -10,6 +10,7 @@
 #include "game_logic/game.h"
 #include "game_logic/market/animal_shop.h"
 #include "game_logic/market/item_shop.h"
+#include "game_logic/market/rotating_catalog.h"
 #include "targeted_event.h"
 
 // TODO: mover las tiendas al Game cuando tengan estado del mundo (el
@@ -29,6 +30,7 @@ class Market {
     ItemShop pierre;  // vende semillas; compra cultivos y productos animales
     ItemShop clint;   // compra minerales
     AnimalShop marnie;
+    RotatingCatalog robin;
     // Con qué comerciante está hablando cada jugador (el último al que le hizo clic).
     std::map<PlayerId, ObjectType> talking_to;
 
