@@ -54,6 +54,7 @@ SDL2pp::Chunk& AudioPlayer::load(SoundEffect efecto, int variante) {
     auto it = efectos.find(clave);
     if (it == efectos.end()) {
         it = efectos.emplace(clave, SDL2pp::Chunk(resource(effect_file(efecto, variante)))).first;
+        it->second.SetVolume(effect_volume(efecto) * MIX_MAX_VOLUME / 100);
     }
     return it->second;
 }

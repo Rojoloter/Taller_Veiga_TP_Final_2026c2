@@ -308,3 +308,40 @@ TEST(Protocol, FurnitureEventRoundTrip) {
         EXPECT_EQ(recibido->furniture[i].pos.y, enviado.furniture[i].pos.y);
     }
 }
+
+TEST(Protocol, PlayerJoinedCarriesTheCondition) {
+    Connection conn;
+    conn.server.send_event_to_client(PlayerJoinedEvent{2, Position{1, 1}, ZoneId{ZoneKind::FARM}, 0,
+                                                       PlayerCondition::UNCONSCIOUS});
+    const ServerMessage message = conn.client.receive_event_from_server();
+    const auto* joined = std::get_if<PlayerJoinedEvent>(&message);
+    ASSERT_NE(joined, nullptr);
+    EXPECT_EQ(joined->condition, PlayerCondition::UNCONSCIOUS);
+}
+
+TEST(Protocol, PlayerActionEventRoundTrip) {
+    Connection conn;
+    conn.server.send_event_to_client(PlayerActionEvent{3, ItemType::WATERING_CAN, {7, -2}});
+    const ServerMessage message = conn.client.receive_event_from_server();
+    const auto* accion = std::get_if<PlayerActionEvent>(&message);
+    ASSERT_NE(accion, nullptr);
+    EXPECT_EQ(accion->id, 3);
+    EXPECT_EQ(accion->item, ItemType::WATERING_CAN);
+    EXPECT_EQ(accion->target.x, 7);
+    EXPECT_EQ(accion->target.y, -2);
+}
+
+TEST(Protocol, PlayerConditionEventRoundTrip) {
+    Connection conn;
+    conn.server.send_event_to_client(PlayerConditionEvent{4, PlayerCondition::UNCONSCIOUS});
+    conn.server.send_event_to_client(PlayerConditionEvent{4, PlayerCondition::AWAKE});
+    const ServerMessage primero = conn.client.receive_event_from_server();
+    const auto* desmayo = std::get_if<PlayerConditionEvent>(&primero);
+    ASSERT_NE(desmayo, nullptr);
+    EXPECT_EQ(desmayo->id, 4);
+    EXPECT_EQ(desmayo->condition, PlayerCondition::UNCONSCIOUS);
+    const ServerMessage segundo = conn.client.receive_event_from_server();
+    const auto* despierto = std::get_if<PlayerConditionEvent>(&segundo);
+    ASSERT_NE(despierto, nullptr);
+    EXPECT_EQ(despierto->condition, PlayerCondition::AWAKE);
+}

@@ -165,6 +165,8 @@ void WorldMapView::draw_animals(const GameState& partida, const ZoneLayout& gran
 void WorldMapView::draw_players(const GameState& partida, ZoneKind zona_dibujada, const Zone& zona,
                                 const ZoneLayout& lugar) {
     const std::optional<PointOfInterest> mina = mine_entrance(zona);
+    // Los que están dentro de la cabaña se marcan sobre la casa.
+    const std::optional<PointOfInterest> casa = cabin_location(zona);
     // Cuántos jugadores hay en cada nivel de la mina (se anotan en la entrada).
     std::map<int, int> en_la_mina;
 
@@ -179,6 +181,9 @@ void WorldMapView::draw_players(const GameState& partida, ZoneKind zona_dibujada
             baldosa_x = mina->baldosa_x;
             baldosa_y = mina->baldosa_y;
             ++en_la_mina[donde->level + 1];
+        } else if (donde->kind == ZoneKind::CABIN && casa) {
+            baldosa_x = casa->baldosa_x;
+            baldosa_y = casa->baldosa_y;
         } else if (donde->kind != zona_dibujada) {
             continue;
         }

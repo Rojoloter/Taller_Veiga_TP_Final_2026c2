@@ -14,6 +14,7 @@ void GameState::apply(const PlayerJoinedEvent& e) {
     jugadores[e.id] = e.pos;
     zonas_jugadores[e.id] = e.zone;
     peinados[e.id] = hairstyle_from_id(e.hairstyle);
+    condiciones[e.id] = e.condition;
 }
 void GameState::apply(const PlayerMovedEvent& e) {
     jugadores[e.id] = e.pos;
@@ -23,6 +24,7 @@ void GameState::apply(const PlayerLeftEvent& e) {
     jugadores.erase(e.id);
     zonas_jugadores.erase(e.id);
     peinados.erase(e.id);
+    condiciones.erase(e.id);
 }
 
 std::optional<ZoneId> GameState::get_my_zone() const {
@@ -96,7 +98,9 @@ Hairstyle GameState::get_hairstyle(PlayerId id) const {
     return it == peinados.end() ? Hairstyle::BALD : it->second;
 }
 
-bool GameState::am_i_unconscious() const {
-    const bool llego_el_estado = estado_jugador.max_health != 0;
-    return llego_el_estado && (estado_jugador.health == 0 || estado_jugador.energy == 0);
+void GameState::apply(const PlayerConditionEvent& e) { condiciones[e.id] = e.condition; }
+
+bool GameState::is_unconscious(PlayerId id) const {
+    const auto condicion = condiciones.find(id);
+    return condicion != condiciones.end() && condicion->second == PlayerCondition::UNCONSCIOUS;
 }

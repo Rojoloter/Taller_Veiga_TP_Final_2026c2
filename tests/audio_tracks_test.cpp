@@ -171,3 +171,10 @@ TEST(AudioTracks, TheEndOfTheDaySounds) {
     const GameState partida = partida_en_la_granja();
     EXPECT_EQ(sound_for(partida, DayEndedEvent{1, DayEndReason::CLOCK}), SoundEffect::DAY_END);
 }
+
+// Los pasos suenan más bajo que el resto; los demás, como el archivo.
+TEST(AudioTracks, StepsAreQuieter) {
+    EXPECT_LT(effect_volume(SoundEffect::STEP_SOFT), effect_volume(SoundEffect::TILL));
+    EXPECT_EQ(effect_volume(SoundEffect::STEP_STONE), effect_volume(SoundEffect::STEP_SOFT));
+    EXPECT_EQ(effect_volume(SoundEffect::DAY_END), 100);
+}

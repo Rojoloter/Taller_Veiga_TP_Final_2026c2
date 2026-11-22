@@ -55,3 +55,16 @@ TEST(CropSprites, AnimalAnimationLoops) {
         EXPECT_EQ(animal_sprite_ref(tipo, 3).y, 0);                      // Siempre la primera fila.
     }
 }
+
+// Dentro de la cabaña el piso y las paredes son de madera, no los del pueblo
+// ni los de la mazmorra.
+TEST(CropSprites, TheCabinHasItsOwnFloorAndWalls) {
+    for (const GroundType tipo: {GroundType::PATH, GroundType::WALL}) {
+        const SpriteRef adentro = ground_sprite_ref(tipo, ZoneKind::CABIN);
+        const SpriteRef afuera = ground_sprite_ref(tipo, ZoneKind::TOWN);
+        EXPECT_NE(adentro.archivo, afuera.archivo);
+        EXPECT_NO_THROW(resource(adentro.archivo)) << adentro.archivo;
+    }
+    EXPECT_EQ(ground_sprite_ref(GroundType::WALL, ZoneKind::CAVE).archivo,
+              ground_sprite_ref(GroundType::WALL, ZoneKind::TOWN).archivo);
+}

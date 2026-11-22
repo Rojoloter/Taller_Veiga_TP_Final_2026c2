@@ -115,7 +115,8 @@ void MapRenderer::draw_ground(const Zone& zona, const Camera& camara) {
             const GroundType suelo =
                     zona.get_ground(static_cast<int16_t>(x), static_cast<int16_t>(y));
             const ScreenPoint esquina = camara.to_screen(x, y);
-            draw_sprite(ground_sprite_ref(suelo), SDL2pp::Rect(esquina.x, esquina.y, tam, tam));
+            draw_sprite(ground_sprite_ref(suelo, zona.get_kind()),
+                        SDL2pp::Rect(esquina.x, esquina.y, tam, tam));
         }
     }
 }

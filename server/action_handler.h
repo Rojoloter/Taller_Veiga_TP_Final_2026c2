@@ -1,6 +1,7 @@
 #ifndef ACTION_HANDLER_H
 #define ACTION_HANDLER_H
 
+#include <optional>
 #include <vector>
 
 #include "../common/message.h"
@@ -34,7 +35,8 @@ class ActionHandler {
     // Resta la energía de una acción y devuelve el estado nuevo, para el jugador.
     TargetedEvent spend_action_energy(PlayerId id);
     // Coloca en la granja el mueble del slot, con su esquina superior izquierda en target
-    std::vector<TargetedEvent> place_furniture(PlayerId id, uint8_t slot, ItemType type, Position target);
+    std::vector<TargetedEvent> place_furniture(PlayerId id, uint8_t slot, ItemType type,
+                                               Position target);
 
 public:
     explicit ActionHandler(Game& game, Market& market);
@@ -42,6 +44,12 @@ public:
     // Usa el objeto del slot sobre la baldosa. Devuelve los eventos para los
     // jugadores; vacío si la acción no tuvo efecto
     std::vector<TargetedEvent> use_item(PlayerId id, const UseItemCommand& command);
+
+    // Si el objeto del slot es una herramienta y el jugador puede actuar: el
+    // aviso para todos de que la usó (PLAYER_ACTION), para que lo vean animado.
+    // Se manda aunque la acción no tenga efecto (pegarle al aire), así se ve
+    // igual en todos los clientes. nullopt si no es una herramienta.
+    std::optional<TargetedEvent> tool_used(PlayerId id, const UseItemCommand& command) const;
 
     // El estado de todas las baldosas de la granja que no están como al
     // principio (tratadas), para un jugador que recién entra a la partida: los

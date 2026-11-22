@@ -102,3 +102,11 @@ std::optional<PointOfInterest> mine_entrance(const Zone& zona) {
     }
     return point_of(*entrada, name_of(ObjectType::MINE_ENTRANCE));
 }
+
+std::optional<PointOfInterest> cabin_location(const Zone& zona) {
+    const std::optional<MapObject> cabana = zona.find_object(ObjectType::CABIN);
+    if (!cabana) {
+        return std::nullopt;
+    }
+    return point_of(*cabana, name_of(ObjectType::CABIN));
+}

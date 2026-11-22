@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <chrono>
 #include <iostream>
+#include <optional>
 #include <thread>
 #include <utility>
 #include <variant>
@@ -45,6 +46,7 @@ void Match::tick(int64_t dt_ms) {
     process_commands();
     const auto eventos = game.tick(dt_ms);
     pending.insert(pending.end(), eventos.begin(), eventos.end());
+    send_condition_changes();
     broadcaster.broadcast(pending);
     pending.clear();
 }
@@ -66,6 +68,7 @@ void Match::handle(PlayerId id, const JoinCommand& cmd) {
     // El Game lo ubica al lado de la cabaña.
     const Position initial = game.add_player(id);
     hairstyles[id] = cmd.hairstyle;
+    conditions[id] = game.get_player_condition(id);
     chat_handler.add_player(id, cmd.player_name);
 
     // al nuevo jugador: primero la zona, para que la tenga antes de dibujar a los jugadores.
@@ -84,13 +87,14 @@ void Match::handle(PlayerId id, const JoinCommand& cmd) {
         if (other_id != id) {
             broadcaster.send_to(id,
                                 PlayerJoinedEvent{other_id, pos, game.get_player_zone_id(other_id),
-                                                  hairstyles[other_id]});
+                                                  hairstyles[other_id], conditions[other_id]});
         }
     }
     broadcaster.send_to(id, game.get_time());
     broadcaster.send_to(id, InventoryUpdatedEvent{game.get_inventory(id)});
     broadcaster.send_to(id, game.get_status(id));
-    pending.push_back(PlayerJoinedEvent{id, initial, game.get_player_zone_id(id), cmd.hairstyle});
+    pending.push_back(PlayerJoinedEvent{id, initial, game.get_player_zone_id(id), cmd.hairstyle,
+                                        conditions[id]});
 }
 
 // TODO: pasarlo al action_hanlder
@@ -115,6 +119,7 @@ void Match::handle(PlayerId id, const MoveCommand& cmd) {
 
 void Match::handle(PlayerId id, const DisconnectCommand&) {
     hairstyles.erase(id);
+    conditions.erase(id);
     chat_handler.remove_player(id);
     market.remove_player(id);
     const auto eventos = game.remove_player(id);
@@ -133,6 +138,10 @@ void Match::handle(PlayerId id, const ConfirmNextDayCommand&) {
 }
 
 void Match::handle(PlayerId id, const UseItemCommand& cmd) {
+    // Antes de usarla: si la acción lo deja sin energía, igual la usó.
+    if (const std::optional<TargetedEvent> accion = action_handler.tool_used(id, cmd)) {
+        send({*accion});
+    }
     send(action_handler.use_item(id, cmd));
 }
 
@@ -161,6 +170,17 @@ void Match::send_status_if_new_day(const std::vector<ServerMessage>& eventos) {
     }
     for (const auto& [player_id, pos]: game.get_players_positions()) {
         broadcaster.send_to(player_id, game.get_status(player_id));
+    }
+}
+
+void Match::send_condition_changes() {
+    for (auto& [player_id, last_sent]: conditions) {
+        const PlayerCondition now = game.get_player_condition(player_id);
+        if (now != last_sent) {
+            last_sent = now;
+            // a todos los jugadores (también a él): cómo dibujarlo.
+            pending.push_back(PlayerConditionEvent{player_id, now});
+        }
     }
 }
 

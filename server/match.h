@@ -54,6 +54,9 @@ class Match: public Thread {
     // repetir el id
     PlayerId next_id = 0;
     std::map<PlayerId, HairstyleId> hairstyles;
+    // La última condición (despierto o desmayado) que se le mandó a todos de
+    // cada jugador: al final de cada tick se avisa solo lo que cambió.
+    std::map<PlayerId, PlayerCondition> conditions;
     // Un tick del loop: procesa los comandos y envía los eventos del tick.
     void tick(int64_t dt_ms);
     // Saca con try_pop todos los comandos pendientes y los ejecuta.
@@ -72,6 +75,10 @@ class Match: public Thread {
     // Si en los eventos empezó un día nuevo
     // le manda a cada jugador su vida y energía (descansaron).
     void send_status_if_new_day(const std::vector<ServerMessage>& eventos);
+    // Avisa a todos qué jugadores se desmayaron o se recuperaron desde el
+    // tick anterior. Así no importa la causa: gastar la energía, un golpe, un
+    // cheat o el día nuevo.
+    void send_condition_changes();
 
 public:
     Match(const std::string& code, const std::string& name, uint8_t max_players, Map map);
@@ -81,7 +88,8 @@ public:
     // Lanza error si la partida ya está llena
     // TODO: Más adelante: rechazar si la partida no es multiplayer, e identificar al jugador
     // por su personaje para que al retomar recupere su estado.
-    JoinResult add_player(Queue<ServerMessage>& event_queue, const std::string& player_name, HairstyleId hairstyle);
+    JoinResult add_player(Queue<ServerMessage>& event_queue, const std::string& player_name,
+                          HairstyleId hairstyle);
 
     // La llama el cliente antes de destruir su cola de eventos. Al volver,
     // Match ya no va a usar esa cola. Encola un DisconnectCommand para

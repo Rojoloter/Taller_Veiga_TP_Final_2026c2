@@ -23,6 +23,8 @@ class GameState {
     // En qué zona está cada jugador (la posición solo vale dentro de su zona).
     std::map<PlayerId, ZoneId> zonas_jugadores;
     std::map<PlayerId, Hairstyle> peinados;
+    // Los jugadores desmayados (el server avisa cuando cambia; el resto, despiertos).
+    std::map<PlayerId, PlayerCondition> condiciones;
     // Baldosas de cultivo de la granja que cambiaron (arada, plantada...)
     SoilTiles soil_tiles;
     // Zona del mapa donde está el jugador.
@@ -61,6 +63,9 @@ class GameState {
     void apply(const SoilUpdatedEvent& e);
     void apply(const ChatMessageEvent& e);
     void apply(const PlayerStatusEvent& e);
+    void apply(const PlayerConditionEvent& e);
+    // Las acciones de los jugadores solo se animan (GameLoop): no cambian el estado.
+    void apply(const PlayerActionEvent&) {}
 
 public:
     // `mi_id` es el id que asignó el server en el lobby (JoinedEvent).
@@ -102,9 +107,16 @@ public:
     const std::vector<ChatMessageEvent>& get_chat() const { return chat; }
     // Vida y energía de mi jugador.
     const PlayerStatusEvent& get_status() const { return estado_jugador; }
-    // True si mi jugador está inconsciente: sin vida o sin energía (la misma
-    // regla que el server). Hasta el día siguiente no se puede mover.
-    bool am_i_unconscious() const;
+    // True si ese jugador está desmayado (lo avisa el server con
+    // PLAYER_CONDITION). Uno que no conozco, despierto.
+    bool is_unconscious(PlayerId id) const;
+    // True si mi jugador está desmayado: hasta el día siguiente no se puede mover.
+    bool am_i_unconscious() const { return is_unconscious(mi_id_); }
+    // Si hay que animar la acción de otro jugador: está en mi zona y no soy yo
+    // (la mía ya se animó al hacer click).
+    bool should_animate(const PlayerActionEvent& accion) const {
+        return accion.id != mi_id_ && is_in_my_zone(accion.id);
+    }
 };
 
 #endif

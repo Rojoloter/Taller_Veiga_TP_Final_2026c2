@@ -106,31 +106,56 @@ TEST(GameState, NewDayClosesTheDayEnd) {
 
 // --- Inconsciente ---
 
-// Sin vida o sin energía, mi jugador queda inconsciente (la misma regla que el server).
-TEST(GameState, UnconsciousWithoutHealthOrEnergy) {
+// El server avisa quién se desmaya (PLAYER_CONDITION), también de mí.
+TEST(GameState, UnconsciousWhenTheServerSaysSo) {
     GameState partida(YO);
-    partida.update(PlayerStatusEvent{100, 100, 50, 100});
+    partida.update(PlayerJoinedEvent{YO, Position{1, 1}, GRANJA, 0});
+    partida.update(PlayerJoinedEvent{OTRO, Position{2, 2}, GRANJA, 0});
     EXPECT_FALSE(partida.am_i_unconscious());
 
-    partida.update(PlayerStatusEvent{100, 100, 0, 100});
-    EXPECT_TRUE(partida.am_i_unconscious());
+    partida.update(PlayerConditionEvent{OTRO, PlayerCondition::UNCONSCIOUS});
+    EXPECT_TRUE(partida.is_unconscious(OTRO));
+    EXPECT_FALSE(partida.am_i_unconscious());
 
-    partida.update(PlayerStatusEvent{0, 100, 80, 100});
+    partida.update(PlayerConditionEvent{YO, PlayerCondition::UNCONSCIOUS});
     EXPECT_TRUE(partida.am_i_unconscious());
 }
 
-// Antes de que llegue mi estado (todo en 0) no estoy inconsciente.
-TEST(GameState, NotUnconsciousBeforeTheStatusArrives) {
-    const GameState partida(YO);
+// La vida y la energía no deciden: eso es del server.
+TEST(GameState, StatusAloneDoesNotMakeMeUnconscious) {
+    GameState partida(YO);
+    partida.update(PlayerStatusEvent{100, 100, 0, 100});
     EXPECT_FALSE(partida.am_i_unconscious());
 }
 
-// Al día siguiente el server me recupera y vuelvo a estar bien.
-TEST(GameState, RecoversWithTheNextStatus) {
+// Al día siguiente el server avisa que se recuperó.
+TEST(GameState, RecoversWhenTheServerSaysSo) {
     GameState partida(YO);
-    partida.update(PlayerStatusEvent{100, 100, 0, 100});
-    partida.update(PlayerStatusEvent{100, 100, 50, 100});
+    partida.update(PlayerConditionEvent{YO, PlayerCondition::UNCONSCIOUS});
+    partida.update(PlayerConditionEvent{YO, PlayerCondition::AWAKE});
     EXPECT_FALSE(partida.am_i_unconscious());
+}
+
+// El que entra ve desmayado a quien ya lo estaba.
+TEST(GameState, JoinedPlayersComeWithTheirCondition) {
+    GameState partida(YO);
+    partida.update(
+            PlayerJoinedEvent{OTRO, Position{2, 2}, GRANJA, 0, PlayerCondition::UNCONSCIOUS});
+    EXPECT_TRUE(partida.is_unconscious(OTRO));
+    partida.update(PlayerLeftEvent{OTRO});
+    EXPECT_FALSE(partida.is_unconscious(OTRO));
+}
+
+// Se animan las acciones de los demás de mi zona; la mía ya se animó al hacer click.
+TEST(GameState, AnimatesOnlyOtherPlayersInMyZone) {
+    GameState partida(YO);
+    partida.update(PlayerJoinedEvent{YO, Position{1, 1}, GRANJA, 0});
+    partida.update(PlayerJoinedEvent{OTRO, Position{2, 2}, GRANJA, 0});
+    EXPECT_TRUE(partida.should_animate(PlayerActionEvent{OTRO, ItemType::SHOVEL, {3, 2}}));
+    EXPECT_FALSE(partida.should_animate(PlayerActionEvent{YO, ItemType::SHOVEL, {2, 1}}));
+
+    partida.update(PlayerMovedEvent{OTRO, Position{0, 0}, ZoneId{ZoneKind::TOWN}});
+    EXPECT_FALSE(partida.should_animate(PlayerActionEvent{OTRO, ItemType::SHOVEL, {1, 0}}));
 }
 
 // --- Mapa general ---

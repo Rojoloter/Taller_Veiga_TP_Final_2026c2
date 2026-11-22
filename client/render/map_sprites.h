@@ -22,7 +22,9 @@ struct SpriteRef {
 // el juego se ve igual a lo que se diseña en el editor.
 // TODO: unificar estas tablas con las del editor en common/.
 
-SpriteRef ground_sprite_ref(GroundType tipo);
+// El mismo tipo de suelo se ve distinto según la zona: dentro de la cabaña el
+// camino es el piso de madera y la pared es de tablas, no la de la mazmorra.
+SpriteRef ground_sprite_ref(GroundType tipo, ZoneKind zona);
 
 // nullopt: el objeto no se dibuja en el juego. Son marcadores para el server
 // (puntos de aparición de enemigos y minerales, y las salidas entre zonas).
