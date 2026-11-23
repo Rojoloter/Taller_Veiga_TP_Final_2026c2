@@ -5,9 +5,7 @@
 // Solo guarda los valores; los aplica en SDL_mixer la función
 // apply_audio_settings (ver audio_mixer.h). Así esta clase se puede testear
 // sin SDL.
-// TODO: guardar los volúmenes en ~/.config/stardew-taller/client.toml (con
-// toml++) para que se mantengan al reiniciar el juego. Hoy arrancan siempre en
-// VOLUMEN_INICIAL.
+// Se leen y guardan en client.toml (ver client_config.h).
 class AudioSettings {
     int volumen_musica = VOLUMEN_INICIAL;
     int volumen_sonido = VOLUMEN_INICIAL;

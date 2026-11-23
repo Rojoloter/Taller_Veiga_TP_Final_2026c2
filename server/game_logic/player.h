@@ -19,10 +19,6 @@
 
 class Player {
     static constexpr int PLAYER_INVENTORY_SIZE = 9;
-    static constexpr int ATTACK_ENERGY_COST = 1;
-    static constexpr int MINING_ENERGY_COST = 1;
-    static constexpr int FURNITURE_PLACEMENT_ENERGY_COST = 1;
-    static constexpr int ANIMAL_COLLECTION_ENERGY_COST = 1;
 
     PlayerStats stats;
     PlayerId player_id;

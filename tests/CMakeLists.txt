@@ -32,6 +32,8 @@ target_sources(taller_tests
     action_handler_test.cpp
     chat_handler_test.cpp
     gift_handler_test.cpp
+    game_config_test.cpp
+    client_config_test.cpp
     market_test.cpp
     cheat_handler_test.cpp
     ../server/game_logic/game.cpp
@@ -111,6 +113,8 @@ target_sources(taller_tests
     ../server/action_handler.cpp
     ../server/chat_handler.cpp
     ../server/gift_handler.cpp
+    ../server/config/game_config.cpp
+    ../client/settings/client_config.cpp
     ../server/market.cpp
     ../server/cheat_handler.cpp
     PUBLIC

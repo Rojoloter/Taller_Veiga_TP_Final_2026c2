@@ -13,9 +13,8 @@
 
 namespace {
 
-// Milisegundos reales de una hora de juego (Game usa 700 ms por minuto; si
-// cambia MS_POR_MINUTO_DEFAULT, hay que cambiarlo acá también).
-constexpr int64_t ONE_HOUR_MS = 60 * 700;
+// Milisegundos reales de una hora de juego, con la velocidad por defecto.
+const int64_t ONE_HOUR_MS = 60 * GameConfig{}.ms_per_minute;
 
 // Mueve al jugador `steps` veces en esa dirección; falla si alguna vez choca.
 void walk(Game& game, PlayerId id, Direction direction, int steps) {

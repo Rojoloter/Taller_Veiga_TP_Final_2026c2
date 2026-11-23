@@ -1,0 +1,172 @@
+# Configuración del juego. La lee el server al arrancar.
+#
+# El instalador copia este archivo a ~/.config/stardew-taller/server.toml: ese
+# es el que se edita. Si no está, el server usa este (el inicial, del repo).
+#
+# Todas las claves son obligatorias: si falta una o tiene un valor inválido,
+# el server no arranca y dice cuál es.
+
+[partida]
+max_jugadores = 4
+oro_inicial_maximo = 100        # Al empezar, cada jugador recibe al azar entre 0 y este valor.
+
+[tiempo]
+velocidad = "medio"             # "lento", "medio" o "rapido"
+
+# Milisegundos reales por cada minuto del juego. Un día son 1200 minutos (de
+# 6 AM a 2 AM): con 700 ms, 14 minutos reales.
+[tiempo.ms_por_minuto]
+lento = 1050                    # 21 minutos reales por día
+medio = 700                     # 14 minutos reales por día
+rapido = 350                    # 7 minutos reales por día
+
+[jugador]
+vida = 100
+energia = 100
+velocidad = 4.0                 # Baldosas por segundo.
+dano_espada = 10
+alcance_espada = 2.0            # En baldosas.
+intervalo_ataque_ms = 500       # Mínimo entre dos golpes de espada.
+
+# Cuánta energía gasta cada acción.
+[energia]
+arar = 1
+regar = 1
+plantar = 1
+cosechar = 1
+recolectar_animal = 1           # Ordeñar o juntar los huevos.
+colocar_mueble = 1
+hablar_comerciante = 1
+atacar = 1
+picar = 1
+
+# --- Precios, en monedas de oro ---
+
+# Lo que paga el jugador por las semillas (las vende Pierre).
+[precios.semillas]
+frutilla = 12
+cebolla_de_verdeo = 6
+papa = 9
+calabaza = 25
+
+# Lo que le pagan al jugador por cada cultivo de calidad base (los compra
+# Pierre). Las otras calidades se multiplican (ver [calidad]).
+[precios.cultivos]
+frutilla = 25
+cebolla_de_verdeo = 12
+papa = 18
+calabaza = 50
+
+# Lo que le pagan al jugador por los productos de los animales (Pierre).
+[precios.productos_animales]
+leche = 30
+huevo = 3
+
+# Lo que le pagan al jugador por los minerales (Clint).
+[precios.minerales]
+carbon = 10
+lapislazuli = 40
+plata = 50
+oro = 80
+
+# Lo que paga el jugador por los muebles (los vende Robin).
+[precios.muebles]
+cofre = 25
+silla = 25
+mesa = 25
+lampara = 25
+alfombra = 25
+planta = 25
+biblioteca = 25
+cuadro = 25
+
+# Marnie vende y compra los animales. compra: lo que paga el jugador; venta: lo
+# que le pagan.
+[precios.animales.vaca]
+compra = 80
+venta = 80
+
+[precios.animales.gallina]
+compra = 20
+venta = 20
+
+# Multiplicador del precio de los cultivos según su calidad.
+[calidad]
+base = 1.0
+bueno = 1.25
+excelente = 2.0
+increible = 4.0
+perfecta = 8.0
+
+# --- Granja ---
+
+[cultivos.frutilla]
+dias_para_cosechar = 4
+riegos_por_dia = 2
+dias_para_volver_a_dar = 2      # Después de cosecharla sigue plantada y vuelve a dar.
+
+[cultivos.cebolla_de_verdeo]
+dias_para_cosechar = 2
+riegos_por_dia = 3
+
+[cultivos.papa]
+dias_para_cosechar = 3
+riegos_por_dia = 2
+
+[cultivos.calabaza]
+dias_para_cosechar = 7
+riegos_por_dia = 1
+
+[animales]
+max_vacas = 5
+max_gallinas = 10
+
+[mercado]
+productos_robin_por_dia = 7
+
+# --- Cueva ---
+# Los enemigos todavía no están en el juego: estos valores quedan listos para
+# cuando se conecte la cueva. Son una propuesta para balancear.
+
+[enemigos]
+oro_maximo_al_morir = 8         # Cada enemigo suelta al azar entre 0 y este valor.
+
+[enemigos.esqueleto]
+vida = 30
+dano = 5
+velocidad = 1.5                 # Baldosas por segundo.
+alcance = 1.0                   # En baldosas.
+intervalo_ataque_ms = 1000
+
+[enemigos.orco]
+vida = 50
+dano = 8
+velocidad = 1.5
+alcance = 1.0
+intervalo_ataque_ms = 1000
+
+[enemigos.vampira]              # Más rápida que el vampiro.
+vida = 80
+dano = 10
+velocidad = 3.0
+alcance = 1.0
+intervalo_ataque_ms = 800
+
+[enemigos.vampiro]              # Pega más fuerte que la vampira.
+vida = 80
+dano = 16
+velocidad = 2.0
+alcance = 1.0
+intervalo_ataque_ms = 1000
+
+# La calavera no se puede matar: solo tira llamas.
+[enemigos.calavera]
+intervalo_ataque_ms = 1500
+
+[enemigos.calavera.llama_azul]
+dano = 6
+velocidad = 4.0
+
+[enemigos.calavera.llama_verde]  # El doble de daño que la azul, a la mitad de velocidad.
+dano = 12
+velocidad = 2.0

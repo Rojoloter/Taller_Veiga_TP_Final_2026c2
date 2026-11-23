@@ -6,6 +6,7 @@
 class GreenOnion: public Crop {
 public:
     GreenOnion();
+    explicit GreenOnion(const CropRules& rules);
 };
 
 #endif

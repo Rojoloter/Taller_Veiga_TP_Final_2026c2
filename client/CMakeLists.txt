@@ -58,6 +58,7 @@ target_sources(taller_client
     # configuración
     settings/audio_mixer.cpp
     settings/audio_settings.cpp
+    settings/client_config.cpp
     settings/settings_panel.cpp
     settings/settings_panel_view.cpp
     PUBLIC
@@ -123,6 +124,7 @@ target_sources(taller_client
     # configuración
     settings/audio_mixer.h
     settings/audio_settings.h
+    settings/client_config.h
     settings/settings_panel.h
     settings/settings_panel_view.h
     )

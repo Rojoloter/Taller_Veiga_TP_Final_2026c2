@@ -3,11 +3,11 @@
 #include <iostream>
 #include <string>
 
+#include "../common/resources_path.h"
+#include "config/game_config.h"
+
 #include "acceptor.h"
 #include "game_manager.h"
-
-// TODO: por ahora todo hardcodeado, después se pasa por archivo
-constexpr uint8_t MAX_PLAYERS = 4;
 
 int main(int argc, char* argv[]) {
     if (argc != 2) {
@@ -16,7 +16,11 @@ int main(int argc, char* argv[]) {
     }
 
     try {
-        GameManager manager(MAX_PLAYERS);
+        // Los valores del juego: ~/.config/<juego>/server.toml, o el inicial del repo.
+        const std::string ruta = config_file("server.toml");
+        const GameConfig config = load_game_config(ruta);
+        std::cout << "Configuración: " << ruta << std::endl;
+        GameManager manager(config.max_players, config);
 
         Acceptor acceptor(argv[1], manager);
         acceptor.start();

@@ -6,8 +6,15 @@
 
 #include "../../common/resources_path.h"
 #include "../settings/audio_mixer.h"
+#include "../settings/client_config.h"
 
 AudioPlayer::AudioPlayer() {
+    // Los volúmenes de la vez anterior (o los iniciales de config/client.toml).
+    try {
+        load_audio_settings(ajustes, config_file("client.toml"));
+    } catch (const std::exception& e) {
+        std::cerr << "Volúmenes iniciales: " << e.what() << std::endl;
+    }
     try {
         subsistema = std::make_unique<SdlSubsystem>(SDL_INIT_AUDIO);
         formatos = std::make_unique<SDL2pp::SDLMixer>(MIX_INIT_OGG);
@@ -23,6 +30,11 @@ AudioPlayer::AudioPlayer() {
 }
 
 AudioPlayer::~AudioPlayer() {
+    // Se guardan los volúmenes para la próxima vez.
+    if (!user_config_dir().empty() &&
+        !save_audio_settings(ajustes, user_config_dir() + "client.toml")) {
+        std::cerr << "No se pudieron guardar los volúmenes en " << user_config_dir() << std::endl;
+    }
     if (mixer) {
         mixer->HaltMusic();
         mixer->HaltChannel(-1);
