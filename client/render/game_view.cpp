@@ -44,7 +44,8 @@ GameView::GameView(const std::string& title):
 
 void GameView::render(const GameState& partida, const SettingsPanel& panel,
                       const DayEndPanel& fin_dia, const GiftPanel& regalo, const ChatBox& chat,
-                      const WorldMap& mapa_general, const ControlsPanel& controles) {
+                      const WorldMap& mapa_general, const ControlsPanel& controles,
+                      const std::vector<CollectPopup>& recolecciones) {
     renderer.SetDrawColor(30, 34, 40, 255);
     renderer.Clear();
 
@@ -65,6 +66,7 @@ void GameView::render(const GameState& partida, const SettingsPanel& panel,
         draw_hovered_tile(partida);
     }
     jugadores.draw(partida, camara, ahora);
+    mapa.draw_collect_popups(zona, recolecciones, camara, ahora);
 
     // El HUD, encima del mundo.
     reloj.draw(partida, ANCHO, ALTO);

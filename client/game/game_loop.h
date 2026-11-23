@@ -15,6 +15,7 @@
 #include "../render/game_view.h"
 #include "../settings/settings_panel.h"
 
+#include "collect_popups.h"
 #include "game_state.h"
 #include "input_handler.h"
 #include "movement_repeater.h"
@@ -53,6 +54,8 @@ class GameLoop {
     SettingsPanel panel;
     DayEndPanel fin_dia;
     GiftPanel regalo;
+    // Los íconos de leche y huevos que suben de los animales al recolectarlos.
+    CollectPopups recolecciones;
     ChatBox chat;
     WorldMap mapa_general;
     ControlsPanel controles;

@@ -7,10 +7,12 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "../../common/map.h"
+#include "../game/collect_popups.h"
 #include "../game/game_state.h"
 
 #include "camera.h"
 #include "map_sprites.h"
+#include "text_renderer.h"
 #include "texture_cache.h"
 
 // Dibuja una zona del mapa (suelo y objetos) en la ventana de SDL, a través de
@@ -18,6 +20,7 @@
 class MapRenderer {
     SDL2pp::Renderer& renderer;
     TextureCache texturas;
+    TextRenderer texto;  // El "+N" de lo recolectado.
 
     // Copia el sprite estirándolo al rectángulo de destino.
     void draw_sprite(const SpriteRef& sprite, const SDL2pp::Rect& destino);
@@ -54,6 +57,12 @@ public:
     void render(const Zone& zona, const SoilTiles& tierra, const std::vector<AnimalInfo>& animales,
                 const std::vector<FurnitureInfo>& muebles, const std::vector<RockInfo>& rocas,
                 const Camera& camara);
+
+    // Los productos recién recolectados: el ícono sube desde el animal y se
+    // desvanece, con el "+N" si los junté yo. Va encima de los jugadores (se
+    // dibuja después que ellos). Solo en la granja.
+    void draw_collect_popups(const Zone& zona, const std::vector<CollectPopup>& recolecciones,
+                             const Camera& camara, Uint32 ahora);
 
     MapRenderer(const MapRenderer&) = delete;
     MapRenderer& operator=(const MapRenderer&) = delete;

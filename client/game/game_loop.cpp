@@ -29,7 +29,8 @@ void GameLoop::run() {
         send_movement();
         process_server_events();
         update_music();
-        imagen.render(partida, panel, fin_dia, regalo, chat, mapa_general, controles);
+        imagen.render(partida, panel, fin_dia, regalo, chat, mapa_general, controles,
+                      recolecciones.active(SDL_GetTicks()));
 
         next_frame += FRAME_DURATION;
         const auto now = clock::now();
@@ -270,6 +271,14 @@ void GameLoop::process_server_events() {
         }
         if (const auto* accion = std::get_if<PlayerActionEvent>(&*msg)) {
             animate_other_player(*accion);
+        }
+        // Antes de aplicarlos: se compara con lo que había (qué ganó mi
+        // inventario, qué animal dejó de tener producto).
+        if (const auto* inventario = std::get_if<InventoryUpdatedEvent>(&*msg)) {
+            recolecciones.on_inventory(partida.get_inventory(), inventario->inventory_slots,
+                                       SDL_GetTicks());
+        } else if (const auto* animales = std::get_if<AnimalsEvent>(&*msg)) {
+            recolecciones.on_animals(partida.get_animals(), animales->animals, SDL_GetTicks());
         }
         partida.update(*msg);
     }

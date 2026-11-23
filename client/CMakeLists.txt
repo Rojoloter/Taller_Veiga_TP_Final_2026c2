@@ -29,6 +29,7 @@ target_sources(taller_client
     # partida
     game/game_loop.cpp
     game/game_state.cpp
+    game/collect_popups.cpp
     game/input_handler.cpp
     game/movement_repeater.cpp
     # dibujo del mundo
@@ -91,6 +92,7 @@ target_sources(taller_client
     # partida
     game/game_loop.h
     game/game_state.h
+    game/collect_popups.h
     game/input_handler.h
     game/movement_repeater.h
     # dibujo del mundo

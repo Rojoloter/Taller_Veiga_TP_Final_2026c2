@@ -10,6 +10,7 @@ target_sources(taller_tests
     camera_test.cpp
     movement_repeater_test.cpp
     game_state_test.cpp
+    collect_popups_test.cpp
     settings_panel_test.cpp
     day_end_panel_test.cpp
     gift_panel_test.cpp
@@ -99,6 +100,7 @@ target_sources(taller_tests
     ../client/render/camera.cpp
     ../client/game/movement_repeater.cpp
     ../client/game/game_state.cpp
+    ../client/game/collect_popups.cpp
     ../client/settings/audio_settings.cpp
     ../client/settings/settings_panel.cpp
     ../client/hud/day_end/day_end_panel.cpp

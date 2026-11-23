@@ -2,11 +2,22 @@
 
 #include <algorithm>
 #include <iterator>
+#include <string>
 #include <vector>
 
 #include "../../common/furniture_rules.h"
+#include "../hud/item_sprites.h"
 
-MapRenderer::MapRenderer(SDL2pp::Renderer& renderer): renderer(renderer), texturas(renderer) {}
+namespace {
+
+constexpr int TAM_TEXTO_RECOLECCION = 12;
+constexpr int TAM_ICONO_RECOLECCION = 24;
+constexpr int SUBIDA_RECOLECCION = 28;  // Píxeles que sube el ícono en toda su duración.
+
+}  // namespace
+
+MapRenderer::MapRenderer(SDL2pp::Renderer& renderer):
+        renderer(renderer), texturas(renderer), texto(renderer, TAM_TEXTO_RECOLECCION) {}
 
 void MapRenderer::draw_sprite(const SpriteRef& sprite, const SDL2pp::Rect& destino) {
     SDL2pp::Texture& textura = texturas.get(sprite.archivo);
@@ -210,5 +221,42 @@ void MapRenderer::draw_objects(const Zone& zona, const Camera& camara) {
         const ScreenPoint esquina = camara.to_screen(objeto.x, objeto.y);
         draw_sprite(*sprite,
                     SDL2pp::Rect(esquina.x, esquina.y, medida.width * tam, medida.height * tam));
+    }
+}
+
+void MapRenderer::draw_collect_popups(const Zone& zona,
+                                      const std::vector<CollectPopup>& recolecciones,
+                                      const Camera& camara, Uint32 ahora) {
+    if (zona.get_kind() != ZoneKind::FARM) {
+        return;
+    }
+    const int tam = camara.get_tile_size();
+    for (const CollectPopup& popup: recolecciones) {
+        const std::optional<SpriteRef> icono = item_sprite_ref(popup.item, ItemQuality::NONE);
+        if (!icono) {
+            continue;
+        }
+        // De 0 a 1 a lo largo de su duración: sube y, en la segunda mitad, se desvanece.
+        const float avance = std::min(1.0f, static_cast<float>(ahora - popup.inicio) /
+                                                    static_cast<float>(CollectPopups::DURACION_MS));
+        const int subida = static_cast<int>(avance * SUBIDA_RECOLECCION);
+        const Uint8 opacidad =
+                avance < 0.5f ? 255 : static_cast<Uint8>(255 * (1.0f - avance) * 2.0f);
+
+        const ScreenPoint esquina = camara.to_screen(popup.pos.x, popup.pos.y);
+        const int x = esquina.x + (tam - TAM_ICONO_RECOLECCION) / 2;
+        const int y = esquina.y - TAM_ICONO_RECOLECCION / 2 - subida;
+        SDL2pp::Texture& textura = texturas.get(icono->archivo);
+        textura.SetAlphaMod(opacidad);
+        draw_sprite(*icono, SDL2pp::Rect(x, y, TAM_ICONO_RECOLECCION, TAM_ICONO_RECOLECCION));
+        textura.SetAlphaMod(255);  // La textura es compartida: se deja como estaba.
+
+        if (popup.cantidad > 0 && opacidad > 0) {
+            const std::string cantidad = "+" + std::to_string(popup.cantidad);
+            const int texto_x = x + TAM_ICONO_RECOLECCION + 2;
+            const int texto_y = y + (TAM_ICONO_RECOLECCION - texto.measure(cantidad).y) / 2;
+            texto.draw(cantidad, texto_x + 1, texto_y + 1, SDL_Color{0, 0, 0, opacidad});
+            texto.draw(cantidad, texto_x, texto_y, SDL_Color{255, 255, 255, opacidad});
+        }
     }
 }

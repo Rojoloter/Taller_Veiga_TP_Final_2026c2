@@ -4,11 +4,13 @@
 #include <cstddef>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include <SDL2/SDL.h>
 #include <SDL2pp/SDL2pp.hh>
 
 #include "../../common/message.h"
+#include "../game/collect_popups.h"
 #include "../game/game_state.h"
 #include "../hud/chat/chat_box.h"
 #include "../hud/chat/chat_view.h"
@@ -78,9 +80,10 @@ public:
 
     // Dibuja la partida y, encima, el chat, el mapa general, el cartel del
     // regalo, el de fin del día y el panel de configuración si están abiertos.
+    // `recolecciones`: los íconos de leche y huevos recién recolectados.
     void render(const GameState& partida, const SettingsPanel& panel, const DayEndPanel& fin_dia,
                 const GiftPanel& regalo, const ChatBox& chat, const WorldMap& mapa_general,
-                const ControlsPanel& controles);
+                const ControlsPanel& controles, const std::vector<CollectPopup>& recolecciones);
 
     // Muestra un cuadro de mensaje modal sobre la ventana del juego.
     void show_message(const std::string& title, const std::string& text);
