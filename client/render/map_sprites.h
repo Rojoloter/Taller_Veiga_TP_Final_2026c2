@@ -7,6 +7,7 @@
 #include "../../common/crop_type.h"
 #include "../../common/map.h"
 #include "../../common/message.h"
+#include "../../common/mineral_type.h"
 
 // Dónde está el sprite de un suelo u objeto del mapa: archivo relativo a la
 // carpeta de assets y recorte en píxeles. Con ancho 0 se usa la imagen entera.
@@ -48,6 +49,10 @@ int animal_top_margin(AnimalKind tipo);
 
 // Globo "!" que se dibuja sobre un cultivo listo para cosechar.
 SpriteRef ready_icon_sprite_ref();
+
+// Una roca con mineral de la mina: la mediana de cada fila de ore.png. Mide
+// 24x22: se dibuja ocupando su baldosa.
+SpriteRef mineral_rock_sprite_ref(MineralType mineral);
 
 // Un mueble de la granja o de la cabaña (el cofre y la cama también lo son). El
 // mismo recorte es su ícono en la barra de inventario. nullopt si `tipo` no es un mueble

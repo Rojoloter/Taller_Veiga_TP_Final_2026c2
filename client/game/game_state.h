@@ -35,6 +35,9 @@ class GameState {
     std::vector<AnimalInfo> animales;
     // Muebles de la granja
     std::vector<FurnitureInfo> muebles;
+    // Las rocas con mineral de cada nivel de la mina que vi (el server manda
+    // la lista entera del nivel al entrar y cuando se rompe una).
+    std::map<uint8_t, std::vector<RockInfo>> rocas;
     uint16_t dia_ = 1;
     uint16_t minuto_del_dia_ = 0;
     Inventory inventario_{};
@@ -71,7 +74,7 @@ class GameState {
     // Las acciones de los jugadores solo se animan (GameLoop): no cambian el estado.
     void apply(const PlayerActionEvent&) {}
     // TODO: guardar y dibujar las rocas del nivel donde estoy.
-    void apply(const RocksEvent&) {}
+    void apply(const RocksEvent& e);
 
 public:
     // `mi_id` es el id que asignó el server en el lobby (JoinedEvent).
@@ -94,6 +97,8 @@ public:
     // Los animales de la granja (vacía hasta que el server los manda).
     const std::vector<AnimalInfo>& get_animals() const { return animales; }
     const std::vector<FurnitureInfo>& get_furniture() const { return muebles; }
+    // Las rocas de la zona donde estoy (vacío fuera de la mina).
+    std::vector<RockInfo> get_rocks_here() const;
     Hairstyle get_hairstyle(PlayerId id) const;
     const Zone& get_zone() const { return zona; }
     uint16_t get_day() const { return dia_; }

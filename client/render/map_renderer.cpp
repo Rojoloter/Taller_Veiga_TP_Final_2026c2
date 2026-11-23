@@ -20,10 +20,12 @@ void MapRenderer::draw_sprite(const SpriteRef& sprite, const SDL2pp::Rect& desti
 
 void MapRenderer::render(const Zone& zona, const SoilTiles& tierra,
                          const std::vector<AnimalInfo>& animales,
-                         const std::vector<FurnitureInfo>& muebles, const Camera& camara) {
+                         const std::vector<FurnitureInfo>& muebles,
+                         const std::vector<RockInfo>& rocas, const Camera& camara) {
     draw_ground(zona, camara);
     draw_soil(zona, tierra, camara);
     draw_furniture(zona, muebles, camara);
+    draw_rocks(rocas, camara);
     draw_animals(zona, animales, camara);
     draw_objects(zona, camara);
 }
@@ -96,6 +98,17 @@ void MapRenderer::draw_animals(const Zone& zona, const std::vector<AnimalInfo>& 
             draw_ready_icon(
                     SDL2pp::Rect(destino.x, destino.y + margen, destino.w, destino.h - margen));
         }
+    }
+}
+
+void MapRenderer::draw_rocks(const std::vector<RockInfo>& rocas, const Camera& camara) {
+    const int tam = camara.get_tile_size();
+    for (const RockInfo& roca: rocas) {
+        const SpriteRef sprite = mineral_rock_sprite_ref(roca.mineral);
+        // Ocupa el ancho de su baldosa, apoyada en el borde de abajo.
+        const int alto = sprite.alto * tam / sprite.ancho;
+        const ScreenPoint esquina = camara.to_screen(roca.pos.x, roca.pos.y);
+        draw_sprite(sprite, SDL2pp::Rect(esquina.x, esquina.y + tam - alto, tam, alto));
     }
 }
 

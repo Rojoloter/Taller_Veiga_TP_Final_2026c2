@@ -158,3 +158,24 @@ std::optional<SpriteRef> furniture_sprite_ref(ItemType tipo) {
             return std::nullopt;
     }
 }
+
+SpriteRef mineral_rock_sprite_ref(MineralType mineral) {
+    // Una fila por mineral (plata, carbón, lapislázuli, oro), cada 32 px: roca
+    // grande, mediana, chica y el orbe. Se usa la mediana.
+    int fila = 0;
+    switch (mineral) {
+        case MineralType::SILVER:
+            fila = 0;
+            break;
+        case MineralType::COAL:
+            fila = 1;
+            break;
+        case MineralType::LAPIS_LAZULI:
+            fila = 2;
+            break;
+        case MineralType::GOLD:
+            fila = 3;
+            break;
+    }
+    return {"Caverns/Mining/ore.png", 37, fila * 32 + 5, 24, 22};
+}

@@ -120,3 +120,14 @@ bool GameState::is_unconscious(PlayerId id) const {
     const auto condicion = condiciones.find(id);
     return condicion != condiciones.end() && condicion->second == PlayerCondition::UNCONSCIOUS;
 }
+
+void GameState::apply(const RocksEvent& e) { rocas[e.level] = e.rocks; }
+
+std::vector<RockInfo> GameState::get_rocks_here() const {
+    const std::optional<ZoneId> aca = get_my_zone();
+    if (!aca || aca->kind != ZoneKind::CAVE) {
+        return {};
+    }
+    const auto nivel = rocas.find(aca->level);
+    return nivel == rocas.end() ? std::vector<RockInfo>{} : nivel->second;
+}

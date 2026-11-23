@@ -14,6 +14,7 @@ target_sources(taller_tests
     day_end_panel_test.cpp
     gift_panel_test.cpp
     item_sprites_test.cpp
+    selected_item_label_test.cpp
     status_bar_test.cpp
     chat_box_test.cpp
     crop_sprites_test.cpp
@@ -103,6 +104,7 @@ target_sources(taller_tests
     ../client/hud/day_end/day_end_panel.cpp
     ../client/hud/gift/gift_panel.cpp
     ../client/hud/item_sprites.cpp
+    ../client/hud/selected_item_label.cpp
     ../client/hud/chat/chat_box.cpp
     ../client/render/map_sprites.cpp
     ../client/audio/audio_tracks.cpp

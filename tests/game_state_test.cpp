@@ -1,6 +1,10 @@
 #include "client/game/game_state.h"
 
+#include <string>
+
 #include <gtest/gtest.h>
+
+#include "client/hud/game_clock.h"
 
 namespace {
 
@@ -174,4 +178,39 @@ TEST(GameState, KeepsTheWorldMap) {
     partida.update(WorldMapEvent{Zone(ZoneKind::FARM, 4, 4), Zone(ZoneKind::TOWN, 6, 6)});
     ASSERT_TRUE(partida.get_world_map().has_value());
     EXPECT_EQ(partida.get_world_map()->town.get_width(), 6);
+}
+
+// --- Mina ---
+
+// Se ven las rocas del nivel donde estoy; el server manda la lista entera cada vez.
+TEST(GameState, ShowsTheRocksOfMyMineLevel) {
+    GameState partida(YO);
+    const ZoneId nivel_2{ZoneKind::CAVE, 1};
+    partida.update(PlayerJoinedEvent{YO, Position{1, 1}, nivel_2, 0});
+    partida.update(RocksEvent{
+            1, {RockInfo{{3, 4}, MineralType::GOLD}, RockInfo{{5, 6}, MineralType::COAL}}});
+    partida.update(RocksEvent{0, {RockInfo{{7, 7}, MineralType::SILVER}}});  // Otro nivel.
+    ASSERT_EQ(partida.get_rocks_here().size(), 2u);
+    EXPECT_EQ(partida.get_rocks_here()[0].mineral, MineralType::GOLD);
+
+    // Se rompió una: llega la lista sin ella.
+    partida.update(RocksEvent{1, {RockInfo{{5, 6}, MineralType::COAL}}});
+    ASSERT_EQ(partida.get_rocks_here().size(), 1u);
+    EXPECT_EQ(partida.get_rocks_here()[0].pos.x, 5);
+}
+
+// Fuera de la mina no hay rocas que dibujar.
+TEST(GameState, NoRocksOutsideTheMine) {
+    GameState partida(YO);
+    partida.update(RocksEvent{0, {RockInfo{{3, 4}, MineralType::GOLD}}});
+    partida.update(PlayerJoinedEvent{YO, Position{1, 1}, GRANJA, 0});
+    EXPECT_TRUE(partida.get_rocks_here().empty());
+}
+
+// Debajo de la hora: en qué nivel de la mina estoy (contando desde 1).
+TEST(GameState, MineLevelLabel) {
+    EXPECT_EQ(game_clock::format_mine_level(ZoneId{ZoneKind::CAVE, 0}), "Mina: nivel 1");
+    EXPECT_EQ(game_clock::format_mine_level(ZoneId{ZoneKind::CAVE, 9}), "Mina: nivel 10");
+    EXPECT_EQ(game_clock::format_mine_level(GRANJA), "");
+    EXPECT_EQ(game_clock::format_mine_level(std::nullopt), "");
 }

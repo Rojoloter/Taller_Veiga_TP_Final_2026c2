@@ -3,7 +3,10 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <optional>
 #include <string>
+
+#include "../../common/map.h"
 
 // Conversiones del reloj de la partida para mostrarlo. El server manda los
 // minutos de juego transcurridos desde que empezó el día (TimeUpdatedEvent);
@@ -37,6 +40,15 @@ inline std::string format_time(uint16_t minute_of_day) {
 
 // "Día 1", "Día 2"...
 inline std::string format_day(uint16_t day) { return "Día " + std::to_string(day); }
+
+// En qué nivel de la mina estoy, para mostrarlo debajo de la hora: "Mina: nivel 3"
+// (los niveles se cuentan desde 1). Vacío fuera de la mina.
+inline std::string format_mine_level(const std::optional<ZoneId>& zona) {
+    if (!zona || zona->kind != ZoneKind::CAVE) {
+        return "";
+    }
+    return "Mina: nivel " + std::to_string(zona->level + 1);
+}
 
 // Opacidad (0-255) de la capa oscura que se dibuja sobre el mundo: 0 de día,
 // crece linealmente desde las 6:00 pm hasta MAX_NIGHT_ALPHA a las 2:00 am.

@@ -18,8 +18,6 @@
 #include "world_position.h"
 
 class Player {
-    static constexpr int PLAYER_INVENTORY_SIZE = 9;
-
     PlayerStats stats;
     PlayerId player_id;
     WorldPosition player_position;
