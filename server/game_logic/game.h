@@ -18,6 +18,10 @@
 #include "player.h"
 
 // Qué pasó al intentar mover a un jugador.
+// Un casillero de un inventario del server (del jugador o de un cofre), como
+// viaja al cliente. Vacío si no hay nada.
+InventorySlot to_inventory_slot(const std::optional<ItemStack>& stack);
+
 enum class MoveResult {
     BLOCKED,       // no se movió
     MOVED,         // se movió dentro de la misma zona

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <utility>
+
 #include "../../server_error.h"
 
 MineRoom::MineRoom(const int width, const int height): width(width), height(height) {
@@ -29,10 +30,14 @@ void MineRoom::check_valid_position(const WorldPosition position) const {
 
 Item MineRoom::get_mineral_item(const MineralType type) {
     switch (type) {
-        case MineralType::COAL: return Item(ItemType::COAL);
-        case MineralType::LAPIS_LAZULI: return Item(ItemType::LAPIS_LAZULI);
-        case MineralType::SILVER: return Item(ItemType::SILVER);
-        case MineralType::GOLD: return Item(ItemType::GOLD);
+        case MineralType::COAL:
+            return Item(ItemType::COAL);
+        case MineralType::LAPIS_LAZULI:
+            return Item(ItemType::LAPIS_LAZULI);
+        case MineralType::SILVER:
+            return Item(ItemType::SILVER);
+        case MineralType::GOLD:
+            return Item(ItemType::GOLD);
         default:
             throw InvalidMineralError();
     }
@@ -46,7 +51,8 @@ void MineRoom::place_mineral_rock(const int x, const int y, std::unique_ptr<Mine
 }
 
 std::optional<MiningResult> MineRoom::mine_rock(const int x, const int y, const int duration,
-std::mt19937& generator, ItemInventory& destination) {
+                                                std::mt19937& generator,
+                                                ItemInventory& destination) {
     check_valid_coordinates(x, y);
     if (mineral_rocks[y][x] == nullptr) {
         return std::nullopt;
@@ -71,8 +77,8 @@ bool MineRoom::has_mineral_rock(const int x, const int y) const {
 }
 
 void MineRoom::clear_mineral_rocks() {
-    for (auto& row : mineral_rocks) {
-        for (auto& rock : row) {
+    for (auto& row: mineral_rocks) {
+        for (auto& rock: row) {
             rock.reset();
         }
     }
@@ -81,7 +87,7 @@ void MineRoom::clear_mineral_rocks() {
 void MineRoom::place_chest(const int x, const int y, const int gold_coins) {
     check_valid_coordinates(x, y);
     const WorldPosition position{x + 0.5, y + 0.5};
-    for (const MineChest& chest : chests) {
+    for (const MineChest& chest: chests) {
         const WorldPosition existing = chest.get_position();
         if (existing.x == position.x && existing.y == position.y) {
             throw InvalidPositionError();
@@ -196,7 +202,8 @@ void MineRoom::add_flame(Flame flame) { flames.push_back(std::move(flame)); }
 std::vector<EnemySpot> MineRoom::get_enemies() const {
     std::vector<EnemySpot> enemies;
     const auto add = [&enemies](const Enemy& enemy, EnemyKind kind) {
-        enemies.push_back({enemy.get_id(), kind, enemy.get_position(), enemy.is_alive()});
+        enemies.push_back({enemy.get_id(), kind, enemy.get_position(), enemy.is_alive(),
+                           enemy.get_current_hp(), enemy.get_max_hp()});
     };
     for (const Skeleton& skeleton: skeletons) {
         add(skeleton, EnemyKind::SKELETON);
@@ -262,8 +269,9 @@ bool MineRoom::has_living_enemy_at(const int x, const int y) const {
 }
 
 Skeleton& MineRoom::find_skeleton(const int id) {
-    const auto it = std::find_if(skeletons.begin(), skeletons.end(),
-                                 [id](const Skeleton& skeleton) { return skeleton.get_id() == id; });
+    const auto it =
+            std::find_if(skeletons.begin(), skeletons.end(),
+                         [id](const Skeleton& skeleton) { return skeleton.get_id() == id; });
     if (it == skeletons.end()) {
         throw InvalidIndexError();
     }

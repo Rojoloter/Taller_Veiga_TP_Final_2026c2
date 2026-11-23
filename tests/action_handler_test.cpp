@@ -742,6 +742,34 @@ TEST(ActionHandlerTest, SwordOnAnEmptyTileDoesNothing) {
     EXPECT_EQ(f.game.get_status(1).energy, initial_energy);
 }
 
+// Pegarle al aire no hace nada (ni cansa).
+TEST(ActionHandlerTest, SwordOnAnEmptyTileDoesNothing) {
+    CaveFight f;
+    const uint16_t initial_energy = f.game.get_status(1).energy;
+    EXPECT_TRUE(f.actions.use_item(1, {SWORD_SLOT, {9, 8}}).empty());
+    EXPECT_EQ(f.game.get_status(1).energy, initial_energy);
+}
+
+// Después de un golpe, todos ven cuánta vida le queda al enemigo (para su barra).
+TEST(ActionHandlerTest, HitEnemyShowsItsRemainingHealth) {
+    CaveFight f;
+    const auto enemy_at = [&f]() {
+        const std::vector<EnemyInfo> enemies = f.game.get_enemies(f.cave).enemies;
+        const auto it = std::find_if(enemies.begin(), enemies.end(), [](const EnemyInfo& e) {
+            return e.pos.x == 8 && e.pos.y == 9;
+        });
+        return it == enemies.end() ? EnemyInfo{} : *it;
+    };
+    const EnemyInfo before = enemy_at();
+    ASSERT_GT(before.max_health, 0);
+    EXPECT_EQ(before.health, before.max_health);  // sano
+
+    f.actions.use_item(1, {SWORD_SLOT, {8, 9}});
+    const EnemyInfo after = enemy_at();
+    EXPECT_LT(after.health, before.health);
+    EXPECT_EQ(after.max_health, before.max_health);
+}
+
 // El enemigo muerto suelta loot en su baldosa; al pisarla, el jugador lo junta.
 TEST(ActionHandlerTest, KilledEnemiesLeaveLootThatCanBePickedUp) {
     CaveFight f;

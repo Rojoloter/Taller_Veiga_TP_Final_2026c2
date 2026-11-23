@@ -89,3 +89,23 @@ TEST(StatusBar, FaintedReasonSaysWhatRanOut) {
     EXPECT_NE(status_bar::fainted_reason(status(0, 50)).find("vida"), std::string::npos);
     EXPECT_NE(status_bar::fainted_reason(status(50, 0)).find("energía"), std::string::npos);
 }
+
+// La barra de vida de un enemigo aparece cuando está herido, no sano ni muerto.
+TEST(StatusBar, EnemyHealthBarOnlyWhenHurt) {
+    EXPECT_FALSE(
+            status_bar::shows_enemy_health(EnemyInfo{1, EnemyType::ORC, {0, 0}, true, 40, 40}));
+    EXPECT_TRUE(status_bar::shows_enemy_health(EnemyInfo{1, EnemyType::ORC, {0, 0}, true, 25, 40}));
+    EXPECT_FALSE(
+            status_bar::shows_enemy_health(EnemyInfo{1, EnemyType::ORC, {0, 0}, false, 0, 40}));
+    // La calavera no se puede matar: no tiene barra.
+    EXPECT_FALSE(
+            status_bar::shows_enemy_health(EnemyInfo{2, EnemyType::SKULL, {0, 0}, true, 0, 1}));
+}
+
+// Verde con más de la mitad, amarillo hasta un cuarto, rojo por debajo.
+TEST(StatusBar, EnemyHealthColorGetsRedder) {
+    EXPECT_GT(status_bar::enemy_health_color(40, 40).g, 150);
+    EXPECT_GT(status_bar::enemy_health_color(15, 40).r, 200);
+    EXPECT_GT(status_bar::enemy_health_color(15, 40).g, 150);  // Amarillo.
+    EXPECT_LT(status_bar::enemy_health_color(5, 40).g, 100);   // Rojo.
+}

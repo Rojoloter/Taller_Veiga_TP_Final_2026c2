@@ -20,7 +20,8 @@ Match::Match(const std::string& code, const std::string& name, uint8_t max_playe
         cheat_handler(game),
         action_handler(game, market),
         chat_handler(market, cheat_handler),
-        gift_handler(game) {}
+        gift_handler(game),
+        chest_handler(game) {}
 
 
 void Match::run() {
@@ -125,7 +126,8 @@ void Match::handle(PlayerId id, const MoveCommand& cmd) {
     }
     // a todos los jugadores: la nueva posición del jugador que se movió.
     pending.push_back(PlayerMovedEvent{id, it->second, game.get_player_zone_id(id)});
-
+    // al jugador: si se alejó del cofre que tenía abierto, se cierra.
+    send(chest_handler.on_player_moved(id));
     // Si pisó loot, lo junta: todos ven que ya no está; el inventario y el oro, solo él.
     if (game.collect_loot(id)) {
         pending.push_back(game.get_loot(game.get_player_zone_id(id)));
@@ -139,6 +141,7 @@ void Match::handle(PlayerId id, const DisconnectCommand&) {
     conditions.erase(id);
     chat_handler.remove_player(id);
     send(gift_handler.remove_player(id));
+    chest_handler.remove_player(id);
     market.remove_player(id);
     const auto eventos = game.remove_player(id);
     // a todos los jugadores: el jugador se fue de la partida.
@@ -164,8 +167,17 @@ void Match::handle(PlayerId id, const UseItemCommand& cmd) {
 }
 
 void Match::handle(PlayerId id, const InteractCommand& cmd) {
+    // Un click sobre un cofre lo abre; si no hay cofre, es una interacción común.
+    if (const auto cofre = chest_handler.open(id, cmd.target)) {
+        send(*cofre);
+        return;
+    }
     send(action_handler.interact(id, cmd));
 }
+
+void Match::handle(PlayerId id, const ChestMoveCommand& cmd) { send(chest_handler.move(id, cmd)); }
+
+void Match::handle(PlayerId id, const CloseChestCommand&) { chest_handler.close(id); }
 
 void Match::handle(PlayerId id, const ChatCommand& cmd) { send(chat_handler.handle(id, cmd.text)); }
 
@@ -199,6 +211,8 @@ void Match::send_new_day_state(const std::vector<ServerMessage>& eventos) {
         broadcaster.send_to(player_id, ZoneEvent{game.get_player_zone(player_id)});
         // a todos los jugadores: dónde se despertó (en su cama o frente a la cabaña).
         pending.push_back(PlayerMovedEvent{player_id, pos, game.get_player_zone_id(player_id)});
+        // al jugador: se despertó en otro lado, lejos del cofre que tenía abierto.
+        send(chest_handler.on_player_moved(player_id));
     }
 }
 

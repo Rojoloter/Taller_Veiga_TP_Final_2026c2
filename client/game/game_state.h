@@ -53,6 +53,8 @@ class GameState {
     std::vector<ChatMessageEvent> chat;
 
     PlayerStatusEvent estado_jugador{};
+    // El contenido del cofre que tengo abierto, si tengo uno.
+    std::optional<ChestContents> cofre_abierto;
     // El regalo que otro jugador me ofrece y todavía no respondí.
     std::optional<GiftOfferedEvent> regalo_pendiente;
 
@@ -79,6 +81,8 @@ class GameState {
     void apply(const RocksEvent& e);
     // TODO (cliente): guardar y dibujar los enemigos del nivel donde estoy.
     void apply(const EnemiesEvent& e);
+    void apply(const ChestContentsEvent& e);
+    void apply(const ChestClosedEvent& e);
     // TODO (cliente): guardar y dibujar el loot del nivel donde estoy.
     void apply(const LootEvent&) {}
 
@@ -131,6 +135,11 @@ public:
     bool is_unconscious(PlayerId id) const;
     // True si mi jugador está desmayado: hasta el día siguiente no se puede mover.
     bool am_i_unconscious() const { return is_unconscious(mi_id_); }
+    // El contenido del cofre que tengo abierto, o nullopt si no tengo ninguno.
+    const std::optional<ChestContents>& get_open_chest() const { return cofre_abierto; }
+    // Cerré el cofre (el server no avisa: el cliente lo cierra solo).
+    void close_chest() { cofre_abierto.reset(); }
+
     // El regalo que me ofrecen y todavía no respondí, si hay uno.
     const std::optional<GiftOfferedEvent>& get_gift_offer() const { return regalo_pendiente; }
     // Respondí el regalo (lo acepté o lo rechacé): se cierra el cartel.

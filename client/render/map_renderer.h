@@ -49,6 +49,8 @@ class MapRenderer {
     // Los enemigos de la mina: vivos, animados en el lugar; muertos, el cuerpo.
     // Los de más abajo tapan a los de atrás.
     void draw_enemies(const std::vector<EnemyInfo>& enemigos, const Camera& camara);
+    // La barra de vida de un enemigo herido, arriba de `sobre` (lo que ocupa su dibujo).
+    void draw_enemy_health(const EnemyInfo& enemigo, const SDL2pp::Rect& sobre);
     void draw_objects(const Zone& zona, const Camera& camara);
 
 public:

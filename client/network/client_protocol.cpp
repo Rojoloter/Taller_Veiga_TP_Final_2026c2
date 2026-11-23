@@ -1,5 +1,6 @@
 #include "client_protocol.h"
 
+#include <algorithm>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -81,9 +82,42 @@ Encoder encode(const AnswerGiftCommand& command) {
     return message;
 }
 
+// [opcode][hacia el cofre u8][slot u8][cantidad u8]
+Encoder encode(const ChestMoveCommand& command) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Operation::CHEST_MOVE))
+            .put_u8(command.to_chest ? 1 : 0)
+            .put_u8(command.slot)
+            .put_u8(command.quantity);
+    return message;
+}
+
+Encoder encode(const CloseChestCommand&) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Operation::CLOSE_CHEST));
+    return message;
+}
+
 // El DisconnectCommand lo genera el server cuando un cliente se va: nunca
 // viaja por el socket.
 Encoder encode(const DisconnectCommand&) { throw std::logic_error("MENSAJE DESCONOCIDO"); }
+
+// Un casillero de inventario o de cofre: [item u8, cantidad u8, calidad u8].
+InventorySlot recv_slot(Socket& socket) {
+    InventorySlot slot;
+    const uint8_t item = recv_u8(socket);
+    if (item > static_cast<uint8_t>(ItemType::PAINTING)) {  // El último ItemType.
+        throw std::invalid_argument("OBJETO DESCONOCIDO");
+    }
+    slot.item = static_cast<ItemType>(item);
+    slot.quantity = recv_u8(socket);
+    const uint8_t calidad = recv_u8(socket);
+    if (calidad > static_cast<uint8_t>(ItemQuality::PERFECT)) {
+        throw std::invalid_argument("CALIDAD DESCONOCIDA");
+    }
+    slot.quality = static_cast<ItemQuality>(calidad);
+    return slot;
+}
 
 PlayerCondition recv_condition(Socket& socket) {
     const uint8_t condicion = recv_u8(socket);
@@ -146,21 +180,18 @@ ServerMessage ClientProtocol::receive_event_from_server() {
         }
         case Event::INVENTORY_UPDATED: {
             InventoryUpdatedEvent inventory;
-            for (InventorySlot& slot: inventory.inventory_slots) {
-                const uint8_t item = recv_u8(socket);
-                if (item > static_cast<uint8_t>(ItemType::PAINTING)) {  // El último ItemType.
-                    throw std::invalid_argument("OBJETO DESCONOCIDO");
-                }
-                slot.item = static_cast<ItemType>(item);
-                slot.quantity = recv_u8(socket);
-                const uint8_t calidad = recv_u8(socket);
-                if (calidad > static_cast<uint8_t>(ItemQuality::PERFECT)) {
-                    throw std::invalid_argument("CALIDAD DESCONOCIDA");
-                }
-                slot.quality = static_cast<ItemQuality>(calidad);
-            }
+            std::generate(inventory.inventory_slots.begin(), inventory.inventory_slots.end(),
+                          [this]() { return recv_slot(socket); });
             return inventory;
         }
+        case Event::CHEST_CONTENTS: {
+            ChestContentsEvent cofre;
+            std::generate(cofre.contents.begin(), cofre.contents.end(),
+                          [this]() { return recv_slot(socket); });
+            return cofre;
+        }
+        case Event::CHEST_CLOSED:
+            return ChestClosedEvent{};
         case Event::DAY_ENDED: {
             const uint16_t dia = recv_u16(socket);
             const uint8_t motivo = recv_u8(socket);
@@ -306,8 +337,10 @@ ServerMessage ClientProtocol::receive_event_from_server() {
                 const int16_t x = recv_i16(socket);
                 const int16_t y = recv_i16(socket);
                 const bool alive = recv_u8(socket) != 0;
-                enemies.enemies.push_back(
-                        EnemyInfo{id, static_cast<EnemyType>(type), {x, y}, alive});
+                const uint16_t health = recv_u16(socket);
+                const uint16_t max_health = recv_u16(socket);
+                enemies.enemies.push_back(EnemyInfo{
+                        id, static_cast<EnemyType>(type), {x, y}, alive, health, max_health});
             }
             return enemies;
         }
