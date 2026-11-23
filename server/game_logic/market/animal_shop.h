@@ -1,22 +1,38 @@
 #ifndef ANIMAL_SHOP_H
 #define ANIMAL_SHOP_H
 
-#include "../player.h"
 #include "../farm/farm.h"
+#include "../player.h"
+
+// Lo que paga el jugador por un animal (compra) y lo que le pagan (venta).
+struct AnimalPrices {
+    int buy;
+    int sell;
+};
 
 class AnimalShop {
-public:
+    AnimalPrices cow_prices;
+    AnimalPrices chicken_prices;
 
-    //Permite venderle vacas a la granja del jugador
+public:
+    // Por defecto, los precios del enunciado (la venta, igual a la compra).
+    explicit AnimalShop(AnimalPrices cow = {Cow::get_sell_price(), Cow::get_sell_price()},
+                        AnimalPrices chicken = {Chicken::get_sell_price(),
+                                                Chicken::get_sell_price()});
+
+    const AnimalPrices& get_cow_prices() const { return cow_prices; }
+    const AnimalPrices& get_chicken_prices() const { return chicken_prices; }
+
+    // Permite venderle vacas a la granja del jugador
     void sell_cow_to(Player& player, Farm& farm, int current_day) const;
 
-    //Permite venderle gallinas a la granja del jugador
+    // Permite venderle gallinas a la granja del jugador
     void sell_chicken_to(Player& player, Farm& farm, int current_day) const;
 
-    //Permite comprar una vaca de la granja del jugador
+    // Permite comprar una vaca de la granja del jugador
     void buy_cow_from(Player& player, Farm& farm, int index, int current_day) const;
 
-    //Permite comprar una gallina de la granja del jugador
+    // Permite comprar una gallina de la granja del jugador
     void buy_chicken_from(Player& player, Farm& farm, int index, int current_day) const;
 };
 

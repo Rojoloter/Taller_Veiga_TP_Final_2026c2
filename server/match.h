@@ -85,7 +85,9 @@ class Match: public Thread {
     void send_condition_changes();
 
 public:
-    Match(const std::string& code, const std::string& name, uint8_t max_players, Map map);
+    // `config`: los valores de server.toml (sin config, los de por defecto).
+    Match(const std::string& code, const std::string& name, uint8_t max_players, Map map,
+          const GameConfig& config = GameConfig{});
 
     // Registra la cola de eventos del cliente, le asigna un id y encola un
     // JoinCommand para que el loop lo agregue al Game.

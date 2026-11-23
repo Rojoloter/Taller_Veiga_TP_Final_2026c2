@@ -16,9 +16,6 @@ namespace {
 // Distancia máxima (en baldosas, también en diagonal) a la que se puede usar un objeto
 constexpr int MAX_REACH = 1;
 
-// Energía que gasta cada acción (arar, regar, plantar, cosechar...).
-// TODO: sacar del .toml.
-constexpr int ACTION_ENERGY_COST = 1;
 
 bool in_reach(Position from, Position to) {
     return std::abs(from.x - to.x) <= MAX_REACH && std::abs(from.y - to.y) <= MAX_REACH;
@@ -126,8 +123,8 @@ std::vector<TargetedEvent> ActionHandler::use_item(PlayerId id, const UseItemCom
         case ItemType::BOOKCASE:
         case ItemType::PAINTING:
             return place_furniture(id, command.slot, slot.item, command.target);
-        case ItemType::PICKAXE:     // TODO: picar rocas en la caverna
-        case ItemType::SWORD:       // TODO: atacar enemigos
+        case ItemType::PICKAXE:  // TODO: picar rocas en la caverna
+        case ItemType::SWORD:    // TODO: atacar enemigos
 
         case ItemType::STRAWBERRY:  // productos: no se usan sobre baldosas
         case ItemType::GREEN_ONION:
@@ -153,7 +150,8 @@ std::vector<TargetedEvent> ActionHandler::till(PlayerId id, Position target) {
         return {};  // Debajo de un animal no se ara.
     }
     farm.treat_soil_block(target.x, target.y);
-    return {to_all(game.get_soil_state(target)), spend_action_energy(id)};
+    return {to_all(game.get_soil_state(target)),
+            spend_action_energy(id, game.get_config().energy.till)};
 }
 
 std::vector<TargetedEvent> ActionHandler::water(PlayerId id, Position target) {
@@ -164,7 +162,8 @@ std::vector<TargetedEvent> ActionHandler::water(PlayerId id, Position target) {
         return {};
     }
     farm.water_soil_block(target.x, target.y);
-    return {to_all(game.get_soil_state(target)), spend_action_energy(id)};
+    return {to_all(game.get_soil_state(target)),
+            spend_action_energy(id, game.get_config().energy.water)};
 }
 
 std::vector<TargetedEvent> ActionHandler::farm_soil_snapshot(PlayerId id) const {
@@ -188,11 +187,12 @@ std::vector<TargetedEvent> ActionHandler::plant(PlayerId id, uint8_t slot, CropT
         !farm.is_soil_treated(target.x, target.y) || farm.has_crop(target.x, target.y)) {
         return {};
     }
-    farm.plant_crop(target.x, target.y, make_crop(crop));
+    farm.plant_crop(target.x, target.y, make_crop(crop, game.get_config().crops.at(crop)));
     game.remove_item(id, slot);
     // La tierra la ven todos; el inventario, solo el que plantó.
     return {to_all(game.get_soil_state(target)),
-            to_player(id, InventoryUpdatedEvent{game.get_inventory(id)}), spend_action_energy(id)};
+            to_player(id, InventoryUpdatedEvent{game.get_inventory(id)}),
+            spend_action_energy(id, game.get_config().energy.plant)};
 }
 
 std::vector<TargetedEvent> ActionHandler::interact(PlayerId id, const InteractCommand& command) {
@@ -259,11 +259,12 @@ std::vector<TargetedEvent> ActionHandler::harvest(PlayerId id, Position target) 
     }
     game.add_item(id, Item(harvested_item(crop->type), crop->quality), 1);
     return {to_all(game.get_soil_state(target)),
-            to_player(id, InventoryUpdatedEvent{game.get_inventory(id)}), spend_action_energy(id)};
+            to_player(id, InventoryUpdatedEvent{game.get_inventory(id)}),
+            spend_action_energy(id, game.get_config().energy.harvest)};
 }
 
-TargetedEvent ActionHandler::spend_action_energy(PlayerId id) {
-    game.spend_energy(id, ACTION_ENERGY_COST);
+TargetedEvent ActionHandler::spend_action_energy(PlayerId id, int costo) {
+    game.spend_energy(id, costo);
     return to_player(id, game.get_status(id));
 }
 
@@ -272,7 +273,8 @@ std::vector<TargetedEvent> ActionHandler::place_furniture(PlayerId id, uint8_t s
     const Zone& zone = game.get_player_zone(id);
     const ZoneKind kind = zone.get_kind();
     if (kind != ZoneKind::FARM && kind != ZoneKind::CABIN) {
-        return {furniture_refused(id, "Los muebles solo se pueden poner en la granja o en la cabaña.")};
+        return {furniture_refused(id,
+                                  "Los muebles solo se pueden poner en la granja o en la cabaña.")};
     }
     if (kind == ZoneKind::FARM && !allowed_outside(type)) {
         return {furniture_refused(id, "La cama va adentro de la cabaña.")};
@@ -302,8 +304,7 @@ std::vector<TargetedEvent> ActionHandler::place_furniture(PlayerId id, uint8_t s
             player.place_furniture_in(game.get_farm().get_cabin(), slot, corner, size.width,
                                       size.height);
         } else {
-            player.place_furniture_in(game.get_farm(), zone, slot, corner, size.width,
-                                      size.height);
+            player.place_furniture_in(game.get_farm(), zone, slot, corner, size.width, size.height);
         }
     } catch (const PlayerAlreadyHasBedError&) {
         return {furniture_refused(id, "Ya tenés una cama en la cabaña.")};

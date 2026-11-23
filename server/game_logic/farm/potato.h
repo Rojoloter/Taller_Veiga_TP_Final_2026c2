@@ -4,11 +4,12 @@
 #include "crop.h"
 
 class Potato: public Crop {
-    static constexpr int WATER_PER_DAY = 2;
-    static constexpr int WATERING_TOLERANCE = MINUTES_PER_DAY / WATER_PER_DAY;
+    // Cuánto atraso de riego perdona: un intervalo entre riegos.
+    int watering_tolerance;
 
 public:
     Potato();
+    explicit Potato(const CropRules& rules);
 
     // Perdona hasta un intervalo de atraso acumulado
     int get_watering_delay() const override;

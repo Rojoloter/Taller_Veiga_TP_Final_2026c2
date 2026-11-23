@@ -29,7 +29,8 @@ void Farm::set_pasture(std::vector<Position> baldosas) { pastoreo = std::move(ba
 
 std::optional<Position> Farm::free_pasture_tile() const {
     const auto libre = std::find_if(pastoreo.begin(), pastoreo.end(), [this](Position baldosa) {
-        return !is_soil_treated(baldosa.x, baldosa.y) && !has_animal_at(baldosa) && !has_furniture_at(baldosa.x, baldosa.y);
+        return !is_soil_treated(baldosa.x, baldosa.y) && !has_animal_at(baldosa) &&
+               !has_furniture_at(baldosa.x, baldosa.y);
     });
     if (libre == pastoreo.end()) {
         return std::nullopt;
@@ -162,7 +163,7 @@ bool Farm::is_ready_to_harvest(const int x, const int y) const {
 
 void Farm::add_cow() {
     const std::optional<Position> lugar = free_pasture_tile();
-    if (cows.size() >= MAX_COWS_ALLOWED || !lugar) {
+    if (static_cast<int>(cows.size()) >= max_cows || !lugar) {
         throw MaxAnimalsError();
     }
     cows.push_back(Cow(proximo_id++, *lugar));
@@ -170,7 +171,7 @@ void Farm::add_cow() {
 
 void Farm::add_chicken() {
     const std::optional<Position> lugar = free_pasture_tile();
-    if (chickens.size() >= MAX_CHICKENS_ALLOWED || !lugar) {
+    if (static_cast<int>(chickens.size()) >= max_chickens || !lugar) {
         throw MaxAnimalsError();
     }
     chickens.push_back(Chicken(proximo_id++, *lugar));
@@ -219,11 +220,11 @@ void Farm::remove_chicken(const int index) {
 }
 
 bool Farm::can_add_cow() const {
-    return cows.size() < MAX_COWS_ALLOWED && free_pasture_tile().has_value();
+    return static_cast<int>(cows.size()) < max_cows && free_pasture_tile().has_value();
 }
 
 bool Farm::can_add_chicken() const {
-    return chickens.size() < MAX_CHICKENS_ALLOWED && free_pasture_tile().has_value();
+    return static_cast<int>(chickens.size()) < max_chickens && free_pasture_tile().has_value();
 }
 
 int Farm::get_width() const { return width; }
@@ -272,4 +273,9 @@ bool Farm::blocks_movement_at(const int x, const int y) const {
     return std::any_of(decorations.begin(), decorations.end(), [x, y](const Decoration& deco) {
         return deco.occupies_tile(x, y) && !is_walkable_furniture(deco.get_type());
     });
+}
+
+void Farm::set_animal_limits(const int vacas, const int gallinas) {
+    max_cows = vacas;
+    max_chickens = gallinas;
 }

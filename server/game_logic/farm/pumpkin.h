@@ -6,6 +6,7 @@
 class Pumpkin: public Crop {
 public:
     Pumpkin();
+    explicit Pumpkin(const CropRules& rules);
 };
 
 #endif

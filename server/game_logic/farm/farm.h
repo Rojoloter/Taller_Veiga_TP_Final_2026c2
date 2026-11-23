@@ -6,8 +6,8 @@
 #include <random>
 #include <vector>
 
-#include "../../../common/map.h"
 #include "../../../common/furniture_rules.h"
+#include "../../../common/map.h"
 #include "../../../common/message.h"
 #include "../inventory/chest.h"
 
@@ -19,8 +19,9 @@
 
 
 class Farm {
-    static constexpr int MAX_COWS_ALLOWED = 5;
-    static constexpr int MAX_CHICKENS_ALLOWED = 10;
+    // Topes de animales (server.toml; por defecto, los del enunciado).
+    int max_cows = 5;
+    int max_chickens = 10;
 
     int width;
     int height;
@@ -77,6 +78,9 @@ public:
 
     // Define dónde pueden ir los animales, en orden de preferencia
     void set_pasture(std::vector<Position> baldosas);
+
+    // Cambia cuántas vacas y gallinas puede haber como mucho.
+    void set_animal_limits(int vacas, int gallinas);
 
     // Si hay lugar en la granja, agrega una vaca en la primera baldosa libre del
     // pastoreo. Si no hay lugar, lanza MaxAnimalsError

@@ -1,0 +1,9 @@
+# Configuración del cliente.
+#
+# El instalador copia este archivo a ~/.config/stardew-taller/client.toml. El
+# juego lo reescribe ahí cuando se cambian los volúmenes en el panel de
+# configuración (ESC), así se mantienen al volver a abrirlo.
+
+[audio]
+volumen_musica = 70             # De 0 a 100.
+volumen_sonido = 80             # De 0 a 100.

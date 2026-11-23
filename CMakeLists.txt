@@ -26,6 +26,7 @@ option(TALLER_MAKE_WARNINGS_AS_ERRORS "Enable / disable warnings as errors." ON)
 # (~/.local/share/<GAME_NAME>/) y de la configuración (~/.config/<GAME_NAME>/).
 set(GAME_NAME "stardew-taller")
 set(GAME_DATA_DIR "$ENV{HOME}/.local/share/${GAME_NAME}")
+set(GAME_CONFIG_DIR "$ENV{HOME}/.config/${GAME_NAME}")
 
 message(CMAKE_CXX_COMPILER_ID="${CMAKE_CXX_COMPILER_ID}")
 
@@ -52,13 +53,16 @@ target_include_directories(taller_common PUBLIC .)
 # cliente y el editor.
 target_compile_definitions(taller_common PRIVATE
     GAME_NAME="${GAME_NAME}"
-    DEV_ASSETS_DIR="${CMAKE_SOURCE_DIR}/assets/")
+    DEV_ASSETS_DIR="${CMAKE_SOURCE_DIR}/assets/"
+    DEV_CONFIG_DIR="${CMAKE_SOURCE_DIR}/config/")
 
 # `make install` (o `cmake --install build`) copia los assets a
 # ~/.local/share/<GAME_NAME>/, sin los archivos que no son assets del juego.
 install(DIRECTORY ${CMAKE_SOURCE_DIR}/assets/ DESTINATION ${GAME_DATA_DIR}
     PATTERN ".DS_Store" EXCLUDE
     PATTERN "*.psd" EXCLUDE)
+# Y los archivos de configuración iniciales (.toml) a ~/.config/<GAME_NAME>/.
+install(DIRECTORY ${CMAKE_SOURCE_DIR}/config/ DESTINATION ${GAME_CONFIG_DIR})
 
 find_package(Threads REQUIRED)
 
@@ -69,7 +73,20 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(json)
 
-target_link_libraries(taller_common PUBLIC Threads::Threads nlohmann_json::nlohmann_json)
+# toml++: lee los archivos de configuración (.toml), como pide el enunciado.
+# Es solo headers.
+FetchContent_Declare(
+    tomlplusplus
+    URL https://github.com/marzer/tomlplusplus/archive/refs/tags/v3.4.0.tar.gz
+)
+FetchContent_MakeAvailable(tomlplusplus)
+# Sus headers como de sistema: que sus warnings no corten la compilación (-Werror).
+get_target_property(TOMLPP_INCLUDES tomlplusplus_tomlplusplus INTERFACE_INCLUDE_DIRECTORIES)
+set_target_properties(tomlplusplus_tomlplusplus PROPERTIES
+    INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "${TOMLPP_INCLUDES}")
+
+target_link_libraries(taller_common PUBLIC Threads::Threads nlohmann_json::nlohmann_json
+    tomlplusplus::tomlplusplus)
 # HEY!! TODO XXX: you need to install some runtime and dev libraries *before*
 # compiling the client/editor code.
 #
@@ -258,4 +275,8 @@ if(TALLER_TESTS)
         taller_common
         GTest::gtest_main
     )
+
+    # Los tests leen los .toml iniciales del repo (no los instalados en ~/.config).
+    target_compile_definitions(taller_tests PRIVATE
+        REPO_CONFIG_DIR="${CMAKE_SOURCE_DIR}/config/")
 endif()

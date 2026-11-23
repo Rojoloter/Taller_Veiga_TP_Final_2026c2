@@ -32,8 +32,9 @@ class ActionHandler {
     // Ordeña la vaca o junta los huevos de la gallina que está en la baldosa.
     // Vacío si no tiene nada para recolectar o no hay lugar en el inventario.
     std::vector<TargetedEvent> collect_from_animal(PlayerId id, Position target);
-    // Resta la energía de una acción y devuelve el estado nuevo, para el jugador.
-    TargetedEvent spend_action_energy(PlayerId id);
+    // Resta `costo` de energía (lo que gasta la acción, de server.toml) y
+    // devuelve el estado nuevo, para el jugador.
+    TargetedEvent spend_action_energy(PlayerId id, int costo);
     // Coloca en la granja el mueble del slot, con su esquina superior izquierda en target
     std::vector<TargetedEvent> place_furniture(PlayerId id, uint8_t slot, ItemType type,
                                                Position target);
