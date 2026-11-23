@@ -46,17 +46,21 @@ class MapRenderer {
                         const Camera& camara);
     // Las rocas con mineral de la mina, cada una ocupando su baldosa.
     void draw_rocks(const std::vector<RockInfo>& rocas, const Camera& camara);
+    // Los enemigos de la mina: vivos, animados en el lugar; muertos, el cuerpo.
+    // Los de más abajo tapan a los de atrás.
+    void draw_enemies(const std::vector<EnemyInfo>& enemigos, const Camera& camara);
     void draw_objects(const Zone& zona, const Camera& camara);
 
 public:
     explicit MapRenderer(SDL2pp::Renderer& renderer);
 
     // Dibuja el suelo, la tierra arada y los cultivos y los animales (solo en
-    // la granja), los muebles de la zona, las rocas de la mina y los objetos.
-    // `rocas`: las de esta zona (vacío fuera de la mina).
+    // la granja), los muebles de la zona, las rocas y los enemigos de la mina y los
+    // objetos.
+    // `rocas` y `enemigos`: los de esta zona (vacíos fuera de la mina).
     void render(const Zone& zona, const SoilTiles& tierra, const std::vector<AnimalInfo>& animales,
                 const std::vector<FurnitureInfo>& muebles, const std::vector<RockInfo>& rocas,
-                const Camera& camara);
+                const std::vector<EnemyInfo>& enemigos, const Camera& camara);
 
     // Los productos recién recolectados: el ícono sube desde el animal y se
     // desvanece, con el "+N" si los junté yo. Va encima de los jugadores (se

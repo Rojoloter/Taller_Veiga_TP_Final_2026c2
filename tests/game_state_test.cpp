@@ -214,3 +214,19 @@ TEST(GameState, MineLevelLabel) {
     EXPECT_EQ(game_clock::format_mine_level(GRANJA), "");
     EXPECT_EQ(game_clock::format_mine_level(std::nullopt), "");
 }
+
+// Se ven los enemigos del nivel donde estoy.
+TEST(GameState, ShowsTheEnemiesOfMyMineLevel) {
+    GameState partida(YO);
+    partida.update(PlayerJoinedEvent{YO, Position{1, 1}, ZoneId{ZoneKind::CAVE, 2}, 0});
+    partida.update(EnemiesEvent{2,
+                                {EnemyInfo{7, EnemyType::ORC, {4, 4}, true},
+                                 EnemyInfo{8, EnemyType::SKELETON, {5, 5}, false}}});
+    partida.update(EnemiesEvent{0, {EnemyInfo{1, EnemyType::SKULL, {2, 2}, true}}});
+    ASSERT_EQ(partida.get_enemies_here().size(), 2u);
+    EXPECT_EQ(partida.get_enemies_here()[0].type, EnemyType::ORC);
+    EXPECT_FALSE(partida.get_enemies_here()[1].alive);
+
+    partida.update(PlayerMovedEvent{YO, Position{1, 1}, GRANJA});
+    EXPECT_TRUE(partida.get_enemies_here().empty());
+}

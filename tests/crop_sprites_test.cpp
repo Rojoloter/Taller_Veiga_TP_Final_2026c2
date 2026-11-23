@@ -82,3 +82,29 @@ TEST(CropSprites, EachMineralHasItsRock) {
     }
     EXPECT_EQ(recortes.size(), 4u);
 }
+
+// Cada enemigo tiene sus cuadros en los assets: vivo, animado; muerto, un solo cuadro.
+TEST(CropSprites, EnemySpritesAreInTheAssets) {
+    for (const EnemyType tipo: {EnemyType::SKELETON, EnemyType::ORC, EnemyType::VAMPIRE_WOMAN,
+                                EnemyType::VAMPIRE_MAN, EnemyType::SKULL}) {
+        for (const bool vivo: {true, false}) {
+            for (int frame = 0; frame < enemy_frame_count(tipo, vivo); ++frame) {
+                const SpriteRef sprite = enemy_sprite_ref(tipo, vivo, frame);
+                EXPECT_NO_THROW(resource(sprite.archivo)) << sprite.archivo;
+                EXPECT_GT(sprite.ancho, 0);
+            }
+        }
+    }
+}
+
+// Vivo se anima en loop; muerto queda el último cuadro de su muerte.
+TEST(CropSprites, EnemiesLoopAliveAndLieDead) {
+    EXPECT_GT(enemy_frame_count(EnemyType::SKELETON, true), 1);
+    EXPECT_EQ(enemy_sprite_ref(EnemyType::SKELETON, true, 0).x,
+              enemy_sprite_ref(EnemyType::SKELETON, true,
+                               enemy_frame_count(EnemyType::SKELETON, true))
+                      .x);
+    EXPECT_EQ(enemy_frame_count(EnemyType::ORC, false), 1);
+    EXPECT_EQ(enemy_sprite_ref(EnemyType::ORC, false, 0).x,
+              enemy_sprite_ref(EnemyType::ORC, false, 7).x);
+}

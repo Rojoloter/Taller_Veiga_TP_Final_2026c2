@@ -131,3 +131,14 @@ std::vector<RockInfo> GameState::get_rocks_here() const {
     const auto nivel = rocas.find(aca->level);
     return nivel == rocas.end() ? std::vector<RockInfo>{} : nivel->second;
 }
+
+void GameState::apply(const EnemiesEvent& e) { enemigos[e.level] = e.enemies; }
+
+std::vector<EnemyInfo> GameState::get_enemies_here() const {
+    const std::optional<ZoneId> aca = get_my_zone();
+    if (!aca || aca->kind != ZoneKind::CAVE) {
+        return {};
+    }
+    const auto nivel = enemigos.find(aca->level);
+    return nivel == enemigos.end() ? std::vector<EnemyInfo>{} : nivel->second;
+}

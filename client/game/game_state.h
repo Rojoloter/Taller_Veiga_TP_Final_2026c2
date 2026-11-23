@@ -38,6 +38,8 @@ class GameState {
     // Las rocas con mineral de cada nivel de la mina que vi (el server manda
     // la lista entera del nivel al entrar y cuando se rompe una).
     std::map<uint8_t, std::vector<RockInfo>> rocas;
+    // Los enemigos de cada nivel de la mina que vi (la lista entera del nivel).
+    std::map<uint8_t, std::vector<EnemyInfo>> enemigos;
     uint16_t dia_ = 1;
     uint16_t minuto_del_dia_ = 0;
     Inventory inventario_{};
@@ -76,7 +78,7 @@ class GameState {
     // TODO: guardar y dibujar las rocas del nivel donde estoy.
     void apply(const RocksEvent& e);
     // TODO (cliente): guardar y dibujar los enemigos del nivel donde estoy.
-    void apply(const EnemiesEvent&) {}
+    void apply(const EnemiesEvent& e);
 
 public:
     // `mi_id` es el id que asignó el server en el lobby (JoinedEvent).
@@ -101,6 +103,8 @@ public:
     const std::vector<FurnitureInfo>& get_furniture() const { return muebles; }
     // Las rocas de la zona donde estoy (vacío fuera de la mina).
     std::vector<RockInfo> get_rocks_here() const;
+    // Los enemigos de la zona donde estoy (vacío fuera de la mina).
+    std::vector<EnemyInfo> get_enemies_here() const;
     Hairstyle get_hairstyle(PlayerId id) const;
     const Zone& get_zone() const { return zona; }
     uint16_t get_day() const { return dia_; }

@@ -32,11 +32,13 @@ void MapRenderer::draw_sprite(const SpriteRef& sprite, const SDL2pp::Rect& desti
 void MapRenderer::render(const Zone& zona, const SoilTiles& tierra,
                          const std::vector<AnimalInfo>& animales,
                          const std::vector<FurnitureInfo>& muebles,
-                         const std::vector<RockInfo>& rocas, const Camera& camara) {
+                         const std::vector<RockInfo>& rocas, const std::vector<EnemyInfo>& enemigos,
+                         const Camera& camara) {
     draw_ground(zona, camara);
     draw_soil(zona, tierra, camara);
     draw_furniture(zona, muebles, camara);
     draw_rocks(rocas, camara);
+    draw_enemies(enemigos, camara);
     draw_animals(zona, animales, camara);
     draw_objects(zona, camara);
 }
@@ -120,6 +122,40 @@ void MapRenderer::draw_rocks(const std::vector<RockInfo>& rocas, const Camera& c
         const int alto = sprite.alto * tam / sprite.ancho;
         const ScreenPoint esquina = camara.to_screen(roca.pos.x, roca.pos.y);
         draw_sprite(sprite, SDL2pp::Rect(esquina.x, esquina.y + tam - alto, tam, alto));
+    }
+}
+
+void MapRenderer::draw_enemies(const std::vector<EnemyInfo>& enemigos, const Camera& camara) {
+    // Cada cuadro dura FRAME_ENEMIGO_MS; el id desfasa a cada uno, así no se
+    // mueven todos a la vez.
+    constexpr Uint32 FRAME_ENEMIGO_MS = 150;
+    // La vampira y el vampiro usan el mismo sprite: a ella se la tiñe.
+    const SDL_Color TINTE_VAMPIRA{255, 160, 200, 255};
+
+    std::vector<EnemyInfo> orden = enemigos;
+    std::sort(orden.begin(), orden.end(),
+              [](const EnemyInfo& a, const EnemyInfo& b) { return a.pos.y < b.pos.y; });
+
+    const Uint32 ahora = SDL_GetTicks();
+    const int tam = camara.get_tile_size();
+    for (const EnemyInfo& enemigo: orden) {
+        const int frame = static_cast<int>(ahora / FRAME_ENEMIGO_MS) + enemigo.id;
+        const SpriteRef sprite = enemy_sprite_ref(enemigo.type, enemigo.alive, frame);
+        // Al doble (como el mapa), centrado en la baldosa y con los pies en su borde de abajo.
+        const int ancho = sprite.ancho * tam / 16;
+        const int alto = sprite.alto * tam / 16;
+        const ScreenPoint esquina = camara.to_screen(enemigo.pos.x, enemigo.pos.y);
+        const SDL2pp::Rect destino(esquina.x + (tam - ancho) / 2, esquina.y + tam - alto, ancho,
+                                   alto);
+        SDL2pp::Texture& textura = texturas.get(sprite.archivo);
+        const bool vampira = enemigo.type == EnemyType::VAMPIRE_WOMAN;
+        if (vampira) {
+            textura.SetColorMod(TINTE_VAMPIRA.r, TINTE_VAMPIRA.g, TINTE_VAMPIRA.b);
+        }
+        draw_sprite(sprite, destino);
+        if (vampira) {
+            textura.SetColorMod(255, 255, 255);  // La textura es compartida con el vampiro.
+        }
     }
 }
 

@@ -1,5 +1,7 @@
 #include "map_sprites.h"
 
+#include <string>
+
 namespace {
 
 const char* const TOWN_TILES = "Misc/town.png";
@@ -178,4 +180,78 @@ SpriteRef mineral_rock_sprite_ref(MineralType mineral) {
             break;
     }
     return {"Caverns/Mining/ore.png", 37, fila * 32 + 5, 24, 22};
+}
+
+namespace {
+
+const char* const ENEMIGOS = "Caverns/Enemies/";
+
+// Una tira de cuadros iguales, uno al lado del otro, y el recorte alrededor
+// del personaje dentro de cada cuadro (el mismo para todos, así no tiembla).
+struct EnemyStrip {
+    std::string archivo;
+    int ancho_cuadro;
+    int cuadros;
+    int x;  // Recorte dentro del cuadro.
+    int y;
+    int ancho;
+    int alto;
+};
+
+// La tira de un enemigo: quieto si está vivo, muriendo si no. La calavera no
+// muere: siempre es la de quieta (sus cuadros son archivos sueltos, ver abajo).
+EnemyStrip enemy_strip(EnemyType tipo, bool vivo) {
+    const std::string base = ENEMIGOS;
+    switch (tipo) {
+        case EnemyType::ORC:
+            return vivo ? EnemyStrip{base + "Orcs/Orc_Idle.png", 100, 6, 34, 37, 34, 21} :
+                          EnemyStrip{base + "Orcs/Orc_Death.png", 100, 4, 34, 37, 34, 21};
+        case EnemyType::VAMPIRE_WOMAN:
+        case EnemyType::VAMPIRE_MAN:
+            return vivo ? EnemyStrip{base + "Vampire/enemies-vampire_idle.png",
+                                     32,
+                                     6,
+                                     0,
+                                     10,
+                                     22,
+                                     20} :
+                          EnemyStrip{base + "Vampire/enemies-vampire_death.png",
+                                     32,
+                                     14,
+                                     0,
+                                     10,
+                                     22,
+                                     20};
+        case EnemyType::SKELETON:
+        case EnemyType::SKULL:
+            break;
+    }
+    return vivo ?
+                   EnemyStrip{
+                           base + "Skeleton/V1/enemies-skeleton1_idle.png", 32, 6, 2, 10, 30, 20} :
+                   EnemyStrip{
+                           base + "Skeleton/V1/enemies-skeleton1_death.png", 32, 17, 2, 10, 30, 20};
+}
+
+constexpr int CUADROS_CALAVERA = 4;
+
+}  // namespace
+
+int enemy_frame_count(EnemyType tipo, bool vivo) {
+    if (tipo == EnemyType::SKULL) {
+        return CUADROS_CALAVERA;
+    }
+    return vivo ? enemy_strip(tipo, vivo).cuadros : 1;  // Muerto: el cuerpo, quieto.
+}
+
+SpriteRef enemy_sprite_ref(EnemyType tipo, bool vivo, int frame) {
+    if (tipo == EnemyType::SKULL) {
+        // Un archivo por cuadro (la versión 1 tiene un recuadro rojo de depuración).
+        const int cuadro = frame % CUADROS_CALAVERA + 1;
+        return {std::string(ENEMIGOS) + "Skull/Idle/v2/skull_v2_" + std::to_string(cuadro) + ".png",
+                0, 0, 16, 16};
+    }
+    const EnemyStrip tira = enemy_strip(tipo, vivo);
+    const int cuadro = vivo ? frame % tira.cuadros : tira.cuadros - 1;
+    return {tira.archivo, cuadro * tira.ancho_cuadro + tira.x, tira.y, tira.ancho, tira.alto};
 }
