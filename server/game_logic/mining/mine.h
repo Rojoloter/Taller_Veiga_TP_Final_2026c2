@@ -4,6 +4,8 @@
 #include <optional>
 #include <random>
 #include <vector>
+#include <set>
+#include <utility>
 #include "../../../common/map.h"
 #include "mine_room.h"
 
@@ -27,13 +29,34 @@ class Mine {
     // mineral en ese lugar
     void place_mineral_rock(int level, int x, int y, std::unique_ptr<MineralRock> rock);
 
+    static constexpr int SKULL_FROM_LEVEL = 2;
+    static constexpr int MIN_ORCS = 3;
+    static constexpr int MAX_ORCS = 6;
+    // Hasta cuántas baldosas del spawn pueden aparecer los integrantes de un grupo
+    static constexpr int SPAWN_RADIUS = 2;
+    static constexpr double GREEN_FLAME_PROBABILITY = 0.5;
+
+    // Qué aparece en un ENEMY_SPAWN
+    enum class SpawnKind { SKELETON, ORCS, VAMPIRES };
+
+    // Elige al azar qué aparece, con más esqueletos al principio y más vampiros al final
+    static SpawnKind random_spawn_kind(int level, std::mt19937& generator);
+
+    // Hasta "amount" de baldosas libres caminables
+    static std::vector<WorldPosition> free_tiles_around(const Zone& room_map,
+                                                        const MineRoom& room, int x, int y,
+                                                        size_t amount,
+                                                        std::set<std::pair<int, int>>& taken);
+
+    // Hace aparecer en un spawn un esqueleto, un grupo de orcos o una pareja de vampiros
+    void spawn_enemies_at(int level, const MapObject& spawn, const Zone& room_map,
+                        std::mt19937& generator, std::set<std::pair<int, int>>& taken);
+
 public:
     Mine() = default;
 
     // Permite agregar una sala de la mina
     void add_room(int width, int height);
-
-    MineRoom& get_room(int level);
 
     // Permite minar una roca de una sala especifica.
     // Si no hay mineral en dicha roca, o si el mineral aun no se terminó de minar, devuelve nullopt
@@ -70,9 +93,16 @@ public:
 
     // Una sala, para leer su estado (rocas, cofres, loot)
     const MineRoom& get_room(int level) const;
+    MineRoom& get_room(int level);
 
     // Indica si hay una roca con mineral en esa baldosa de la sala
     bool has_mineral_rock(int level, int x, int y) const;
+
+    // Coloca las trampas del nivel en los SPIKES y FLAMETHROWER del mapa
+    void place_traps(int level, const Zone& room_map);
+
+    // Vuelve a poblar un nivel: rocas nuevas y enemigos nuevos en los ENEMY_SPAWN
+    void populate_level(int level, const Zone& room_map, std::mt19937& generator);
 
     // Deshabilito copia
     Mine(const Mine&) = delete;

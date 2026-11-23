@@ -213,3 +213,12 @@ std::vector<EnemySpot> MineRoom::get_enemies() const {
     }
     return enemigos;
 }
+
+void MineRoom::clear_creatures() {
+    skeletons.clear();
+    skull.reset();
+    orc_groups.clear();
+    vampire_pairs.clear();
+    flames.clear();
+    loot_drops.clear();
+}

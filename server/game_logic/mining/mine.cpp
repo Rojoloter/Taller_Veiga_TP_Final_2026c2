@@ -1,11 +1,15 @@
 #include "mine.h"
 
+
+#include <algorithm>
+#include <cstdlib>
 #include <utility>
 #include "coal_rock.h"
 #include "lapis_rock.h"
 #include "silver_rock.h"
 #include "gold_rock.h"
 #include "../../server_error.h"
+#include "../enemies/enemy_config.h"
 
 void Mine::check_valid_level(const int level) const {
     if (level < 1 || static_cast<std::size_t>(level) > rooms.size()) {
@@ -133,4 +137,159 @@ bool Mine::has_mineral_rock(const int level, const int x, const int y) const {
 MineRoom& Mine::get_room(const int level) {
     check_valid_level(level);
     return rooms[level - 1];
+}
+
+namespace {
+
+// Hacia dónde tira un lanzallamas: baldosa vecina caminable
+std::optional<std::pair<double, double>> flame_direction(const Zone& zone, const int x, const int y) {
+    const std::pair<int, int> directions[] = {{0, 1}, {0, -1}, {1, 0}, {-1, 0}};
+    for (const auto& [dx, dy]: directions) {
+        if (zone.can_walk(static_cast<int16_t>(x + dx), static_cast<int16_t>(y + dy))) {
+            return std::make_pair(static_cast<double>(dx), static_cast<double>(dy));
+        }
+    }
+    return std::nullopt;
+}
+
+WorldPosition tile_center(const int x, const int y) { return {x + 0.5, y + 0.5}; }
+
+}  // namespace
+
+void Mine::place_traps(const int level, const Zone& room_map) {
+    check_valid_level(level);
+    MineRoom& room = rooms[level - 1];
+    using namespace enemy_config;
+    for (const MapObject& object: room_map.get_objects()) {
+        const WorldPosition center = tile_center(object.x, object.y);
+        if (object.type == ObjectType::SPIKES) {
+            room.add_spike_trap(
+                    SpikeTrap(center, SPIKES_INACTIVE_MS, SPIKES_ACTIVE_MS, SPIKES_DAMAGE));
+        } else if (object.type == ObjectType::FLAMETHROWER) {
+            const auto direction = flame_direction(room_map, object.x, object.y);
+            if (!direction) {
+                continue;  // encerrado entre paredes: no tiene hacia dónde tirar
+            }
+            const FlamethrowerStats stats{direction->first, direction->second,
+                                          FLAMETHROWER_FLAME_SPEED, FLAMETHROWER_DAMAGE,
+                                          FLAMETHROWER_SHOT_INTERVAL_MS};
+            room.add_flamethrower(FlamethrowerTrap(center, FLAMETHROWER_INACTIVE_MS,
+                                                   FLAMETHROWER_ACTIVE_MS, stats));
+        }
+    }
+}
+
+void Mine::populate_level(const int level, const Zone& room_map, std::mt19937& generator) {
+    regenerate_minerals(level, room_map, generator);  // también valida el nivel
+    MineRoom& room = rooms[level - 1];
+    room.clear_creatures();
+
+    std::vector<MapObject> spawns;
+    for (const MapObject& object: room_map.get_objects()) {
+        if (object.type == ObjectType::ENEMY_SPAWN) {
+            spawns.push_back(object);
+        }
+    }
+    if (spawns.empty()) {
+        return;
+    }
+    // Desde el nivel 2 hay una calavera por sala, en uno de los spawns (al azar).
+    std::optional<size_t> skull_spawn;
+    if (level >= SKULL_FROM_LEVEL) {
+        std::uniform_int_distribution<size_t> random_index(0, spawns.size() - 1);
+        skull_spawn = random_index(generator);
+    }
+    std::set<std::pair<int, int>> taken;
+    for (size_t i = 0; i < spawns.size(); ++i) {
+        if (skull_spawn && i == *skull_spawn) {
+            const auto tiles = free_tiles_around(room_map, room, spawns[i].x, spawns[i].y, 1, taken);
+            if (!tiles.empty()) {
+                std::uniform_real_distribution<double> distribution(0.0, 1.0);
+                const FlameType flame = distribution(generator) < GREEN_FLAME_PROBABILITY ? FlameType::GREEN : FlameType::BLUE;
+                room.set_skull(Skull(enemy_config::SKULL, flame, enemy_config::SKULL_FLAME_SPEED,
+                                     tiles[0]));
+            }
+            continue;
+        }
+        spawn_enemies_at(level, spawns[i], room_map, generator, taken);
+    }
+}
+
+Mine::SpawnKind Mine::random_spawn_kind(const int level, std::mt19937& generator) {
+    // Porcentajes de esqueleto y orcos; el resto, vampiros.
+    int skeleton_percent = 20;
+    int orc_percent = 40;
+    if (level <= 3) {
+        skeleton_percent = 70;
+        orc_percent = 30;
+    } else if (level <= 6) {
+        skeleton_percent = 40;
+        orc_percent = 40;
+    }
+    std::uniform_int_distribution<int> roll(1, 100);
+    const int value = roll(generator);
+    if (value <= skeleton_percent) {
+        return SpawnKind::SKELETON;
+    }
+    if (value <= skeleton_percent + orc_percent) {
+        return SpawnKind::ORCS;
+    }
+    return SpawnKind::VAMPIRES;
+}
+
+std::vector<WorldPosition> Mine::free_tiles_around(const Zone& room_map, const MineRoom& room,
+                                                   const int x, const int y, const size_t amount,
+                                                   std::set<std::pair<int, int>>& taken) {
+    std::vector<WorldPosition> free_tiles;
+    // De a circulos: primero el spawn, después las 8 vecinas, después las de distancia 2.
+    for (int radius = 0; radius <= SPAWN_RADIUS && free_tiles.size() < amount; ++radius) {
+        for (int dy = -radius; dy <= radius && free_tiles.size() < amount; ++dy) {
+            for (int dx = -radius; dx <= radius && free_tiles.size() < amount; ++dx) {
+                if (std::max(std::abs(dx), std::abs(dy)) != radius) {
+                    continue;
+                }
+                const int tile_x = x + dx;
+                const int tile_y = y + dy;
+                // can_walk da false fuera de la zona: después ya se puede preguntar por la roca.
+                if (!room_map.can_walk(static_cast<int16_t>(tile_x), static_cast<int16_t>(tile_y)) ||
+                    room.has_mineral_rock(tile_x, tile_y) || taken.count({tile_x, tile_y}) > 0) {
+                    continue;
+                }
+                taken.insert({tile_x, tile_y});
+                free_tiles.push_back(tile_center(tile_x, tile_y));
+            }
+        }
+    }
+    return free_tiles;
+}
+
+void Mine::spawn_enemies_at(const int level, const MapObject& spawn, const Zone& room_map,
+                            std::mt19937& generator, std::set<std::pair<int, int>>& taken) {
+    MineRoom& room = rooms[level - 1];
+    switch (random_spawn_kind(level, generator)) {
+        case SpawnKind::SKELETON: {
+            const auto tiles = free_tiles_around(room_map, room, spawn.x, spawn.y, 1, taken);
+            if (!tiles.empty()) {
+                room.add_skeleton(Skeleton(enemy_config::SKELETON,
+                                           enemy_config::SKELETON_RESURRECTION_MS, tiles[0]));
+            }
+            break;
+        }
+        case SpawnKind::ORCS: {
+            std::uniform_int_distribution<int> orc_count(MIN_ORCS, MAX_ORCS);
+            const auto tiles = free_tiles_around(room_map, room, spawn.x, spawn.y,
+                                                 orc_count(generator), taken);
+            if (static_cast<int>(tiles.size()) >= MIN_ORCS) {
+                create_orc_group(level, enemy_config::ORC, tiles);
+            }
+            break;
+        }
+        case SpawnKind::VAMPIRES: {
+            const auto tiles = free_tiles_around(room_map, room, spawn.x, spawn.y, 2, taken);
+            if (tiles.size() == 2) {
+                create_vampire_pair(level, enemy_config::VAMPIRE, tiles[0], tiles[1]);
+            }
+            break;
+        }
+    }
 }

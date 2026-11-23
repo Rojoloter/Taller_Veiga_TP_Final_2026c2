@@ -127,6 +127,10 @@ public:
     const std::vector<FlamethrowerTrap>& get_flamethrowers() const { return flamethrowers; }
     const std::vector<Flame>& get_flames() const { return flames; }
 
+    // Saca los enemigos, las llamas y el loot, para volver a poblar la sala.
+    // Las trampas quedan
+    void clear_creatures();
+
     // Deshabilita copia
     MineRoom(const MineRoom&) = delete;
     MineRoom& operator=(const MineRoom&) = delete;
