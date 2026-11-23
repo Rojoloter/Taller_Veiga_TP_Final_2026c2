@@ -16,6 +16,10 @@ namespace {
 // Distancia máxima (en baldosas, también en diagonal) a la que se puede usar un objeto
 constexpr int MAX_REACH = 1;
 
+// Cuánto pica cada golpe (ms de "tiempo de minado" de la roca): el carbón sale
+// de un golpe, el lapislázuli de 3, la plata de 6 y el oro de 12.
+// TODO: sacar del .toml.
+constexpr int PICKAXE_HIT_MS = 500;
 
 bool in_reach(Position from, Position to) {
     return std::abs(from.x - to.x) <= MAX_REACH && std::abs(from.y - to.y) <= MAX_REACH;
@@ -56,10 +60,10 @@ bool has_empty_slot(const Inventory& inventory) {
                        [](const InventorySlot& slot) { return slot.item == ItemType::NONE; });
 }
 
-// Aviso al jugador de por qué no se pudo poner un mueble (si no, parece que
-// el click no hizo nada).
-TargetedEvent furniture_refused(PlayerId id, const std::string& motivo) {
-    return to_player(id, ChatMessageEvent{ChatKind::SYSTEM, "", motivo});
+// Un aviso del sistema en el chat, solo para ese jugador. Para lo que, si no,
+// pasaría en silencio (un mueble que no se pudo poner, el inventario lleno...).
+TargetedEvent system_notice(PlayerId id, const std::string& text) {
+    return to_player(id, ChatMessageEvent{ChatKind::SYSTEM, "", text});
 }
 
 std::string no_room_message(FurnitureSize size) {
@@ -69,15 +73,6 @@ std::string no_room_message(FurnitureSize size) {
     return "No hay lugar ahí: el mueble ocupa " + std::to_string(size.width) + "x" +
            std::to_string(size.height) +
            " baldosas desde la que elegiste hacia la derecha y abajo, y alguna está ocupada.";
-}
-
-// Cuánto pica cada golpe (ms de "tiempo de minado" de la roca): el carbón sale
-// de un golpe, el lapislázuli de 3, la plata de 6 y el oro de 12.
-// TODO: sacar del .toml.
-constexpr int PICKAXE_HIT_MS = 500;
-
-TargetedEvent system_notice(PlayerId id, const std::string& texto) {
-    return to_player(id, ChatMessageEvent{ChatKind::SYSTEM, "", texto});
 }
 
 }  // namespace
@@ -108,7 +103,7 @@ std::vector<TargetedEvent> ActionHandler::use_item(PlayerId id, const UseItemCom
     const InventorySlot slot = game.get_inventory(id).at(command.slot);
     if (!in_reach(game.get_player_position(id), command.target)) {
         if (is_furniture(slot.item)) {
-            return {furniture_refused(id, "Acercate más para poner el mueble.")};
+            return {system_notice(id, "Acercate más para poner el mueble.")};
         }
         return {};
     }
@@ -134,8 +129,8 @@ std::vector<TargetedEvent> ActionHandler::use_item(PlayerId id, const UseItemCom
             return place_furniture(id, command.slot, slot.item, command.target);
         case ItemType::PICKAXE:
             return mine_rock(id, command.target);
-        case ItemType::SWORD:    // TODO: atacar enemigos
-
+        case ItemType::SWORD:
+            return attack(id, command.target);
         case ItemType::STRAWBERRY:  // productos: no se usan sobre baldosas
         case ItemType::GREEN_ONION:
         case ItemType::POTATO:
@@ -178,15 +173,15 @@ std::vector<TargetedEvent> ActionHandler::water(PlayerId id, Position target) {
 
 std::vector<TargetedEvent> ActionHandler::farm_soil_snapshot(PlayerId id) const {
     const Farm& farm = game.get_farm();
-    std::vector<TargetedEvent> eventos;
+    std::vector<TargetedEvent> events;
     for (int16_t y = 0; y < farm.get_height(); ++y) {
         for (int16_t x = 0; x < farm.get_width(); ++x) {
             if (farm.is_soil_treated(x, y)) {
-                eventos.push_back(to_player(id, game.get_soil_state({x, y})));
+                events.push_back(to_player(id, game.get_soil_state({x, y})));
             }
         }
     }
-    return eventos;
+    return events;
 }
 
 std::vector<TargetedEvent> ActionHandler::plant(PlayerId id, uint8_t slot, CropType crop,
@@ -221,33 +216,32 @@ std::vector<TargetedEvent> ActionHandler::interact(PlayerId id, const InteractCo
     if (zone.get_kind() == ZoneKind::FARM && game.get_farm().has_animal_at(command.target)) {
         return collect_from_animal(id, command.target);
     }
-    // TODO: cama.
     return {};
 }
 
 std::vector<TargetedEvent> ActionHandler::collect_from_animal(PlayerId id, Position target) {
     Farm& farm = game.get_farm();
-    const std::optional<int> vaca = farm.find_cow_at(target);
-    const std::optional<int> gallina = farm.find_chicken_at(target);
-    const auto tiene_producto = [&farm, vaca, gallina]() {
-        return vaca ? farm.is_cow_ready_to_milk(static_cast<uint8_t>(*vaca)) :
-                      farm.get_available_eggs(static_cast<uint8_t>(*gallina)) > 0;
+    const std::optional<int> cow = farm.find_cow_at(target);
+    const std::optional<int> chicken = farm.find_chicken_at(target);
+    const auto has_product = [&farm, cow, chicken]() {
+        return cow ? farm.is_cow_ready_to_milk(static_cast<uint8_t>(*cow)) :
+                     farm.get_available_eggs(static_cast<uint8_t>(*chicken)) > 0;
     };
-    if (!tiene_producto()) {
+    if (!has_product()) {
         return {};
     }
     try {
         // Player suma la leche o los huevos a su inventario y se los saca al animal.
-        if (vaca) {
-            game.get_player(id).collect_milk_from(farm, static_cast<uint8_t>(*vaca));
+        if (cow) {
+            game.get_player(id).collect_milk_from(farm, static_cast<uint8_t>(*cow));
         } else {
-            game.get_player(id).collect_eggs_from(farm, static_cast<uint8_t>(*gallina));
+            game.get_player(id).collect_eggs_from(farm, static_cast<uint8_t>(*chicken));
         }
     } catch (const FullInventoryError&) {
-        return {};  // TODO: avisarle con un ChatMessageEvent SYSTEM ("inventario lleno")
+        return {};  // TODO: avisarle con system_notice ("inventario lleno")
     }
     // Player no recolecta (sin avisar) si no le alcanza la energía.
-    if (tiene_producto()) {
+    if (has_product()) {
         return {};
     }
     // Los animales los ven todos; el inventario y la energía, solo el que
@@ -260,7 +254,7 @@ std::vector<TargetedEvent> ActionHandler::collect_from_animal(PlayerId id, Posit
 std::vector<TargetedEvent> ActionHandler::harvest(PlayerId id, Position target) {
     // Se chequea antes: al cosechar, el cultivo sale de la tierra.
     if (!has_empty_slot(game.get_inventory(id))) {
-        return {};  // TODO: avisarle con un ChatMessageEvent SYSTEM ("inventario lleno")
+        return {};  // TODO: avisarle con system_notice ("inventario lleno")
     }
     const std::optional<HarvestedCrop> crop =
             game.get_farm().harvest_soil_block(target.x, target.y, game.get_generator());
@@ -273,8 +267,8 @@ std::vector<TargetedEvent> ActionHandler::harvest(PlayerId id, Position target) 
             spend_action_energy(id, game.get_config().energy.harvest)};
 }
 
-TargetedEvent ActionHandler::spend_action_energy(PlayerId id, int costo) {
-    game.spend_energy(id, costo);
+TargetedEvent ActionHandler::spend_action_energy(PlayerId id, int cost) {
+    game.spend_energy(id, cost);
     return to_player(id, game.get_status(id));
 }
 
@@ -283,11 +277,10 @@ std::vector<TargetedEvent> ActionHandler::place_furniture(PlayerId id, uint8_t s
     const Zone& zone = game.get_player_zone(id);
     const ZoneKind kind = zone.get_kind();
     if (kind != ZoneKind::FARM && kind != ZoneKind::CABIN) {
-        return {furniture_refused(id,
-                                  "Los muebles solo se pueden poner en la granja o en la cabaña.")};
+        return {system_notice(id, "Los muebles solo se pueden poner en la granja o en la cabaña.")};
     }
     if (kind == ZoneKind::FARM && !allowed_outside(type)) {
-        return {furniture_refused(id, "La cama va adentro de la cabaña.")};
+        return {system_notice(id, "La cama va adentro de la cabaña.")};
     }
     const FurnitureSize size = furniture_size(type);
     const ZoneId zone_id = game.get_player_zone_id(id);
@@ -297,16 +290,16 @@ std::vector<TargetedEvent> ActionHandler::place_furniture(PlayerId id, uint8_t s
                                 static_cast<int16_t>(target.y + dy)};
             // Encima de un jugador no: lo dejaría encerrado.
             if (game.has_player_at(zone_id, tile)) {
-                return {furniture_refused(id, "No se puede poner un mueble encima de un jugador.")};
+                return {system_notice(id, "No se puede poner un mueble encima de un jugador.")};
             }
             // Cabin no conoce el mapa: las paredes y la salida se chequean acá.
             if (kind == ZoneKind::CABIN &&
                 (!zone.can_walk(tile.x, tile.y) || zone.object_at(tile.x, tile.y))) {
-                return {furniture_refused(id, no_room_message(size))};
+                return {system_notice(id, no_room_message(size))};
             }
         }
     }
-    const uint8_t cantidad_antes = game.get_inventory(id).at(slot).quantity;
+    const uint8_t quantity_before = game.get_inventory(id).at(slot).quantity;
     try {
         const WorldPosition corner{static_cast<double>(target.x), static_cast<double>(target.y)};
         Player& player = game.get_player(id);
@@ -317,16 +310,16 @@ std::vector<TargetedEvent> ActionHandler::place_furniture(PlayerId id, uint8_t s
             player.place_furniture_in(game.get_farm(), zone, slot, corner, size.width, size.height);
         }
     } catch (const PlayerAlreadyHasBedError&) {
-        return {furniture_refused(id, "Ya tenés una cama en la cabaña.")};
+        return {system_notice(id, "Ya tenés una cama en la cabaña.")};
     } catch (const OccupiedPositionError&) {
         // hay un mueble, un cultivo, un animal o no se camina
-        return {furniture_refused(id, no_room_message(size))};
+        return {system_notice(id, no_room_message(size))};
     } catch (const InvalidPositionError&) {
-        return {furniture_refused(id, "El mueble no entra ahí.")};
+        return {system_notice(id, "El mueble no entra ahí.")};
     }
     // Player no lo pone (sin avisar) si no le queda energía.
-    if (game.get_inventory(id).at(slot).quantity == cantidad_antes) {
-        return {furniture_refused(id, "Estás demasiado cansado para poner el mueble.")};
+    if (game.get_inventory(id).at(slot).quantity == quantity_before) {
+        return {system_notice(id, "Estás demasiado cansado para poner el mueble.")};
     }
     // Player ya gastó la energía: solo se manda el estado nuevo.
     return {to_all(game.get_furniture()),
@@ -364,4 +357,24 @@ std::vector<TargetedEvent> ActionHandler::mine_rock(PlayerId id, Position target
     }
     // TODO: result->spawn_orcs (al sacar plata), cuando se conecten los enemigos.
     return events;
+}
+
+std::vector<TargetedEvent> ActionHandler::attack(PlayerId id, Position target) {
+    const ZoneId zone = game.get_player_zone_id(id);
+    if (zone.kind != ZoneKind::CAVE) {
+        return {};  // fuera de la mina no hay a quién pegarle
+    }
+    MineRoom& room = game.get_mine().get_room(zone.level + 1);
+    if (!room.has_living_enemy_at(target.x, target.y)) {
+        return {};  // pegarle al aire no cansa
+    }
+    const WorldPosition center{target.x + 0.5, target.y + 0.5};
+    // Player gasta la energía; devuelve 0 si no pudo (cooldown, lejos o cansado).
+    const int damage = game.get_player(id).attack(center);
+    if (damage == 0) {
+        return {};
+    }
+    room.hit_enemy_at(target.x, target.y, damage, game.get_generator());
+    // Todos ven cómo quedó el enemigo (vivo o muerto); la energía, solo él.
+    return {to_all(game.get_enemies(zone)), to_player(id, game.get_status(id))};
 }

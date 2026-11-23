@@ -124,6 +124,49 @@ TEST(MineRoomTest, EnemiesOutsideTheRoomAreRejected) {
                  InvalidPositionError);
 }
 
+// Un golpe le saca vida; cuando muere, queda en el piso y suelta loot.
+TEST(MineRoomTest, HittingAnEnemyUntilItDies) {
+    MineRoom room(10, 10);
+    room.add_skeleton(Skeleton(STATS, 3000, WorldPosition{2.5, 2.5}));  // 20 de vida
+    std::mt19937 generator(1);
+
+    EXPECT_TRUE(room.hit_enemy_at(2, 2, 10, generator));
+    EXPECT_TRUE(room.has_living_enemy_at(2, 2));  // le quedan 10
+    EXPECT_TRUE(room.hit_enemy_at(2, 2, 10, generator));
+    EXPECT_FALSE(room.has_living_enemy_at(2, 2));  // murió
+    EXPECT_EQ(room.get_loot_drops().size(), 1u);
+    EXPECT_FALSE(room.get_enemies()[0].alive);
+}
+
+TEST(MineRoomTest, HittingAnEmptyTileHitsNothing) {
+    MineRoom room(10, 10);
+    std::mt19937 generator(1);
+    EXPECT_FALSE(room.hit_enemy_at(3, 3, 10, generator));
+}
+
+// La calavera recibe el golpe pero no muere.
+TEST(MineRoomTest, TheSkullCannotBeKilled) {
+    MineRoom room(10, 10);
+    room.set_skull(Skull(STATS, FlameType::BLUE, 2.0, WorldPosition{4.5, 4.5}));
+    std::mt19937 generator(1);
+    for (int i = 0; i < 10; ++i) {
+        EXPECT_TRUE(room.hit_enemy_at(4, 4, 100, generator));
+    }
+    EXPECT_TRUE(room.has_living_enemy_at(4, 4));
+    EXPECT_TRUE(room.get_loot_drops().empty());
+}
+
+// Si muere la vampira, el vampiro sigue vivo (y entra en frenesí).
+TEST(MineRoomTest, KillingOneVampireLeavesTheOther) {
+    MineRoom room(10, 10);
+    room.add_vampire_pair(VampirePair(1, STATS, WorldPosition{1.5, 1.5}, WorldPosition{2.5, 1.5}));
+    std::mt19937 generator(1);
+    room.hit_enemy_at(1, 1, 100, generator);  // la vampira
+    EXPECT_FALSE(room.has_living_enemy_at(1, 1));
+    EXPECT_TRUE(room.has_living_enemy_at(2, 1));
+    EXPECT_EQ(room.get_loot_drops().size(), 1u);
+}
+
 // --- Aparición ---
 
 // En el nivel 1 no hay calavera: el único spawn tiene un enemigo común.

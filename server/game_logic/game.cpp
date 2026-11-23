@@ -192,6 +192,10 @@ std::vector<ServerMessage> Game::remove_player(PlayerId player_id) {
 }
 
 std::vector<ServerMessage> Game::tick(int64_t dt_ms) {
+    // El tiempo baja el cooldown de ataque de cada jugador.
+    for (auto& [id, player]: players) {
+        player.add_time(static_cast<int>(dt_ms));
+    }
     const DayTick tick_dia = day_cycle.tick(dt_ms, players);
     std::vector<ServerMessage> eventos;
     if (tick_dia.minutos > 0) {

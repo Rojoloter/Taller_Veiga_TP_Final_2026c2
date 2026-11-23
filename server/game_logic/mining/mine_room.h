@@ -56,6 +56,17 @@ class MineRoom {
     //Devuelve un Item a partir de un MineralType
     static Item get_mineral_item(MineralType type);
 
+    // El enemigo vivo en esa baldosa (con su tipo e id), o nullopt si no hay
+    std::optional<EnemySpot> living_enemy_at(int x, int y) const;
+    // El esqueleto, el orco o el vampiro con ese id (lanza si no está)
+    Skeleton& find_skeleton(int id);
+    Orc& find_orc(int id);
+    // Le pega al vampiro con ese id a través de su pareja, para que el otro
+    // entre en frenesí si muere; si muere, suelta su loot
+    void hit_vampire(int id, int damage, std::mt19937& generator);
+    // Le saca vida al enemigo y, si muere, guarda su loot
+    void damage_enemy(Enemy& enemy, int damage, std::mt19937& generator);
+
 public:
     MineRoom(int width, int height);
 
@@ -130,6 +141,12 @@ public:
     // Saca los enemigos, las llamas y el loot, para volver a poblar la sala.
     // Las trampas quedan
     void clear_creatures();
+
+    // Si hay un enemigo vivo en esa baldosa (para pegarle)
+    bool has_living_enemy_at(int x, int y) const;
+
+    // Le pega al enemigo vivo de la baldosa
+    bool hit_enemy_at(int x, int y, int damage, std::mt19937& generator);
 
     // Deshabilita copia
     MineRoom(const MineRoom&) = delete;

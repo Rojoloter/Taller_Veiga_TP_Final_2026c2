@@ -1,5 +1,7 @@
 #include "mine_room.h"
 
+#include <algorithm>
+#include <cmath>
 #include <utility>
 #include "../../server_error.h"
 
@@ -129,9 +131,9 @@ void MineRoom::add_vampire_pair(VampirePair pair) {
     if (vampire_pairs.count(id)) {
         throw InvalidGroupIDError();
     }
-    for (const VampireType tipo: {VampireType::WOMAN, VampireType::MAN}) {
-        check_valid_position(pair.get_vampire(tipo).get_position());
-        assign_id(pair.get_vampire(tipo));
+    for (const VampireType type: {VampireType::WOMAN, VampireType::MAN}) {
+        check_valid_position(pair.get_vampire(type).get_position());
+        assign_id(pair.get_vampire(type));
     }
     vampire_pairs.emplace(id, std::move(pair));
 }
@@ -192,26 +194,26 @@ void MineRoom::add_flamethrower(FlamethrowerTrap trap) {
 void MineRoom::add_flame(Flame flame) { flames.push_back(std::move(flame)); }
 
 std::vector<EnemySpot> MineRoom::get_enemies() const {
-    std::vector<EnemySpot> enemigos;
-    const auto agregar = [&enemigos](const Enemy& enemigo, EnemyKind tipo) {
-        enemigos.push_back({enemigo.get_id(), tipo, enemigo.get_position(), enemigo.is_alive()});
+    std::vector<EnemySpot> enemies;
+    const auto add = [&enemies](const Enemy& enemy, EnemyKind kind) {
+        enemies.push_back({enemy.get_id(), kind, enemy.get_position(), enemy.is_alive()});
     };
-    for (const Skeleton& esqueleto: skeletons) {
-        agregar(esqueleto, EnemyKind::SKELETON);
+    for (const Skeleton& skeleton: skeletons) {
+        add(skeleton, EnemyKind::SKELETON);
     }
-    for (const auto& [id, grupo]: orc_groups) {
-        for (int i = 0; i < grupo.get_size(); ++i) {
-            agregar(grupo.get_orc(i), EnemyKind::ORC);
+    for (const auto& [id, group]: orc_groups) {
+        for (int i = 0; i < group.get_size(); ++i) {
+            add(group.get_orc(i), EnemyKind::ORC);
         }
     }
-    for (const auto& [id, pareja]: vampire_pairs) {
-        agregar(pareja.get_vampire(VampireType::WOMAN), EnemyKind::VAMPIRE_WOMAN);
-        agregar(pareja.get_vampire(VampireType::MAN), EnemyKind::VAMPIRE_MAN);
+    for (const auto& [id, pair]: vampire_pairs) {
+        add(pair.get_vampire(VampireType::WOMAN), EnemyKind::VAMPIRE_WOMAN);
+        add(pair.get_vampire(VampireType::MAN), EnemyKind::VAMPIRE_MAN);
     }
     if (skull) {
-        agregar(*skull, EnemyKind::SKULL);
+        add(*skull, EnemyKind::SKULL);
     }
-    return enemigos;
+    return enemies;
 }
 
 void MineRoom::clear_creatures() {
@@ -221,4 +223,83 @@ void MineRoom::clear_creatures() {
     vampire_pairs.clear();
     flames.clear();
     loot_drops.clear();
+}
+
+bool MineRoom::hit_enemy_at(int x, int y, int damage, std::mt19937& generator) {
+    const std::optional<EnemySpot> target = living_enemy_at(x, y);  // con su kind e id
+    if (!target) {
+        return false;
+    }
+    switch (target->kind) {
+        case EnemyKind::SKELETON:
+            damage_enemy(find_skeleton(target->id), damage, generator);
+            break;
+        case EnemyKind::ORC:
+            damage_enemy(find_orc(target->id), damage, generator);
+            break;
+        case EnemyKind::VAMPIRE_WOMAN:
+        case EnemyKind::VAMPIRE_MAN:
+            hit_vampire(target->id, damage, generator);
+            break;
+        case EnemyKind::SKULL:
+            break;  // no se puede matar
+    }
+    return true;
+}
+
+std::optional<EnemySpot> MineRoom::living_enemy_at(const int x, const int y) const {
+    for (const EnemySpot& enemy: get_enemies()) {
+        if (enemy.alive && static_cast<int>(std::floor(enemy.position.x)) == x &&
+            static_cast<int>(std::floor(enemy.position.y)) == y) {
+            return enemy;
+        }
+    }
+    return std::nullopt;
+}
+
+bool MineRoom::has_living_enemy_at(const int x, const int y) const {
+    return living_enemy_at(x, y).has_value();
+}
+
+Skeleton& MineRoom::find_skeleton(const int id) {
+    const auto it = std::find_if(skeletons.begin(), skeletons.end(),
+                                 [id](const Skeleton& skeleton) { return skeleton.get_id() == id; });
+    if (it == skeletons.end()) {
+        throw InvalidIndexError();
+    }
+    return *it;
+}
+
+Orc& MineRoom::find_orc(const int id) {
+    for (auto& [group_id, group]: orc_groups) {
+        for (int i = 0; i < group.get_size(); ++i) {
+            if (group.get_orc(i).get_id() == id) {
+                return group.get_orc(i);
+            }
+        }
+    }
+    throw InvalidIndexError();
+}
+
+void MineRoom::hit_vampire(const int id, const int damage, std::mt19937& generator) {
+    for (auto& [pair_id, pair]: vampire_pairs) {
+        for (const VampireType type: {VampireType::WOMAN, VampireType::MAN}) {
+            Vampire& vampire = pair.get_vampire(type);
+            if (vampire.get_id() == id) {
+                pair.receive_damage(type, damage);  // si muere, el otro entra en frenesí
+                if (!vampire.is_alive()) {
+                    drop_enemy_loot(vampire, generator);
+                }
+                return;
+            }
+        }
+    }
+    throw InvalidIndexError();
+}
+
+void MineRoom::damage_enemy(Enemy& enemy, const int damage, std::mt19937& generator) {
+    enemy.receive_damage(damage);
+    if (!enemy.is_alive()) {
+        drop_enemy_loot(enemy, generator);
+    }
 }
