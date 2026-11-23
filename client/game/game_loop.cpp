@@ -15,6 +15,7 @@ GameLoop::GameLoop(ClientProtocol& protocol, const LobbyResult& resultado, Audio
         panel(GameView::ANCHO, GameView::ALTO, audio.settings(), resultado.codigo),
         fin_dia(GameView::ANCHO, GameView::ALTO),
         regalo(GameView::ANCHO, GameView::ALTO),
+        cofre(GameView::ANCHO, GameView::ALTO - HotbarView::TAM_SLOT - HotbarView::MARGEN_BARRA),
         controles(GameView::ANCHO, GameView::ALTO) {
     // SDL arranca recibiendo texto (SDL_TEXTINPUT): solo hace falta con el chat abierto.
     SDL_StopTextInput();
@@ -29,7 +30,7 @@ void GameLoop::run() {
         send_movement();
         process_server_events();
         update_music();
-        imagen.render(partida, panel, fin_dia, regalo, chat, mapa_general, controles,
+        imagen.render(partida, panel, fin_dia, regalo, cofre, chat, mapa_general, controles,
                       recolecciones.active(SDL_GetTicks()));
 
         next_frame += FRAME_DURATION;
@@ -57,6 +58,8 @@ void GameLoop::handle_input() {
             mapa_general.close();  // ESC con el mapa abierto lo cierra.
         } else if (parser.is_settings_toggle(event) && chat.is_open()) {
             close_chat();  // ESC con el chat abierto lo cierra, no abre la configuración.
+        } else if (parser.is_settings_toggle(event) && partida.get_open_chest()) {
+            close_chest();  // ESC con el cofre abierto lo cierra.
         } else if (parser.is_settings_toggle(event)) {
             panel.toggle();
             // Con el panel abierto no llegan las teclas soltadas: si no se
@@ -78,6 +81,12 @@ void GameLoop::handle_input() {
             mapa_general.toggle();
         } else if (parser.is_controls_toggle(event)) {
             open_controls();
+        } else if (partida.get_open_chest() && event.type == SDL_MOUSEBUTTONDOWN) {
+            // Con el cofre abierto, los clicks son para pasar cosas (el teclado
+            // sigue: si el jugador se aleja, el server lo cierra).
+            if (event.button.button == SDL_BUTTON_LEFT) {
+                handle_chest_click(event.button.x, event.button.y);
+            }
         } else if (partida.get_gift_offer() && event.type == SDL_MOUSEBUTTONDOWN) {
             // Con un regalo esperando respuesta, los clicks van al cartel (el
             // teclado sigue: se puede caminar y chatear mientras se decide).
@@ -174,6 +183,33 @@ void GameLoop::handle_right_click(int x, int y) {
     // ordeñar, hablar con un comerciante o dormir). Qué pasa lo decide el
     // server según lo que haya ahí; si está lejos o no hay nada, lo ignora.
     conexion.send(InteractCommand{imagen.tile_at(x, y)});
+}
+
+void GameLoop::handle_chest_click(int x, int y) {
+    if (cofre.is_close_button(x, y)) {
+        close_chest();
+        return;
+    }
+    const ChestContents& contenido = *partida.get_open_chest();
+    // Se pasa el casillero entero; el server decide si entra.
+    if (const auto del_cofre = cofre.slot_at(x, y)) {
+        const InventorySlot& slot = contenido[*del_cofre];
+        if (slot.item != ItemType::NONE) {
+            conexion.send(ChestMoveCommand{false, static_cast<uint8_t>(*del_cofre), slot.quantity});
+        }
+    } else if (const auto de_la_barra = imagen.slot_at(x, y)) {
+        const InventorySlot& slot = partida.get_inventory().at(*de_la_barra);
+        if (slot.item != ItemType::NONE) {
+            conexion.send(
+                    ChestMoveCommand{true, static_cast<uint8_t>(*de_la_barra), slot.quantity});
+        }
+    }
+    // Un click en otro lado no hace nada mientras el cofre está abierto.
+}
+
+void GameLoop::close_chest() {
+    conexion.send(CloseChestCommand{});
+    partida.close_chest();
 }
 
 void GameLoop::handle_gift_click(int x, int y) {

@@ -5,6 +5,7 @@
 
 #include "../audio/audio_player.h"
 #include "../hud/chat/chat_box.h"
+#include "../hud/chest/chest_panel.h"
 #include "../hud/controls/controls_panel.h"
 #include "../hud/day_end/day_end_panel.h"
 #include "../hud/gift/gift_panel.h"
@@ -54,6 +55,7 @@ class GameLoop {
     SettingsPanel panel;
     DayEndPanel fin_dia;
     GiftPanel regalo;
+    ChestPanel cofre;
     // Los íconos de leche y huevos que suben de los animales al recolectarlos.
     CollectPopups recolecciones;
     ChatBox chat;
@@ -77,6 +79,11 @@ class GameLoop {
     void handle_day_end_event(const SDL_Event& event);
     // Con un regalo esperando respuesta: un click en Aceptar o Rechazar.
     void handle_gift_click(int x, int y);
+    // Con un cofre abierto: un casillero del cofre lo trae al inventario, uno
+    // de la barra lo guarda en el cofre, y la cruz lo cierra.
+    void handle_chest_click(int x, int y);
+    // Cierra el cofre abierto (y le avisa al server).
+    void close_chest();
     // Da el Ok al fin del día (una sola vez).
     void confirm_day_end();
     // Con el chat abierto, el teclado escribe: nada mueve al personaje.

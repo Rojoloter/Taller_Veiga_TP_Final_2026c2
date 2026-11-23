@@ -36,6 +36,7 @@ GameView::GameView(const std::string& title):
         vista_mapa(renderer),
         vista_fin_dia(renderer),
         vista_regalo(renderer),
+        vista_cofre(renderer),
         vista_panel(renderer),
         vista_controles(renderer) {
     renderer.SetLogicalSize(ANCHO, ALTO);
@@ -43,8 +44,9 @@ GameView::GameView(const std::string& title):
 }
 
 void GameView::render(const GameState& partida, const SettingsPanel& panel,
-                      const DayEndPanel& fin_dia, const GiftPanel& regalo, const ChatBox& chat,
-                      const WorldMap& mapa_general, const ControlsPanel& controles,
+                      const DayEndPanel& fin_dia, const GiftPanel& regalo, const ChestPanel& cofre,
+                      const ChatBox& chat, const WorldMap& mapa_general,
+                      const ControlsPanel& controles,
                       const std::vector<CollectPopup>& recolecciones) {
     renderer.SetDrawColor(30, 34, 40, 255);
     renderer.Clear();
@@ -62,7 +64,7 @@ void GameView::render(const GameState& partida, const SettingsPanel& panel,
     mapa.render(zona, partida.get_soil(), partida.get_animals(), partida.get_furniture(),
                 partida.get_rocks_here(), partida.get_enemies_here(), camara);
     if (!panel.is_open() && !partida.is_waiting_ok() && !mapa_general.is_open() &&
-        !controles.is_open() && !partida.am_i_unconscious()) {
+        !controles.is_open() && !partida.am_i_unconscious() && !partida.get_open_chest()) {
         draw_hovered_tile(partida);
     }
     jugadores.draw(partida, camara, ahora);
@@ -79,6 +81,8 @@ void GameView::render(const GameState& partida, const SettingsPanel& panel,
     // Los paneles, encima de todo.
     vista_mapa.draw(mapa_general, partida, ANCHO, ALTO);
     vista_regalo.draw(regalo, partida);
+    const SDL_Point mouse = mouse_position();
+    vista_cofre.draw(cofre, partida, mouse.x, mouse.y);
     vista_fin_dia.draw(fin_dia, partida, ANCHO, ALTO);
     vista_panel.draw(panel, ANCHO, ALTO);
     vista_controles.draw(controles, ANCHO, ALTO);
@@ -95,17 +99,9 @@ void GameView::play_action(PlayerId id, CharacterAnimation animacion, const Posi
 
 void GameView::draw_hovered_tile(const GameState& partida) {
     const Zone& zona = partida.get_zone();
-    // SDL_GetMouseState da coordenadas de la ventana (no de los eventos): hay
-    // que pasarlas a la vista lógica.
-    int ventana_x = 0;
-    int ventana_y = 0;
-    SDL_GetMouseState(&ventana_x, &ventana_y);
-    float logico_x = 0;
-    float logico_y = 0;
-    SDL_RenderWindowToLogical(renderer.Get(), ventana_x, ventana_y, &logico_x, &logico_y);
-
-    const int x = static_cast<int>(logico_x);
-    const int y = static_cast<int>(logico_y);
+    const SDL_Point mouse = mouse_position();
+    const int x = mouse.x;
+    const int y = mouse.y;
     if (slot_at(x, y)) {
         return;  // El mouse está sobre la barra de inventario, no sobre el mapa.
     }
@@ -133,4 +129,16 @@ void GameView::draw_hovered_tile(const GameState& partida) {
 
 void GameView::show_message(const std::string& title, const std::string& text) {
     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, title.c_str(), text.c_str(), window.Get());
+}
+
+SDL_Point GameView::mouse_position() const {
+    // SDL_GetMouseState da coordenadas de la ventana (no de los eventos): hay
+    // que pasarlas a la vista lógica.
+    int ventana_x = 0;
+    int ventana_y = 0;
+    SDL_GetMouseState(&ventana_x, &ventana_y);
+    float logico_x = 0;
+    float logico_y = 0;
+    SDL_RenderWindowToLogical(renderer.Get(), ventana_x, ventana_y, &logico_x, &logico_y);
+    return SDL_Point{static_cast<int>(logico_x), static_cast<int>(logico_y)};
 }
