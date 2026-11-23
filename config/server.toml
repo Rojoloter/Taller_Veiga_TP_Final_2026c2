@@ -125,48 +125,57 @@ max_gallinas = 10
 productos_robin_por_dia = 7
 
 # --- Cueva ---
-# Los enemigos todavía no están en el juego: estos valores quedan listos para
-# cuando se conecte la cueva. Son una propuesta para balancear.
+# La cueva todavía no está conectada al juego: estos valores son los de
+# server/game_logic/enemies/enemy_config.h y quedan listos para cuando la mina
+# los tome de acá.
 
 [enemigos]
 oro_maximo_al_morir = 8         # Cada enemigo suelta al azar entre 0 y este valor.
 
 [enemigos.esqueleto]
 vida = 30
-dano = 5
+dano = 8
 velocidad = 1.5                 # Baldosas por segundo.
 alcance = 1.0                   # En baldosas.
-intervalo_ataque_ms = 1000
+intervalo_ataque_ms = 1200
+revive_ms = 10000               # Al morir, revive pasado este tiempo.
 
 [enemigos.orco]
-vida = 50
-dano = 8
-velocidad = 1.5
-alcance = 1.0
-intervalo_ataque_ms = 1000
-
-[enemigos.vampira]              # Más rápida que el vampiro.
-vida = 80
+vida = 40
 dano = 10
-velocidad = 3.0
-alcance = 1.0
-intervalo_ataque_ms = 800
-
-[enemigos.vampiro]              # Pega más fuerte que la vampira.
-vida = 80
-dano = 16
-velocidad = 2.0
+velocidad = 1.8
 alcance = 1.0
 intervalo_ataque_ms = 1000
 
-# La calavera no se puede matar: solo tira llamas.
-[enemigos.calavera]
-intervalo_ataque_ms = 1500
-
-[enemigos.calavera.llama_azul]
-dano = 6
-velocidad = 4.0
-
-[enemigos.calavera.llama_verde]  # El doble de daño que la azul, a la mitad de velocidad.
+# Una sola entrada para la pareja: el juego le aplica a cada uno su
+# especialidad (el vampiro pega 1.5 veces más fuerte y la vampira corre 1.5
+# veces más rápido), y la duplica en frenesí cuando muere el otro.
+[enemigos.vampiros]
+vida = 50
 dano = 12
 velocidad = 2.0
+alcance = 1.0
+intervalo_ataque_ms = 900
+
+# La calavera no se mueve ni se puede matar: solo tira llamas. Estos valores
+# son los de la llama azul; la verde hace el doble de daño a la mitad de
+# velocidad.
+[enemigos.calavera]
+dano = 10
+alcance = 6.0                   # Hasta dónde dispara, en baldosas.
+intervalo_ataque_ms = 2000
+velocidad_llama = 4.0
+
+# Pinches en el piso: se activan y desactivan solos; lastiman solo activos.
+[trampas.pinches]
+dano = 10
+activos_ms = 1000
+inactivos_ms = 2000
+
+# Lanzallamas en las paredes: mientras están activos, disparan llamas.
+[trampas.lanzallamas]
+dano = 8
+activo_ms = 2000
+inactivo_ms = 3000
+velocidad_llama = 4.0
+intervalo_disparo_ms = 500

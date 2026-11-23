@@ -27,17 +27,21 @@ struct EnergyCosts {
     int mine = 1;
 };
 
-// Una llama de la calavera.
-struct FlameConfig {
+// Los pinches del piso: un ciclo de inactivos y activos (lastiman solo activos).
+struct SpikesConfig {
+    int inactive_ms;
+    int active_ms;
     int damage;
-    double speed;  // Baldosas por segundo.
 };
 
-// La calavera no se puede matar: solo importa cada cuánto tira y sus llamas.
-struct SkullConfig {
-    int attack_interval_ms;
-    FlameConfig blue_flame;
-    FlameConfig green_flame;
+// El lanzallamas de la pared: un ciclo de inactivo y activo; activo, dispara
+// llamas cada shot_interval_ms. La dirección la da su pared (no es config).
+struct FlamethrowerConfig {
+    int inactive_ms;
+    int active_ms;
+    double flame_speed;  // Baldosas por segundo.
+    int damage;
+    int shot_interval_ms;
 };
 
 // Los valores numéricos del juego, leídos de server.toml (ver
@@ -98,13 +102,23 @@ struct GameConfig {
     // [mercado]
     int robin_products_per_day = 7;
 
-    // [enemigos]: listos para cuando se conecte la cueva.
+    // [enemigos] y [trampas]: los valores de enemy_config.h, con la misma forma
+    // que reciben las clases (un test verifica que coincidan). Listos para que
+    // Mine los tome de acá en lugar de enemy_config.h.
     int max_gold_dropped = 8;
-    EnemyStats skeleton{5, 30, 1.5, 1.0, 1000};
-    EnemyStats orc{8, 50, 1.5, 1.0, 1000};
-    EnemyStats female_vampire{10, 80, 3.0, 1.0, 800};
-    EnemyStats male_vampire{16, 80, 2.0, 1.0, 1000};
-    SkullConfig skull{1500, {6, 4.0}, {12, 2.0}};
+    EnemyStats skeleton{8, 30, 1.5, 1.0, 1200};
+    int skeleton_resurrection_ms = 10000;
+    EnemyStats orc{10, 40, 1.8, 1.0, 1000};
+    // Uno solo para la pareja: VampirePair le aplica a cada uno su ×1.5 (el
+    // vampiro pega más, la vampira corre más).
+    EnemyStats vampire{12, 50, 2.0, 1.0, 900};
+    // La calavera no se mueve ni se puede matar: su vida (1) y su velocidad
+    // (1.0) no se configuran, solo están para que Enemy las acepte. El alcance
+    // es hasta dónde dispara. Skull hace la llama verde a partir de la azul.
+    EnemyStats skull{10, 1, 1.0, 6.0, 2000};
+    double skull_flame_speed = 4.0;
+    SpikesConfig spikes{2000, 1000, 10};
+    FlamethrowerConfig flamethrower{3000, 2000, 4.0, 8, 500};
 };
 
 // Un server.toml que no se puede leer o al que le falta (o tiene mal) un valor.

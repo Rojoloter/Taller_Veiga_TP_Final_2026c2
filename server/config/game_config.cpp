@@ -77,9 +77,6 @@ public:
                           integer(seccion + ".intervalo_ataque_ms", 1)};
     }
 
-    FlameConfig flame(const std::string& seccion) const {
-        return FlameConfig{integer(seccion + ".dano"), positive(seccion + ".velocidad")};
-    }
 
     CropRules crop(const std::string& nombre, int precio, bool vuelve_a_dar) const {
         const std::string seccion = "cultivos." + nombre;
@@ -198,11 +195,24 @@ GameConfig load_game_config(const std::string& ruta) {
     // [enemigos]
     config.max_gold_dropped = leer.integer("enemigos.oro_maximo_al_morir");
     config.skeleton = leer.enemy("enemigos.esqueleto");
+    config.skeleton_resurrection_ms = leer.integer("enemigos.esqueleto.revive_ms", 1);
     config.orc = leer.enemy("enemigos.orco");
-    config.female_vampire = leer.enemy("enemigos.vampira");
-    config.male_vampire = leer.enemy("enemigos.vampiro");
-    config.skull = SkullConfig{leer.integer("enemigos.calavera.intervalo_ataque_ms", 1),
-                               leer.flame("enemigos.calavera.llama_azul"),
-                               leer.flame("enemigos.calavera.llama_verde")};
+    config.vampire = leer.enemy("enemigos.vampiros");
+    // La calavera: vida y velocidad fijas (no se puede matar ni se mueve).
+    config.skull = EnemyStats{leer.integer("enemigos.calavera.dano"), 1, 1.0,
+                              leer.positive("enemigos.calavera.alcance"),
+                              leer.integer("enemigos.calavera.intervalo_ataque_ms", 1)};
+    config.skull_flame_speed = leer.positive("enemigos.calavera.velocidad_llama");
+
+    // [trampas]
+    config.spikes = SpikesConfig{leer.integer("trampas.pinches.inactivos_ms", 1),
+                                 leer.integer("trampas.pinches.activos_ms", 1),
+                                 leer.integer("trampas.pinches.dano")};
+    config.flamethrower =
+            FlamethrowerConfig{leer.integer("trampas.lanzallamas.inactivo_ms", 1),
+                               leer.integer("trampas.lanzallamas.activo_ms", 1),
+                               leer.positive("trampas.lanzallamas.velocidad_llama"),
+                               leer.integer("trampas.lanzallamas.dano"),
+                               leer.integer("trampas.lanzallamas.intervalo_disparo_ms", 1)};
     return config;
 }
