@@ -375,6 +375,11 @@ std::vector<TargetedEvent> ActionHandler::attack(PlayerId id, Position target) {
         return {};
     }
     room.hit_enemy_at(target.x, target.y, damage, game.get_generator());
-    // Todos ven cómo quedó el enemigo (vivo o muerto); la energía, solo él.
-    return {to_all(game.get_enemies(zone)), to_player(id, game.get_status(id))};
+    // Todos ven cómo quedó el enemigo; la energía, solo él.
+    std::vector<TargetedEvent> events{to_all(game.get_enemies(zone)),
+                                      to_player(id, game.get_status(id))};
+    if (!room.has_living_enemy_at(target.x, target.y)) {
+        events.push_back(to_all(game.get_loot(zone)));  // murió: soltó su loot
+    }
+    return events;
 }

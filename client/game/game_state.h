@@ -83,6 +83,8 @@ class GameState {
     void apply(const EnemiesEvent& e);
     void apply(const ChestContentsEvent& e);
     void apply(const ChestClosedEvent& e);
+    // TODO (cliente): guardar y dibujar el loot del nivel donde estoy.
+    void apply(const LootEvent&) {}
 
 public:
     // `mi_id` es el id que asignó el server en el lobby (JoinedEvent).

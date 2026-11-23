@@ -537,6 +537,24 @@ EnemiesEvent Game::get_enemies(const ZoneId zone) const {
     return event;
 }
 
+LootEvent Game::get_loot(const ZoneId zone) const {
+    LootEvent event{zone.level, {}};
+    // ZoneId cuenta los niveles desde 0; Mine, desde 1.
+    for (const LootDrop& drop: mine.get_room(zone.level + 1).get_loot_drops()) {
+        event.drops.push_back(to_tile(drop.get_position()));
+    }
+    return event;
+}
+
+bool Game::collect_loot(const PlayerId id) {
+    const ZoneId zone = get_player_zone_id(id);
+    if (zone.kind != ZoneKind::CAVE) {
+        return false;
+    }
+    const Position tile = get_player_position(id);
+    return mine.get_room(zone.level + 1).collect_loot_at(tile.x, tile.y, get_player(id));
+}
+
 CommunityCenter& Game::get_community_center() {
     return community_center;
 }

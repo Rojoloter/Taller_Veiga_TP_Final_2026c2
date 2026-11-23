@@ -22,6 +22,9 @@ Enemy::Enemy(const EnemyStats& stats, const WorldPosition initial_position):
     if (stats.attack_interval_ms <= 0) {
         throw InvalidTimeError();
     }
+    if (stats.max_gold_dropped < 0) {
+        throw InvalidGoldError();
+    }
 }
 
 bool Enemy::try_start_attack(WorldPosition target) {
@@ -40,7 +43,7 @@ EnemyLoot Enemy::generate_loot(std::mt19937& generator) const {
     if (current_hp > 0) {
         throw EnemyNotDeadError();
     }
-    std::uniform_int_distribution<int> distribution(MIN_GOLD_COINS_DROPPED, MAX_GOLD_COINS_DROPPED);
+    std::uniform_int_distribution<int> distribution(0, stats.max_gold_dropped);
     return EnemyLoot{distribution(generator), std::nullopt};
 }
 

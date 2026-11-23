@@ -152,6 +152,9 @@ public:
     // Le pega al enemigo vivo de la baldosa
     bool hit_enemy_at(int x, int y, int damage, std::mt19937& generator);
 
+        // El jugador junta el loot que está en la baldosa (x, y)
+        bool collect_loot_at(int x, int y, Player& player);
+
     // Deshabilita copia
     MineRoom(const MineRoom&) = delete;
     MineRoom& operator=(const MineRoom&) = delete;

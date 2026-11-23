@@ -1,6 +1,7 @@
 #ifndef GAME_H
 #define GAME_H
 
+#include <cstdint>
 #include <map>
 #include <optional>
 #include <random>
@@ -15,11 +16,11 @@
 #include "day_cycle.h"
 #include "player.h"
 
-// Qué pasó al intentar mover a un jugador.
 // Un casillero de un inventario del server (del jugador o de un cofre), como
 // viaja al cliente. Vacío si no hay nada.
 InventorySlot to_inventory_slot(const std::optional<ItemStack>& stack);
 
+// Qué pasó al intentar mover a un jugador.
 enum class MoveResult {
     BLOCKED,       // no se movió
     MOVED,         // se movió dentro de la misma zona
@@ -165,6 +166,11 @@ public:
 
     // Los enemigos de un nivel de la caverna, para mandarlos al cliente.
     EnemiesEvent get_enemies(ZoneId zone) const;
+
+    // El loot en el piso de un nivel de la caverna, para mandarlo al cliente.
+    LootEvent get_loot(ZoneId zone) const;
+    // Si el jugador está parado sobre loot en la caverna, lo junta
+    bool collect_loot(PlayerId id);
 
     // Devuelve el centro comunitario de la partida
     CommunityCenter& get_community_center();

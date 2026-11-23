@@ -761,3 +761,22 @@ TEST(ActionHandlerTest, HitEnemyShowsItsRemainingHealth) {
     EXPECT_LT(after.health, before.health);
     EXPECT_EQ(after.max_health, before.max_health);
 }
+
+// El enemigo muerto suelta loot en su baldosa; al pisarla, el jugador lo junta.
+TEST(ActionHandlerTest, KilledEnemiesLeaveLootThatCanBePickedUp) {
+    CaveFight f;
+    for (int hits = 0; has_living_enemy_at(f.game.get_enemies(f.cave), 8, 9) && hits < 10;
+         ++hits) {
+        f.actions.use_item(1, {SWORD_SLOT, {8, 9}});
+        f.game.tick(1000);
+    }
+    const LootEvent loot = f.game.get_loot(f.cave);
+    ASSERT_EQ(loot.drops.size(), 1u);
+    EXPECT_EQ(loot.drops[0].x, 8);
+    EXPECT_EQ(loot.drops[0].y, 9);
+
+    EXPECT_FALSE(f.game.collect_loot(1));  // todavía no lo pisó
+    ASSERT_EQ(f.game.move_player(1, Direction::LEFT), MoveResult::MOVED);
+    EXPECT_TRUE(f.game.collect_loot(1));
+    EXPECT_TRUE(f.game.get_loot(f.cave).drops.empty());
+}
