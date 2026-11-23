@@ -216,3 +216,8 @@ GameConfig load_game_config(const std::string& ruta) {
                                leer.integer("trampas.lanzallamas.intervalo_disparo_ms", 1)};
     return config;
 }
+
+CaveConfig GameConfig::cave() const {
+    return CaveConfig{skeleton, skeleton_resurrection_ms, orc,    vampire,
+                      skull,    skull_flame_speed,        spikes, flamethrower};
+}

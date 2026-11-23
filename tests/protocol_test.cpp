@@ -405,3 +405,22 @@ TEST(Protocol, RocksEventRoundTrip) {
         EXPECT_EQ(received->rocks[i].mineral, sent.rocks[i].mineral) << i;
     }
 }
+
+TEST(Protocol, EnemiesEventRoundTrip) {
+    Connection conn;
+    const EnemiesEvent sent{2, {EnemyInfo{7, EnemyType::ORC, {4, 5}, true},
+                                EnemyInfo{9, EnemyType::SKULL, {8, 1}, false}}};
+    conn.server.send_event_to_client(sent);
+    const ServerMessage message = conn.client.receive_event_from_server();
+    const auto* received = std::get_if<EnemiesEvent>(&message);
+    ASSERT_NE(received, nullptr);
+    EXPECT_EQ(received->level, 2);
+    ASSERT_EQ(received->enemies.size(), 2u);
+    for (size_t i = 0; i < 2; ++i) {
+        EXPECT_EQ(received->enemies[i].id, sent.enemies[i].id) << i;
+        EXPECT_EQ(received->enemies[i].type, sent.enemies[i].type) << i;
+        EXPECT_EQ(received->enemies[i].pos.x, sent.enemies[i].pos.x) << i;
+        EXPECT_EQ(received->enemies[i].pos.y, sent.enemies[i].pos.y) << i;
+        EXPECT_EQ(received->enemies[i].alive, sent.enemies[i].alive) << i;
+    }
+}

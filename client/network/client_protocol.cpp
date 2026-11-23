@@ -293,6 +293,24 @@ ServerMessage ClientProtocol::receive_event_from_server() {
             }
             return rocks;
         }
+        case Event::ENEMIES: {
+            EnemiesEvent enemies;
+            enemies.level = recv_u8(socket);
+            const uint16_t count = recv_u16(socket);
+            for (uint16_t i = 0; i < count; ++i) {
+                const uint16_t id = recv_u16(socket);
+                const uint8_t type = recv_u8(socket);
+                if (type > static_cast<uint8_t>(EnemyType::SKULL)) {  // El último EnemyType.
+                    throw std::invalid_argument("ENEMIGO DESCONOCIDO");
+                }
+                const int16_t x = recv_i16(socket);
+                const int16_t y = recv_i16(socket);
+                const bool alive = recv_u8(socket) != 0;
+                enemies.enemies.push_back(
+                        EnemyInfo{id, static_cast<EnemyType>(type), {x, y}, alive});
+            }
+            return enemies;
+        }
         default:
             throw std::invalid_argument("EVENTO DESCONOCIDO");
     }
