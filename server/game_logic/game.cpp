@@ -57,6 +57,23 @@ Position step(Position tile, Direction direction) {
     return tile;
 }
 
+// El tipo de enemigo, como viaja al cliente.
+EnemyType to_enemy_type(const EnemyKind kind) {
+    switch (kind) {
+        case EnemyKind::SKELETON:
+            return EnemyType::SKELETON;
+        case EnemyKind::ORC:
+            return EnemyType::ORC;
+        case EnemyKind::VAMPIRE_WOMAN:
+            return EnemyType::VAMPIRE_WOMAN;
+        case EnemyKind::VAMPIRE_MAN:
+            return EnemyType::VAMPIRE_MAN;
+        case EnemyKind::SKULL:
+            return EnemyType::SKULL;
+    }
+    return EnemyType::SKELETON;
+}
+
 }  // namespace
 
 Game::Game(const std::string& game_name, uint8_t max_players, Map game_map,
@@ -477,6 +494,15 @@ RocksEvent Game::get_rocks(const ZoneId zone) const {
     for (const RockTile& rock: mine.get_room(zone.level + 1).get_rocks()) {
         event.rocks.push_back(
                 {Position{static_cast<int16_t>(rock.x), static_cast<int16_t>(rock.y)}, rock.type});
+    }
+    return event;
+}
+
+EnemiesEvent Game::get_enemies(const ZoneId zone) const {
+    EnemiesEvent event{zone.level, {}};
+    for (const EnemySpot& enemy: mine.get_room(zone.level + 1).get_enemies()) {
+        event.enemies.push_back({static_cast<uint16_t>(enemy.id), to_enemy_type(enemy.kind),
+                                 to_tile(enemy.position), enemy.alive});
     }
     return event;
 }

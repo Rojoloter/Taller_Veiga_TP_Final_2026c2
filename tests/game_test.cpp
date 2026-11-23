@@ -417,3 +417,28 @@ TEST(GameTest, EnteringTheCaveFillsItWithRocks) {
 
     EXPECT_TRUE(has_rock_at(game.get_rocks(ZoneId{ZoneKind::CAVE, 0}), 8, 9));
 }
+
+// Al entrar a un nivel vacío, aparecen enemigos en sus spawns.
+TEST(GameTest, EnteringTheCaveSpawnsEnemies) {
+    Map map = test_map();
+    // Un spawn seguro en (5, 5), salvo que el mapa ya tenga algo ahí.
+    if (!map.cave[0].object_at(5, 5)) {
+        map.cave[0].add_object({ObjectType::ENEMY_SPAWN, 5, 5});
+    }
+    Game game("test", 1, std::move(map));
+    game.add_player(1);
+    EXPECT_TRUE(game.get_enemies(ZoneId{ZoneKind::CAVE, 0}).enemies.empty());  // nadie entró
+
+    go_to_the_cave(game, 1);
+    ASSERT_EQ(game.get_player_zone_id(1), (ZoneId{ZoneKind::CAVE, 0}));
+
+    const EnemiesEvent enemies = game.get_enemies(ZoneId{ZoneKind::CAVE, 0});
+    ASSERT_FALSE(enemies.enemies.empty());
+    EXPECT_EQ(enemies.level, 0);
+    const Zone& zone = game.get_map().cave[0];
+    for (const EnemyInfo& enemy: enemies.enemies) {
+        EXPECT_GT(enemy.id, 0);
+        EXPECT_TRUE(enemy.alive);
+        EXPECT_TRUE(zone.can_walk(enemy.pos.x, enemy.pos.y));  // nada adentro de una pared
+    }
+}

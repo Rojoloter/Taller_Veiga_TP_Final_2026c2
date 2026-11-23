@@ -156,6 +156,9 @@ public:
     // Las rocas que quedan en un nivel de la caverna, para mandarlas al cliente.
     RocksEvent get_rocks(ZoneId zone) const;
 
+    // Los enemigos de un nivel de la caverna, para mandarlos al cliente.
+    EnemiesEvent get_enemies(ZoneId zone) const;
+
     // Deshabilito copia
     Game(const Game&) = delete;
     Game& operator=(const Game&) = delete;
