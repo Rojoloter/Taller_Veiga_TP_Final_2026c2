@@ -10,6 +10,8 @@
 
 #include <gtest/gtest.h>
 
+#include "server/config/game_config.h"
+#include "server/game_logic/enemies/skeleton.h"
 #include "server/game_logic/inventory/item.h"
 #include "tests/test_maps.h"
 
@@ -19,6 +21,7 @@ namespace {
 constexpr uint8_t PICKAXE_SLOT = 0;
 constexpr uint8_t WATERING_CAN_SLOT = 1;
 constexpr uint8_t SHOVEL_SLOT = 2;
+constexpr uint8_t SWORD_SLOT = 3;
 constexpr uint8_t BED_SLOT = 4;
 constexpr uint8_t SEEDS_SLOT = 5;  // primer slot libre
 
@@ -629,7 +632,7 @@ TEST(ActionHandlerTest, UnconsciousPlayersUseNoTools) {
 
 // --- Mina ---
 // En test_map() se entra al nivel 1 de la caverna en (9, 9). El nivel ya trae
-// sus propias rocas: los tests miran solo la que agregan en (8, 9).
+// sus propias rocas y enemigos: los tests miran solo lo que agregan en (8, 9).
 
 namespace {
 
@@ -638,6 +641,32 @@ bool has_rock_at(const RocksEvent& event, int16_t x, int16_t y) {
     return std::any_of(event.rocks.begin(), event.rocks.end(),
                        [x, y](const RockInfo& rock) { return rock.pos.x == x && rock.pos.y == y; });
 }
+
+// Si en el nivel hay un enemigo vivo en (x, y).
+bool has_living_enemy_at(const EnemiesEvent& event, int16_t x, int16_t y) {
+    return std::any_of(event.enemies.begin(), event.enemies.end(), [x, y](const EnemyInfo& e) {
+        return e.alive && e.pos.x == x && e.pos.y == y;
+    });
+}
+
+// Una partida con el jugador en el nivel 1 de la caverna, en (9, 9), y un
+// esqueleto al lado, en (8, 9).
+struct CaveFight {
+    Game game{"test", 1, test_map()};
+    Market market{game};
+    ActionHandler actions{game, market};
+    const ZoneId cave{ZoneKind::CAVE, 0};
+
+    CaveFight() {
+        game.add_player(1);
+        for (int i = 0; i < 9 - SPAWN_X; ++i) game.move_player(1, Direction::RIGHT);
+        for (int i = 0; i < 2; ++i) game.move_player(1, Direction::DOWN);
+        for (int i = 0; i < 4; ++i) game.move_player(1, Direction::LEFT);
+        const GameConfig config;
+        game.get_mine().get_room(1).add_skeleton(Skeleton(
+                config.skeleton, config.skeleton_resurrection_ms, WorldPosition{8.5, 9.5}));
+    }
+};
 
 }  // namespace
 
@@ -675,4 +704,40 @@ TEST(ActionHandlerTest, PickaxeDoesNothingOutsideTheCave) {
     const uint16_t initial_energy = g.game.get_status(1).energy;
     EXPECT_TRUE(g.actions.use_item(1, {PICKAXE_SLOT, {SPAWN_X + 1, SPAWN_Y}}).empty());
     EXPECT_EQ(g.game.get_status(1).energy, initial_energy);
+}
+
+// Cada golpe cansa y todos ven al enemigo; con suficientes golpes, muere.
+TEST(ActionHandlerTest, SwordKillsTheEnemyNextToThePlayer) {
+    CaveFight f;
+    ASSERT_EQ(f.game.get_player_zone_id(1), f.cave);
+    ASSERT_TRUE(has_living_enemy_at(f.game.get_enemies(f.cave), 8, 9));
+
+    const uint16_t initial_energy = f.game.get_status(1).energy;
+    int hits = 0;
+    while (has_living_enemy_at(f.game.get_enemies(f.cave), 8, 9) && hits < 10) {
+        const std::vector<TargetedEvent> events = f.actions.use_item(1, {SWORD_SLOT, {8, 9}});
+        ASSERT_FALSE(events.empty());
+        EXPECT_FALSE(events[0].recipient.has_value());  // los enemigos, a todos
+        ++hits;
+        f.game.tick(1000);  // pasa el cooldown de ataque
+    }
+    EXPECT_FALSE(has_living_enemy_at(f.game.get_enemies(f.cave), 8, 9));
+    EXPECT_EQ(f.game.get_status(1).energy, initial_energy - hits);  // cada golpe cansa
+}
+
+// Entre golpe y golpe hay que esperar el cooldown.
+TEST(ActionHandlerTest, SwordHasACooldown) {
+    CaveFight f;
+    EXPECT_FALSE(f.actions.use_item(1, {SWORD_SLOT, {8, 9}}).empty());
+    EXPECT_TRUE(f.actions.use_item(1, {SWORD_SLOT, {8, 9}}).empty());  // todavía no
+    f.game.tick(1000);
+    EXPECT_FALSE(f.actions.use_item(1, {SWORD_SLOT, {8, 9}}).empty());
+}
+
+// Pegarle al aire no hace nada (ni cansa).
+TEST(ActionHandlerTest, SwordOnAnEmptyTileDoesNothing) {
+    CaveFight f;
+    const uint16_t initial_energy = f.game.get_status(1).energy;
+    EXPECT_TRUE(f.actions.use_item(1, {SWORD_SLOT, {9, 8}}).empty());
+    EXPECT_EQ(f.game.get_status(1).energy, initial_energy);
 }
