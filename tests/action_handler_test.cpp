@@ -742,14 +742,6 @@ TEST(ActionHandlerTest, SwordOnAnEmptyTileDoesNothing) {
     EXPECT_EQ(f.game.get_status(1).energy, initial_energy);
 }
 
-// Pegarle al aire no hace nada (ni cansa).
-TEST(ActionHandlerTest, SwordOnAnEmptyTileDoesNothing) {
-    CaveFight f;
-    const uint16_t initial_energy = f.game.get_status(1).energy;
-    EXPECT_TRUE(f.actions.use_item(1, {SWORD_SLOT, {9, 8}}).empty());
-    EXPECT_EQ(f.game.get_status(1).energy, initial_energy);
-}
-
 // Después de un golpe, todos ven cuánta vida le queda al enemigo (para su barra).
 TEST(ActionHandlerTest, HitEnemyShowsItsRemainingHealth) {
     CaveFight f;
