@@ -10,11 +10,12 @@
 
 #include "server_error.h"
 
-Match::Match(const std::string& code, const std::string& name, uint8_t max_players, Map map):
+Match::Match(const std::string& code, const std::string& name, uint8_t max_players, Map map,
+             const GameConfig& config):
         code(code),
         name(name),
         max_players(max_players),
-        game(name, max_players, std::move(map)),
+        game(name, max_players, std::move(map), config),
         market(game),
         cheat_handler(game),
         action_handler(game, market),

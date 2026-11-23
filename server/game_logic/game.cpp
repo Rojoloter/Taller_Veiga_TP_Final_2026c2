@@ -10,9 +10,6 @@
 
 namespace {
 
-// TODO: sacar del .toml (vida, energía, velocidad en baldosas por segundo, daño).
-constexpr PlayerStats DEFAULT_PLAYER_STATS{100, 100, 4.0, 10, 2.0, 500};
-constexpr int MAX_INITIAL_GOLD = 100;
 
 // Las posiciones del mundo están en baldosas: (3.5, 7.5) es el centro de la
 // baldosa (3, 7).
@@ -62,15 +59,18 @@ Position step(Position tile, Direction direction) {
 
 }  // namespace
 
-Game::Game(const std::string& game_name, uint8_t max_players, Map game_map):
+Game::Game(const std::string& game_name, uint8_t max_players, Map game_map,
+           const GameConfig& config):
         game_name(game_name),
         max_players(max_players),
         map(std::move(game_map)),
         farm(map.farm.get_width(), map.farm.get_height(), CABIN_INTERIOR_WIDTH,
              CABIN_INTERIOR_HEIGHT),
         generator(std::random_device{}()),
-        day_cycle(MS_POR_MINUTO_DEFAULT) {
+        config(config),
+        day_cycle(config.ms_per_minute) {
     farm.set_pasture(pasture());
+    farm.set_animal_limits(config.max_cows, config.max_chickens);
 }
 
 std::vector<Position> Game::pasture() const {
@@ -152,8 +152,8 @@ Position Game::add_player(PlayerId player_id) {
         throw GameFullError();
     }
     const Position spawn = spawn_position();
-    std::uniform_int_distribution<int> initial_gold(0, MAX_INITIAL_GOLD);
-    players.emplace(player_id, Player(DEFAULT_PLAYER_STATS, player_id, to_world(spawn),
+    std::uniform_int_distribution<int> initial_gold(0, config.max_initial_gold);
+    players.emplace(player_id, Player(config.player, player_id, to_world(spawn),
                                       ZoneId{ZoneKind::FARM}, initial_gold(generator)));
     return spawn;
 }
@@ -241,7 +241,8 @@ MoveResult Game::move_player(PlayerId player_id, Direction direction) {
     if (zone_id.kind == ZoneKind::FARM && farm.blocks_movement_at(target.x, target.y)) {
         return MoveResult::BLOCKED;
     }
-    if (zone_id.kind == ZoneKind::CABIN && farm.get_cabin().blocks_movement_at(target.x, target.y)) {
+    if (zone_id.kind == ZoneKind::CABIN &&
+        farm.get_cabin().blocks_movement_at(target.x, target.y)) {
         return MoveResult::BLOCKED;
     }
     // TODO: movimiento continuo (Player::move con la velocidad y el tiempo)

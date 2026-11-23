@@ -4,8 +4,11 @@
 #include "crop.h"
 
 class Strawberry: public Crop {
+    int regrow_days;
+
 public:
     Strawberry();
+    explicit Strawberry(const CropRules& rules);
 
     // Reinicia el ciclo de producción y conserva la planta
     bool should_harvest_and_remove() override;

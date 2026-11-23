@@ -61,6 +61,7 @@ target_sources(taller_server
     broadcaster.cpp
     action_handler.cpp
     chat_handler.cpp
+    config/game_config.cpp
     gift_handler.cpp
     market.cpp
     cheat_handler.cpp
@@ -131,6 +132,7 @@ target_sources(taller_server
     broadcaster.h
     action_handler.h
     chat_handler.h
+    config/game_config.h
     gift_handler.h
     targeted_event.h
     market.h

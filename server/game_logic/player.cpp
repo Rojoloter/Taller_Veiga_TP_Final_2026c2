@@ -254,7 +254,7 @@ void Player::set_energy(const int amount) {
 }
 
 void Player::collect_eggs_from(Farm& farm, const uint8_t chicken_index) {
-    if (is_unconscious() || energy < ANIMAL_COLLECTION_ENERGY_COST) {
+    if (is_unconscious() || energy < stats.animal_collection_energy_cost) {
         return;
     }
     const int quantity = farm.get_available_eggs(chicken_index);
@@ -263,11 +263,11 @@ void Player::collect_eggs_from(Farm& farm, const uint8_t chicken_index) {
     }
     inventory.add_item(Item(ItemType::EGG), quantity);
     farm.collect_chicken_eggs(chicken_index);
-    spend_energy(ANIMAL_COLLECTION_ENERGY_COST);
+    spend_energy(stats.animal_collection_energy_cost);
 }
 
 void Player::collect_milk_from(Farm& farm, const uint8_t cow_index) {
-    if (is_unconscious() || energy < ANIMAL_COLLECTION_ENERGY_COST) {
+    if (is_unconscious() || energy < stats.animal_collection_energy_cost) {
         return;
     }
     if (!farm.is_cow_ready_to_milk(cow_index)) {
@@ -275,11 +275,11 @@ void Player::collect_milk_from(Farm& farm, const uint8_t cow_index) {
     }
     inventory.add_item(Item(ItemType::MILK), 1);
     farm.collect_cow_milk(cow_index);
-    spend_energy(ANIMAL_COLLECTION_ENERGY_COST);
+    spend_energy(stats.animal_collection_energy_cost);
 }
 
 int Player::attack(const WorldPosition target) {
-    if (is_unconscious() || attack_cooldown_ms > 0 || energy < ATTACK_ENERGY_COST) {
+    if (is_unconscious() || attack_cooldown_ms > 0 || energy < stats.attack_energy_cost) {
         return 0;
     }
     const double distance = std::hypot(target.x - player_position.x, target.y - player_position.y);
@@ -287,7 +287,7 @@ int Player::attack(const WorldPosition target) {
         return 0;
     }
     const int damage = static_cast<int>(stats.attack_damage * get_effectiveness());
-    spend_energy(ATTACK_ENERGY_COST);
+    spend_energy(stats.attack_energy_cost);
     attack_cooldown_ms = stats.attack_interval_ms;
     return damage;
 }
@@ -312,7 +312,7 @@ std::optional<MiningResult> Player::mine_rock_in(Mine& mine, const int level, co
     if (zone.kind != ZoneKind::CAVE || level != static_cast<int>(zone.level) + 1) {
         return std::nullopt;
     }
-    if (is_unconscious() || duration == 0 || energy < MINING_ENERGY_COST) {
+    if (is_unconscious() || duration == 0 || energy < stats.mining_energy_cost) {
         return std::nullopt;
     }
     const double player_tile_x = std::floor(player_position.x);
@@ -327,10 +327,11 @@ std::optional<MiningResult> Player::mine_rock_in(Mine& mine, const int level, co
     if (effective_duration == 0) {
         return std::nullopt;
     }
+    // Puede lanzar FullInventoryError al terminar la roca: entonces no gasta energía.
     const std::optional<MiningResult> result =
             mine.mine_rock(level, x, y, effective_duration, generator, inventory);
     // Cada golpe cansa, haya terminado la roca o no.
-    spend_energy(MINING_ENERGY_COST);
+    spend_energy(stats.mining_energy_cost);
     return result;
 }
 
@@ -343,7 +344,7 @@ void Player::open_mine_chest(MineChest& chest) {
 
 void Player::place_furniture_in(Cabin& cabin, const int slot, const WorldPosition position,
                                 const int width, const int height) {
-    if (is_unconscious() || energy < FURNITURE_PLACEMENT_ENERGY_COST) {
+    if (is_unconscious() || energy < stats.furniture_energy_cost) {
         return;
     }
     const std::optional<ItemStack>& selected = inventory.get_slot(slot);
@@ -366,13 +367,12 @@ void Player::place_furniture_in(Cabin& cabin, const int slot, const WorldPositio
         }
     }
     inventory.remove_item(slot, 1);
-    spend_energy(FURNITURE_PLACEMENT_ENERGY_COST);
+    spend_energy(stats.furniture_energy_cost);
 }
 
 void Player::place_furniture_in(Farm& farm, const Zone& farm_map, const int slot,
                                 const WorldPosition position, const int width, const int height) {
-    if (zone.kind != ZoneKind::FARM || is_unconscious() ||
-        energy < FURNITURE_PLACEMENT_ENERGY_COST) {
+    if (zone.kind != ZoneKind::FARM || is_unconscious() || energy < stats.furniture_energy_cost) {
         return;
     }
     const std::optional<ItemStack>& selected = inventory.get_slot(slot);
@@ -386,5 +386,5 @@ void Player::place_furniture_in(Farm& farm, const Zone& farm_map, const int slot
         farm.place_decoration(Decoration(type, position, width, height), farm_map);
     }
     inventory.remove_item(slot, 1);
-    spend_energy(FURNITURE_PLACEMENT_ENERGY_COST);
+    spend_energy(stats.furniture_energy_cost);
 }

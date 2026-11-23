@@ -11,6 +11,7 @@
 
 #include "../../common/map.h"
 #include "../../common/protocol.h"
+#include "../config/game_config.h"
 #include "farm/farm.h"
 
 #include "day_cycle.h"
@@ -30,9 +31,9 @@ class Game {
     Map map;
     Farm farm;
     std::mt19937 generator;
+    // Los valores del juego (server.toml).
+    GameConfig config;
     DayCycle day_cycle;
-    // Milisegundos reales que dura un minuto de juego.
-    static constexpr int64_t MS_POR_MINUTO_DEFAULT = 700;
 
     // Pasa al día siguiente. Devuelve el evento para avisarle a los jugadores.
     std::vector<ServerMessage> start_day();
@@ -58,7 +59,12 @@ class Game {
     std::pair<ZoneId, Position> wake_up_place(PlayerId player_id) const;
 
 public:
-    Game(const std::string& game_name, uint8_t max_players, Map game_map);
+    // `config`: los valores de server.toml. Sin config, los de por defecto
+    // (los mismos que el archivo inicial).
+    Game(const std::string& game_name, uint8_t max_players, Map game_map,
+         const GameConfig& config = GameConfig{});
+
+    const GameConfig& get_config() const { return config; }
 
     // Agrega un jugador en la granja, al lado de la cabaña, y devuelve su posicion.
     Position add_player(PlayerId player_id);

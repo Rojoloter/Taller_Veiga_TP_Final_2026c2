@@ -2,6 +2,14 @@
 #define CROP_H
 #include "../../../common/crop_type.h"
 
+// Las reglas de un tipo de cultivo (salen de server.toml).
+struct CropRules {
+    int growth_days;      // Días hasta que se puede cosechar.
+    int water_per_day;    // Cuántas veces hay que regarlo por día.
+    int base_gold_price;  // Precio de venta con calidad base.
+    int regrow_days = 0;  // Si vuelve a dar después de cosecharlo, en cuántos días (0: no).
+};
+
 class Crop {
     CropType type;
     int water_per_day;

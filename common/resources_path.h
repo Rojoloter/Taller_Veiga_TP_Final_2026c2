@@ -20,4 +20,17 @@ std::string resources_path();
 // note enseguida en lugar de dibujarse vacío.
 std::string resource(const std::string& relativa);
 
+// Ruta de un archivo de configuración (.toml), como los assets:
+//
+//   1. Si existe en ~/.config/<GAME_NAME>/ (ahí lo copia el instalador, y ahí
+//      lo puede editar el jugador), ese.
+//   2. Si no: el de config/ del repo, el inicial.
+//
+// Lanza std::runtime_error si no está en ninguno de los dos lugares.
+std::string config_file(const std::string& nombre);
+
+// Carpeta donde se guarda la configuración del jugador, ~/.config/<GAME_NAME>/
+// (terminada en '/'). Vacío si no se sabe cuál es el home.
+std::string user_config_dir();
+
 #endif
