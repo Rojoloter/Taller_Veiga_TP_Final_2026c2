@@ -389,3 +389,19 @@ TEST(Protocol, GiftEventsRoundTrip) {
     const ServerMessage segundo = conn.client.receive_event_from_server();
     EXPECT_NE(std::get_if<GiftClosedEvent>(&segundo), nullptr);
 }
+
+TEST(Protocol, RocksEventRoundTrip) {
+    Connection conn;
+    const RocksEvent sent{3, {RockInfo{{4, 5}, MineralType::COAL}, RockInfo{{7, 1}, MineralType::GOLD}}};
+    conn.server.send_event_to_client(sent);
+    const ServerMessage message = conn.client.receive_event_from_server();
+    const auto* received = std::get_if<RocksEvent>(&message);
+    ASSERT_NE(received, nullptr);
+    EXPECT_EQ(received->level, 3);
+    ASSERT_EQ(received->rocks.size(), 2u);
+    for (size_t i = 0; i < 2; ++i) {
+        EXPECT_EQ(received->rocks[i].pos.x, sent.rocks[i].pos.x) << i;
+        EXPECT_EQ(received->rocks[i].pos.y, sent.rocks[i].pos.y) << i;
+        EXPECT_EQ(received->rocks[i].mineral, sent.rocks[i].mineral) << i;
+    }
+}

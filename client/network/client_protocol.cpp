@@ -278,6 +278,21 @@ ServerMessage ClientProtocol::receive_event_from_server() {
         }
         case Event::GIFT_CLOSED:
             return GiftClosedEvent{};
+        case Event::ROCKS: {
+            RocksEvent rocks;
+            rocks.level = recv_u8(socket);
+            const uint16_t count = recv_u16(socket);
+            for (uint16_t i = 0; i < count; ++i) {
+                const int16_t x = recv_i16(socket);
+                const int16_t y = recv_i16(socket);
+                const uint8_t mineral = recv_u8(socket);
+                if (mineral > static_cast<uint8_t>(MineralType::GOLD)) {  // El último MineralType.
+                    throw std::invalid_argument("MINERAL DESCONOCIDO");
+                }
+                rocks.rocks.push_back(RockInfo{{x, y}, static_cast<MineralType>(mineral)});
+            }
+            return rocks;
+        }
         default:
             throw std::invalid_argument("EVENTO DESCONOCIDO");
     }

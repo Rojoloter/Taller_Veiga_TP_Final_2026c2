@@ -1,8 +1,10 @@
 #include "server/action_handler.h"
 
+#include <algorithm>
 #include <numeric>
 #include <optional>
 #include <string>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -92,11 +94,6 @@ TEST(ActionHandlerTest, CannotTillUnderObjects) {
     OnePlayerGame g;
     const Position cabin{SPAWN_X, SPAWN_Y - 1};
     EXPECT_TRUE(g.actions.use_item(1, {SHOVEL_SLOT, cabin}).empty());
-}
-
-TEST(ActionHandlerTest, PickaxeDoesNothingInTheFarm) {
-    OnePlayerGame g;
-    EXPECT_TRUE(g.actions.use_item(1, {PICKAXE_SLOT, {SPAWN_X + 1, SPAWN_Y}}).empty());
 }
 
 // --- Plantar ---
@@ -600,7 +597,6 @@ TEST(ActionHandlerTest, FurnitureEventHasBothZones) {
     EXPECT_EQ(adentro, 1);
 }
 
-
 // --- Acciones que ven todos ---
 
 // Usar una herramienta se avisa a todos, aunque no tenga efecto (lejos, al aire).
@@ -629,4 +625,54 @@ TEST(ActionHandlerTest, UnconsciousPlayersUseNoTools) {
     OnePlayerGame g;
     g.game.spend_energy(1, 1000);
     EXPECT_FALSE(g.actions.tool_used(1, {SHOVEL_SLOT, {SPAWN_X + 1, SPAWN_Y}}).has_value());
+}
+
+// --- Mina ---
+// En test_map() se entra al nivel 1 de la caverna en (9, 9). El nivel ya trae
+// sus propias rocas: los tests miran solo la que agregan en (8, 9).
+
+namespace {
+
+// Si entre las rocas del nivel hay una en (x, y).
+bool has_rock_at(const RocksEvent& event, int16_t x, int16_t y) {
+    return std::any_of(event.rocks.begin(), event.rocks.end(),
+                       [x, y](const RockInfo& rock) { return rock.pos.x == x && rock.pos.y == y; });
+}
+
+}  // namespace
+
+TEST(ActionHandlerTest, PickaxeBreaksTheRockAfterEnoughHits) {
+    Map map = test_map();
+    map.cave[0].add_object({ObjectType::ORE_SPAWN, 8, 9});
+    Game game("test", 1, std::move(map));
+    Market market{game};
+    ActionHandler actions{game, market};
+    game.add_player(1);
+    // Al nivel 1 de la caverna, en (9, 9), al lado de la roca.
+    for (int i = 0; i < 9 - SPAWN_X; ++i) game.move_player(1, Direction::RIGHT);
+    for (int i = 0; i < 2; ++i) game.move_player(1, Direction::DOWN);
+    for (int i = 0; i < 4; ++i) game.move_player(1, Direction::LEFT);
+    const ZoneId cave{ZoneKind::CAVE, 0};
+    ASSERT_EQ(game.get_player_zone_id(1), cave);
+    ASSERT_TRUE(has_rock_at(game.get_rocks(cave), 8, 9));
+
+    const uint16_t initial_energy = game.get_status(1).energy;
+    int hits = 0;
+    // El oro, el más duro, sale en 12 golpes.
+    while (has_rock_at(game.get_rocks(cave), 8, 9) && hits < 12) {
+        EXPECT_FALSE(actions.use_item(1, {PICKAXE_SLOT, {8, 9}}).empty());
+        ++hits;
+    }
+    EXPECT_FALSE(has_rock_at(game.get_rocks(cave), 8, 9));        // se rompió
+    EXPECT_EQ(game.get_status(1).energy, initial_energy - hits);  // cada golpe cansa
+    // Picar donde ya no hay roca no hace nada (ni cansa).
+    EXPECT_TRUE(actions.use_item(1, {PICKAXE_SLOT, {8, 9}}).empty());
+}
+
+// Fuera de la caverna, el pico no hace nada (ni cansa).
+TEST(ActionHandlerTest, PickaxeDoesNothingOutsideTheCave) {
+    OnePlayerGame g;
+    const uint16_t initial_energy = g.game.get_status(1).energy;
+    EXPECT_TRUE(g.actions.use_item(1, {PICKAXE_SLOT, {SPAWN_X + 1, SPAWN_Y}}).empty());
+    EXPECT_EQ(g.game.get_status(1).energy, initial_energy);
 }

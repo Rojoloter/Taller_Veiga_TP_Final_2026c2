@@ -70,6 +70,8 @@ class GameState {
     void apply(const GiftClosedEvent& e);
     // Las acciones de los jugadores solo se animan (GameLoop): no cambian el estado.
     void apply(const PlayerActionEvent&) {}
+    // TODO: guardar y dibujar las rocas del nivel donde estoy.
+    void apply(const RocksEvent&) {}
 
 public:
     // `mi_id` es el id que asignó el server en el lobby (JoinedEvent).

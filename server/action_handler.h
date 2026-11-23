@@ -38,6 +38,9 @@ class ActionHandler {
     // Coloca en la granja el mueble del slot, con su esquina superior izquierda en target
     std::vector<TargetedEvent> place_furniture(PlayerId id, uint8_t slot, ItemType type,
                                                Position target);
+    
+    // Pico: un golpe a la roca de la baldosa. Al romper, el mineral va al inventario.
+    std::vector<TargetedEvent> mine_rock(PlayerId id, Position target);
 
 public:
     explicit ActionHandler(Game& game, Market& market);
