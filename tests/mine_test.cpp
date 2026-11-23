@@ -19,6 +19,7 @@
 #include "server/game_logic/mining/mine_chest.h"
 #include "server/game_logic/mining/mine_room.h"
 #include "server/server_error.h"
+#include "server/config/game_config.h"
 
 namespace {
 
@@ -36,7 +37,7 @@ Zone cave_with_spawns(const std::vector<std::pair<int16_t, int16_t>>& spawns) {
 
 // Una mina con `levels` salas de 10x10.
 Mine mine_with_levels(const int levels) {
-    Mine mine;
+    Mine mine(GameConfig{}.cave());
     for (int i = 0; i < levels; ++i) {
         mine.add_room(10, 10);
     }

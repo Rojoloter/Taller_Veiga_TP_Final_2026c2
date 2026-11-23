@@ -66,6 +66,7 @@ Game::Game(const std::string& game_name, uint8_t max_players, Map game_map,
         map(std::move(game_map)),
         farm(map.farm.get_width(), map.farm.get_height(), CABIN_INTERIOR_WIDTH,
              CABIN_INTERIOR_HEIGHT),
+        mine(config.cave()),
         generator(std::random_device{}()),
         config(config),
         day_cycle(config.ms_per_minute) {

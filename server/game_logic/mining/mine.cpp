@@ -9,7 +9,8 @@
 #include "silver_rock.h"
 #include "gold_rock.h"
 #include "../../server_error.h"
-#include "../enemies/enemy_config.h"
+
+Mine::Mine(const CaveConfig& config): config(config) {}
 
 void Mine::check_valid_level(const int level) const {
     if (level < 1 || static_cast<std::size_t>(level) > rooms.size()) {
@@ -159,22 +160,23 @@ WorldPosition tile_center(const int x, const int y) { return {x + 0.5, y + 0.5};
 void Mine::place_traps(const int level, const Zone& room_map) {
     check_valid_level(level);
     MineRoom& room = rooms[level - 1];
-    using namespace enemy_config;
+    const SpikesConfig& spikes = config.spikes;
+    const FlamethrowerConfig& flamethrower = config.flamethrower;
     for (const MapObject& object: room_map.get_objects()) {
         const WorldPosition center = tile_center(object.x, object.y);
         if (object.type == ObjectType::SPIKES) {
             room.add_spike_trap(
-                    SpikeTrap(center, SPIKES_INACTIVE_MS, SPIKES_ACTIVE_MS, SPIKES_DAMAGE));
+                    SpikeTrap(center, spikes.inactive_ms, spikes.active_ms, spikes.damage));
         } else if (object.type == ObjectType::FLAMETHROWER) {
             const auto direction = flame_direction(room_map, object.x, object.y);
             if (!direction) {
                 continue;  // encerrado entre paredes: no tiene hacia dónde tirar
             }
             const FlamethrowerStats stats{direction->first, direction->second,
-                                          FLAMETHROWER_FLAME_SPEED, FLAMETHROWER_DAMAGE,
-                                          FLAMETHROWER_SHOT_INTERVAL_MS};
-            room.add_flamethrower(FlamethrowerTrap(center, FLAMETHROWER_INACTIVE_MS,
-                                                   FLAMETHROWER_ACTIVE_MS, stats));
+                                          flamethrower.flame_speed, flamethrower.damage,
+                                          flamethrower.shot_interval_ms};
+            room.add_flamethrower(FlamethrowerTrap(center, flamethrower.inactive_ms,
+                                                   flamethrower.active_ms, stats));
         }
     }
 }
@@ -206,8 +208,7 @@ void Mine::populate_level(const int level, const Zone& room_map, std::mt19937& g
             if (!tiles.empty()) {
                 std::uniform_real_distribution<double> distribution(0.0, 1.0);
                 const FlameType flame = distribution(generator) < GREEN_FLAME_PROBABILITY ? FlameType::GREEN : FlameType::BLUE;
-                room.set_skull(Skull(enemy_config::SKULL, flame, enemy_config::SKULL_FLAME_SPEED,
-                                     tiles[0]));
+                room.set_skull(Skull(config.skull, flame, config.skull_flame_speed, tiles[0]));
             }
             continue;
         }
@@ -270,8 +271,7 @@ void Mine::spawn_enemies_at(const int level, const MapObject& spawn, const Zone&
         case SpawnKind::SKELETON: {
             const auto tiles = free_tiles_around(room_map, room, spawn.x, spawn.y, 1, taken);
             if (!tiles.empty()) {
-                room.add_skeleton(Skeleton(enemy_config::SKELETON,
-                                           enemy_config::SKELETON_RESURRECTION_MS, tiles[0]));
+                room.add_skeleton(Skeleton(config.skeleton, config.skeleton_resurrection_ms, tiles[0]));
             }
             break;
         }
@@ -280,14 +280,14 @@ void Mine::spawn_enemies_at(const int level, const MapObject& spawn, const Zone&
             const auto tiles = free_tiles_around(room_map, room, spawn.x, spawn.y,
                                                  orc_count(generator), taken);
             if (static_cast<int>(tiles.size()) >= MIN_ORCS) {
-                create_orc_group(level, enemy_config::ORC, tiles);
+                create_orc_group(level, config.orc, tiles);
             }
             break;
         }
         case SpawnKind::VAMPIRES: {
             const auto tiles = free_tiles_around(room_map, room, spawn.x, spawn.y, 2, taken);
             if (tiles.size() == 2) {
-                create_vampire_pair(level, enemy_config::VAMPIRE, tiles[0], tiles[1]);
+                create_vampire_pair(level, config.vampire, tiles[0], tiles[1]);
             }
             break;
         }

@@ -9,7 +9,6 @@
 #include <gtest/gtest.h>
 
 #include "server/action_handler.h"
-#include "server/game_logic/enemies/enemy_config.h"
 #include "server/game_logic/game.h"
 #include "server/market.h"
 #include "tests/test_maps.h"
@@ -128,27 +127,6 @@ TEST(GameConfigTest, InitialFileMatchesTheDefaults) {
     EXPECT_DOUBLE_EQ(archivo.skull_flame_speed, defecto.skull_flame_speed);
     expect_same_spikes(archivo.spikes, defecto.spikes);
     expect_same_flamethrower(archivo.flamethrower, defecto.flamethrower);
-}
-
-// Mientras la mina use enemy_config.h, el .toml tiene que tener los mismos
-// valores: si se cambia uno, este test avisa que hay que cambiar el otro.
-TEST(GameConfigTest, CaveValuesMatchEnemyConfig) {
-    const GameConfig config = load_game_config(SERVER_TOML);
-    expect_same_enemy(config.skeleton, enemy_config::SKELETON);
-    EXPECT_EQ(config.skeleton_resurrection_ms, enemy_config::SKELETON_RESURRECTION_MS);
-    expect_same_enemy(config.orc, enemy_config::ORC);
-    expect_same_enemy(config.vampire, enemy_config::VAMPIRE);
-    expect_same_enemy(config.skull, enemy_config::SKULL);
-    EXPECT_DOUBLE_EQ(config.skull_flame_speed, enemy_config::SKULL_FLAME_SPEED);
-    expect_same_spikes(config.spikes,
-                       SpikesConfig{enemy_config::SPIKES_INACTIVE_MS,
-                                    enemy_config::SPIKES_ACTIVE_MS, enemy_config::SPIKES_DAMAGE});
-    expect_same_flamethrower(config.flamethrower,
-                             FlamethrowerConfig{enemy_config::FLAMETHROWER_INACTIVE_MS,
-                                                enemy_config::FLAMETHROWER_ACTIVE_MS,
-                                                enemy_config::FLAMETHROWER_FLAME_SPEED,
-                                                enemy_config::FLAMETHROWER_DAMAGE,
-                                                enemy_config::FLAMETHROWER_SHOT_INTERVAL_MS});
 }
 
 // La velocidad elige cuántos ms dura cada minuto del juego.

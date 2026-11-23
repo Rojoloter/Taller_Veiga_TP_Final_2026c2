@@ -7,6 +7,7 @@
 #include <set>
 #include <utility>
 #include "../../../common/map.h"
+#include "../../config/cave_config.h"
 #include "mine_room.h"
 
 
@@ -16,6 +17,9 @@ class Mine {
     static constexpr int LAPIS_WEIGHT = 25;
     static constexpr int SILVER_WEIGHT = 10;
     static constexpr int GOLD_WEIGHT = 5;
+
+    // Los valores de los enemigos y las trampas (server.toml).
+    CaveConfig config;
 
     std::vector<MineRoom> rooms;
     int next_group_id = 1;
@@ -53,7 +57,7 @@ class Mine {
                         std::mt19937& generator, std::set<std::pair<int, int>>& taken);
 
 public:
-    Mine() = default;
+    explicit Mine(const CaveConfig& config);
 
     // Permite agregar una sala de la mina
     void add_room(int width, int height);

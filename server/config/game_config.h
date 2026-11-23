@@ -6,6 +6,7 @@
 #include <stdexcept>
 #include <string>
 
+#include "cave_config.h"
 #include "../../common/crop_type.h"
 #include "../../common/message.h"
 #include "../game_logic/enemies/enemy.h"
@@ -25,23 +26,6 @@ struct EnergyCosts {
     int talk_to_merchant = 1;
     int attack = 1;
     int mine = 1;
-};
-
-// Los pinches del piso: un ciclo de inactivos y activos (lastiman solo activos).
-struct SpikesConfig {
-    int inactive_ms;
-    int active_ms;
-    int damage;
-};
-
-// El lanzallamas de la pared: un ciclo de inactivo y activo; activo, dispara
-// llamas cada shot_interval_ms. La dirección la da su pared (no es config).
-struct FlamethrowerConfig {
-    int inactive_ms;
-    int active_ms;
-    double flame_speed;  // Baldosas por segundo.
-    int damage;
-    int shot_interval_ms;
 };
 
 // Los valores numéricos del juego, leídos de server.toml (ver
@@ -102,9 +86,8 @@ struct GameConfig {
     // [mercado]
     int robin_products_per_day = 7;
 
-    // [enemigos] y [trampas]: los valores de enemy_config.h, con la misma forma
-    // que reciben las clases (un test verifica que coincidan). Listos para que
-    // Mine los tome de acá en lugar de enemy_config.h.
+    // [enemigos] y [trampas]: con la misma forma que reciben las clases. La
+    // mina los recibe juntos, en un CaveConfig (ver cave()).
     int max_gold_dropped = 8;
     EnemyStats skeleton{8, 30, 1.5, 1.0, 1200};
     int skeleton_resurrection_ms = 10000;
@@ -119,6 +102,8 @@ struct GameConfig {
     double skull_flame_speed = 4.0;
     SpikesConfig spikes{2000, 1000, 10};
     FlamethrowerConfig flamethrower{3000, 2000, 4.0, 8, 500};
+    // Lo que usa la mina (enemigos y trampas), en un solo struct.
+    CaveConfig cave() const;
 };
 
 // Un server.toml que no se puede leer o al que le falta (o tiene mal) un valor.
