@@ -10,8 +10,8 @@
 #include "../../common/message.h"
 #include "../game/game_state.h"
 #include "../render/text_renderer.h"
-#include "../render/texture_cache.h"
 
+#include "item_icon_painter.h"
 #include "selected_item_label.h"
 
 // Barra de inventario, abajo en el centro: un slot por objeto con su ícono,
@@ -27,14 +27,10 @@ class HotbarView {
     TextRenderer texto;
     TextRenderer texto_nombre;
     SelectedItemLabel nombre_elegido;
-    // Íconos de los objetos, cargados la primera vez que aparecen.
-    TextureCache texturas;
+    ItemIconPainter iconos;
 
     // Posición en pantalla del slot `index`.
     SDL2pp::Rect slot_rect(size_t index) const;
-    void draw_item(const InventorySlot& slot, const SDL2pp::Rect& area);
-    // No hay ícono de regadera en los assets: se dibuja con rectángulos.
-    void draw_watering_can(const SDL2pp::Rect& area);
     // El nombre del objeto elegido, centrado arriba de la barra.
     void draw_selected_name(const std::string& nombre);
 

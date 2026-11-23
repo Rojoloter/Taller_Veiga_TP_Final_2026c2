@@ -65,6 +65,30 @@ inline std::string fainted_reason(const PlayerStatusEvent& estado) {
     return estado.health == 0 ? "Te quedaste sin vida." : "Te quedaste sin energía.";
 }
 
+// Si un enemigo muestra su barra de vida: vivo, herido (sano no, para no llenar
+// la pantalla de barras) y que se pueda matar (la calavera no).
+inline bool shows_enemy_health(const EnemyInfo& enemigo) {
+    return enemigo.alive && enemigo.type != EnemyType::SKULL && enemigo.max_health > 0 &&
+           enemigo.health < enemigo.max_health;
+}
+
+// El color de la barra de vida de un enemigo: verde, amarillo cuando le queda
+// la mitad o menos, rojo con un cuarto o menos.
+struct BarColor {
+    uint8_t r;
+    uint8_t g;
+    uint8_t b;
+};
+inline BarColor enemy_health_color(int vida, int maxima) {
+    if (is_low(vida, maxima, 25)) {
+        return {220, 60, 50};
+    }
+    if (is_low(vida, maxima, 50)) {
+        return {235, 200, 60};
+    }
+    return {90, 200, 80};
+}
+
 }  // namespace status_bar
 
 #endif

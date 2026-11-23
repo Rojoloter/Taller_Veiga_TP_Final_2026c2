@@ -13,6 +13,7 @@
 #include "broadcaster.h"
 #include "chat_handler.h"
 #include "cheat_handler.h"
+#include "chest_handler.h"
 #include "gift_handler.h"
 #include "market.h"
 #include "targeted_event.h"
@@ -43,6 +44,7 @@ class Match: public Thread {
     ActionHandler action_handler;
     ChatHandler chat_handler;
     GiftHandler gift_handler;
+    ChestHandler chest_handler;
 
     // La llenan los Receiver de cada cliente (push) y la vacía el loop (try_pop).
     Queue<PlayerCommand> command_queue;
@@ -73,6 +75,8 @@ class Match: public Thread {
     void handle(PlayerId id, const ChatCommand& cmd);
     void handle(PlayerId id, const OfferGiftCommand& cmd);
     void handle(PlayerId id, const AnswerGiftCommand& cmd);
+    void handle(PlayerId id, const ChestMoveCommand& cmd);
+    void handle(PlayerId id, const CloseChestCommand& cmd);
 
     // Manda cada evento a su destinatario: a uno solo, en el momento, o a todos al final del tick.
     void send(const std::vector<TargetedEvent>& events);

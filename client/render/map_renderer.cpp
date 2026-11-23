@@ -7,6 +7,7 @@
 
 #include "../../common/furniture_rules.h"
 #include "../hud/item_sprites.h"
+#include "../hud/status_bar.h"
 
 namespace {
 
@@ -156,7 +157,23 @@ void MapRenderer::draw_enemies(const std::vector<EnemyInfo>& enemigos, const Cam
         if (vampira) {
             textura.SetColorMod(255, 255, 255);  // La textura es compartida con el vampiro.
         }
+        if (status_bar::shows_enemy_health(enemigo)) {
+            draw_enemy_health(enemigo, SDL2pp::Rect(esquina.x, destino.y, tam, destino.h));
+        }
     }
+}
+
+void MapRenderer::draw_enemy_health(const EnemyInfo& enemigo, const SDL2pp::Rect& sobre) {
+    // Una barra finita, centrada arriba del enemigo, con borde oscuro.
+    const int ancho = sobre.w * 3 / 4;
+    const SDL2pp::Rect marco(sobre.x + (sobre.w - ancho) / 2, sobre.y - 7, ancho, 5);
+    renderer.SetDrawColor(20, 20, 20, 255);
+    renderer.FillRect(marco);
+    const int lleno = status_bar::fill_width(enemigo.health, enemigo.max_health, marco.w - 2);
+    const status_bar::BarColor color =
+            status_bar::enemy_health_color(enemigo.health, enemigo.max_health);
+    renderer.SetDrawColor(color.r, color.g, color.b, 255);
+    renderer.FillRect(SDL2pp::Rect(marco.x + 1, marco.y + 1, lleno, marco.h - 2));
 }
 
 void MapRenderer::draw_ready_icon(const SDL2pp::Rect& sobre) {

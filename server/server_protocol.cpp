@@ -60,14 +60,35 @@ Encoder encode(const TimeUpdatedEvent& event) {
 }
 
 // [opcode][item u8, cantidad u8, calidad u8] x INVENTORY_SLOTS
+// Un casillero de inventario o de cofre: [item u8, cantidad u8, calidad u8].
+void put_slot(Encoder& message, const InventorySlot& slot) {
+    message.put_u8(static_cast<uint8_t>(slot.item))
+            .put_u8(slot.quantity)
+            .put_u8(static_cast<uint8_t>(slot.quality));
+}
+
 Encoder encode(const InventoryUpdatedEvent& event) {
     Encoder message;
     message.put_u8(static_cast<uint8_t>(Event::INVENTORY_UPDATED));
     for (const InventorySlot& slot: event.inventory_slots) {
-        message.put_u8(static_cast<uint8_t>(slot.item))
-                .put_u8(slot.quantity)
-                .put_u8(static_cast<uint8_t>(slot.quality));
+        put_slot(message, slot);
     }
+    return message;
+}
+
+// [opcode] + CHEST_SLOTS casilleros como en INVENTORY_UPDATED.
+Encoder encode(const ChestContentsEvent& event) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::CHEST_CONTENTS));
+    for (const InventorySlot& slot: event.contents) {
+        put_slot(message, slot);
+    }
+    return message;
+}
+
+Encoder encode(const ChestClosedEvent&) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::CHEST_CLOSED));
     return message;
 }
 
@@ -206,13 +227,13 @@ Encoder encode(const RocksEvent& event) {
             .put_u8(event.level)
             .put_u16(static_cast<uint16_t>(event.rocks.size()));
     for (const RockInfo& rock: event.rocks) {
-        message.put_i16(rock.pos.x)
-                .put_i16(rock.pos.y)
-                .put_u8(static_cast<uint8_t>(rock.mineral));
+        message.put_i16(rock.pos.x).put_i16(rock.pos.y).put_u8(static_cast<uint8_t>(rock.mineral));
     }
     return message;
 }
 
+// [opcode][nivel u8][cantidad u16] + por enemigo:
+// [id u16][tipo u8][x i16][y i16][vivo u8][vida u16][vida máxima u16]
 Encoder encode(const EnemiesEvent& event) {
     Encoder message;
     message.put_u8(static_cast<uint8_t>(Event::ENEMIES))
@@ -223,7 +244,9 @@ Encoder encode(const EnemiesEvent& event) {
                 .put_u8(static_cast<uint8_t>(enemy.type))
                 .put_i16(enemy.pos.x)
                 .put_i16(enemy.pos.y)
-                .put_u8(enemy.alive ? 1 : 0);
+                .put_u8(enemy.alive ? 1 : 0)
+                .put_u16(enemy.health)
+                .put_u16(enemy.max_health);
     }
     return message;
 }
@@ -303,6 +326,18 @@ ClientMessage ServerProtocol::receive_message_body(Operation operation) {
         }
         case Operation::ANSWER_GIFT:
             return AnswerGiftCommand{recv_u8(socket) != 0};
+        case Operation::CHEST_MOVE: {
+            const bool to_chest = recv_u8(socket) != 0;
+            const uint8_t slot = recv_u8(socket);
+            const uint8_t quantity = recv_u8(socket);
+            // Guardar sale de mi inventario; retirar, del cofre.
+            if (slot >= (to_chest ? INVENTORY_SLOTS : CHEST_SLOTS)) {
+                throw InvalidOperationError();
+            }
+            return ChestMoveCommand{to_chest, slot, quantity};
+        }
+        case Operation::CLOSE_CHEST:
+            return CloseChestCommand{};
         default:
             throw InvalidOperationError();
     }

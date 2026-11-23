@@ -142,3 +142,7 @@ std::vector<EnemyInfo> GameState::get_enemies_here() const {
     const auto nivel = enemigos.find(aca->level);
     return nivel == enemigos.end() ? std::vector<EnemyInfo>{} : nivel->second;
 }
+
+void GameState::apply(const ChestContentsEvent& e) { cofre_abierto = e.contents; }
+
+void GameState::apply(const ChestClosedEvent&) { cofre_abierto.reset(); }

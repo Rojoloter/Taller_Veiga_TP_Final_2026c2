@@ -50,8 +50,11 @@ target_sources(taller_client
     hud/day_end/day_end_panel_view.cpp
     hud/gift/gift_panel.cpp
     hud/gift/gift_panel_view.cpp
+    hud/chest/chest_panel.cpp
+    hud/chest/chest_panel_view.cpp
     hud/hotbar_view.cpp
     hud/item_sprites.cpp
+    hud/item_icon_painter.cpp
     hud/selected_item_label.cpp
     hud/map/world_map.cpp
     hud/map/world_map_view.cpp
@@ -115,10 +118,13 @@ target_sources(taller_client
     hud/day_end/day_end_panel_view.h
     hud/gift/gift_panel.h
     hud/gift/gift_panel_view.h
+    hud/chest/chest_panel.h
+    hud/chest/chest_panel_view.h
     hud/game_clock.h
     hud/hotbar_view.h
     hud/hud_style.h
     hud/item_sprites.h
+    hud/item_icon_painter.h
     hud/selected_item_label.h
     hud/map/world_map.h
     hud/map/world_map_view.h
