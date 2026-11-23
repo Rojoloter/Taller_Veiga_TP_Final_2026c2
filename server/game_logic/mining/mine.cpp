@@ -129,3 +129,8 @@ bool Mine::has_mineral_rock(const int level, const int x, const int y) const {
     check_valid_level(level);
     return rooms[level - 1].has_mineral_rock(x, y);
 }
+
+MineRoom& Mine::get_room(const int level) {
+    check_valid_level(level);
+    return rooms[level - 1];
+}

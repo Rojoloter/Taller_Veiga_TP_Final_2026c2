@@ -37,6 +37,7 @@ public:
 
     //Devuelve el vampiro hombre o el vampiro mujer del par
     Vampire& get_vampire(VampireType type);
+    const Vampire& get_vampire(VampireType type) const;
 };
 
 

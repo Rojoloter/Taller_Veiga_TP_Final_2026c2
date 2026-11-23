@@ -107,3 +107,9 @@ void Enemy::add_time(const int time) {
         attack_cooldown_ms -= time;
     }
 }
+
+int Enemy::get_id() const { return id; }
+
+void Enemy::set_id(const int new_id) { id = new_id; }
+
+bool Enemy::is_alive() const { return current_hp > 0; }

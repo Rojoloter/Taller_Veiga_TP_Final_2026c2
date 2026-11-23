@@ -10,11 +10,26 @@
 #include <map>
 #include "../enemies/orc_group.h"
 #include "../enemies/vampire_pair.h"
+#include "../enemies/flame.h"
+#include "../enemies/skeleton.h"
+#include "../enemies/skull.h"
+#include "../traps/flamethrower_trap.h"
+#include "../traps/spike_trap.h"
 
 struct RockTile {
     int x;
     int y;
     MineralType type;
+};
+
+enum class EnemyKind { SKELETON, ORC, VAMPIRE_WOMAN, VAMPIRE_MAN, SKULL };
+
+// Un enemigo de la sala, para mandarlo al cliente.
+struct EnemySpot {
+    int id;
+    EnemyKind kind;
+    WorldPosition position;
+    bool alive;
 };
 
 class MineRoom {
@@ -25,6 +40,15 @@ class MineRoom {
     std::vector<LootDrop> loot_drops;
     std::map<int, OrcGroup> orc_groups;
     std::map<int, VampirePair> vampire_pairs;
+    std::vector<Skeleton> skeletons;
+    std::optional<Skull> skull;  // 1 por sala
+    std::vector<SpikeTrap> spike_traps;
+    std::vector<FlamethrowerTrap> flamethrowers;
+    std::vector<Flame> flames;
+    int next_enemy_id = 1;
+
+    // Le da al enemigo el próximo id libre de la sala
+    void assign_id(Enemy& enemy);
 
     void check_valid_coordinates(int x, int y) const;
     void check_valid_position(WorldPosition position) const;
@@ -81,6 +105,27 @@ public:
 
     // El loot tirado en la sala (incluye el ya agarrado)
     const std::vector<LootDrop>& get_loot_drops() const { return loot_drops; }
+
+    // Agrega un esqueleto a la sala
+    void add_skeleton(Skeleton skeleton);
+
+    // Pone la calavera de la sala. Lanza RoomAlreadyHasSkullError si ya hay una
+    void set_skull(Skull new_skull);
+
+    // Agrega una trampa de pinches o un lanzallamas
+    void add_spike_trap(SpikeTrap trap);
+    void add_flamethrower(FlamethrowerTrap trap);
+
+    // Agrega una llama (de una calavera o de un lanzallamas)
+    void add_flame(Flame flame);
+
+    // Todos los enemigos de la sala, vivos o muertos
+    std::vector<EnemySpot> get_enemies() const;
+
+    // Las trampas y las llamas de la sala
+    const std::vector<SpikeTrap>& get_spike_traps() const { return spike_traps; }
+    const std::vector<FlamethrowerTrap>& get_flamethrowers() const { return flamethrowers; }
+    const std::vector<Flame>& get_flames() const { return flames; }
 
     // Deshabilita copia
     MineRoom(const MineRoom&) = delete;

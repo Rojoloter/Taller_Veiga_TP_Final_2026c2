@@ -2,6 +2,7 @@
 
 #include <cmath>
 
+#include "../player.h"
 #include "../../server_error.h"
 
 Flame::Flame(const FlameType type, const double x, const double y, const double direction_x,

@@ -1,9 +1,10 @@
 #ifndef FLAME_H
 #define FLAME_H
 #include "../world_position.h"
-#include "../player.h"
 #include "flame_type.h"
 #include "../../../common/map.h"
+
+class Player;
 
 class Flame {
     static constexpr double HIT_RADIUS = 0.4;

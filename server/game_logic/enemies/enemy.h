@@ -24,6 +24,7 @@ class Enemy {
     static constexpr int MAX_GOLD_COINS_DROPPED = 8;
     int attack_cooldown_ms;
     bool loot_dropped;
+    int id = -1;
 
 protected:
     EnemyStats stats;
@@ -65,6 +66,12 @@ public:
     void move_towards(WorldPosition target, int time);
 
     virtual void add_time(int time);
+
+    // Id del enemigo dentro de su sala
+    int get_id() const;
+    void set_id(int new_id);
+
+    bool is_alive() const;
 
     // Deshabilito copia
     Enemy(const Enemy&) = delete;

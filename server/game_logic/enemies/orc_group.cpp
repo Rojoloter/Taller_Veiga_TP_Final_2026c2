@@ -29,3 +29,10 @@ Orc& OrcGroup::get_orc(const int index) {
     }
     return orcs[index];
 }
+
+const Orc& OrcGroup::get_orc(const int index) const {
+    if (index < 0 || index >= get_size()) {
+        throw InvalidIndexError();
+    }
+    return orcs[index];
+}

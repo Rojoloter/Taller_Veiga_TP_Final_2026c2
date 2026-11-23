@@ -33,6 +33,8 @@ public:
     // Permite agregar una sala de la mina
     void add_room(int width, int height);
 
+    MineRoom& get_room(int level);
+
     // Permite minar una roca de una sala especifica.
     // Si no hay mineral en dicha roca, o si el mineral aun no se terminó de minar, devuelve nullopt
     std::optional<MiningResult> mine_rock(int level, int x, int y, int duration,
