@@ -10,7 +10,11 @@ class ItemInventory {
     std::vector<std::optional<ItemStack>> slots; //Nullopt representa que no hay objeto en ese slot del inventario
 
 public:
+    //Crea un inventario vacío de la capacidad especificada
     explicit ItemInventory(int capacity);
+
+    //Restaura un inventario conservando las posiciones de todos sus slots
+    explicit ItemInventory(const std::vector<std::optional<ItemStack>>& saved_slots);
 
     //Agrega un item al inventario
     void add_item(const Item& item, int quantity);

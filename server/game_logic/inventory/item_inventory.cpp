@@ -10,6 +10,20 @@ ItemInventory::ItemInventory(const int capacity) {
     slots = std::vector<std::optional<ItemStack>>(capacity,std::nullopt);
 }
 
+ItemInventory::ItemInventory(const std::vector<std::optional<ItemStack> > &saved_slots): slots(saved_slots) {
+    if (slots.empty()) {
+        throw InvalidIndexError();
+    }
+    for (const std::optional<ItemStack>& slot : slots) {
+        if (!slot.has_value()) {
+            continue;
+        }
+        if (slot->quantity <= 0 || slot->quantity > slot->item.get_stack_limit()) {
+            throw InvalidQuantityError();
+        }
+    }
+}
+
 void ItemInventory::check_available_space(const Item& item, const int quantity) const {
     if (quantity <= 0) {
         throw InvalidQuantityError();

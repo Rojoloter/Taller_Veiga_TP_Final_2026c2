@@ -17,12 +17,37 @@ Player::Player(const PlayerStats& stats, const PlayerId player_id,
         inventory(static_cast<int>(INVENTORY_SLOTS)),
         zone(zone),
         gold_coins(gold_coins),
-        market_bonus_day(0),
         attack_cooldown_ms(0) {
-    if (stats.max_health <= 0 || stats.attack_damage < 0) {
+    validate_state();
+    inventory.add_item(Item(ItemType::PICKAXE), 1);
+    inventory.add_item(Item(ItemType::WATERING_CAN), 1);
+    inventory.add_item(Item(ItemType::SHOVEL), 1);
+    inventory.add_item(Item(ItemType::SWORD), 1);
+    inventory.add_item(Item(ItemType::BED), 1);
+}
+
+Player::Player(const PlayerSaveData& data):
+        stats(data.stats),
+        player_id(data.id),
+        player_position(data.position),
+        health(data.health),
+        energy(data.energy),
+        inventory(data.inventory),
+        zone(data.zone),
+        gold_coins(data.gold_coins),
+        attack_cooldown_ms(0) {
+    validate_state();
+}
+
+void Player::validate_state() const {
+    if (stats.max_health <= 0 || stats.attack_damage < 0 || health < 0) {
         throw InvalidHpError();
     }
-    if (stats.max_energy <= 0) {
+    if (stats.max_energy <= 0 || energy < 0 ||
+        stats.attack_energy_cost < 0 ||
+        stats.mining_energy_cost < 0 ||
+        stats.furniture_energy_cost < 0 ||
+        stats.animal_collection_energy_cost < 0) {
         throw InvalidEnergyError();
     }
     if (stats.base_speed <= 0.0) {
@@ -37,11 +62,9 @@ Player::Player(const PlayerStats& stats, const PlayerId player_id,
     if (stats.attack_interval_ms <= 0) {
         throw InvalidTimeError();
     }
-    inventory.add_item(Item(ItemType::PICKAXE), 1);
-    inventory.add_item(Item(ItemType::WATERING_CAN), 1);
-    inventory.add_item(Item(ItemType::SHOVEL), 1);
-    inventory.add_item(Item(ItemType::SWORD), 1);
-    inventory.add_item(Item(ItemType::BED), 1);
+    if (inventory.get_capacity() != static_cast<int>(INVENTORY_SLOTS)) {
+        throw InvalidIndexError();
+    }
 }
 
 WorldPosition Player::get_position() const { return player_position; }
@@ -224,17 +247,6 @@ void Player::increase_max_stats(const int percentage) {
     stats.max_energy += stats.max_energy * percentage / 100;
 }
 
-void Player::schedule_market_bonus(const int current_day) {
-    if (current_day < 1) {
-        throw InvalidTimeError();
-    }
-    market_bonus_day = current_day + 1;
-}
-
-bool Player::has_market_bonus(const int day) const {
-    return market_bonus_day > 0 && day == market_bonus_day;
-}
-
 ItemInventory& Player::get_inventory() { return inventory; }
 
 int Player::get_max_health() const { return stats.max_health; }
@@ -389,4 +401,21 @@ void Player::place_furniture_in(Farm& farm, const Zone& farm_map, const int slot
     }
     inventory.remove_item(slot, 1);
     spend_energy(stats.furniture_energy_cost);
+}
+
+PlayerSaveData Player::get_save_data() const {
+    PlayerSaveData data{
+        .id = player_id,
+        .stats = stats,
+        .position = player_position,
+        .zone = zone,
+        .health = health,
+        .energy = energy,
+        .gold_coins = gold_coins,
+        .inventory = {}
+    };
+    for (int slot = 0; slot < inventory.get_capacity(); slot++) {
+        data.inventory.push_back(inventory.get_slot(slot));
+    }
+    return data;
 }

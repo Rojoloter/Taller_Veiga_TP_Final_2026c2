@@ -8,20 +8,19 @@
 #include <string>
 #include <utility>
 #include <vector>
-
+#include "community_center/community_center.h"
 #include "../../common/map.h"
-#include "../../common/protocol.h"
 #include "../config/game_config.h"
 #include "farm/farm.h"
 
 #include "day_cycle.h"
 #include "player.h"
 
-// Qué pasó al intentar mover a un jugador.
 // Un casillero de un inventario del server (del jugador o de un cofre), como
 // viaja al cliente. Vacío si no hay nada.
 InventorySlot to_inventory_slot(const std::optional<ItemStack>& stack);
 
+// Qué pasó al intentar mover a un jugador.
 enum class MoveResult {
     BLOCKED,       // no se movió
     MOVED,         // se movió dentro de la misma zona
@@ -29,6 +28,10 @@ enum class MoveResult {
 };
 
 class Game {
+    static const DonationSet CROPS_SET;
+    static const DonationSet MINERALS_SET;
+    static const DonationSet ANIMAL_PRODUCTS_SET;
+
     std::string game_name;
     std::map<PlayerId, Player> players;
     uint8_t max_players;
@@ -39,6 +42,7 @@ class Game {
     // Los valores del juego (server.toml).
     GameConfig config;
     DayCycle day_cycle;
+    CommunityCenter community_center;
 
     // Pasa al día siguiente. Devuelve el evento para avisarle a los jugadores.
     std::vector<ServerMessage> start_day();
@@ -167,6 +171,12 @@ public:
     LootEvent get_loot(ZoneId zone) const;
     // Si el jugador está parado sobre loot en la caverna, lo junta
     bool collect_loot(PlayerId id);
+
+    // Devuelve el centro comunitario de la partida
+    CommunityCenter& get_community_center();
+
+    // Indica si el beneficio del mercado está vigente hoy
+    bool has_market_bonus() const;
 
     // Deshabilito copia
     Game(const Game&) = delete;

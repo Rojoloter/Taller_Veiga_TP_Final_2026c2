@@ -32,23 +32,21 @@ int ItemShop::get_buying_price(const Item& item) const {
 
 const ShopCatalog& ItemShop::get_catalog() const { return selling_catalog; }
 
-void ItemShop::sell_to(Player& player, const ItemType item, const int quantity,
-                       const int current_day) const {
+void ItemShop::sell_to(Player& player, const ItemType item, const int quantity, const bool apply_market_bonus) const {
     int price = selling_catalog.get_item_price(item);
-    if (player.has_market_bonus(current_day)) {
+    if (apply_market_bonus) {
         price /= 2;
     }
     player.buy_item(Item(item), quantity, price);
 }
 
-void ItemShop::buy_from(Player& player, const int slot, const int quantity,
-                        const int current_day) const {
+void ItemShop::buy_from(Player& player, const int slot, const int quantity, const bool apply_market_bonus) const {
     const std::optional<ItemStack>& stack = player.get_inventory().get_slot(slot);
     if (!stack.has_value()) {
         throw EmptySlotError();
     }
     int price = get_buying_price(stack->item);
-    if (player.has_market_bonus(current_day)) {
+    if (apply_market_bonus) {
         price *= 2;
     }
     player.sell_item(slot, quantity, price);
