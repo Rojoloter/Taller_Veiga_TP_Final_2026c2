@@ -428,3 +428,41 @@ TEST(Protocol, EnemiesEventRoundTrip) {
         EXPECT_EQ(received->enemies[i].max_health, sent.enemies[i].max_health) << i;
     }
 }
+
+// --- Cofres ---
+
+TEST(Protocol, ChestCommandsRoundTrip) {
+    Connection conn;
+    conn.client.send_command_to_server(ChestMoveCommand{true, 4, 7});
+    conn.client.send_command_to_server(ChestMoveCommand{false, 29, 1});
+    conn.client.send_command_to_server(CloseChestCommand{});
+    const ClientMessage guardar = conn.server.receive_message_from_client();
+    const ClientMessage retirar = conn.server.receive_message_from_client();
+    const ClientMessage cerrar = conn.server.receive_message_from_client();
+    ASSERT_NE(std::get_if<ChestMoveCommand>(&guardar), nullptr);
+    EXPECT_TRUE(std::get<ChestMoveCommand>(guardar).to_chest);
+    EXPECT_EQ(std::get<ChestMoveCommand>(guardar).slot, 4);
+    EXPECT_EQ(std::get<ChestMoveCommand>(guardar).quantity, 7);
+    EXPECT_FALSE(std::get<ChestMoveCommand>(retirar).to_chest);
+    EXPECT_EQ(std::get<ChestMoveCommand>(retirar).slot, 29);
+    EXPECT_NE(std::get_if<CloseChestCommand>(&cerrar), nullptr);
+}
+
+TEST(Protocol, ChestEventsRoundTrip) {
+    Connection conn;
+    ChestContentsEvent enviado{};
+    enviado.contents[0] = InventorySlot{ItemType::EGG, 3, ItemQuality::NONE};
+    enviado.contents[29] = InventorySlot{ItemType::POTATO, 12, ItemQuality::PERFECT};
+    conn.server.send_event_to_client(enviado);
+    conn.server.send_event_to_client(ChestClosedEvent{});
+    const ServerMessage primero = conn.client.receive_event_from_server();
+    const auto* cofre = std::get_if<ChestContentsEvent>(&primero);
+    ASSERT_NE(cofre, nullptr);
+    EXPECT_EQ(cofre->contents[0].item, ItemType::EGG);
+    EXPECT_EQ(cofre->contents[0].quantity, 3);
+    EXPECT_EQ(cofre->contents[29].item, ItemType::POTATO);
+    EXPECT_EQ(cofre->contents[29].quality, ItemQuality::PERFECT);
+    EXPECT_EQ(cofre->contents[10].item, ItemType::NONE);
+    const ServerMessage segundo = conn.client.receive_event_from_server();
+    EXPECT_NE(std::get_if<ChestClosedEvent>(&segundo), nullptr);
+}

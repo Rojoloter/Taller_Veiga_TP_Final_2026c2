@@ -340,13 +340,17 @@ Inventory Game::get_inventory(PlayerId player_id) const {
     const ItemInventory& items = player_it->second.get_inventory();
     Inventory slots{};
     for (int i = 0; i < items.get_capacity() && i < static_cast<int>(slots.size()); ++i) {
-        const std::optional<ItemStack>& stack = items.get_slot(i);
-        if (stack) {
-            slots[i] = InventorySlot{stack->item.get_type(), static_cast<uint8_t>(stack->quantity),
-                                     to_item_quality(stack->item.get_quality())};
-        }
+        slots[i] = to_inventory_slot(items.get_slot(i));
     }
     return slots;
+}
+
+InventorySlot to_inventory_slot(const std::optional<ItemStack>& stack) {
+    if (!stack) {
+        return InventorySlot{};
+    }
+    return InventorySlot{stack->item.get_type(), static_cast<uint8_t>(stack->quantity),
+                         to_item_quality(stack->item.get_quality())};
 }
 std::map<PlayerId, Position> Game::get_players_positions() const {
     std::map<PlayerId, Position> positions;

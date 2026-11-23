@@ -85,6 +85,8 @@ struct InventorySlot {
 };
 
 constexpr size_t INVENTORY_SLOTS = 9;
+// Casilleros de un cofre (enunciado: 30 objetos distintos).
+constexpr size_t CHEST_SLOTS = 30;
 
 // Posición en baldosas (no en píxeles): el cliente la convierte al dibujar.
 struct Position {
@@ -101,11 +103,13 @@ enum class Operation : uint8_t {
     MOVE = 2,    // El cliente quiere moverse en una dirección.
     CREATE = 3,  // El cliente quiere crear una partida nueva.
     CONFIRM_NEXT_DAY = 4,
-    USE_ITEM = 5,     // El cliente usa el objeto de un slot sobre una baldosa.
-    INTERACT = 6,     // Clic sobre una baldosa sin usar un objeto.
-    CHAT = 7,         // Un mensaje de chat (o un /comando).
-    OFFER_GIFT = 8,   // Ofrecerle a otro jugador el objeto de un slot.
-    ANSWER_GIFT = 9,  // Aceptar o rechazar el regalo que me ofrecieron.
+    USE_ITEM = 5,      // El cliente usa el objeto de un slot sobre una baldosa.
+    INTERACT = 6,      // Clic sobre una baldosa sin usar un objeto.
+    CHAT = 7,          // Un mensaje de chat (o un /comando).
+    OFFER_GIFT = 8,    // Ofrecerle a otro jugador el objeto de un slot.
+    ANSWER_GIFT = 9,   // Aceptar o rechazar el regalo que me ofrecieron.
+    CHEST_MOVE = 10,   // Pasar un objeto entre mi inventario y el cofre abierto.
+    CLOSE_CHEST = 11,  // Cerrar el cofre abierto.
 };
 
 // Lobby: unirse a una partida con su código de invitación.
@@ -155,9 +159,22 @@ struct AnswerGiftCommand {
     bool accept;
 };
 
-using ClientMessage = std::variant<JoinCommand, MoveCommand, ConfirmNextDayCommand,
-                                   DisconnectCommand, UseItemCommand, InteractCommand, ChatCommand,
-                                   OfferGiftCommand, AnswerGiftCommand>;
+// Pasar un objeto entre mi inventario y el cofre que tengo abierto (el cofre
+// se abre con un INTERACT sobre él). `to_chest`: guardar (de mi inventario,
+// slot 0-8, al cofre) o retirar (del cofre, slot 0-29, a mi inventario).
+struct ChestMoveCommand {
+    bool to_chest;
+    uint8_t slot;
+    uint8_t quantity;
+};
+
+// Cerrar el cofre que tengo abierto.
+struct CloseChestCommand {};
+
+using ClientMessage =
+        std::variant<JoinCommand, MoveCommand, ConfirmNextDayCommand, DisconnectCommand,
+                     UseItemCommand, InteractCommand, ChatCommand, OfferGiftCommand,
+                     AnswerGiftCommand, ChestMoveCommand, CloseChestCommand>;
 
 
 /*
@@ -204,6 +221,8 @@ enum class Event : uint8_t {
     GIFT_CLOSED = 20,       // El regalo que me ofrecían ya no está (el otro se fue).
     ROCKS = 21,             // Las rocas de un nivel de la mina (al entrar y al romperse una).
     ENEMIES = 22,           // Los enemigos de un nivel de la mina (al entrar y cuando cambian).
+    CHEST_CONTENTS = 23,    // El contenido del cofre que tengo abierto (al abrirlo y al cambiar).
+    CHEST_CLOSED = 24,      // Se cerró el cofre que tenía abierto (me alejé).
 };
 enum class DayEndReason : uint8_t { CLOCK = 0, ALL_UNCONSCIOUS = 1 };
 
@@ -288,6 +307,17 @@ using Inventory = std::array<InventorySlot, INVENTORY_SLOTS>;
 struct InventoryUpdatedEvent {
     Inventory inventory_slots;
 };
+
+using ChestContents = std::array<InventorySlot, CHEST_SLOTS>;
+
+// El contenido del cofre que tengo abierto. Llega al abrirlo y cada vez que
+// cambia (lo cambié yo u otro jugador que lo tiene abierto).
+struct ChestContentsEvent {
+    ChestContents contents;
+};
+
+// El cofre que tenía abierto se cerró (me alejé o cambié de zona): se cierra el panel.
+struct ChestClosedEvent {};
 
 // Terminó el día: el server espera que cada jugador confirme (ConfirmNextDayCommand).
 struct DayEndedEvent {
@@ -402,7 +432,8 @@ using ServerMessage =
                      InventoryUpdatedEvent, DayEndedEvent, NewDayEvent, ZoneEvent, SoilUpdatedEvent,
                      ChatMessageEvent, PlayerStatusEvent, WorldMapEvent, AnimalsEvent,
                      FurnitureEvent, PlayerActionEvent, PlayerConditionEvent, GiftOfferedEvent,
-                     GiftClosedEvent, RocksEvent, EnemiesEvent>;
+                     GiftClosedEvent, RocksEvent, EnemiesEvent, ChestContentsEvent,
+                     ChestClosedEvent>;
 
 // Lobby: respuesta a un CreateCommand o JoinCommand exitoso.
 struct JoinedEvent {
