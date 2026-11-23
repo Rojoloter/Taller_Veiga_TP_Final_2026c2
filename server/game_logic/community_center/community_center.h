@@ -68,9 +68,16 @@ public:
     // Entrega la recompensa de un set completado al jugador indicado
     void grant_reward_to(Player& player, CommunitySetType type, Farm& farm);
 
+    // Cuántas unidades faltan de un objeto en su set (lanza InvalidItemError si
+    // el set no lo pide).
+    int get_remaining_quantity(CommunitySetType type, ItemType item) const;
+
+    // Cuánto oro falta donar para el set de dinero.
+    int get_remaining_gold() const;
+
     // Indica si se completaron los cinco sets del centro comunitario
     bool is_complete() const;
-    
+
     // Indica si el beneficio compartido del mercado está vigente ese día
     bool has_market_bonus(int day) const;
 };

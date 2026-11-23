@@ -2,6 +2,7 @@
 #define MARKET_H
 
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -11,6 +12,7 @@
 #include "game_logic/market/animal_shop.h"
 #include "game_logic/market/item_shop.h"
 #include "game_logic/market/rotating_catalog.h"
+
 #include "targeted_event.h"
 
 // TODO: mover las tiendas al Game cuando tengan estado del mundo (el
@@ -47,7 +49,7 @@ class Market {
                                     int quantity);
     std::vector<TargetedEvent> buy_animals(PlayerId id, const std::string& product, int quantity);
     std::vector<TargetedEvent> sell_animals(PlayerId id, const std::string& product, int quantity);
-    
+
     // Actualizacion del estado del jugador despues de una transaccion.
     std::vector<TargetedEvent> transaction_done(PlayerId id, ObjectType merchant,
                                                 const std::string& text);
@@ -59,7 +61,12 @@ public:
     // Si el /comando es del mercado (consultar_catalogo, comprar, vender).
     static bool is_market_command(const std::string& command);
 
-    // Clic sobre un comerciante: lo saluda y le dice los comandos. Vacío si está lejos o no puede actuar.
+    // El producto que tiene ese nombre en los comandos ("papa", "orbe_plata"...),
+    // o nullopt si no hay ninguno. Lo usa también el centro comunitario.
+    static std::optional<ItemType> product_named(const std::string& name);
+
+    // Clic sobre un comerciante: lo saluda y le dice los comandos. Vacío si está lejos o no puede
+    // actuar.
     std::vector<TargetedEvent> greet(PlayerId id, ObjectType merchant);
 
     // Un /comando del mercado, con el comerciante con el que está hablando.

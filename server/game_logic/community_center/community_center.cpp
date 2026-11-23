@@ -147,7 +147,7 @@ void CommunityCenter::grant_reward_to(Player& player, const CommunitySetType typ
             break;
         }
         case CommunitySetType::MONEY: {
-            //El beneficio es compartido y se consulta por fecha
+            // El beneficio es compartido y se consulta por fecha
             break;
         }
         default:
@@ -155,6 +155,22 @@ void CommunityCenter::grant_reward_to(Player& player, const CommunitySetType typ
     }
     recipients.insert(player.get_id());
 }
+
+int CommunityCenter::get_remaining_quantity(const CommunitySetType type,
+                                            const ItemType item) const {
+    switch (type) {
+        case CommunitySetType::CROPS:
+            return crops.get_remaining_quantity(item);
+        case CommunitySetType::MINERALS:
+            return minerals.get_remaining_quantity(item);
+        case CommunitySetType::ANIMAL_PRODUCTS:
+            return animal_products.get_remaining_quantity(item);
+        default:
+            throw InvalidCommunitySetError();
+    }
+}
+
+int CommunityCenter::get_remaining_gold() const { return REQUIRED_GOLD - donated_gold; }
 
 bool CommunityCenter::is_complete() const {
     return is_set_complete(CommunitySetType::CROPS) &&

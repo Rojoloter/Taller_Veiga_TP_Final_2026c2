@@ -14,6 +14,7 @@
 #include "chat_handler.h"
 #include "cheat_handler.h"
 #include "chest_handler.h"
+#include "community_center_handler.h"
 #include "gift_handler.h"
 #include "market.h"
 #include "targeted_event.h"
@@ -42,6 +43,7 @@ class Match: public Thread {
     Market market;
     CheatHandler cheat_handler;
     ActionHandler action_handler;
+    CommunityCenterHandler center_handler;
     ChatHandler chat_handler;
     GiftHandler gift_handler;
     ChestHandler chest_handler;

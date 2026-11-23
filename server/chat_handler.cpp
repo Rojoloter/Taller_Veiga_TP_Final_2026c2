@@ -18,7 +18,8 @@ bool is_blank(const std::string& text) {
 
 }  // namespace
 
-ChatHandler::ChatHandler(Market& market, CheatHandler& cheats): market(market), cheats(cheats) {}
+ChatHandler::ChatHandler(Market& market, CheatHandler& cheats, CommunityCenterHandler& centro):
+        market(market), cheats(cheats), centro(centro) {}
 
 void ChatHandler::add_player(PlayerId id, const std::string& name) {
     names[id] = name.empty() ? "Jugador " + std::to_string(id) : name;
@@ -46,6 +47,9 @@ std::vector<TargetedEvent> ChatHandler::handle(PlayerId id, std::string text) {
         std::getline(input >> std::ws, args);
         if (Market::is_market_command(command)) {
             return market.handle(id, command, args);
+        }
+        if (CommunityCenterHandler::is_center_command(command)) {
+            return centro.donate(id, args);
         }
         // TODO: cheats.
         if (command == "cheat") {

@@ -15,7 +15,8 @@ struct TwoPlayerChat {
     Game game{"test", 2, test_map()};
     Market market{game};
     CheatHandler cheats{game};
-    ChatHandler chat{market, cheats};
+    CommunityCenterHandler centro{game};
+    ChatHandler chat{market, cheats, centro};
     TwoPlayerChat() {
         chat.add_player(1, "Santi");
         chat.add_player(2, "Pandamos");

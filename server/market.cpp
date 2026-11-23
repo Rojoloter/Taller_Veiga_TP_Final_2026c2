@@ -157,6 +157,10 @@ bool Market::is_merchant(ObjectType type) {
            type == ObjectType::ROBIN;
 }
 
+std::optional<ItemType> Market::product_named(const std::string& name) {
+    return product_type(name);
+}
+
 bool Market::is_market_command(const std::string& command) {
     return command == "consultar_catalogo" || command == "comprar" || command == "vender";
 }
@@ -430,7 +434,8 @@ std::vector<TargetedEvent> Market::sell_animals(PlayerId id, const std::string& 
         if (cow) {
             marnie.buy_cow_from(player, farm, farm.get_cow_count() - 1, game.has_market_bonus());
         } else {
-            marnie.buy_chicken_from(player, farm, farm.get_chicken_count() - 1, game.has_market_bonus());
+            marnie.buy_chicken_from(player, farm, farm.get_chicken_count() - 1,
+                                    game.has_market_bonus());
         }
     }
     const int earned = player.get_gold_coins() - gold_before;

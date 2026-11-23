@@ -19,7 +19,8 @@ Match::Match(const std::string& code, const std::string& name, uint8_t max_playe
         market(game),
         cheat_handler(game),
         action_handler(game, market),
-        chat_handler(market, cheat_handler),
+        center_handler(game),
+        chat_handler(market, cheat_handler, center_handler),
         gift_handler(game),
         chest_handler(game) {}
 
@@ -142,6 +143,7 @@ void Match::handle(PlayerId id, const DisconnectCommand&) {
     chat_handler.remove_player(id);
     send(gift_handler.remove_player(id));
     chest_handler.remove_player(id);
+    center_handler.remove_player(id);
     market.remove_player(id);
     const auto eventos = game.remove_player(id);
     // a todos los jugadores: el jugador se fue de la partida.
@@ -170,6 +172,11 @@ void Match::handle(PlayerId id, const InteractCommand& cmd) {
     // Un click sobre un cofre lo abre; si no hay cofre, es una interacción común.
     if (const auto cofre = chest_handler.open(id, cmd.target)) {
         send(*cofre);
+        return;
+    }
+    // Un click sobre el centro comunitario saluda y dice cómo donar.
+    if (const auto centro = center_handler.greet(id, cmd.target)) {
+        send(*centro);
         return;
     }
     send(action_handler.interact(id, cmd));
