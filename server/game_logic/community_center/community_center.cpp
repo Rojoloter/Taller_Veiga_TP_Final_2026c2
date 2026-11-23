@@ -147,7 +147,7 @@ void CommunityCenter::grant_reward_to(Player& player, const CommunitySetType typ
             break;
         }
         case CommunitySetType::MONEY: {
-            player.schedule_market_bonus(money_completion_day);
+            //El beneficio es compartido y se consulta por fecha
             break;
         }
         default:
@@ -161,4 +161,8 @@ bool CommunityCenter::is_complete() const {
            is_set_complete(CommunitySetType::MINERALS) &&
            is_set_complete(CommunitySetType::ANIMAL_PRODUCTS) &&
            is_set_complete(CommunitySetType::COMBAT) && is_set_complete(CommunitySetType::MONEY);
+}
+
+bool CommunityCenter::has_market_bonus(const int day) const {
+    return money_completion_day > 0 && day == money_completion_day + 1;
 }

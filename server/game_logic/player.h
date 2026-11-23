@@ -1,18 +1,17 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 
-#include <utility>
 #include <vector>
 
 #include "../../common/map.h"
 #include "../../common/message.h"
 #include "community_center/donation_set.h"
 #include "farm/cabin.h"
-#include "farm/decoration.h"
 #include "farm/farm.h"
 #include "inventory/item_inventory.h"
 #include "mining/mine.h"
 #include "mining/mine_chest.h"
+#include "../persistance/player_save_date.h"
 
 #include "player_stats.h"
 #include "world_position.h"
@@ -26,12 +25,17 @@ class Player {
     ItemInventory inventory;
     ZoneId zone;
     int gold_coins;
-    int market_bonus_day;
     int attack_cooldown_ms;
 
+    void validate_state() const;
+
 public:
+    //Crea un jugador nuevo
     Player(const PlayerStats& stats, PlayerId player_id, WorldPosition initial_position,
            ZoneId zone, int gold_coins);
+
+    //Restaura un jugador desde sus datos guardados
+    explicit Player(const PlayerSaveData& data);
 
     // Devuelve la posicion actual del jugador
     WorldPosition get_position() const;
@@ -106,12 +110,6 @@ public:
     // Aumenta los máximos de vida y energía por un porcentaje indicado
     void increase_max_stats(int percentage);
 
-    // Programa el beneficio del mercado para el día siguiente
-    void schedule_market_bonus(int current_day);
-
-    // Indica si el beneficio del mercado corresponde al día especificado
-    bool has_market_bonus(int day) const;
-
     // Devuelve la vida máxima del jugador
     int get_max_health() const;
 
@@ -147,6 +145,9 @@ public:
     // Coloca el mueble (o decoracion) del slot seleccionado en el exterior de la granja
     void place_furniture_in(Farm& farm, const Zone& farm_map, int slot, WorldPosition position,
                             int width, int height);
+
+    // Devuelve una copia del estado del jugador para guardarlo
+    PlayerSaveData get_save_data() const;
 
     // Deshabilito copia
     Player(const Player&) = delete;

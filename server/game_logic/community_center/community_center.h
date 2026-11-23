@@ -70,6 +70,9 @@ public:
 
     // Indica si se completaron los cinco sets del centro comunitario
     bool is_complete() const;
+    
+    // Indica si el beneficio compartido del mercado está vigente ese día
+    bool has_market_bonus(int day) const;
 };
 
 #endif

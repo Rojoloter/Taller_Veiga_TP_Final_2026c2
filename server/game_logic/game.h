@@ -1,16 +1,14 @@
 #ifndef GAME_H
 #define GAME_H
 
-#include <cstdint>
 #include <map>
 #include <optional>
 #include <random>
 #include <string>
 #include <utility>
 #include <vector>
-
+#include "community_center/community_center.h"
 #include "../../common/map.h"
-#include "../../common/protocol.h"
 #include "../config/game_config.h"
 #include "farm/farm.h"
 
@@ -25,6 +23,10 @@ enum class MoveResult {
 };
 
 class Game {
+    static const DonationSet CROPS_SET;
+    static const DonationSet MINERALS_SET;
+    static const DonationSet ANIMAL_PRODUCTS_SET;
+
     std::string game_name;
     std::map<PlayerId, Player> players;
     uint8_t max_players;
@@ -35,6 +37,7 @@ class Game {
     // Los valores del juego (server.toml).
     GameConfig config;
     DayCycle day_cycle;
+    CommunityCenter community_center;
 
     // Pasa al día siguiente. Devuelve el evento para avisarle a los jugadores.
     std::vector<ServerMessage> start_day();
@@ -158,6 +161,12 @@ public:
 
     // Los enemigos de un nivel de la caverna, para mandarlos al cliente.
     EnemiesEvent get_enemies(ZoneId zone) const;
+
+    // Devuelve el centro comunitario de la partida
+    CommunityCenter& get_community_center();
+
+    // Indica si el beneficio del mercado está vigente hoy
+    bool has_market_bonus() const;
 
     // Deshabilito copia
     Game(const Game&) = delete;

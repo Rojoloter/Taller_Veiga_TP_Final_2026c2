@@ -6,9 +6,6 @@
 #include <sstream>
 #include <utility>
 
-#include "game_logic/farm/chicken.h"
-#include "game_logic/farm/cow.h"
-
 #include "server_error.h"
 
 namespace {
@@ -298,9 +295,9 @@ std::vector<TargetedEvent> Market::buy(PlayerId id, ObjectType merchant, const s
             // El catálogo de Robin cambia cada día: la tienda se arma con el de hoy.
             const ItemShop todays_catalog(robin.get_catalog_for_day(current_day()),
                                           ShopCatalog(std::map<ItemType, int>{}));
-            todays_catalog.sell_to(game.get_player(id), *type, quantity, current_day());
+            todays_catalog.sell_to(game.get_player(id), *type, quantity, game.has_market_bonus());
         } else {
-            pierre.sell_to(game.get_player(id), *type, quantity, current_day());
+            pierre.sell_to(game.get_player(id), *type, quantity, game.has_market_bonus());
         }
     } catch (const ProductNotOfferedError&) {
         if (merchant == ObjectType::ROBIN) {
@@ -363,7 +360,7 @@ std::vector<TargetedEvent> Market::sell(PlayerId id, ObjectType merchant,
             break;
         }
         const int amount = std::min(remaining, inventory.get_slot(slot)->quantity);
-        shop.buy_from(player, slot, amount, current_day());
+        shop.buy_from(player, slot, amount, game.has_market_bonus());
         remaining -= amount;
     }
     const int earned = player.get_gold_coins() - gold_before;
@@ -391,9 +388,9 @@ std::vector<TargetedEvent> Market::buy_animals(PlayerId id, const std::string& p
         }
         try {
             if (cow) {
-                marnie.sell_cow_to(player, farm, current_day());
+                marnie.sell_cow_to(player, farm, game.has_market_bonus());
             } else {
-                marnie.sell_chicken_to(player, farm, current_day());
+                marnie.sell_chicken_to(player, farm, game.has_market_bonus());
             }
         } catch (const InsufficientGoldError&) {
             reason = "No te alcanza el oro.";
@@ -431,9 +428,9 @@ std::vector<TargetedEvent> Market::sell_animals(PlayerId id, const std::string& 
     for (int i = 0; i < quantity; ++i) {
         // Se lleva los últimos que llegaron.
         if (cow) {
-            marnie.buy_cow_from(player, farm, farm.get_cow_count() - 1, current_day());
+            marnie.buy_cow_from(player, farm, farm.get_cow_count() - 1, game.has_market_bonus());
         } else {
-            marnie.buy_chicken_from(player, farm, farm.get_chicken_count() - 1, current_day());
+            marnie.buy_chicken_from(player, farm, farm.get_chicken_count() - 1, game.has_market_bonus());
         }
     }
     const int earned = player.get_gold_coins() - gold_before;
