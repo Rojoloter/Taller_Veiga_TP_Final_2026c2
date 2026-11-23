@@ -71,6 +71,15 @@ std::string no_room_message(FurnitureSize size) {
            " baldosas desde la que elegiste hacia la derecha y abajo, y alguna está ocupada.";
 }
 
+// Cuánto pica cada golpe (ms de "tiempo de minado" de la roca): el carbón sale
+// de un golpe, el lapislázuli de 3, la plata de 6 y el oro de 12.
+// TODO: sacar del .toml.
+constexpr int PICKAXE_HIT_MS = 500;
+
+TargetedEvent system_notice(PlayerId id, const std::string& texto) {
+    return to_player(id, ChatMessageEvent{ChatKind::SYSTEM, "", texto});
+}
+
 }  // namespace
 
 ActionHandler::ActionHandler(Game& game, Market& market): game(game), market(market) {}
@@ -123,7 +132,8 @@ std::vector<TargetedEvent> ActionHandler::use_item(PlayerId id, const UseItemCom
         case ItemType::BOOKCASE:
         case ItemType::PAINTING:
             return place_furniture(id, command.slot, slot.item, command.target);
-        case ItemType::PICKAXE:  // TODO: picar rocas en la caverna
+        case ItemType::PICKAXE:
+            return mine_rock(id, command.target);
         case ItemType::SWORD:    // TODO: atacar enemigos
 
         case ItemType::STRAWBERRY:  // productos: no se usan sobre baldosas
@@ -322,4 +332,36 @@ std::vector<TargetedEvent> ActionHandler::place_furniture(PlayerId id, uint8_t s
     return {to_all(game.get_furniture()),
             to_player(id, InventoryUpdatedEvent{game.get_inventory(id)}),
             to_player(id, game.get_status(id))};
+}
+
+std::vector<TargetedEvent> ActionHandler::mine_rock(PlayerId id, Position target) {
+    const ZoneId zone = game.get_player_zone_id(id);
+    if (zone.kind != ZoneKind::CAVE) {
+        return {};  // fuera de la mina, el pico no hace nada
+    }
+    const int energy_before = game.get_status(id).energy;
+    std::optional<MiningResult> result;
+    try {
+        result = game.get_player(id).mine_rock_in(game.get_mine(), zone.level + 1, target.x,
+                                                  target.y, PICKAXE_HIT_MS, game.get_generator());
+    } catch (const FullInventoryError&) {
+        return {system_notice(id, "Tenés el inventario lleno: no podés llevarte el mineral.")};
+    }
+    // Player no pica (sin avisar) si no hay roca o no le alcanza la energía:
+    // si no gastó energía, el golpe no se dio.
+    if (game.get_status(id).energy == energy_before) {
+        return {};
+    }
+    std::vector<TargetedEvent> events{to_player(id, game.get_status(id))};
+    if (!result) {
+        return events;  // un golpe más, la roca todavía no se rompió
+    }
+    // La roca se rompió: todos ven que ya no está; el inventario, solo él.
+    events.push_back(to_all(game.get_rocks(zone)));
+    events.push_back(to_player(id, InventoryUpdatedEvent{game.get_inventory(id)}));
+    if (!result->mineral) {
+        events.push_back(system_notice(id, "El lapislázuli se rompió al picarlo."));
+    }
+    // TODO: result->spawn_orcs (al sacar plata), cuando se conecten los enemigos.
+    return events;
 }

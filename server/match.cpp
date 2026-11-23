@@ -109,6 +109,11 @@ void Match::handle(PlayerId id, const MoveCommand& cmd) {
     if (result == MoveResult::CHANGED_ZONE) {
         // al jugador: la zona nueva, antes que su posición nueva.
         broadcaster.send_to(id, ZoneEvent{game.get_player_zone(id)});
+        // al jugador: si entró a la mina, las rocas de ese nivel.
+        const ZoneId zona = game.get_player_zone_id(id);
+        if (zona.kind == ZoneKind::CAVE) {
+            broadcaster.send_to(id, game.get_rocks(zona));
+        }
     }
 
     const auto positions = game.get_players_positions();

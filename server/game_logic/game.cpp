@@ -71,6 +71,13 @@ Game::Game(const std::string& game_name, uint8_t max_players, Map game_map,
         day_cycle(config.ms_per_minute) {
     farm.set_pasture(pasture());
     farm.set_animal_limits(config.max_cows, config.max_chickens);
+    // Una sala por nivel de la caverna. Las trampas van una sola vez.
+    // Rocas y enemigos aparecen al entrar (populate_level).
+    for (size_t i = 0; i < map.cave.size(); ++i) {
+        const Zone& nivel = map.cave[i];
+        mine.add_room(nivel.get_width(), nivel.get_height());
+        mine.place_traps(static_cast<int>(i) + 1, nivel);
+    }
 }
 
 std::vector<Position> Game::pasture() const {
@@ -268,6 +275,10 @@ MoveResult Game::move_player(PlayerId player_id, Direction direction) {
         return MoveResult::MOVED;
     }
     player.teleport(exit->zone, to_world(Position{arrival->x, arrival->y}));
+    // El primero en entrar a un nivel vacío lo encuentra repoblado
+    if (exit->zone.kind == ZoneKind::CAVE && is_alone_in(exit->zone, player_id)) {
+        mine.populate_level(exit->zone.level + 1, get_zone(map, exit->zone), generator);
+    }
     return MoveResult::CHANGED_ZONE;
 }
 
@@ -451,4 +462,20 @@ bool Game::has_player_at(ZoneId zone, Position tile) const {
         const Position pos = to_tile(par.second.get_position());
         return par.second.get_zone() == zone && pos.x == tile.x && pos.y == tile.y;
     });
+}
+
+bool Game::is_alone_in(const ZoneId zone, const PlayerId player_id) const {
+    return std::none_of(players.begin(), players.end(), [zone, player_id](const auto& par) {
+        return par.first != player_id && par.second.get_zone() == zone;
+    });
+}
+
+RocksEvent Game::get_rocks(const ZoneId zone) const {
+    RocksEvent event{zone.level, {}};
+    // ZoneId cuenta los niveles desde 0; Mine, desde 1.
+    for (const RockTile& rock: mine.get_room(zone.level + 1).get_rocks()) {
+        event.rocks.push_back(
+                {Position{static_cast<int16_t>(rock.x), static_cast<int16_t>(rock.y)}, rock.type});
+    }
+    return event;
 }

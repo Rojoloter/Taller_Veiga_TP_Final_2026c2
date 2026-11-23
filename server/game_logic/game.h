@@ -30,6 +30,7 @@ class Game {
     uint8_t max_players;
     Map map;
     Farm farm;
+    Mine mine;
     std::mt19937 generator;
     // Los valores del juego (server.toml).
     GameConfig config;
@@ -57,6 +58,9 @@ class Game {
     bool is_in_own_bed(PlayerId player_id, const Player& player) const;
     // Dónde se despierta: sobre su cama si la puso; si no, frente a la cabaña.
     std::pair<ZoneId, Position> wake_up_place(PlayerId player_id) const;
+
+    // Si ningún otro jugador está en esa zona.
+    bool is_alone_in(ZoneId zone, PlayerId player_id) const;
 
 public:
     // `config`: los valores de server.toml. Sin config, los de por defecto
@@ -144,6 +148,13 @@ public:
 
     // Si hay algún jugador parado en esa baldosa de esa zona.
     bool has_player_at(ZoneId zone, Position tile) const;
+
+    // La mina (rocas, enemigos y trampas de cada nivel).
+    Mine& get_mine() { return mine; }
+    const Mine& get_mine() const { return mine; }
+
+    // Las rocas que quedan en un nivel de la caverna, para mandarlas al cliente.
+    RocksEvent get_rocks(ZoneId zone) const;
 
     // Deshabilito copia
     Game(const Game&) = delete;

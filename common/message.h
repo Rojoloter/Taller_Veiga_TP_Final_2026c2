@@ -10,6 +10,7 @@
 
 #include "crop_type.h"
 #include "map.h"
+#include "mineral_type.h"
 
 // Mensajes entre cliente y servidor.
 //
@@ -201,6 +202,7 @@ enum class Event : uint8_t {
     PLAYER_CONDITION = 18,  // Un jugador se desmayó o se recuperó.
     GIFT_OFFERED = 19,      // Otro jugador me ofrece un regalo: aceptar o rechazar.
     GIFT_CLOSED = 20,       // El regalo que me ofrecían ya no está (el otro se fue).
+    ROCKS = 21,             // Las rocas de un nivel de la mina (al entrar y al romperse una).
 };
 enum class DayEndReason : uint8_t { CLOCK = 0, ALL_UNCONSCIOUS = 1 };
 
@@ -357,6 +359,16 @@ struct PlayerStatusEvent {
     uint32_t gold = 0;
 };
 
+struct RockInfo {
+    Position pos;
+    MineralType mineral;
+};
+
+struct RocksEvent {
+    uint8_t level;
+    std::vector<RockInfo> rocks;
+};
+
 /*
  * Lo que el game loop empuja a la cola de salida de cada cliente, y lo que
  * el cliente saca de su cola de entrada para dibujar.
@@ -366,7 +378,7 @@ using ServerMessage =
                      InventoryUpdatedEvent, DayEndedEvent, NewDayEvent, ZoneEvent, SoilUpdatedEvent,
                      ChatMessageEvent, PlayerStatusEvent, WorldMapEvent, AnimalsEvent,
                      FurnitureEvent, PlayerActionEvent, PlayerConditionEvent, GiftOfferedEvent,
-                     GiftClosedEvent>;
+                     GiftClosedEvent, RocksEvent>;
 
 // Lobby: respuesta a un CreateCommand o JoinCommand exitoso.
 struct JoinedEvent {

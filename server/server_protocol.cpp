@@ -200,6 +200,19 @@ Encoder encode(const GiftClosedEvent&) {
     return message;
 }
 
+Encoder encode(const RocksEvent& event) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::ROCKS))
+            .put_u8(event.level)
+            .put_u16(static_cast<uint16_t>(event.rocks.size()));
+    for (const RockInfo& rock: event.rocks) {
+        message.put_i16(rock.pos.x)
+                .put_i16(rock.pos.y)
+                .put_u8(static_cast<uint8_t>(rock.mineral));
+    }
+    return message;
+}
+
 }  // namespace
 
 bool ServerProtocol::try_receive_lobby_command(LobbyCommand& command) {

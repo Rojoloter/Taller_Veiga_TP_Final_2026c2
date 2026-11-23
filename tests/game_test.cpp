@@ -377,3 +377,43 @@ TEST(GameTest, WithoutABedWakesUpAtTheDoor) {
     EXPECT_EQ(game.get_player_position(1).x, SPAWN_X);
     EXPECT_EQ(game.get_player_position(1).y, SPAWN_Y);
 }
+
+// --- Mina ---
+// El nivel 1 de la caverna de test_map() ya trae sus propias rocas: los tests
+// miran solo la que agregan en (8, 9), al lado de donde se entra (9, 9).
+
+namespace {
+
+// El mapa de prueba con una roca más en (8, 9) del nivel 1.
+Map map_with_a_rock() {
+    Map map = test_map();
+    map.cave[0].add_object({ObjectType::ORE_SPAWN, 8, 9});
+    return map;
+}
+
+// Lleva al jugador de la granja al nivel 1 de la caverna, en (9, 9).
+void go_to_the_cave(Game& game, PlayerId id) {
+    walk(game, id, Direction::RIGHT, 9 - SPAWN_X);
+    walk(game, id, Direction::DOWN, 2);  // al pueblo, en (29, 14)
+    walk(game, id, Direction::LEFT, 4);  // a la caverna
+}
+
+// Si entre las rocas del nivel hay una en (x, y).
+bool has_rock_at(const RocksEvent& event, int16_t x, int16_t y) {
+    return std::any_of(event.rocks.begin(), event.rocks.end(),
+                       [x, y](const RockInfo& rock) { return rock.pos.x == x && rock.pos.y == y; });
+}
+
+}  // namespace
+
+// Al entrar a un nivel vacío, aparecen sus rocas.
+TEST(GameTest, EnteringTheCaveFillsItWithRocks) {
+    Game game("test", 1, map_with_a_rock());
+    game.add_player(1);
+    EXPECT_TRUE(game.get_rocks(ZoneId{ZoneKind::CAVE, 0}).rocks.empty());  // nadie entró todavía
+
+    go_to_the_cave(game, 1);
+    ASSERT_EQ(game.get_player_zone_id(1), (ZoneId{ZoneKind::CAVE, 0}));
+
+    EXPECT_TRUE(has_rock_at(game.get_rocks(ZoneId{ZoneKind::CAVE, 0}), 8, 9));
+}
