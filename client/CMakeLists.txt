@@ -51,6 +51,7 @@ target_sources(taller_client
     hud/gift/gift_panel_view.cpp
     hud/hotbar_view.cpp
     hud/item_sprites.cpp
+    hud/selected_item_label.cpp
     hud/map/world_map.cpp
     hud/map/world_map_view.cpp
     hud/status_view.cpp
@@ -116,6 +117,7 @@ target_sources(taller_client
     hud/hotbar_view.h
     hud/hud_style.h
     hud/item_sprites.h
+    hud/selected_item_label.h
     hud/map/world_map.h
     hud/map/world_map_view.h
     hud/status_bar.h

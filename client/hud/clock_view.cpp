@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <string>
+#include <vector>
 
 #include "game_clock.h"
 #include "hud_style.h"
@@ -29,17 +30,28 @@ void ClockView::draw_clock(const GameState& partida) {
     constexpr int PADDING = 8;
     constexpr int ENTRE_LINEAS = 2;
 
-    const std::string dia = game_clock::format_day(partida.get_day());
-    const std::string hora = game_clock::format_time(partida.get_minute_of_day());
-    const SDL2pp::Point tam_dia = texto.measure(dia);
-    const SDL2pp::Point tam_hora = texto.measure(hora);
-    const int ancho_texto = std::max(tam_dia.x, tam_hora.x);
-    const int alto_texto = tam_dia.y + ENTRE_LINEAS + tam_hora.y;
+    // El día, la hora y, en la mina, el nivel.
+    std::vector<std::string> lineas{game_clock::format_day(partida.get_day()),
+                                    game_clock::format_time(partida.get_minute_of_day())};
+    const std::string nivel = game_clock::format_mine_level(partida.get_my_zone());
+    if (!nivel.empty()) {
+        lineas.push_back(nivel);
+    }
+    int ancho_texto = 0;
+    int alto_texto = -ENTRE_LINEAS;
+    for (const std::string& linea: lineas) {
+        const SDL2pp::Point tam = texto.measure(linea);
+        ancho_texto = std::max(ancho_texto, tam.x);
+        alto_texto += tam.y + ENTRE_LINEAS;
+    }
 
     const SDL2pp::Rect panel(MARGEN, MARGEN, ancho_texto + 2 * PADDING, alto_texto + 2 * PADDING);
     draw_hud_box(renderer, panel);
 
     const SDL_Color BLANCO{255, 255, 255, 255};
-    texto.draw(dia, panel.x + PADDING, panel.y + PADDING, BLANCO);
-    texto.draw(hora, panel.x + PADDING, panel.y + PADDING + tam_dia.y + ENTRE_LINEAS, BLANCO);
+    int y = panel.y + PADDING;
+    for (const std::string& linea: lineas) {
+        texto.draw(linea, panel.x + PADDING, y, BLANCO);
+        y += texto.measure(linea).y + ENTRE_LINEAS;
+    }
 }

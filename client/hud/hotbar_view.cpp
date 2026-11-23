@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <string>
 
+#include "hud_style.h"
 #include "item_sprites.h"
 
 namespace {
@@ -18,6 +19,7 @@ HotbarView::HotbarView(SDL2pp::Renderer& renderer, int ancho_vista, int alto_vis
         ancho_vista(ancho_vista),
         alto_vista(alto_vista),
         texto(renderer, TAM_TEXTO),
+        texto_nombre(renderer, TAM_NOMBRE),
         texturas(renderer) {}
 
 SDL2pp::Rect HotbarView::slot_rect(size_t index) const {
@@ -72,6 +74,28 @@ void HotbarView::draw(const GameState& partida) {
             texto.draw(cantidad, rect.x + rect.w - tam.x - 3, rect.y + rect.h - tam.y - 1, BLANCO);
         }
     }
+
+    const size_t elegido = partida.get_selected_slot();
+    const Uint32 ahora = SDL_GetTicks();
+    if (elegido < inventario.size()) {
+        nombre_elegido.update(elegido, inventario[elegido], ahora);
+    }
+    draw_selected_name(nombre_elegido.text(ahora));
+}
+
+void HotbarView::draw_selected_name(const std::string& nombre) {
+    if (nombre.empty()) {
+        return;
+    }
+    constexpr int PADDING = 6;
+    constexpr int SEPARACION = 6;  // Entre el cartel y la barra.
+    const SDL2pp::Point tam = texto_nombre.measure(nombre);
+    const int ancho = tam.x + 2 * PADDING;
+    const int alto = tam.y + PADDING;
+    const SDL2pp::Rect caja((ancho_vista - ancho) / 2, slot_rect(0).y - SEPARACION - alto, ancho,
+                            alto);
+    draw_hud_box(renderer, caja);
+    texto_nombre.draw(nombre, caja.x + PADDING, caja.y + PADDING / 2, BLANCO);
 }
 
 void HotbarView::draw_item(const InventorySlot& slot, const SDL2pp::Rect& area) {

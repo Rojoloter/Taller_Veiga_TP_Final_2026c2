@@ -41,15 +41,19 @@ class MapRenderer {
     // mapa, apoyado en su última fila (puede sobresalir hacia arriba).
     void draw_furniture(const Zone& zona, const std::vector<FurnitureInfo>& muebles,
                         const Camera& camara);
+    // Las rocas con mineral de la mina, cada una ocupando su baldosa.
+    void draw_rocks(const std::vector<RockInfo>& rocas, const Camera& camara);
     void draw_objects(const Zone& zona, const Camera& camara);
 
 public:
     explicit MapRenderer(SDL2pp::Renderer& renderer);
 
     // Dibuja el suelo, la tierra arada y los cultivos y los animales (solo en
-    // la granja), los muebles de la zona y los objetos.
+    // la granja), los muebles de la zona, las rocas de la mina y los objetos.
+    // `rocas`: las de esta zona (vacío fuera de la mina).
     void render(const Zone& zona, const SoilTiles& tierra, const std::vector<AnimalInfo>& animales,
-                const std::vector<FurnitureInfo>& muebles, const Camera& camara);
+                const std::vector<FurnitureInfo>& muebles, const std::vector<RockInfo>& rocas,
+                const Camera& camara);
 
     MapRenderer(const MapRenderer&) = delete;
     MapRenderer& operator=(const MapRenderer&) = delete;

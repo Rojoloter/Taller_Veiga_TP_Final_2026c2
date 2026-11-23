@@ -12,7 +12,9 @@ Player::Player(const PlayerStats& stats, const PlayerId player_id,
         player_position(initial_position),
         health(stats.max_health),
         energy(stats.max_energy),
-        inventory(PLAYER_INVENTORY_SIZE),
+        // Tantos casilleros como manda el protocolo (INVENTORY_SLOTS, de
+        // message.h): así el inventario y la barra del cliente siempre coinciden.
+        inventory(static_cast<int>(INVENTORY_SLOTS)),
         zone(zone),
         gold_coins(gold_coins),
         market_bonus_day(0),

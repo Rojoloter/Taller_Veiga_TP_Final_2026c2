@@ -68,3 +68,17 @@ TEST(CropSprites, TheCabinHasItsOwnFloorAndWalls) {
     EXPECT_EQ(ground_sprite_ref(GroundType::WALL, ZoneKind::CAVE).archivo,
               ground_sprite_ref(GroundType::WALL, ZoneKind::TOWN).archivo);
 }
+
+// Cada mineral tiene su roca, del mismo tamaño, y está en los assets.
+TEST(CropSprites, EachMineralHasItsRock) {
+    std::set<std::pair<int, int>> recortes;
+    for (const MineralType mineral:
+         {MineralType::COAL, MineralType::LAPIS_LAZULI, MineralType::SILVER, MineralType::GOLD}) {
+        const SpriteRef roca = mineral_rock_sprite_ref(mineral);
+        EXPECT_NO_THROW(resource(roca.archivo)) << roca.archivo;
+        EXPECT_EQ(roca.ancho, 24);
+        EXPECT_EQ(roca.alto, 22);
+        recortes.insert({roca.x, roca.y});
+    }
+    EXPECT_EQ(recortes.size(), 4u);
+}
