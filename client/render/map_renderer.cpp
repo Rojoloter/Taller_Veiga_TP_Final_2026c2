@@ -34,12 +34,13 @@ void MapRenderer::render(const Zone& zona, const SoilTiles& tierra,
                          const std::vector<AnimalInfo>& animales,
                          const std::vector<FurnitureInfo>& muebles,
                          const std::vector<RockInfo>& rocas, const std::vector<EnemyInfo>& enemigos,
-                         const Camera& camara) {
+                         const std::vector<Position>& botines, const Camera& camara) {
     draw_ground(zona, camara);
     draw_soil(zona, tierra, camara);
     draw_furniture(zona, muebles, camara);
     draw_rocks(rocas, camara);
     draw_enemies(enemigos, camara);
+    draw_loot(botines, camara);  // Encima del cuerpo del enemigo que lo soltó.
     draw_animals(zona, animales, camara);
     draw_objects(zona, camara);
 }
@@ -174,6 +175,23 @@ void MapRenderer::draw_enemy_health(const EnemyInfo& enemigo, const SDL2pp::Rect
             status_bar::enemy_health_color(enemigo.health, enemigo.max_health);
     renderer.SetDrawColor(color.r, color.g, color.b, 255);
     renderer.FillRect(SDL2pp::Rect(marco.x + 1, marco.y + 1, lleno, marco.h - 2));
+}
+
+void MapRenderer::draw_loot(const std::vector<Position>& botines, const Camera& camara) {
+    constexpr Uint32 FRAME_BOTIN_MS = 150;
+    constexpr Uint32 MEDIO_REBOTE_MS = 400;
+    const Uint32 ahora = SDL_GetTicks();
+    const int tam = camara.get_tile_size();
+    const int lado = tam * 3 / 4;  // La moneda ocupa tres cuartos de la baldosa.
+    for (const Position& botin: botines) {
+        // La posición desfasa a cada moneda, así no giran todas juntas.
+        const int frame = static_cast<int>(ahora / FRAME_BOTIN_MS) + botin.x + botin.y;
+        const int rebote = (ahora / MEDIO_REBOTE_MS) % 2 == 0 ? 0 : -2;
+        const ScreenPoint esquina = camara.to_screen(botin.x, botin.y);
+        draw_sprite(loot_sprite_ref(frame),
+                    SDL2pp::Rect(esquina.x + (tam - lado) / 2,
+                                 esquina.y + (tam - lado) / 2 + rebote, lado, lado));
+    }
 }
 
 void MapRenderer::draw_ready_icon(const SDL2pp::Rect& sobre) {

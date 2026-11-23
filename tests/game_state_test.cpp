@@ -230,3 +230,19 @@ TEST(GameState, ShowsTheEnemiesOfMyMineLevel) {
     partida.update(PlayerMovedEvent{YO, Position{1, 1}, GRANJA});
     EXPECT_TRUE(partida.get_enemies_here().empty());
 }
+
+// Se ve el botín del nivel donde estoy; al juntarlo, el server manda la lista sin él.
+TEST(GameState, ShowsTheLootOfMyMineLevel) {
+    GameState partida(YO);
+    partida.update(PlayerJoinedEvent{YO, Position{1, 1}, ZoneId{ZoneKind::CAVE, 3}, 0});
+    partida.update(LootEvent{3, {Position{4, 4}, Position{6, 2}}});
+    partida.update(LootEvent{1, {Position{9, 9}}});  // Otro nivel.
+    ASSERT_EQ(partida.get_loot_here().size(), 2u);
+    EXPECT_EQ(partida.get_loot_here()[1].x, 6);
+
+    partida.update(LootEvent{3, {Position{6, 2}}});  // Junté el de (4, 4).
+    ASSERT_EQ(partida.get_loot_here().size(), 1u);
+
+    partida.update(PlayerMovedEvent{YO, Position{1, 1}, GRANJA});
+    EXPECT_TRUE(partida.get_loot_here().empty());
+}

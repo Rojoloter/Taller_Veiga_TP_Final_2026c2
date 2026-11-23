@@ -51,6 +51,8 @@ class MapRenderer {
     void draw_enemies(const std::vector<EnemyInfo>& enemigos, const Camera& camara);
     // La barra de vida de un enemigo herido, arriba de `sobre` (lo que ocupa su dibujo).
     void draw_enemy_health(const EnemyInfo& enemigo, const SDL2pp::Rect& sobre);
+    // El botín tirado: una moneda girando que sube y baja un poco, para que se note.
+    void draw_loot(const std::vector<Position>& botines, const Camera& camara);
     void draw_objects(const Zone& zona, const Camera& camara);
 
 public:
@@ -59,10 +61,11 @@ public:
     // Dibuja el suelo, la tierra arada y los cultivos y los animales (solo en
     // la granja), los muebles de la zona, las rocas y los enemigos de la mina y los
     // objetos.
-    // `rocas` y `enemigos`: los de esta zona (vacíos fuera de la mina).
+    // `rocas`, `enemigos` y `botines`: los de esta zona (vacíos fuera de la mina).
     void render(const Zone& zona, const SoilTiles& tierra, const std::vector<AnimalInfo>& animales,
                 const std::vector<FurnitureInfo>& muebles, const std::vector<RockInfo>& rocas,
-                const std::vector<EnemyInfo>& enemigos, const Camera& camara);
+                const std::vector<EnemyInfo>& enemigos, const std::vector<Position>& botines,
+                const Camera& camara);
 
     // Los productos recién recolectados: el ícono sube desde el animal y se
     // desvanece, con el "+N" si los junté yo. Va encima de los jugadores (se

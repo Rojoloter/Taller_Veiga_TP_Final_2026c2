@@ -146,3 +146,14 @@ std::vector<EnemyInfo> GameState::get_enemies_here() const {
 void GameState::apply(const ChestContentsEvent& e) { cofre_abierto = e.contents; }
 
 void GameState::apply(const ChestClosedEvent&) { cofre_abierto.reset(); }
+
+void GameState::apply(const LootEvent& e) { botines[e.level] = e.drops; }
+
+std::vector<Position> GameState::get_loot_here() const {
+    const std::optional<ZoneId> aca = get_my_zone();
+    if (!aca || aca->kind != ZoneKind::CAVE) {
+        return {};
+    }
+    const auto nivel = botines.find(aca->level);
+    return nivel == botines.end() ? std::vector<Position>{} : nivel->second;
+}

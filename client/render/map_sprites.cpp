@@ -255,3 +255,10 @@ SpriteRef enemy_sprite_ref(EnemyType tipo, bool vivo, int frame) {
     const int cuadro = vivo ? frame % tira.cuadros : tira.cuadros - 1;
     return {tira.archivo, cuadro * tira.ancho_cuadro + tira.x, tira.y, tira.ancho, tira.alto};
 }
+
+SpriteRef loot_sprite_ref(int frame) {
+    // Un archivo por cuadro, como la moneda del oro en el HUD.
+    return {"Caverns/items and trap_animation/coin/coin_" +
+                    std::to_string(frame % FRAMES_BOTIN + 1) + ".png",
+            0, 0, 16, 16};
+}

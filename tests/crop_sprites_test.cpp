@@ -108,3 +108,12 @@ TEST(CropSprites, EnemiesLoopAliveAndLieDead) {
     EXPECT_EQ(enemy_sprite_ref(EnemyType::ORC, false, 0).x,
               enemy_sprite_ref(EnemyType::ORC, false, 7).x);
 }
+
+// El botín es una moneda que gira: sus cuadros están en los assets y dan la vuelta.
+TEST(CropSprites, LootCoinSpinsInALoop) {
+    for (int frame = 0; frame < FRAMES_BOTIN; ++frame) {
+        EXPECT_NO_THROW(resource(loot_sprite_ref(frame).archivo)) << frame;
+    }
+    EXPECT_EQ(loot_sprite_ref(0).archivo, loot_sprite_ref(FRAMES_BOTIN).archivo);
+    EXPECT_NE(loot_sprite_ref(0).archivo, loot_sprite_ref(1).archivo);
+}

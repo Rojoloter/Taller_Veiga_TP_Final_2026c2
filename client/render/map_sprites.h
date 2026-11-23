@@ -62,6 +62,11 @@ int enemy_frame_count(EnemyType tipo, bool vivo);
 // `frame` se toma módulo la cantidad de cuadros.
 SpriteRef enemy_sprite_ref(EnemyType tipo, bool vivo, int frame);
 
+// El botín que sueltan los enemigos: una moneda que gira. El server no dice qué
+// hay (oro o plata): se ve igual. `frame` se toma módulo FRAMES_BOTIN.
+constexpr int FRAMES_BOTIN = 4;
+SpriteRef loot_sprite_ref(int frame);
+
 // Un mueble de la granja o de la cabaña (el cofre y la cama también lo son). El
 // mismo recorte es su ícono en la barra de inventario. nullopt si `tipo` no es un mueble
 // (is_furniture).
