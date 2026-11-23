@@ -1,9 +1,15 @@
 #include "enemy.h"
+
 #include <cmath>
+
 #include "../../server_error.h"
 
 Enemy::Enemy(const EnemyStats& stats, const WorldPosition initial_position):
-attack_cooldown_ms(0), loot_dropped(false), stats(stats), current_hp(stats.total_hp), position(initial_position) {
+        attack_cooldown_ms(0),
+        loot_dropped(false),
+        stats(stats),
+        current_hp(stats.total_hp),
+        position(initial_position) {
     if (stats.total_hp <= 0 || stats.damage_hp < 0) {
         throw InvalidHpError();
     }
@@ -30,11 +36,11 @@ bool Enemy::try_start_attack(WorldPosition target) {
     return true;
 }
 
-EnemyLoot Enemy::generate_loot(std::mt19937 &generator) const {
+EnemyLoot Enemy::generate_loot(std::mt19937& generator) const {
     if (current_hp > 0) {
         throw EnemyNotDeadError();
     }
-    std::uniform_int_distribution<int> distribution(MIN_GOLD_COINS_DROPPED,MAX_GOLD_COINS_DROPPED);
+    std::uniform_int_distribution<int> distribution(MIN_GOLD_COINS_DROPPED, MAX_GOLD_COINS_DROPPED);
     return EnemyLoot{distribution(generator), std::nullopt};
 }
 
@@ -49,11 +55,11 @@ void Enemy::receive_damage(const int damage) {
     }
 }
 
-int Enemy::get_current_hp() const {
-    return current_hp;
-}
+int Enemy::get_current_hp() const { return current_hp; }
 
-std::optional<EnemyLoot> Enemy::drop_loot(std::mt19937 &generator) {
+int Enemy::get_max_hp() const { return stats.total_hp; }
+
+std::optional<EnemyLoot> Enemy::drop_loot(std::mt19937& generator) {
     if (loot_dropped) {
         return std::nullopt;
     }
@@ -69,19 +75,16 @@ int Enemy::attack(const WorldPosition target) {
     return stats.damage_hp;
 }
 
-WorldPosition Enemy::get_position() const {
-    return position;
-}
+WorldPosition Enemy::get_position() const { return position; }
 
-double Enemy::get_speed() const {
-    return stats.base_speed;
-}
+double Enemy::get_speed() const { return stats.base_speed; }
 
 void Enemy::move_towards(const WorldPosition target, const int time) {
     if (time < 0) {
         throw InvalidTimeError();
     }
-    if (get_current_hp() <= 0) return;
+    if (get_current_hp() <= 0)
+        return;
     const double dx = target.x - position.x;
     const double dy = target.y - position.y;
     const double distance = std::hypot(dx, dy);

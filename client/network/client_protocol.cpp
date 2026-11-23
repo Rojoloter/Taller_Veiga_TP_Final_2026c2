@@ -306,8 +306,10 @@ ServerMessage ClientProtocol::receive_event_from_server() {
                 const int16_t x = recv_i16(socket);
                 const int16_t y = recv_i16(socket);
                 const bool alive = recv_u8(socket) != 0;
-                enemies.enemies.push_back(
-                        EnemyInfo{id, static_cast<EnemyType>(type), {x, y}, alive});
+                const uint16_t health = recv_u16(socket);
+                const uint16_t max_health = recv_u16(socket);
+                enemies.enemies.push_back(EnemyInfo{
+                        id, static_cast<EnemyType>(type), {x, y}, alive, health, max_health});
             }
             return enemies;
         }

@@ -206,13 +206,13 @@ Encoder encode(const RocksEvent& event) {
             .put_u8(event.level)
             .put_u16(static_cast<uint16_t>(event.rocks.size()));
     for (const RockInfo& rock: event.rocks) {
-        message.put_i16(rock.pos.x)
-                .put_i16(rock.pos.y)
-                .put_u8(static_cast<uint8_t>(rock.mineral));
+        message.put_i16(rock.pos.x).put_i16(rock.pos.y).put_u8(static_cast<uint8_t>(rock.mineral));
     }
     return message;
 }
 
+// [opcode][nivel u8][cantidad u16] + por enemigo:
+// [id u16][tipo u8][x i16][y i16][vivo u8][vida u16][vida máxima u16]
 Encoder encode(const EnemiesEvent& event) {
     Encoder message;
     message.put_u8(static_cast<uint8_t>(Event::ENEMIES))
@@ -223,7 +223,9 @@ Encoder encode(const EnemiesEvent& event) {
                 .put_u8(static_cast<uint8_t>(enemy.type))
                 .put_i16(enemy.pos.x)
                 .put_i16(enemy.pos.y)
-                .put_u8(enemy.alive ? 1 : 0);
+                .put_u8(enemy.alive ? 1 : 0)
+                .put_u16(enemy.health)
+                .put_u16(enemy.max_health);
     }
     return message;
 }

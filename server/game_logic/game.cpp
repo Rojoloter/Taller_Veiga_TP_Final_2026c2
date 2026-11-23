@@ -506,7 +506,9 @@ EnemiesEvent Game::get_enemies(const ZoneId zone) const {
     EnemiesEvent event{zone.level, {}};
     for (const EnemySpot& enemy: mine.get_room(zone.level + 1).get_enemies()) {
         event.enemies.push_back({static_cast<uint16_t>(enemy.id), to_enemy_type(enemy.kind),
-                                 to_tile(enemy.position), enemy.alive});
+                                 to_tile(enemy.position), enemy.alive,
+                                 static_cast<uint16_t>(std::max(0, enemy.health)),
+                                 static_cast<uint16_t>(std::max(0, enemy.max_health))});
     }
     return event;
 }

@@ -383,6 +383,9 @@ struct EnemyInfo {
     EnemyType type;
     Position pos;
     bool alive;
+    // Para la barra de vida que se dibuja sobre cada enemigo.
+    uint16_t health = 0;
+    uint16_t max_health = 0;
 };
 
 struct EnemiesEvent {

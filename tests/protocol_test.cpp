@@ -392,7 +392,8 @@ TEST(Protocol, GiftEventsRoundTrip) {
 
 TEST(Protocol, RocksEventRoundTrip) {
     Connection conn;
-    const RocksEvent sent{3, {RockInfo{{4, 5}, MineralType::COAL}, RockInfo{{7, 1}, MineralType::GOLD}}};
+    const RocksEvent sent{
+            3, {RockInfo{{4, 5}, MineralType::COAL}, RockInfo{{7, 1}, MineralType::GOLD}}};
     conn.server.send_event_to_client(sent);
     const ServerMessage message = conn.client.receive_event_from_server();
     const auto* received = std::get_if<RocksEvent>(&message);
@@ -408,8 +409,9 @@ TEST(Protocol, RocksEventRoundTrip) {
 
 TEST(Protocol, EnemiesEventRoundTrip) {
     Connection conn;
-    const EnemiesEvent sent{2, {EnemyInfo{7, EnemyType::ORC, {4, 5}, true},
-                                EnemyInfo{9, EnemyType::SKULL, {8, 1}, false}}};
+    const EnemiesEvent sent{2,
+                            {EnemyInfo{7, EnemyType::ORC, {4, 5}, true, 25, 40},
+                             EnemyInfo{9, EnemyType::SKULL, {8, 1}, false}}};
     conn.server.send_event_to_client(sent);
     const ServerMessage message = conn.client.receive_event_from_server();
     const auto* received = std::get_if<EnemiesEvent>(&message);
@@ -422,5 +424,7 @@ TEST(Protocol, EnemiesEventRoundTrip) {
         EXPECT_EQ(received->enemies[i].pos.x, sent.enemies[i].pos.x) << i;
         EXPECT_EQ(received->enemies[i].pos.y, sent.enemies[i].pos.y) << i;
         EXPECT_EQ(received->enemies[i].alive, sent.enemies[i].alive) << i;
+        EXPECT_EQ(received->enemies[i].health, sent.enemies[i].health) << i;
+        EXPECT_EQ(received->enemies[i].max_health, sent.enemies[i].max_health) << i;
     }
 }
