@@ -187,6 +187,11 @@ public:
             GameLogicError("Error: se intentó colocar un objeto en una posicion ocupada") {}
 };
 
+class RoomAlreadyHasSkullError: public GameLogicError {
+public:
+        RoomAlreadyHasSkullError(): GameLogicError("Error: la sala ya tiene una calavera") {}
+ };
+
 // Errores de inventario e items
 
 class InvalidQuantityError: public GameLogicError {

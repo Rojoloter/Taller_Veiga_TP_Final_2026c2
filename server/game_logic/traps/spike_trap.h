@@ -2,7 +2,9 @@
 #define SPIKE_TRAP_H
 #include "trap.h"
 #include <set>
-#include "../player.h"
+#include "../../../common/message.h"
+
+class Player;
 
 class SpikeTrap: public Trap {
     int damage_hp;

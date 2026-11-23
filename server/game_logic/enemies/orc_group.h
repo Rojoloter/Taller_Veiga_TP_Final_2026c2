@@ -22,6 +22,7 @@ public:
 
     // Devuelve un orco del grupo
     Orc& get_orc(int index);
+    const Orc& get_orc(int index) const;
 
     //Deshabilita copia
     OrcGroup(const OrcGroup&) = delete;

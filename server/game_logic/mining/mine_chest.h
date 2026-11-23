@@ -12,6 +12,9 @@ public:
 
     //Entrega las monedas por encontrar el cofre una sola vez. Después devuelve 0
     int collect_gold_coins();
+
+    // Indica si ya se looteó
+    bool was_opened() const;
 };
 
 #endif

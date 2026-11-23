@@ -1,5 +1,6 @@
 #include "spike_trap.h"
 #include <cmath>
+#include "../player.h"
 #include "../../server_error.h"
 
 SpikeTrap::SpikeTrap(const WorldPosition position, const int inactive_ms, const int active_ms, const int damage_hp):

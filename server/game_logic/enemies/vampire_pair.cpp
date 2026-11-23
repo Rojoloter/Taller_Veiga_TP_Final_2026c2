@@ -97,3 +97,13 @@ Vampire& VampirePair::get_vampire(const VampireType type) {
 int VampirePair::get_id() const {
     return pair_id;
 }
+
+const Vampire& VampirePair::get_vampire(const VampireType type) const {
+    if (type == VampireType::MAN) {
+        return man;
+    }
+    if (type == VampireType::WOMAN) {
+        return woman;
+    }
+    throw InvalidVampireTypeError();
+}

@@ -16,3 +16,5 @@ int MineChest::collect_gold_coins() {
     gold_collected = true;
     return gold_coins;
 }
+
+bool MineChest::was_opened() const { return gold_collected; }
