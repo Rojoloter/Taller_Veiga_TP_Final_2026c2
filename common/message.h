@@ -204,6 +204,7 @@ enum class Event : uint8_t {
     GIFT_CLOSED = 20,       // El regalo que me ofrecían ya no está (el otro se fue).
     ROCKS = 21,             // Las rocas de un nivel de la mina (al entrar y al romperse una).
     ENEMIES = 22,           // Los enemigos de un nivel de la mina (al entrar y cuando cambian).
+    LOOT = 23,              // El loot en el piso de un nivel de la mina.
 };
 enum class DayEndReason : uint8_t { CLOCK = 0, ALL_UNCONSCIOUS = 1 };
 
@@ -390,6 +391,11 @@ struct EnemiesEvent {
     std::vector<EnemyInfo> enemies;
 };
 
+struct LootEvent {
+    uint8_t level;
+    std::vector<Position> drops;
+};
+
 /*
  * Lo que el game loop empuja a la cola de salida de cada cliente, y lo que
  * el cliente saca de su cola de entrada para dibujar.
@@ -399,7 +405,7 @@ using ServerMessage =
                      InventoryUpdatedEvent, DayEndedEvent, NewDayEvent, ZoneEvent, SoilUpdatedEvent,
                      ChatMessageEvent, PlayerStatusEvent, WorldMapEvent, AnimalsEvent,
                      FurnitureEvent, PlayerActionEvent, PlayerConditionEvent, GiftOfferedEvent,
-                     GiftClosedEvent, RocksEvent, EnemiesEvent>;
+                     GiftClosedEvent, RocksEvent, EnemiesEvent, LootEvent>;
 
 // Lobby: respuesta a un CreateCommand o JoinCommand exitoso.
 struct JoinedEvent {

@@ -303,3 +303,24 @@ void MineRoom::damage_enemy(Enemy& enemy, const int damage, std::mt19937& genera
         drop_enemy_loot(enemy, generator);
     }
 }
+
+bool MineRoom::collect_loot_at(const int x, const int y, Player& player) {
+    bool collected = false;
+    for (LootDrop& drop: loot_drops) {
+        const WorldPosition position = drop.get_position();
+        if (static_cast<int>(std::floor(position.x)) != x ||
+            static_cast<int>(std::floor(position.y)) != y) {
+            continue;
+        }
+        try {
+            drop.collect_by(player);
+        } catch (const FullInventoryError&) {
+            continue;  // el mineral del orco no entra: queda en el piso
+        }
+        collected = collected || drop.is_collected();
+    }
+    loot_drops.erase(std::remove_if(loot_drops.begin(), loot_drops.end(),
+                                    [](const LootDrop& drop) { return drop.is_collected(); }),
+                     loot_drops.end());
+    return collected;
+}

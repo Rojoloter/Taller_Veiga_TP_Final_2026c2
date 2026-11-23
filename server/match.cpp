@@ -109,11 +109,12 @@ void Match::handle(PlayerId id, const MoveCommand& cmd) {
     if (result == MoveResult::CHANGED_ZONE) {
         // al jugador: la zona nueva, antes que su posición nueva.
         broadcaster.send_to(id, ZoneEvent{game.get_player_zone(id)});
-        // al jugador: si entró a la mina, las rocas de ese nivel.
+        // al jugador: si entró a la mina, las rocas, los enemigos y el loot de ese nivel.
         const ZoneId zone = game.get_player_zone_id(id);
         if (zone.kind == ZoneKind::CAVE) {
             broadcaster.send_to(id, game.get_rocks(zone));
             broadcaster.send_to(id, game.get_enemies(zone));
+            broadcaster.send_to(id, game.get_loot(zone));
         }
     }
 
@@ -124,6 +125,13 @@ void Match::handle(PlayerId id, const MoveCommand& cmd) {
     }
     // a todos los jugadores: la nueva posición del jugador que se movió.
     pending.push_back(PlayerMovedEvent{id, it->second, game.get_player_zone_id(id)});
+
+    // Si pisó loot, lo junta: todos ven que ya no está; el inventario y el oro, solo él.
+    if (game.collect_loot(id)) {
+        pending.push_back(game.get_loot(game.get_player_zone_id(id)));
+        broadcaster.send_to(id, InventoryUpdatedEvent{game.get_inventory(id)});
+        broadcaster.send_to(id, game.get_status(id));
+    }
 }
 
 void Match::handle(PlayerId id, const DisconnectCommand&) {

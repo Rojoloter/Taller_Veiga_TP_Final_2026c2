@@ -424,3 +424,18 @@ TEST(Protocol, EnemiesEventRoundTrip) {
         EXPECT_EQ(received->enemies[i].alive, sent.enemies[i].alive) << i;
     }
 }
+
+TEST(Protocol, LootEventRoundTrip) {
+    Connection conn;
+    const LootEvent sent{3, {Position{4, 5}, Position{7, 1}}};
+    conn.server.send_event_to_client(sent);
+    const ServerMessage message = conn.client.receive_event_from_server();
+    const auto* received = std::get_if<LootEvent>(&message);
+    ASSERT_NE(received, nullptr);
+    EXPECT_EQ(received->level, 3);
+    ASSERT_EQ(received->drops.size(), 2u);
+    for (size_t i = 0; i < 2; ++i) {
+        EXPECT_EQ(received->drops[i].x, sent.drops[i].x) << i;
+        EXPECT_EQ(received->drops[i].y, sent.drops[i].y) << i;
+    }
+}

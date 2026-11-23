@@ -218,6 +218,11 @@ GameConfig load_game_config(const std::string& ruta) {
 }
 
 CaveConfig GameConfig::cave() const {
-    return CaveConfig{skeleton, skeleton_resurrection_ms, orc,    vampire,
-                      skull,    skull_flame_speed,        spikes, flamethrower};
+    const auto with_gold = [this](EnemyStats stats) {
+        stats.max_gold_dropped = max_gold_dropped;
+        return stats;
+    };
+    return CaveConfig{with_gold(skeleton), skeleton_resurrection_ms, with_gold(orc),
+                      with_gold(vampire),  with_gold(skull),         skull_flame_speed,
+                      spikes,              flamethrower};
 }

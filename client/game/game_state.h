@@ -79,6 +79,8 @@ class GameState {
     void apply(const RocksEvent& e);
     // TODO (cliente): guardar y dibujar los enemigos del nivel donde estoy.
     void apply(const EnemiesEvent& e);
+    // TODO (cliente): guardar y dibujar el loot del nivel donde estoy.
+    void apply(const LootEvent&) {}
 
 public:
     // `mi_id` es el id que asignó el server en el lobby (JoinedEvent).

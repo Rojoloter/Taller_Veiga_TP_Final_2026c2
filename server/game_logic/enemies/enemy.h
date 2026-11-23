@@ -17,11 +17,10 @@ struct EnemyStats {
     double base_speed;
     double attack_range;
     int attack_interval_ms;
+    int max_gold_dropped = 8;
 };
 
 class Enemy {
-    static constexpr int MIN_GOLD_COINS_DROPPED = 0;
-    static constexpr int MAX_GOLD_COINS_DROPPED = 8;
     int attack_cooldown_ms;
     bool loot_dropped;
     int id = -1;

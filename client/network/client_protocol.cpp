@@ -311,6 +311,17 @@ ServerMessage ClientProtocol::receive_event_from_server() {
             }
             return enemies;
         }
+        case Event::LOOT: {
+            LootEvent loot;
+            loot.level = recv_u8(socket);
+            const uint16_t count = recv_u16(socket);
+            for (uint16_t i = 0; i < count; ++i) {
+                const int16_t x = recv_i16(socket);
+                const int16_t y = recv_i16(socket);
+                loot.drops.push_back(Position{x, y});
+            }
+            return loot;
+        }
         default:
             throw std::invalid_argument("EVENTO DESCONOCIDO");
     }
