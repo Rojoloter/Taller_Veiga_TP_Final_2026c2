@@ -1,7 +1,7 @@
 #include "chest.h"
 
 Chest::Chest(const WorldPosition position, const int width, const int height):
-        Furniture(position, width, height), inventory(CHEST_CAPACITY) {}
+        Furniture(position, width, height), inventory(static_cast<int>(CHEST_SLOTS)) {}
 
 void Chest::store_from(ItemInventory& source, const int slot, const int quantity) {
     source.transfer_to(inventory, slot, quantity);

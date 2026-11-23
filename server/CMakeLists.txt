@@ -63,6 +63,7 @@ target_sources(taller_server
     chat_handler.cpp
     config/game_config.cpp
     gift_handler.cpp
+    chest_handler.cpp
     market.cpp
     cheat_handler.cpp
     PUBLIC
@@ -134,6 +135,7 @@ target_sources(taller_server
     chat_handler.h
     config/game_config.h
     gift_handler.h
+    chest_handler.h
     targeted_event.h
     market.h
     cheat_handler.h

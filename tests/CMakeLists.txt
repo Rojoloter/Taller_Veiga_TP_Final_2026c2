@@ -14,6 +14,7 @@ target_sources(taller_tests
     settings_panel_test.cpp
     day_end_panel_test.cpp
     gift_panel_test.cpp
+    chest_panel_test.cpp
     item_sprites_test.cpp
     selected_item_label_test.cpp
     status_bar_test.cpp
@@ -34,6 +35,7 @@ target_sources(taller_tests
     action_handler_test.cpp
     chat_handler_test.cpp
     gift_handler_test.cpp
+    chest_handler_test.cpp
     game_config_test.cpp
     client_config_test.cpp
     market_test.cpp
@@ -105,6 +107,7 @@ target_sources(taller_tests
     ../client/settings/settings_panel.cpp
     ../client/hud/day_end/day_end_panel.cpp
     ../client/hud/gift/gift_panel.cpp
+    ../client/hud/chest/chest_panel.cpp
     ../client/hud/item_sprites.cpp
     ../client/hud/selected_item_label.cpp
     ../client/hud/chat/chat_box.cpp
@@ -118,6 +121,7 @@ target_sources(taller_tests
     ../server/action_handler.cpp
     ../server/chat_handler.cpp
     ../server/gift_handler.cpp
+    ../server/chest_handler.cpp
     ../server/config/game_config.cpp
     ../client/settings/client_config.cpp
     ../server/market.cpp

@@ -1,14 +1,13 @@
 #ifndef CHEST_H
 #define CHEST_H
 
+#include "../../../common/message.h"
 #include "../farm/furniture.h"
 #include "../world_position.h"
 
 #include "item_inventory.h"
 
 class Chest: public Furniture {
-    static constexpr int CHEST_CAPACITY = 30;
-
     ItemInventory inventory;
 
 public:
