@@ -4,6 +4,7 @@
 #include <memory>
 #include <functional>
 #include <optional>
+#include <set>
 #include <vector>
 
 #include "../enemies/flame.h"
@@ -114,7 +115,10 @@ class MineRoom {
     void step_towards(Enemy& enemy, WorldPosition target, int dt_ms, const Zone& room_map);
     // Persigue al jugador más cercano y, si lo alcanza, le pega
     void chase_and_attack(Enemy& enemy, int dt_ms, const std::vector<RoomTarget>& targets,
-                          const Zone& room_map, std::vector<EnemyHit>& hits);
+                        const Zone& room_map, std::vector<EnemyHit>& hits);
+    // El jugador de `targets` más cercano a `from`
+    static const RoomTarget* nearest_target(WorldPosition from, 
+                        const std::vector<RoomTarget>& targets, double max_distance);
 
 public:
     MineRoom(int width, int height);
@@ -206,6 +210,8 @@ public:
 
     // Pasa el tiempo en la sala
     RoomTickResult tick(int dt_ms, const std::vector<RoomTarget>& targets, const Zone& room_map);
+    // Pasa el tiempo en las trampas y las llamas
+    std::set<PlayerId> tick_hazards(int dt_ms, const std::vector<Player*>& players, const Zone& room_map);
 
     // Deshabilita copia
     MineRoom(const MineRoom&) = delete;

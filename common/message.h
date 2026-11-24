@@ -225,6 +225,7 @@ enum class Event : uint8_t {
     CHEST_CLOSED = 24,      // Se cerró el cofre que tenía abierto (me alejé).
     LOOT = 25,              // El loot en el piso de un nivel de la mina.
     GAME_COMPLETED = 26,    // Se completaron los cinco sets del centro comunitario.
+    FLAMES = 27,            // Las llamas de un nivel de la mina (al aparecer, moverse o apagarse).
 };
 enum class DayEndReason : uint8_t { CLOCK = 0, ALL_UNCONSCIOUS = 1 };
 
@@ -434,6 +435,18 @@ struct LootEvent {
     std::vector<Position> drops;
 };
 
+enum class FlameColor : uint8_t { BLUE = 0, GREEN = 1 };
+
+struct FlameInfo {
+    Position pos;
+    FlameColor color;
+};
+
+struct FlamesEvent {
+    uint8_t level;
+    std::vector<FlameInfo> flames;
+};
+
 /*
  * Lo que el game loop empuja a la cola de salida de cada cliente, y lo que
  * el cliente saca de su cola de entrada para dibujar.
@@ -444,7 +457,7 @@ using ServerMessage =
                      ChatMessageEvent, PlayerStatusEvent, WorldMapEvent, AnimalsEvent,
                      FurnitureEvent, PlayerActionEvent, PlayerConditionEvent, GiftOfferedEvent,
                      GiftClosedEvent, RocksEvent, EnemiesEvent, ChestContentsEvent,
-                     ChestClosedEvent, LootEvent, GameCompletedEvent>;
+                     ChestClosedEvent, LootEvent, GameCompletedEvent, FlamesEvent>;
 
 // Lobby: respuesta a un CreateCommand o JoinCommand exitoso.
 struct JoinedEvent {

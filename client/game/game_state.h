@@ -90,6 +90,8 @@ class GameState {
     void apply(const ChestClosedEvent& e);
     // TODO (cliente): guardar y dibujar el loot del nivel donde estoy.
     void apply(const LootEvent& e);
+    // TODO (cliente): guardar y dibujar las llamas del nivel donde estoy.
+    void apply(const FlamesEvent&) {}
     void apply(const GameCompletedEvent& e);
 
 public:

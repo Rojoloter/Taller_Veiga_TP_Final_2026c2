@@ -4,6 +4,7 @@
 #include <cmath>
 #include <utility>
 
+#include "../player.h"
 #include "../../server_error.h"
 
 MineRoom::MineRoom(const int width, const int height): width(width), height(height) {
@@ -415,23 +416,31 @@ void MineRoom::step_towards(Enemy& enemy, const WorldPosition target, const int 
     }
 }
 
-void MineRoom::chase_and_attack(Enemy& enemy, const int dt_ms,
-                                const std::vector<RoomTarget>& targets, const Zone& room_map,
-                                std::vector<EnemyHit>& hits) {
-    const WorldPosition position = enemy.get_position();
+const RoomTarget* MineRoom::nearest_target(const WorldPosition from,
+                                           const std::vector<RoomTarget>& targets,
+                                           const double max_distance) {
     const RoomTarget* nearest = nullptr;
-    double nearest_distance = CHASE_RADIUS;
+    double nearest_distance = max_distance;
     for (const RoomTarget& target: targets) {
-        const double distance = std::hypot(target.position.x - position.x, target.position.y - position.y);
+        const double distance = std::hypot(target.position.x - from.x, target.position.y - from.y);
         if (distance <= nearest_distance) {
             nearest = &target;
             nearest_distance = distance;
         }
     }
+    return nearest;
+}
+
+void MineRoom::chase_and_attack(Enemy& enemy, const int dt_ms,
+                                const std::vector<RoomTarget>& targets, const Zone& room_map,
+                                std::vector<EnemyHit>& hits) {
+    const WorldPosition position = enemy.get_position();
+    const RoomTarget* nearest = nearest_target(position, targets, CHASE_RADIUS);
     if (nearest == nullptr) {
         return;  // nadie cerca: se queda quieto
     }
-    if (nearest_distance <= enemy.get_attack_range()) {
+    const double distance = std::hypot(nearest->position.x - position.x, nearest->position.y - position.y);
+    if (distance <= enemy.get_attack_range()) {
         // En su alcance: le pega (o espera el cooldown), sin moverse.
         const int damage = enemy.attack(nearest->position);
         if (damage > 0) {
@@ -461,5 +470,53 @@ RoomTickResult MineRoom::tick(const int dt_ms, const std::vector<RoomTarget>& ta
             result.changed = true;
         }
     });
+    // La calavera no camina: le dispara al más cercano si lo tiene a su alcance.
+    if (skull) {
+        skull->add_time(dt_ms);
+        const RoomTarget* nearest =
+                nearest_target(skull->get_position(), targets, skull->get_attack_range());
+        if (nearest != nullptr) {
+            if (std::optional<Flame> flame = skull->shoot(nearest->position)) {
+                flames.push_back(std::move(*flame));
+            }
+        }
+    }
     return result;
+}
+
+std::set<PlayerId> MineRoom::tick_hazards(const int dt_ms, const std::vector<Player*>& players,
+                                          const Zone& room_map) {
+    std::map<PlayerId, int> health_before;
+    for (const Player* player: players) {
+        health_before[player->get_id()] = player->get_health();
+    }
+    for (FlamethrowerTrap& trap: flamethrowers) {
+        trap.add_time(dt_ms);
+        if (std::optional<Flame> flame = trap.shoot()) {
+            flames.push_back(std::move(*flame));
+        }
+    }
+    for (Flame& flame: flames) {
+        flame.add_time(dt_ms);
+        flame.stop_if_blocked(room_map);
+        for (Player* player: players) {
+            flame.hit(*player);  // si lo toca, le pega y se apaga
+        }
+    }
+    flames.erase(std::remove_if(flames.begin(), flames.end(),
+                                [](const Flame& flame) { return !flame.is_active(); }),
+                 flames.end());
+    for (SpikeTrap& trap: spike_traps) {
+        trap.add_time(dt_ms);
+        for (Player* player: players) {
+            trap.hit(*player);  // activos y encima: una vez por ciclo
+        }
+    }
+    std::set<PlayerId> hurt;
+    for (const Player* player: players) {
+        if (player->get_health() < health_before[player->get_id()]) {
+            hurt.insert(player->get_id());
+        }
+    }
+    return hurt;
 }

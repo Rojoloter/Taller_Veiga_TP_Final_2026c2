@@ -127,6 +127,7 @@ void Match::handle(PlayerId id, const MoveCommand& cmd) {
             broadcaster.send_to(id, game.get_rocks(zone));
             broadcaster.send_to(id, game.get_enemies(zone));
             broadcaster.send_to(id, game.get_loot(zone));
+            broadcaster.send_to(id, game.get_flames(zone));
         }
     }
 
