@@ -466,7 +466,7 @@ void Game::spend_energy(PlayerId player_id, int amount) {
     if (it == players.end()) {
         throw ClientNotInGameError();
     }
-    it->second.spend_energy(amount);
+    it->second.spend_action_energy(amount);  // Herido, el doble.
 }
 
 PlayerStatusEvent Game::get_status(PlayerId player_id) const {

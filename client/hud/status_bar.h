@@ -52,7 +52,8 @@ inline std::vector<std::string> weakness_notes(const PlayerStatusEvent& estado) 
         return avisos;
     }
     if (is_low(estado.health, estado.max_health, LOW_HEALTH_PERCENT)) {
-        avisos.emplace_back("Herido: hacés la mitad de daño");
+        avisos.emplace_back("Herido: mitad de daño y de golpe de pico");
+        avisos.emplace_back("Herido: las demás acciones cansan el doble");
     }
     if (is_low(estado.energy, estado.max_energy, LOW_ENERGY_PERCENT)) {
         avisos.emplace_back("Agotado: caminás más lento");

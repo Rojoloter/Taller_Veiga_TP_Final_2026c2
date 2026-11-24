@@ -9,9 +9,10 @@
 #include <string>
 #include <utility>
 #include <vector>
-#include "community_center/community_center.h"
+
 #include "../../common/map.h"
 #include "../config/game_config.h"
+#include "community_center/community_center.h"
 #include "farm/farm.h"
 
 #include "day_cycle.h"
@@ -153,7 +154,8 @@ public:
     // El estado de una baldosa de la granja
     SoilUpdatedEvent get_soil_state(Position tile) const;
 
-    // Gasta energía del jugador (si llega a 0, se desmaya).
+    // Gasta la energía de una acción del jugador: herido, el doble
+    // (Player::spend_action_energy). Si llega a 0, se desmaya.
     void spend_energy(PlayerId player_id, int amount);
 
     // Vida y energía del jugador, como viajan al cliente.
@@ -179,13 +181,13 @@ public:
     LootEvent get_loot(ZoneId zone) const;
     // Las llamas de un nivel de la caverna, para mandarlas al cliente.
     FlamesEvent get_flames(ZoneId zone) const;
-    
+
     // Los cofres abandonados de un nivel de la caverna, para mandarlos al cliente.
     MineChestsEvent get_mine_chests(ZoneId zone) const;
 
     // Aparece una manada de orcos cerca de esa baldosa
     bool spawn_orc_pack(ZoneId zone, Position near);
-    
+
     // Si el jugador está parado sobre loot en la caverna, lo junta
     bool collect_loot(PlayerId id);
 

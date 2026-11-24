@@ -69,14 +69,15 @@ TEST(StatusBar, NoNotesWhenHealthy) {
 // Cada debilidad tiene su aviso, que dice qué le pasa al jugador.
 TEST(StatusBar, OneNotePerWeakness) {
     const auto herido = status_bar::weakness_notes(status(20, 100));
-    ASSERT_EQ(herido.size(), 1u);
+    ASSERT_EQ(herido.size(), 2u);
     EXPECT_NE(herido[0].find("daño"), std::string::npos);
+    EXPECT_NE(herido[1].find("doble"), std::string::npos);
 
     const auto agotado = status_bar::weakness_notes(status(100, 10));
     ASSERT_EQ(agotado.size(), 1u);
     EXPECT_NE(agotado[0].find("lento"), std::string::npos);
 
-    EXPECT_EQ(status_bar::weakness_notes(status(5, 5)).size(), 2u);
+    EXPECT_EQ(status_bar::weakness_notes(status(5, 5)).size(), 3u);
 }
 
 // Inconsciente no hay avisos: lo explica el cartel de pantalla completa.

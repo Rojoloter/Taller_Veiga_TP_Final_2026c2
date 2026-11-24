@@ -1,17 +1,18 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 
+#include <utility>
 #include <vector>
 
 #include "../../common/map.h"
 #include "../../common/message.h"
+#include "../persistance/player_save_date.h"
 #include "community_center/donation_set.h"
 #include "farm/cabin.h"
 #include "farm/farm.h"
 #include "inventory/item_inventory.h"
 #include "mining/mine.h"
 #include "mining/mine_chest.h"
-#include "../persistance/player_save_date.h"
 
 #include "player_stats.h"
 #include "world_position.h"
@@ -30,11 +31,11 @@ class Player {
     void validate_state() const;
 
 public:
-    //Crea un jugador nuevo
+    // Crea un jugador nuevo
     Player(const PlayerStats& stats, PlayerId player_id, WorldPosition initial_position,
            ZoneId zone, int gold_coins);
 
-    //Restaura un jugador desde sus datos guardados
+    // Restaura un jugador desde sus datos guardados
     explicit Player(const PlayerSaveData& data);
 
     // Devuelve la posicion actual del jugador
@@ -64,6 +65,17 @@ public:
 
     // Gasta energía del jugador
     void spend_energy(int amount);
+
+    // Si tiene 20% de vida o menos (pero no 0): rinde la mitad (enunciado).
+    bool is_wounded() const;
+
+    // Lo que cuesta una acción que cansa: herido, el doble. El ataque y el pico
+    // no lo usan: ya rinden la mitad (la mitad de daño, la mitad de avance en la
+    // roca), así que terminan cansando el doble por lo que consiguen.
+    int action_energy_cost(int base_cost) const;
+
+    // Gasta la energía de una acción (action_energy_cost).
+    void spend_action_energy(int base_cost);
 
     // Devuelve la vida actual del jugador
     int get_health() const;

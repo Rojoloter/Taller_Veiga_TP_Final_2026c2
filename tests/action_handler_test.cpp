@@ -224,6 +224,30 @@ TEST(ActionHandlerTest, InteractingOnAnEmptyTileDoesNothing) {
 
 // --- Energía ---
 
+// Herido (20% de vida o menos) rinde la mitad: las acciones cansan el doble.
+TEST(ActionHandlerTest, WoundedActionsCostDoubleEnergy) {
+    OnePlayerGame g;
+    Player& jugador = g.game.get_player(1);
+    jugador.set_health(jugador.get_max_health() / 5);
+    const uint16_t inicial = g.game.get_status(1).energy;
+
+    g.actions.use_item(1, {SHOVEL_SLOT, {SPAWN_X + 1, SPAWN_Y}});
+
+    EXPECT_EQ(g.game.get_status(1).energy, inicial - 2);
+}
+
+// Con un poco más del 20% de vida todavía no está herido.
+TEST(ActionHandlerTest, AlmostWoundedActionsCostNormalEnergy) {
+    OnePlayerGame g;
+    Player& jugador = g.game.get_player(1);
+    jugador.set_health(jugador.get_max_health() / 5 + 1);
+    const uint16_t inicial = g.game.get_status(1).energy;
+
+    g.actions.use_item(1, {SHOVEL_SLOT, {SPAWN_X + 1, SPAWN_Y}});
+
+    EXPECT_EQ(g.game.get_status(1).energy, inicial - 1);
+}
+
 TEST(ActionHandlerTest, EachActionCostsOneEnergy) {
     OnePlayerGame g;
     const uint16_t inicial = g.game.get_status(1).energy;
@@ -818,10 +842,9 @@ TEST(ActionHandlerTest, MineChestGivesItsGoldOnce) {
     EXPECT_FALSE(events[0].recipient.has_value());  // los cofres, a todos
     const auto* chests = std::get_if<MineChestsEvent>(&events[0].event);
     ASSERT_NE(chests, nullptr);
-    const bool opened = std::any_of(chests->chests.begin(), chests->chests.end(),
-                                    [](const MineChestInfo& c) {
-                                        return c.pos.x == 8 && c.pos.y == 8 && c.opened;
-                                    });
+    const bool opened = std::any_of(
+            chests->chests.begin(), chests->chests.end(),
+            [](const MineChestInfo& c) { return c.pos.x == 8 && c.pos.y == 8 && c.opened; });
     EXPECT_TRUE(opened);
 
     f.actions.interact(1, {{8, 8}});  // ya está vacío

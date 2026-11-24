@@ -1,6 +1,7 @@
 #include "player.h"
 
 #include <cmath>
+#include <utility>
 #include <vector>
 
 #include "../server_error.h"
@@ -43,10 +44,8 @@ void Player::validate_state() const {
     if (stats.max_health <= 0 || stats.attack_damage < 0 || health < 0) {
         throw InvalidHpError();
     }
-    if (stats.max_energy <= 0 || energy < 0 ||
-        stats.attack_energy_cost < 0 ||
-        stats.mining_energy_cost < 0 ||
-        stats.furniture_energy_cost < 0 ||
+    if (stats.max_energy <= 0 || energy < 0 || stats.attack_energy_cost < 0 ||
+        stats.mining_energy_cost < 0 || stats.furniture_energy_cost < 0 ||
         stats.animal_collection_energy_cost < 0) {
         throw InvalidEnergyError();
     }
@@ -132,6 +131,16 @@ void Player::spend_energy(const int amount) {
     }
 }
 
+bool Player::is_wounded() const { return !is_unconscious() && health <= stats.max_health * 0.20; }
+
+int Player::action_energy_cost(const int base_cost) const {
+    return is_wounded() ? base_cost * 2 : base_cost;
+}
+
+void Player::spend_action_energy(const int base_cost) {
+    spend_energy(action_energy_cost(base_cost));
+}
+
 int Player::get_health() const { return health; }
 
 int Player::get_energy() const { return energy; }
@@ -150,7 +159,7 @@ double Player::get_effectiveness() const {
     if (is_unconscious()) {
         return 0.0;
     }
-    if (health <= stats.max_health * 0.20) {
+    if (is_wounded()) {
         return 0.5;
     }
     return 1.0;
@@ -268,7 +277,7 @@ void Player::set_energy(const int amount) {
 }
 
 void Player::collect_eggs_from(Farm& farm, const uint8_t chicken_index) {
-    if (is_unconscious() || energy < stats.animal_collection_energy_cost) {
+    if (is_unconscious() || energy < action_energy_cost(stats.animal_collection_energy_cost)) {
         return;
     }
     const int quantity = farm.get_available_eggs(chicken_index);
@@ -277,11 +286,11 @@ void Player::collect_eggs_from(Farm& farm, const uint8_t chicken_index) {
     }
     inventory.add_item(Item(ItemType::EGG), quantity);
     farm.collect_chicken_eggs(chicken_index);
-    spend_energy(stats.animal_collection_energy_cost);
+    spend_action_energy(stats.animal_collection_energy_cost);
 }
 
 void Player::collect_milk_from(Farm& farm, const uint8_t cow_index) {
-    if (is_unconscious() || energy < stats.animal_collection_energy_cost) {
+    if (is_unconscious() || energy < action_energy_cost(stats.animal_collection_energy_cost)) {
         return;
     }
     if (!farm.is_cow_ready_to_milk(cow_index)) {
@@ -289,7 +298,7 @@ void Player::collect_milk_from(Farm& farm, const uint8_t cow_index) {
     }
     inventory.add_item(Item(ItemType::MILK), 1);
     farm.collect_cow_milk(cow_index);
-    spend_energy(stats.animal_collection_energy_cost);
+    spend_action_energy(stats.animal_collection_energy_cost);
 }
 
 int Player::attack(const WorldPosition target) {
@@ -358,7 +367,7 @@ void Player::open_mine_chest(MineChest& chest) {
 
 void Player::place_furniture_in(Cabin& cabin, const int slot, const WorldPosition position,
                                 const int width, const int height) {
-    if (is_unconscious() || energy < stats.furniture_energy_cost) {
+    if (is_unconscious() || energy < action_energy_cost(stats.furniture_energy_cost)) {
         return;
     }
     const std::optional<ItemStack>& selected = inventory.get_slot(slot);
@@ -381,12 +390,13 @@ void Player::place_furniture_in(Cabin& cabin, const int slot, const WorldPositio
         }
     }
     inventory.remove_item(slot, 1);
-    spend_energy(stats.furniture_energy_cost);
+    spend_action_energy(stats.furniture_energy_cost);
 }
 
 void Player::place_furniture_in(Farm& farm, const Zone& farm_map, const int slot,
                                 const WorldPosition position, const int width, const int height) {
-    if (zone.kind != ZoneKind::FARM || is_unconscious() || energy < stats.furniture_energy_cost) {
+    if (zone.kind != ZoneKind::FARM || is_unconscious() ||
+        energy < action_energy_cost(stats.furniture_energy_cost)) {
         return;
     }
     const std::optional<ItemStack>& selected = inventory.get_slot(slot);
@@ -400,20 +410,18 @@ void Player::place_furniture_in(Farm& farm, const Zone& farm_map, const int slot
         farm.place_decoration(Decoration(type, position, width, height), farm_map);
     }
     inventory.remove_item(slot, 1);
-    spend_energy(stats.furniture_energy_cost);
+    spend_action_energy(stats.furniture_energy_cost);
 }
 
 PlayerSaveData Player::get_save_data() const {
-    PlayerSaveData data{
-        .id = player_id,
-        .stats = stats,
-        .position = player_position,
-        .zone = zone,
-        .health = health,
-        .energy = energy,
-        .gold_coins = gold_coins,
-        .inventory = {}
-    };
+    PlayerSaveData data{.id = player_id,
+                        .stats = stats,
+                        .position = player_position,
+                        .zone = zone,
+                        .health = health,
+                        .energy = energy,
+                        .gold_coins = gold_coins,
+                        .inventory = {}};
     for (int slot = 0; slot < inventory.get_capacity(); slot++) {
         data.inventory.push_back(inventory.get_slot(slot));
     }
