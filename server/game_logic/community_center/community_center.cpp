@@ -6,6 +6,30 @@ CommunityCenter::CommunityCenter(const DonationSet& crops, const DonationSet& mi
                                  const DonationSet& animal_products):
         crops(crops), minerals(minerals), animal_products(animal_products), donated_gold(0) {}
 
+void CommunityCenter::complete_set(const CommunitySetType type, const PlayerId player_id,
+                                   const int current_day) {
+    switch (type) {
+        case CommunitySetType::CROPS:
+            crops.complete();
+            break;
+        case CommunitySetType::MINERALS:
+            minerals.complete();
+            break;
+        case CommunitySetType::ANIMAL_PRODUCTS:
+            animal_products.complete();
+            break;
+        case CommunitySetType::COMBAT:
+            combat_progress[player_id].complete();
+            break;
+        case CommunitySetType::MONEY:
+            if (donated_gold < REQUIRED_GOLD) {
+                donated_gold = REQUIRED_GOLD;
+                money_completion_day = current_day;
+            }
+            break;
+    }
+}
+
 CombatStatus CommunityCenter::get_combat_status() const {
     CombatStatus estado{false, false, false, false};
     for (const auto& pair: combat_progress) {

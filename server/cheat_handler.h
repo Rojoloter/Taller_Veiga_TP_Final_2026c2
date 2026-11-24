@@ -6,13 +6,14 @@
 
 #include "../common/message.h"
 #include "game_logic/game.h"
+
 #include "targeted_event.h"
 
 /*
- * Cheats para probar el juego: /cheat <comando> <valor>. 
- * Funcionan aunque el jugador esté desmayado 
+ * Cheats para probar el juego: /cheat <comando> <valor>.
+ * Funcionan aunque el jugador esté desmayado
  *
- * TODO: los del centro comunitario, los animales y bajar de nivel en la mazmorra.
+ * TODO: los animales y bajar de nivel en la mazmorra.
  * */
 class CheatHandler {
     Game& game;
@@ -23,6 +24,9 @@ class CheatHandler {
     std::vector<TargetedEvent> change_gold(PlayerId id, int amount);
     // Riega todos los cultivos de la granja que piden agua.
     std::vector<TargetedEvent> water_crops(PlayerId id);
+    // Completa un set del centro comunitario, o todos. El aviso a todos y los
+    // premios los da CommunityCenterHandler (ChatHandler lo llama después).
+    std::vector<TargetedEvent> complete_set(PlayerId id, const std::string& nombre);
 
 public:
     explicit CheatHandler(Game& game);

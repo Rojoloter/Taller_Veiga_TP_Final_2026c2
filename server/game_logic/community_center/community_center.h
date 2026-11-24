@@ -73,6 +73,10 @@ public:
     // jugador
     void reset_skeleton_sequence(PlayerId player_id);
 
+    // Completa el set sin donar ni pelear (para los cheats). El de pelea queda a
+    // nombre del jugador; el de dinero, completado en el día indicado.
+    void complete_set(CommunitySetType type, PlayerId player_id, int current_day);
+
     // Qué partes del set de pelea ya cumplió alguno de los jugadores.
     CombatStatus get_combat_status() const;
 

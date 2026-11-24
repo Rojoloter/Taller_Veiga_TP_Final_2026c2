@@ -1,8 +1,11 @@
 #include "cheat_handler.h"
 
 #include <algorithm>
+#include <iterator>
+#include <map>
 #include <optional>
 #include <sstream>
+#include <string>
 #include <utility>
 
 namespace {
@@ -11,12 +14,30 @@ namespace {
 constexpr int MAX_STAT = 9999;
 constexpr int MAX_GOLD_CHANGE = 1000000;
 
-const char* const HELP =
-        "Cheats: /cheat vida <n>, /cheat energia <n>, /cheat oro <n> (negativo para restar), "
-        "/cheat regar";
+// La lista de cheats que se muestra con /cheat (o con uno que no existe): uno
+// por línea, con lo que hace.
+const char* const HELP[] = {
+        "Cheats disponibles:",
+        "/cheat vida <n>: pone la vida en n",
+        "/cheat energia <n>: pone la energía en n",
+        "/cheat oro <n>: suma n de oro (con n negativo, resta)",
+        "/cheat regar: riega todos los cultivos que piden agua",
+        "/cheat set <cultivos|metales|animales|pelea|dinero>: completa ese set del centro "
+        "comunitario",
+        "/cheat set todos: completa todos los sets (y termina el juego)",
+};
 
 std::vector<TargetedEvent> system_answer(PlayerId id, std::string text) {
     return {to_player(id, ChatMessageEvent{ChatKind::SYSTEM, "", std::move(text)})};
+}
+
+std::vector<TargetedEvent> help(PlayerId id) {
+    std::vector<TargetedEvent> lineas;
+    std::transform(std::begin(HELP), std::end(HELP), std::back_inserter(lineas),
+                   [id](const char* linea) {
+                       return to_player(id, ChatMessageEvent{ChatKind::SYSTEM, "", linea});
+                   });
+    return lineas;
 }
 
 std::optional<int> parse_int(const std::string& text) {
@@ -43,8 +64,13 @@ std::vector<TargetedEvent> CheatHandler::handle(PlayerId id, const std::string& 
     if (name == "regar") {
         return water_crops(id);
     }
+    if (name == "set") {
+        std::string set;
+        input >> set;
+        return complete_set(id, set);
+    }
     if (name != "vida" && name != "energia" && name != "oro") {
-        return system_answer(id, HELP);
+        return help(id);
     }
     std::string value_text;
     input >> value_text;
@@ -83,8 +109,8 @@ std::vector<TargetedEvent> CheatHandler::set_energy(PlayerId id, int value) {
 
 std::vector<TargetedEvent> CheatHandler::change_gold(PlayerId id, int amount) {
     if (amount < -MAX_GOLD_CHANGE || amount > MAX_GOLD_CHANGE) {
-        return system_answer(id, "El oro se cambia de a " + std::to_string(MAX_GOLD_CHANGE) +
-                                         " como mucho");
+        return system_answer(
+                id, "El oro se cambia de a " + std::to_string(MAX_GOLD_CHANGE) + " como mucho");
     }
     Player& player = game.get_player(id);
     if (amount >= 0) {
@@ -113,4 +139,28 @@ std::vector<TargetedEvent> CheatHandler::water_crops(PlayerId id) {
             system_answer(id, "Regué " + std::to_string(soil.size()) + " cultivos");
     events.insert(events.end(), soil.begin(), soil.end());
     return events;
+}
+
+std::vector<TargetedEvent> CheatHandler::complete_set(PlayerId id, const std::string& nombre) {
+    // Cómo se nombra cada set en el cheat.
+    static const std::map<std::string, CommunitySetType> SETS = {
+            {"cultivos", CommunitySetType::CROPS},
+            {"metales", CommunitySetType::MINERALS},
+            {"animales", CommunitySetType::ANIMAL_PRODUCTS},
+            {"pelea", CommunitySetType::COMBAT},
+            {"dinero", CommunitySetType::MONEY}};
+    CommunityCenter& centro = game.get_community_center();
+    const int dia = game.get_time().day;
+    if (nombre == "todos") {
+        for (const auto& [_, set]: SETS) {
+            centro.complete_set(set, id, dia);
+        }
+        return system_answer(id, "Completaste todos los sets del centro comunitario");
+    }
+    const auto set = SETS.find(nombre);
+    if (set == SETS.end()) {
+        return system_answer(id, "/cheat set <cultivos|metales|animales|pelea|dinero|todos>");
+    }
+    centro.complete_set(set->second, id, dia);
+    return system_answer(id, "Completaste el set de " + nombre + " del centro comunitario");
 }

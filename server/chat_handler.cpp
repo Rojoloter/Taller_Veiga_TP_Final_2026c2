@@ -53,7 +53,12 @@ std::vector<TargetedEvent> ChatHandler::handle(PlayerId id, std::string text) {
         }
         // TODO: cheats.
         if (command == "cheat") {
-            return cheats.handle(id, args);
+            // Un cheat puede completar sets del centro comunitario: se anuncian
+            // y se reparten sus premios como si se hubieran completado jugando.
+            std::vector<TargetedEvent> eventos = cheats.handle(id, args);
+            const std::vector<TargetedEvent> completados = centro.announce_new_completions();
+            eventos.insert(eventos.end(), completados.begin(), completados.end());
+            return eventos;
         }
         return {to_player(id, system_message("Comando desconocido: /" + command))};
     }

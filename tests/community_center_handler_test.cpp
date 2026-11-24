@@ -401,3 +401,25 @@ TEST(CommunityCenterHandlerTest, CompletingEverySetEndsTheGame) {
     EXPECT_TRUE(termino(t.centro.donate(ANA, "oro 10000")));
     EXPECT_FALSE(termino(t.centro.announce_new_completions()));  // Una sola vez.
 }
+
+// El cheat desde el chat completa los sets como si se hubieran jugado: se
+// anuncian, se reparten los premios y, con todos, se termina el juego.
+TEST(CommunityCenterHandlerTest, CheatCompletesSetsLikePlaying) {
+    AtTheCenter t;
+    Market market{t.game};
+    CheatHandler cheats{t.game};
+    ChatHandler chat{market, cheats, t.centro};
+    chat.add_player(ANA, "Ana");
+
+    const int oro_antes = t.gold(ANA);
+    const auto metales = chat.handle(ANA, "/cheat set metales");
+    EXPECT_TRUE(says(metales, "¡Se completó el set de metales"));
+    EXPECT_EQ(t.gold(ANA), oro_antes + 500);  // El premio.
+
+    const auto todos = chat.handle(ANA, "/cheat set todos");
+    const bool termino = std::any_of(todos.begin(), todos.end(), [](const TargetedEvent& e) {
+        return std::holds_alternative<GameCompletedEvent>(e.event);
+    });
+    EXPECT_TRUE(termino);
+    EXPECT_FALSE(says(todos, "set de metales"));  // Ya estaba anunciado.
+}

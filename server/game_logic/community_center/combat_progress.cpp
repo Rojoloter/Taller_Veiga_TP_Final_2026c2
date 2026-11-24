@@ -67,3 +67,10 @@ void CombatProgress::reset_skeleton_sequence() {
     last_skeleton_room = 0;
     consecutive_skeleton_rooms = 0;
 }
+
+void CombatProgress::complete() {
+    skeletons_completed = true;
+    vampires_completed = true;
+    orcs_completed = true;
+    skull_completed = true;
+}

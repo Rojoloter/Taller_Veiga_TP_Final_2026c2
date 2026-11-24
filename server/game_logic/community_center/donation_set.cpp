@@ -64,3 +64,5 @@ bool DonationSet::is_complete() const {
                             return get_remaining_quantity(requirement.first) > 0;
                         });
 }
+
+void DonationSet::complete() { donated_items = required_items; }

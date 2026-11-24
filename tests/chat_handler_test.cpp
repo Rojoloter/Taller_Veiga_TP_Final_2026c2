@@ -120,7 +120,7 @@ TEST(ChatHandlerTest, MarketCommandsGoToTheMarket) {
 TEST(ChatHandlerTest, CheatCommandsGoToTheCheatHandler) {
     TwoPlayerChat c;
     const std::vector<TargetedEvent> events = c.chat.handle(1, "/cheat");
-    ASSERT_EQ(events.size(), 1u);
+    ASSERT_GT(events.size(), 1u);  // la lista, una línea por cheat
     EXPECT_EQ(message_of(events[0]).kind, ChatKind::SYSTEM);
-    EXPECT_NE(message_of(events[0]).text.find("vida"), std::string::npos);  // la lista
+    EXPECT_NE(message_of(events[1]).text.find("vida"), std::string::npos);
 }

@@ -36,6 +36,9 @@ public:
     // Finaliza la visita a una sala de la cueva
     void leave_room(bool survived);
 
+    // Da por cumplidas las cuatro partes (para el cheat de completar sets)
+    void complete();
+
     // Reinicia la secuencia de esqueletos derrotados, por ejemplo al abandonar la mina
     void reset_skeleton_sequence();
 
