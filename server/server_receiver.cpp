@@ -30,6 +30,11 @@ void ServerReceiver::run() {
 std::optional<JoinResult> ServerReceiver::lobby() {
     LobbyCommand command;
     while (should_keep_running() && protocol.try_receive_lobby_command(command)) {
+        // Pedir los mapas no une a ninguna partida: se responde y se sigue en el lobby.
+        if (std::holds_alternative<ListMapsCommand>(command)) {
+            protocol.send_lobby_response(MapsEvent{manager.list_maps()});
+            continue;
+        }
         std::optional<JoinResult> joined;
         try {
             joined.emplace(execute(command));
@@ -84,7 +89,7 @@ void ServerReceiver::close_event_queue() {
 JoinResult ServerReceiver::execute(const LobbyCommand& command) {
     if (const CreateCommand* create = std::get_if<CreateCommand>(&command)) {
         return manager.create_game(create->game_name, create->player_name, create->hairstyle,
-                                   event_queue);
+                                   create->map_name, event_queue);
     }
     const JoinCommand& join = std::get<JoinCommand>(command);
     return manager.join_game(join.inv_code, join.player_name, join.hairstyle, event_queue);

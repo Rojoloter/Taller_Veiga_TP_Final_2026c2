@@ -302,6 +302,16 @@ Encoder encode(const BloodEvent& event) {
     return message;
 }
 
+Encoder encode(const MapsEvent& event) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::MAPS))
+            .put_u16(static_cast<uint16_t>(event.names.size()));
+    for (const std::string& name: event.names) {
+        message.put_string(name);
+    }
+    return message;
+}
+
 }  // namespace
 
 bool ServerProtocol::try_receive_lobby_command(LobbyCommand& command) {
@@ -321,9 +331,14 @@ bool ServerProtocol::try_receive_lobby_command(LobbyCommand& command) {
             std::string game_name = recv_string(socket);
             std::string player_name = recv_string(socket);
             const HairstyleId hairstyle = recv_u8(socket);
-            command = CreateCommand{std::move(game_name), std::move(player_name), hairstyle};
+            std::string map_name = recv_string(socket);
+            command = CreateCommand{std::move(game_name), std::move(player_name), hairstyle,
+                                    std::move(map_name)};
             return true;
         }
+        case Operation::LIST_MAPS:
+            command = ListMapsCommand{};
+            return true;
         default:
             throw InvalidOperationError();
     }

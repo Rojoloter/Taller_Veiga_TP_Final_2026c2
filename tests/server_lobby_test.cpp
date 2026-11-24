@@ -36,7 +36,8 @@ TEST(ServerProtocolLobby, ReceivesCreate) {
     message.put_u8(static_cast<uint8_t>(Operation::CREATE))
             .put_string("Mi granja")
             .put_string("personaje2")
-            .put_u8(3);
+            .put_u8(3)
+            .put_string("castillo");
     send_message(conn.client, message);
 
     LobbyCommand command;
@@ -46,6 +47,7 @@ TEST(ServerProtocolLobby, ReceivesCreate) {
     EXPECT_EQ(create->game_name, "Mi granja");
     EXPECT_EQ(create->player_name, "personaje2");
     EXPECT_EQ(create->hairstyle, 3);
+    EXPECT_EQ(create->map_name, "castillo");
 }
 
 TEST(ServerProtocolLobby, ReceivesJoin) {

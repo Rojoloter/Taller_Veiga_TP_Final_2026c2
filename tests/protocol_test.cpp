@@ -211,12 +211,12 @@ TEST(Protocol, PlayerStatusEventRoundTrip) {
 
 // --- Lobby ---
 
-// El lobby de punta a punta: el CREATE llega al server, y el LOBBY_ERROR y
-// el JOINED llegan al cliente.
+// El lobby de punta a punta: el CREATE llega al server (con el mapa elegido),
+// y el LOBBY_ERROR y el JOINED llegan al cliente.
 TEST(Protocol, LobbyRoundTrip) {
     Connection conn;
 
-    conn.client.send_lobby_command(CreateCommand{"Mi granja", "personaje2", 2});
+    conn.client.send_lobby_command(CreateCommand{"Mi granja", "personaje2", 2, "castillo"});
     LobbyCommand command;
     ASSERT_TRUE(conn.server.try_receive_lobby_command(command));
     const CreateCommand* create = std::get_if<CreateCommand>(&command);
@@ -224,6 +224,7 @@ TEST(Protocol, LobbyRoundTrip) {
     EXPECT_EQ(create->game_name, "Mi granja");
     EXPECT_EQ(create->player_name, "personaje2");
     EXPECT_EQ(create->hairstyle, 2);
+    EXPECT_EQ(create->map_name, "castillo");
 
     conn.server.send_lobby_response(LobbyErrorEvent{"La partida está llena"});
     const LobbyResponse error_response = conn.client.receive_lobby_response();
@@ -237,6 +238,23 @@ TEST(Protocol, LobbyRoundTrip) {
     ASSERT_NE(joined, nullptr);
     EXPECT_EQ(joined->id, 0);
     EXPECT_EQ(joined->inv_code, "ABC123");
+}
+
+// Pedir los mapas: el LIST_MAPS llega al server y la lista llega al cliente, en orden.
+TEST(Protocol, ListMapsRoundTrip) {
+    Connection conn;
+    conn.client.send_lobby_command(ListMapsCommand{});
+    LobbyCommand command;
+    ASSERT_TRUE(conn.server.try_receive_lobby_command(command));
+    EXPECT_NE(std::get_if<ListMapsCommand>(&command), nullptr);
+
+    conn.server.send_lobby_response(MapsEvent{{"castillo", "default"}});
+    const LobbyResponse response = conn.client.receive_lobby_response();
+    const auto* maps = std::get_if<MapsEvent>(&response);
+    ASSERT_NE(maps, nullptr);
+    ASSERT_EQ(maps->names.size(), 2u);
+    EXPECT_EQ(maps->names[0], "castillo");
+    EXPECT_EQ(maps->names[1], "default");
 }
 
 // El mapa general viaja con la granja y el pueblo enteros (suelo y objetos).

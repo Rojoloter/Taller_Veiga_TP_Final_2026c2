@@ -27,7 +27,8 @@ Encoder encode(const CreateCommand& command) {
     message.put_u8(static_cast<uint8_t>(Operation::CREATE))
             .put_string(command.game_name)
             .put_string(command.player_name)
-            .put_u8(command.hairstyle);
+            .put_u8(command.hairstyle)
+            .put_string(command.map_name);
     return message;
 }
 
@@ -98,6 +99,12 @@ Encoder encode(const CloseChestCommand&) {
     return message;
 }
 
+Encoder encode(const ListMapsCommand&) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Operation::LIST_MAPS));
+    return message;
+}
+
 // El DisconnectCommand lo genera el server cuando un cliente se va: nunca
 // viaja por el socket.
 Encoder encode(const DisconnectCommand&) { throw std::logic_error("MENSAJE DESCONOCIDO"); }
@@ -143,6 +150,14 @@ LobbyResponse ClientProtocol::receive_lobby_response() {
         }
         case Event::LOBBY_ERROR:
             return LobbyErrorEvent{recv_string(socket)};
+        case Event::MAPS: {
+            MapsEvent maps;
+            const uint16_t count = recv_u16(socket);
+            for (uint16_t i = 0; i < count; ++i) {
+                maps.names.push_back(recv_string(socket));
+            }
+            return maps;
+        }
         default:
             throw std::invalid_argument("EVENTO DE LOBBY DESCONOCIDO");
     }

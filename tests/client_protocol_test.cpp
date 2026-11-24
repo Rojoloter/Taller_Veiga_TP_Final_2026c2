@@ -50,12 +50,13 @@ TEST(ClientProtocolLobby, JoinIsSentAsCodePlayerNameAndHairstyle) {
 TEST(ClientProtocolLobby, CreateIsSentAsGameNamePlayerNameAndHairstyle) {
     Connection conn;
 
-    conn.client.send_lobby_command(CreateCommand{"Mi granja", "personaje2", 3});
+    conn.client.send_lobby_command(CreateCommand{"Mi granja", "personaje2", 3, "castillo"});
 
     EXPECT_EQ(recv_u8(conn.server), static_cast<uint8_t>(Operation::CREATE));
     EXPECT_EQ(recv_string(conn.server), "Mi granja");
     EXPECT_EQ(recv_string(conn.server), "personaje2");
     EXPECT_EQ(recv_u8(conn.server), 3);
+    EXPECT_EQ(recv_string(conn.server), "castillo");
 }
 
 TEST(ClientProtocolLobby, ReceivesJoinedEvent) {

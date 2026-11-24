@@ -1,8 +1,10 @@
 #include "game_manager.h"
 
 #include <algorithm>
+#include <filesystem>
 #include <random>
 #include <string>
+#include <system_error>
 #include <utility>
 #include <vector>
 
@@ -13,8 +15,14 @@
 
 namespace {
 constexpr int CODE_LENGTH = 6;
-// TODO: cuando el CREATE traiga el nombre del mapa, la ruta se arma con él.
-const char* const DEFAULT_MAP = "Maps/default.json";
+// La carpeta de los mapas (los del editor), y el que se usa si no eligen ninguno.
+const char* const MAPS_DIR = "Maps";
+const char* const DEFAULT_MAP_NAME = "default";
+
+// El archivo de un mapa a partir de su nombre: "default" -> "Maps/default.json".
+std::string map_file(const std::string& name) {
+    return std::string(MAPS_DIR) + "/" + name + ".json";
+}
 
 // Carga el mapa y lo valida. Lanza InvalidMapError si no existe, no se puede
 // leer o le falta algo obligatorio.
@@ -46,13 +54,38 @@ std::string GameManager::generate_code() {
     return code;
 }
 
+std::vector<std::string> GameManager::list_maps() const {
+    std::vector<std::string> names;
+    std::error_code error;  // sin carpeta de mapas: la lista queda vacía
+    for (const auto& entry: std::filesystem::directory_iterator(resource(MAPS_DIR), error)) {
+        if (entry.path().extension() != ".json") {
+            continue;
+        }
+        const std::string name = entry.path().stem().string();
+        try {
+            load_valid_map(map_file(name));
+            names.push_back(name);
+        } catch (const InvalidMapError&) {
+            continue;
+        }
+    }
+    std::sort(names.begin(), names.end());
+    return names;
+}
+
 JoinResult GameManager::create_game(const std::string& game_name, const std::string& player_name,
-                                    HairstyleId hairstyle, Queue<ServerMessage>& event_queue) {
+                                    HairstyleId hairstyle, const std::string& map_name,
+                                    Queue<ServerMessage>& event_queue) {
     if (game_name.empty()) {
         throw InvalidNameLenError();
     }
-
-    Map map = load_valid_map(DEFAULT_MAP);
+    // Solo uno de la lista: así el cliente no puede pedir cualquier ruta ("../algo").
+    const std::string chosen = map_name.empty() ? DEFAULT_MAP_NAME : map_name;
+    const std::vector<std::string> available = list_maps();
+    if (std::find(available.begin(), available.end(), chosen) == available.end()) {
+        throw InvalidMapError();
+    }
+    Map map = load_valid_map(map_file(chosen));
 
     std::lock_guard<std::mutex> lock(mutex);
 

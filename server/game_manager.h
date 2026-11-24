@@ -22,10 +22,14 @@ class GameManager {
 public:
     explicit GameManager(uint8_t max_players, const GameConfig& config = GameConfig{});
 
+    // Los mapas con los que se puede crear una partida
+    std::vector<std::string> list_maps() const;
+
     // Crea una partida con un código de invitación nuevo y une al cliente.
     // Lanza InvalidNameLenError si el nombre de la partida está vacío.
     JoinResult create_game(const std::string& game_name, const std::string& player_name,
-                           HairstyleId hairstyle, Queue<ServerMessage>& event_queue);
+                           HairstyleId hairstyle, const std::string& map_name,
+                           Queue<ServerMessage>& event_queue);
 
     // Une al cliente a la partida y registra su cola de eventos.
     // Lanza error si no fue posible unirse a la partida (no existe o ya esta llena)
