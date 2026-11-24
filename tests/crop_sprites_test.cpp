@@ -132,6 +132,31 @@ TEST(CropSprites, MineChestLooksDifferentWhenOpened) {
     EXPECT_NE(mine_chest_sprite_ref(false).archivo, mine_chest_sprite_ref(true).archivo);
 }
 
+// Cada gota de la mancha entra en la baldosa, y la forma no cambia entre frames.
+TEST(CropSprites, BloodStainFitsItsTile) {
+    for (int x = 0; x < 5; ++x) {
+        const std::vector<BloodDrop> mancha =
+                blood_stain_shape(Position{static_cast<int16_t>(x), 3});
+        ASSERT_FALSE(mancha.empty());
+        for (const BloodDrop& gota: mancha) {
+            EXPECT_GE(gota.x, 0);
+            EXPECT_GE(gota.y, 0);
+            EXPECT_LE(gota.x + gota.ancho, 16);
+            EXPECT_LE(gota.y + gota.alto, 16);
+        }
+        EXPECT_EQ(mancha.size(), blood_stain_shape(Position{static_cast<int16_t>(x), 3}).size());
+    }
+}
+
+// Opaca hasta el último segundo, y ahí se desvanece hasta desaparecer.
+TEST(CropSprites, BloodFadesWhenItDries) {
+    EXPECT_EQ(blood_alpha(0), blood_alpha(DURACION_SANGRE_MS - 1000));
+    EXPECT_LT(blood_alpha(DURACION_SANGRE_MS - 500), blood_alpha(0));
+    EXPECT_GT(blood_alpha(DURACION_SANGRE_MS - 500), 0);
+    EXPECT_EQ(blood_alpha(DURACION_SANGRE_MS), 0);
+    EXPECT_EQ(blood_alpha(DURACION_SANGRE_MS * 2), 0);
+}
+
 TEST(CropSprites, LootCoinSpinsInALoop) {
     for (int frame = 0; frame < FRAMES_BOTIN; ++frame) {
         EXPECT_NO_THROW(resource(loot_sprite_ref(frame).archivo)) << frame;

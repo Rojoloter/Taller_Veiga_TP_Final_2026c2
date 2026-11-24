@@ -184,4 +184,15 @@ std::vector<MineChestInfo> GameState::get_mine_chests_here() const {
     return nivel == cofres_mina.end() ? std::vector<MineChestInfo>{} : nivel->second;
 }
 
+void GameState::apply(const BloodEvent& e) { sangre[e.level] = e.stains; }
+
+std::vector<Position> GameState::get_blood_here() const {
+    const std::optional<ZoneId> aca = get_my_zone();
+    if (!aca || aca->kind != ZoneKind::CAVE) {
+        return {};
+    }
+    const auto nivel = sangre.find(aca->level);
+    return nivel == sangre.end() ? std::vector<Position>{} : nivel->second;
+}
+
 void GameState::apply(const GameCompletedEvent&) { felicitacion_pendiente = true; }

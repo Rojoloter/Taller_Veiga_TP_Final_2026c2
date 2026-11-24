@@ -33,6 +33,12 @@ class Player {
     void validate_state() const;
 
 public:
+    // Con esta parte de la vida o menos está herido (gravemente herido): rinde la
+    // mitad, y en la mina cae sangre (enunciado).
+    static constexpr double WOUNDED_HEALTH_RATIO = 0.20;
+    // Con esta parte de la energía o menos está agotado: camina a la mitad de velocidad.
+    static constexpr double EXHAUSTED_ENERGY_RATIO = 0.10;
+
     // Crea un jugador nuevo
     Player(const PlayerStats& stats, PlayerId player_id, WorldPosition initial_position,
            ZoneId zone, int gold_coins);

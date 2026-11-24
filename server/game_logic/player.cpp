@@ -135,7 +135,9 @@ void Player::spend_energy(const int amount) {
     }
 }
 
-bool Player::is_wounded() const { return !is_unconscious() && health <= stats.max_health * 0.20; }
+bool Player::is_wounded() const {
+    return !is_unconscious() && health <= stats.max_health * WOUNDED_HEALTH_RATIO;
+}
 
 int Player::action_energy_cost(const int base_cost) const {
     return is_wounded() ? base_cost * 2 : base_cost;
@@ -327,7 +329,9 @@ void Player::add_time(const int time) {
     step_cooldown_ms = std::max(0, step_cooldown_ms - time);
 }
 
-bool Player::is_exhausted() const { return !is_unconscious() && energy <= stats.max_energy * 0.10; }
+bool Player::is_exhausted() const {
+    return !is_unconscious() && energy <= stats.max_energy * EXHAUSTED_ENERGY_RATIO;
+}
 
 bool Player::can_step() const { return !is_unconscious() && step_cooldown_ms == 0; }
 

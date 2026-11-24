@@ -294,3 +294,42 @@ SpriteRef mine_chest_sprite_ref(bool abierto) {
     const std::string carpeta = "Caverns/items and trap_animation/chest/";
     return {carpeta + (abierto ? "chest_open_4.png" : "chest_4.png"), 0, 0, 16, 16};
 }
+
+std::vector<BloodDrop> blood_stain_shape(const Position& baldosa) {
+    // Un charco en el medio y gotas salpicadas alrededor: tres formas, elegidas
+    // según la baldosa.
+    static const std::vector<std::vector<BloodDrop>> FORMAS{{{4, 7, 8, 4, false},
+                                                             {5, 6, 5, 6, false},
+                                                             {6, 8, 4, 2, true},
+                                                             {2, 4, 2, 2, false},
+                                                             {13, 5, 2, 2, false},
+                                                             {12, 12, 2, 1, false}},
+                                                            {{5, 6, 7, 5, false},
+                                                             {4, 8, 9, 2, false},
+                                                             {7, 7, 3, 2, true},
+                                                             {3, 12, 2, 2, false},
+                                                             {13, 9, 2, 2, false},
+                                                             {9, 3, 1, 2, false}},
+                                                            {{3, 8, 9, 3, false},
+                                                             {6, 6, 4, 6, false},
+                                                             {6, 9, 3, 1, true},
+                                                             {12, 4, 2, 2, false},
+                                                             {2, 5, 1, 1, false},
+                                                             {10, 13, 2, 1, false}}};
+    const unsigned int indice = static_cast<unsigned int>(baldosa.x * 7 + baldosa.y * 13);
+    return FORMAS[indice % FORMAS.size()];
+}
+
+uint8_t blood_alpha(uint32_t transcurrido_ms) {
+    constexpr uint32_t DESVANECER_MS = 1000;
+    constexpr int OPACA = 220;
+    constexpr uint32_t EMPIEZA = DURACION_SANGRE_MS - DESVANECER_MS;
+    if (transcurrido_ms <= EMPIEZA) {
+        return OPACA;
+    }
+    if (transcurrido_ms >= DURACION_SANGRE_MS) {
+        return 0;
+    }
+    const uint32_t falta = DURACION_SANGRE_MS - transcurrido_ms;
+    return static_cast<uint8_t>(OPACA * falta / DESVANECER_MS);
+}

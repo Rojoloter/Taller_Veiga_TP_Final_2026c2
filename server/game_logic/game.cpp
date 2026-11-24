@@ -85,16 +85,15 @@ bool same_flames(const FlamesEvent& a, const FlamesEvent& b) {
 
 bool same_blood(const BloodEvent& a, const BloodEvent& b) {
     return a.stains.size() == b.stains.size() &&
-           std::equal(a.stains.begin(), a.stains.end(), b.stains.begin(),
-                      [](const Position& p, const Position& q) { return p.x == q.x && p.y == q.y; });
+           std::equal(
+                   a.stains.begin(), a.stains.end(), b.stains.begin(),
+                   [](const Position& p, const Position& q) { return p.x == q.x && p.y == q.y; });
 }
 
-// Con esta parte de la vida o menos, el jugador está "gravemente herido"
-constexpr double BADLY_HURT_RATIO = 0.20;
-
-// Si con ese golpe cae sangre: el jugador quedó gravemente herido o murió
+// Si con ese golpe cae sangre: el jugador quedó gravemente herido o murió.
+// Gravemente herido es lo mismo que herido (Player::is_wounded).
 bool bled(const int health_before, const int health_after, const int max_health) {
-    const double badly_hurt = max_health * BADLY_HURT_RATIO;
+    const double badly_hurt = max_health * Player::WOUNDED_HEALTH_RATIO;
     const bool became_badly_hurt = health_before > badly_hurt && health_after <= badly_hurt;
     const bool died = health_before > 0 && health_after == 0;
     return became_badly_hurt || died;

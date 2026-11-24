@@ -1,8 +1,10 @@
 #ifndef MAP_SPRITES_H
 #define MAP_SPRITES_H
 
+#include <cstdint>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "../../common/crop_type.h"
 #include "../../common/map.h"
@@ -75,6 +77,24 @@ SpriteRef flame_sprite_ref();
 // Un cofre abandonado de la mina: cerrado, o abierto (ya se sacó el oro). Mide
 // 16x16: se dibuja ocupando su baldosa.
 SpriteRef mine_chest_sprite_ref(bool abierto);
+
+// Una mancha de sangre de la mina. No hay sprite: se dibuja con rectángulos, en
+// píxeles de una baldosa de 16x16 (se estiran al tamaño de la baldosa).
+struct BloodDrop {
+    int x;
+    int y;
+    int ancho;
+    int alto;
+    bool clara;  // El centro, más claro (todavía fresca).
+};
+// La forma depende de la baldosa (siempre la misma para la misma baldosa), así
+// no todas las manchas son iguales.
+std::vector<BloodDrop> blood_stain_shape(const Position& baldosa);
+// Lo que dura una mancha en el piso (lo mismo que en el server: el vampiro
+// revive cuando se seca). En el último segundo se desvanece.
+constexpr uint32_t DURACION_SANGRE_MS = 3000;
+// Qué tan opaca se ve una mancha que apareció hace `transcurrido_ms`.
+uint8_t blood_alpha(uint32_t transcurrido_ms);
 
 // Un mueble de la granja o de la cabaña (el cofre y la cama también lo son). El
 // mismo recorte es su ícono en la barra de inventario. nullopt si `tipo` no es un mueble

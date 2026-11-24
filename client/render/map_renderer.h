@@ -1,6 +1,8 @@
 #ifndef MAP_RENDERER_H
 #define MAP_RENDERER_H
 
+#include <map>
+#include <utility>
 #include <vector>
 
 #include <SDL2/SDL.h>
@@ -21,6 +23,9 @@ class MapRenderer {
     SDL2pp::Renderer& renderer;
     TextureCache texturas;
     TextRenderer texto;  // El "+N" de lo recolectado.
+    // Cuándo vi aparecer cada mancha de sangre (el server no manda cuánto le
+    // falta para secarse): para desvanecerla al final.
+    std::map<std::pair<int, int>, Uint32> sangre_vista;
 
     // Copia el sprite estirándolo al rectángulo de destino.
     void draw_sprite(const SpriteRef& sprite, const SDL2pp::Rect& destino);
@@ -48,6 +53,8 @@ class MapRenderer {
     void draw_rocks(const std::vector<RockInfo>& rocas, const Camera& camara);
     // Los cofres abandonados de la mina, cerrados o abiertos, cada uno en su baldosa.
     void draw_mine_chests(const std::vector<MineChestInfo>& cofres, const Camera& camara);
+    // Las manchas de sangre de la mina, en el piso: se desvanecen al secarse.
+    void draw_blood(const std::vector<Position>& manchas, const Camera& camara);
     // Los enemigos de la mina: vivos, animados en el lugar; muertos, el cuerpo.
     // Los de más abajo tapan a los de atrás.
     void draw_enemies(const std::vector<EnemyInfo>& enemigos, const Camera& camara);
@@ -66,13 +73,13 @@ public:
     // Dibuja el suelo, la tierra arada y los cultivos y los animales (solo en
     // la granja), los muebles de la zona, las rocas, los cofres y los enemigos de la
     // mina y los objetos.
-    // `rocas`, `cofres`, `enemigos`, `botines` y `llamas`: los de esta zona (vacíos
-    // fuera de la mina).
+    // `rocas`, `cofres`, `sangre`, `enemigos`, `botines` y `llamas`: los de esta
+    // zona (vacíos fuera de la mina).
     void render(const Zone& zona, const SoilTiles& tierra, const std::vector<AnimalInfo>& animales,
                 const std::vector<FurnitureInfo>& muebles, const std::vector<RockInfo>& rocas,
-                const std::vector<MineChestInfo>& cofres, const std::vector<EnemyInfo>& enemigos,
-                const std::vector<Position>& botines, const std::vector<FlameInfo>& llamas,
-                const Camera& camara);
+                const std::vector<MineChestInfo>& cofres, const std::vector<Position>& sangre,
+                const std::vector<EnemyInfo>& enemigos, const std::vector<Position>& botines,
+                const std::vector<FlameInfo>& llamas, const Camera& camara);
 
     // Los productos recién recolectados: el ícono sube desde el animal y se
     // desvanece, con el "+N" si los junté yo. Va encima de los jugadores (se

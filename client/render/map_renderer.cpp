@@ -30,19 +30,18 @@ void MapRenderer::draw_sprite(const SpriteRef& sprite, const SDL2pp::Rect& desti
     }
 }
 
-void MapRenderer::render(const Zone& zona, const SoilTiles& tierra,
-                         const std::vector<AnimalInfo>& animales,
-                         const std::vector<FurnitureInfo>& muebles,
-                         const std::vector<RockInfo>& rocas,
-                         const std::vector<MineChestInfo>& cofres,
-                         const std::vector<EnemyInfo>& enemigos,
-                         const std::vector<Position>& botines, const std::vector<FlameInfo>& llamas,
-                         const Camera& camara) {
+void MapRenderer::render(
+        const Zone& zona, const SoilTiles& tierra, const std::vector<AnimalInfo>& animales,
+        const std::vector<FurnitureInfo>& muebles, const std::vector<RockInfo>& rocas,
+        const std::vector<MineChestInfo>& cofres, const std::vector<Position>& sangre,
+        const std::vector<EnemyInfo>& enemigos, const std::vector<Position>& botines,
+        const std::vector<FlameInfo>& llamas, const Camera& camara) {
     draw_ground(zona, camara);
     draw_soil(zona, tierra, camara);
     draw_furniture(zona, muebles, camara);
     draw_rocks(rocas, camara);
     draw_mine_chests(cofres, camara);
+    draw_blood(sangre, camara);  // En el piso: debajo de los enemigos.
     draw_enemies(enemigos, camara);
     draw_loot(botines, camara);   // Encima del cuerpo del enemigo que lo soltó.
     draw_flames(llamas, camara);  // Encima de todo: vuelan por el cuarto.
@@ -139,6 +138,36 @@ void MapRenderer::draw_mine_chests(const std::vector<MineChestInfo>& cofres, con
         draw_sprite(mine_chest_sprite_ref(cofre.opened),
                     SDL2pp::Rect(esquina.x, esquina.y, tam, tam));
     }
+}
+
+void MapRenderer::draw_blood(const std::vector<Position>& manchas, const Camera& camara) {
+    const Uint32 ahora = SDL_GetTicks();
+    // Se olvidan las que ya no están (se secaron, o salí del nivel).
+    std::map<std::pair<int, int>, Uint32> vistas;
+    for (const Position& mancha: manchas) {
+        const auto clave = std::make_pair(mancha.x, mancha.y);
+        const auto antes = sangre_vista.find(clave);
+        vistas[clave] = antes == sangre_vista.end() ? ahora : antes->second;
+    }
+    sangre_vista = std::move(vistas);
+
+    const int tam = camara.get_tile_size();
+    renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
+    for (const Position& mancha: manchas) {
+        const Uint8 alfa = blood_alpha(ahora - sangre_vista[{mancha.x, mancha.y}]);
+        const ScreenPoint esquina = camara.to_screen(mancha.x, mancha.y);
+        for (const BloodDrop& gota: blood_stain_shape(mancha)) {
+            if (gota.clara) {
+                renderer.SetDrawColor(170, 25, 30, alfa);
+            } else {
+                renderer.SetDrawColor(110, 10, 15, alfa);
+            }
+            renderer.FillRect(SDL2pp::Rect(esquina.x + gota.x * tam / 16,
+                                           esquina.y + gota.y * tam / 16, gota.ancho * tam / 16,
+                                           gota.alto * tam / 16));
+        }
+    }
+    renderer.SetDrawBlendMode(SDL_BLENDMODE_NONE);
 }
 
 void MapRenderer::draw_enemies(const std::vector<EnemyInfo>& enemigos, const Camera& camara) {

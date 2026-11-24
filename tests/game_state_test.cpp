@@ -290,3 +290,20 @@ TEST(GameState, ShowsTheAbandonedChestsOfMyMineLevel) {
     partida.update(PlayerMovedEvent{YO, Position{1, 1}, GRANJA});
     EXPECT_TRUE(partida.get_mine_chests_here().empty());
 }
+
+TEST(GameState, ShowsTheBloodOfMyMineLevel) {
+    GameState partida(YO);
+    partida.update(PlayerJoinedEvent{YO, Position{1, 1}, ZoneId{ZoneKind::CAVE, 2}, 0});
+    partida.update(BloodEvent{2, {Position{4, 4}}});
+    partida.update(BloodEvent{0, {Position{2, 2}, Position{3, 3}}});  // Otro nivel.
+    ASSERT_EQ(partida.get_blood_here().size(), 1u);
+    EXPECT_EQ(partida.get_blood_here()[0].x, 4);
+
+    // Se secó: llega la lista vacía.
+    partida.update(BloodEvent{2, {}});
+    EXPECT_TRUE(partida.get_blood_here().empty());
+
+    partida.update(BloodEvent{2, {Position{4, 4}}});
+    partida.update(PlayerMovedEvent{YO, Position{1, 1}, GRANJA});
+    EXPECT_TRUE(partida.get_blood_here().empty());
+}

@@ -47,6 +47,8 @@ class GameState {
     std::map<uint8_t, std::vector<FlameInfo>> llamas;
     // Los cofres abandonados de cada nivel de la mina que vi (abiertos o no).
     std::map<uint8_t, std::vector<MineChestInfo>> cofres_mina;
+    // Las manchas de sangre de cada nivel de la mina que vi (hasta que se secan).
+    std::map<uint8_t, std::vector<Position>> sangre;
     uint16_t dia_ = 1;
     uint16_t minuto_del_dia_ = 0;
     Inventory inventario_{};
@@ -97,8 +99,7 @@ class GameState {
     void apply(const FlamesEvent& e);
     void apply(const GameCompletedEvent& e);
     void apply(const MineChestsEvent& e);
-    // TODO (cliente): guardar y dibujar las manchas de sangre del nivel donde estoy.
-    void apply(const BloodEvent&) {}
+    void apply(const BloodEvent& e);
 
 public:
     // `mi_id` es el id que asignó el server en el lobby (JoinedEvent).
@@ -131,6 +132,8 @@ public:
     std::vector<FlameInfo> get_flames_here() const;
     // Los cofres abandonados de la zona donde estoy (vacío fuera de la mina).
     std::vector<MineChestInfo> get_mine_chests_here() const;
+    // Las manchas de sangre de la zona donde estoy (vacío fuera de la mina).
+    std::vector<Position> get_blood_here() const;
     Hairstyle get_hairstyle(PlayerId id) const;
     const Zone& get_zone() const { return zona; }
     uint16_t get_day() const { return dia_; }
