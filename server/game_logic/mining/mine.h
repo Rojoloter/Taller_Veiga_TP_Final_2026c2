@@ -108,6 +108,10 @@ public:
     // Vuelve a poblar un nivel: rocas nuevas y enemigos nuevos en los ENEMY_SPAWN
     void populate_level(int level, const Zone& room_map, std::mt19937& generator);
 
+    // Aparece una manada de orcos (3 a 6) alrededor de la baldosa (x, y)
+    bool spawn_orc_pack(int level, const Zone& room_map, int x, int y, std::mt19937& generator,
+        std::set<std::pair<int, int>> taken);
+
     // Deshabilito copia
     Mine(const Mine&) = delete;
     Mine& operator=(const Mine&) = delete;

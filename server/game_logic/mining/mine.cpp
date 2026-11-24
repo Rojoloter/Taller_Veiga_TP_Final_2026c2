@@ -293,3 +293,22 @@ void Mine::spawn_enemies_at(const int level, const MapObject& spawn, const Zone&
         }
     }
 }
+
+bool Mine::spawn_orc_pack(const int level, const Zone& room_map, const int x, const int y,
+                          std::mt19937& generator, std::set<std::pair<int, int>> taken) {
+    check_valid_level(level);
+    MineRoom& room = rooms[level - 1];
+    // Donde ya hay un enemigo (vivo o caído) no aparece otro.
+    for (const EnemySpot& enemy: room.get_enemies()) {
+        taken.insert({static_cast<int>(std::floor(enemy.position.x)),
+                      static_cast<int>(std::floor(enemy.position.y))});
+    }
+    std::uniform_int_distribution<int> orc_count(MIN_ORCS, MAX_ORCS);
+    const auto tiles = free_tiles_around(room_map, room, x, y,
+                                         static_cast<size_t>(orc_count(generator)), taken);
+    if (static_cast<int>(tiles.size()) < MIN_ORCS) {
+        return false;  // no hay lugar para una manada
+    }
+    create_orc_group(level, config.orc, tiles);
+    return true;
+}

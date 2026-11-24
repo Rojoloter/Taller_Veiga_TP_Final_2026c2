@@ -463,3 +463,21 @@ TEST(GameTest, EnemiesHurtPlayersInTheCave) {
     EXPECT_LT(game.get_status(1).health, initial_health);
     EXPECT_EQ(update.hurt_players.count(1), 1u);
 }
+
+// La manada de orcos aparece cerca, pero nunca encima del jugador.
+TEST(GameTest, OrcPackDoesNotAppearOnThePlayer) {
+    Game game("test", 1, test_map());
+    game.add_player(1);
+    go_to_the_cave(game, 1);
+    const ZoneId cave{ZoneKind::CAVE, 0};
+    const Position player = game.get_player_position(1);
+    const size_t before = game.get_enemies(cave).enemies.size();
+
+    ASSERT_TRUE(game.spawn_orc_pack(cave, Position{static_cast<int16_t>(player.x - 1), player.y}));
+
+    const EnemiesEvent after = game.get_enemies(cave);
+    EXPECT_GE(after.enemies.size(), before + 3);
+    for (const EnemyInfo& enemy: after.enemies) {
+        EXPECT_FALSE(enemy.pos.x == player.x && enemy.pos.y == player.y);
+    }
+}

@@ -629,3 +629,16 @@ FlamesEvent Game::get_flames(const ZoneId zone) const {
     }
     return event;
 }
+
+bool Game::spawn_orc_pack(const ZoneId zone, const Position near) {
+    // Las baldosas de los jugadores de ese nivel: ahí no puede aparecer un orco.
+    std::set<std::pair<int, int>> taken;
+    for (const auto& [id, player]: players) {
+        if (player.get_zone() == zone) {
+            const Position tile = to_tile(player.get_position());
+            taken.insert({tile.x, tile.y});
+        }
+    }
+    return mine.spawn_orc_pack(zone.level + 1, get_zone(map, zone), near.x, near.y, generator,
+                               std::move(taken));
+}

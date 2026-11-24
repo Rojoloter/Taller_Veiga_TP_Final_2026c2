@@ -355,7 +355,11 @@ std::vector<TargetedEvent> ActionHandler::mine_rock(PlayerId id, Position target
     if (!result->mineral) {
         events.push_back(system_notice(id, "El lapislázuli se rompió al picarlo."));
     }
-    // TODO: result->spawn_orcs (al sacar plata), cuando se conecten los enemigos.
+    // Al sacar plata, 10% de probabilidad de spawnear orcos.
+    if (result->spawn_orcs && game.spawn_orc_pack(zone, target)) {
+        events.push_back(to_all(game.get_enemies(zone)));
+        events.push_back(system_notice(id, "¡Se avecina una manada de orcos!"));
+    }
     return events;
 }
 
