@@ -264,3 +264,20 @@ TEST(GameState, ShowsTheFlamesOfMyMineLevel) {
     partida.update(PlayerMovedEvent{YO, Position{1, 1}, GRANJA});
     EXPECT_TRUE(partida.get_flames_here().empty());
 }
+
+TEST(GameState, ShowsTheAbandonedChestsOfMyMineLevel) {
+    GameState partida(YO);
+    partida.update(PlayerJoinedEvent{YO, Position{1, 1}, ZoneId{ZoneKind::CAVE, 2}, 0});
+    partida.update(
+            MineChestsEvent{2, {MineChestInfo{{4, 4}, false}, MineChestInfo{{6, 3}, false}}});
+    partida.update(MineChestsEvent{0, {MineChestInfo{{2, 2}, false}}});  // Otro nivel.
+    ASSERT_EQ(partida.get_mine_chests_here().size(), 2u);
+    EXPECT_FALSE(partida.get_mine_chests_here()[1].opened);
+
+    // Alguien abrió uno: llega la lista entera otra vez.
+    partida.update(MineChestsEvent{2, {MineChestInfo{{4, 4}, false}, MineChestInfo{{6, 3}, true}}});
+    EXPECT_TRUE(partida.get_mine_chests_here()[1].opened);
+
+    partida.update(PlayerMovedEvent{YO, Position{1, 1}, GRANJA});
+    EXPECT_TRUE(partida.get_mine_chests_here().empty());
+}

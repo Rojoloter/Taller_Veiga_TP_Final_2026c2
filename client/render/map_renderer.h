@@ -46,6 +46,8 @@ class MapRenderer {
                         const Camera& camara);
     // Las rocas con mineral de la mina, cada una ocupando su baldosa.
     void draw_rocks(const std::vector<RockInfo>& rocas, const Camera& camara);
+    // Los cofres abandonados de la mina, cerrados o abiertos, cada uno en su baldosa.
+    void draw_mine_chests(const std::vector<MineChestInfo>& cofres, const Camera& camara);
     // Los enemigos de la mina: vivos, animados en el lugar; muertos, el cuerpo.
     // Los de más abajo tapan a los de atrás.
     void draw_enemies(const std::vector<EnemyInfo>& enemigos, const Camera& camara);
@@ -62,13 +64,15 @@ public:
     explicit MapRenderer(SDL2pp::Renderer& renderer);
 
     // Dibuja el suelo, la tierra arada y los cultivos y los animales (solo en
-    // la granja), los muebles de la zona, las rocas y los enemigos de la mina y los
-    // objetos.
-    // `rocas`, `enemigos`, `botines` y `llamas`: los de esta zona (vacíos fuera de la mina).
+    // la granja), los muebles de la zona, las rocas, los cofres y los enemigos de la
+    // mina y los objetos.
+    // `rocas`, `cofres`, `enemigos`, `botines` y `llamas`: los de esta zona (vacíos
+    // fuera de la mina).
     void render(const Zone& zona, const SoilTiles& tierra, const std::vector<AnimalInfo>& animales,
                 const std::vector<FurnitureInfo>& muebles, const std::vector<RockInfo>& rocas,
-                const std::vector<EnemyInfo>& enemigos, const std::vector<Position>& botines,
-                const std::vector<FlameInfo>& llamas, const Camera& camara);
+                const std::vector<MineChestInfo>& cofres, const std::vector<EnemyInfo>& enemigos,
+                const std::vector<Position>& botines, const std::vector<FlameInfo>& llamas,
+                const Camera& camara);
 
     // Los productos recién recolectados: el ícono sube desde el animal y se
     // desvanece, con el "+N" si los junté yo. Va encima de los jugadores (se

@@ -287,3 +287,10 @@ SpriteRef loot_sprite_ref(int frame) {
 SpriteRef flame_sprite_ref() {
     return {std::string(ENEMIGOS) + "Skull/fire/fire_skull.png", 0, 0, 0, 0};
 }
+
+SpriteRef mine_chest_sprite_ref(bool abierto) {
+    // chest_N es el cofre cerrado y chest_open_N la animación de abrirse: se
+    // usa el último cuadro de cada una (quieto, y abierto del todo).
+    const std::string carpeta = "Caverns/items and trap_animation/chest/";
+    return {carpeta + (abierto ? "chest_open_4.png" : "chest_4.png"), 0, 0, 16, 16};
+}

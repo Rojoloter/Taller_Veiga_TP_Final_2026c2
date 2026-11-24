@@ -244,6 +244,19 @@ TEST(AudioTracks, MovingItemsInAnOpenChestIsSilent) {
     EXPECT_EQ(sound_for(partida, ChestContentsEvent{{}}), std::nullopt);
 }
 
+TEST(AudioTracks, OpeningAMineChestSounds) {
+    GameState partida = partida_en_la_mina();
+    partida.update(MineChestsEvent{0, {MineChestInfo{{3, 3}, false}}});
+    EXPECT_EQ(sound_for(partida, MineChestsEvent{0, {MineChestInfo{{3, 3}, true}}}),
+              SoundEffect::CHEST_OPEN);
+}
+
+// Al entrar al nivel llegan los cofres que ya estaban abiertos: no se abrieron ahora.
+TEST(AudioTracks, EnteringALevelWithOpenedChestsIsSilent) {
+    const GameState partida = partida_en_la_mina();
+    EXPECT_EQ(sound_for(partida, MineChestsEvent{0, {MineChestInfo{{3, 3}, true}}}), std::nullopt);
+}
+
 // --- Oro, animales y desmayo ---
 
 TEST(AudioTracks, GainingGoldSounds) {

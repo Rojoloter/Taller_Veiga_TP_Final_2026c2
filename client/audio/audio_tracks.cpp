@@ -87,6 +87,27 @@ std::optional<SoundEffect> enemy_sound(const GameState& antes, const EnemiesEven
     return std::nullopt;
 }
 
+// Un cofre abandonado de mi nivel de la mina que estaba cerrado ahora está
+// abierto: alguien lo abrió. Al entrar al nivel llegan todos de golpe (los
+// abiertos de antes también): esos no suenan, porque antes no los conocía.
+std::optional<SoundEffect> mine_chest_sound(const GameState& antes, const MineChestsEvent& evento) {
+    const std::optional<ZoneId> mi_zona = antes.get_my_zone();
+    if (!mi_zona || mi_zona->kind != ZoneKind::CAVE || mi_zona->level != evento.level) {
+        return std::nullopt;
+    }
+    const std::vector<MineChestInfo> antes_cofres = antes.get_mine_chests_here();
+    const bool se_abrio_uno = std::any_of(
+            evento.chests.begin(), evento.chests.end(), [&](const MineChestInfo& cofre) {
+                return cofre.opened && std::any_of(antes_cofres.begin(), antes_cofres.end(),
+                                                   [&cofre](const MineChestInfo& previo) {
+                                                       return previo.pos.x == cofre.pos.x &&
+                                                              previo.pos.y == cofre.pos.y &&
+                                                              !previo.opened;
+                                                   });
+            });
+    return se_abrio_uno ? std::optional(SoundEffect::CHEST_OPEN) : std::nullopt;
+}
+
 // Un animal de la granja que tenía producto dejó de tenerlo: alguien lo recolectó.
 std::optional<SoundEffect> animal_product_sound(const GameState& antes,
                                                 const AnimalsEvent& evento) {
@@ -203,6 +224,9 @@ std::optional<SoundEffect> sound_for(const GameState& antes, const ServerMessage
     if (std::holds_alternative<ChestContentsEvent>(evento)) {
         // Llega al abrirlo y cada vez que cambia: solo suena la primera vez.
         return antes.get_open_chest() ? std::nullopt : std::optional(SoundEffect::CHEST_OPEN);
+    }
+    if (const auto* cofres = std::get_if<MineChestsEvent>(&evento)) {
+        return mine_chest_sound(antes, *cofres);
     }
     if (const auto* estado = std::get_if<PlayerStatusEvent>(&evento)) {
         return estado->gold > antes.get_status().gold ? std::optional(SoundEffect::COIN) :

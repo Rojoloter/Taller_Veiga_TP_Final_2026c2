@@ -72,6 +72,10 @@ SpriteRef loot_sprite_ref(int frame);
 // mismo sprite, que se tiñe según el color (ver MapRenderer::draw_flames).
 SpriteRef flame_sprite_ref();
 
+// Un cofre abandonado de la mina: cerrado, o abierto (ya se sacó el oro). Mide
+// 16x16: se dibuja ocupando su baldosa.
+SpriteRef mine_chest_sprite_ref(bool abierto);
+
 // Un mueble de la granja o de la cabaña (el cofre y la cama también lo son). El
 // mismo recorte es su ícono en la barra de inventario. nullopt si `tipo` no es un mueble
 // (is_furniture).

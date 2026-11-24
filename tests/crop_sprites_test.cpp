@@ -126,6 +126,12 @@ TEST(CropSprites, AttackingLooksDifferentFromIdle) {
 }
 
 // El botín es una moneda que gira: sus cuadros están en los assets y dan la vuelta.
+TEST(CropSprites, MineChestLooksDifferentWhenOpened) {
+    EXPECT_NO_THROW(resource(mine_chest_sprite_ref(false).archivo));
+    EXPECT_NO_THROW(resource(mine_chest_sprite_ref(true).archivo));
+    EXPECT_NE(mine_chest_sprite_ref(false).archivo, mine_chest_sprite_ref(true).archivo);
+}
+
 TEST(CropSprites, LootCoinSpinsInALoop) {
     for (int frame = 0; frame < FRAMES_BOTIN; ++frame) {
         EXPECT_NO_THROW(resource(loot_sprite_ref(frame).archivo)) << frame;

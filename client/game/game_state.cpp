@@ -169,4 +169,15 @@ std::vector<FlameInfo> GameState::get_flames_here() const {
     return nivel == llamas.end() ? std::vector<FlameInfo>{} : nivel->second;
 }
 
+void GameState::apply(const MineChestsEvent& e) { cofres_mina[e.level] = e.chests; }
+
+std::vector<MineChestInfo> GameState::get_mine_chests_here() const {
+    const std::optional<ZoneId> aca = get_my_zone();
+    if (!aca || aca->kind != ZoneKind::CAVE) {
+        return {};
+    }
+    const auto nivel = cofres_mina.find(aca->level);
+    return nivel == cofres_mina.end() ? std::vector<MineChestInfo>{} : nivel->second;
+}
+
 void GameState::apply(const GameCompletedEvent&) { felicitacion_pendiente = true; }

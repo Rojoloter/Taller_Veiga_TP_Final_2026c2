@@ -33,13 +33,16 @@ void MapRenderer::draw_sprite(const SpriteRef& sprite, const SDL2pp::Rect& desti
 void MapRenderer::render(const Zone& zona, const SoilTiles& tierra,
                          const std::vector<AnimalInfo>& animales,
                          const std::vector<FurnitureInfo>& muebles,
-                         const std::vector<RockInfo>& rocas, const std::vector<EnemyInfo>& enemigos,
+                         const std::vector<RockInfo>& rocas,
+                         const std::vector<MineChestInfo>& cofres,
+                         const std::vector<EnemyInfo>& enemigos,
                          const std::vector<Position>& botines, const std::vector<FlameInfo>& llamas,
                          const Camera& camara) {
     draw_ground(zona, camara);
     draw_soil(zona, tierra, camara);
     draw_furniture(zona, muebles, camara);
     draw_rocks(rocas, camara);
+    draw_mine_chests(cofres, camara);
     draw_enemies(enemigos, camara);
     draw_loot(botines, camara);   // Encima del cuerpo del enemigo que lo soltó.
     draw_flames(llamas, camara);  // Encima de todo: vuelan por el cuarto.
@@ -126,6 +129,15 @@ void MapRenderer::draw_rocks(const std::vector<RockInfo>& rocas, const Camera& c
         const int alto = sprite.alto * tam / sprite.ancho;
         const ScreenPoint esquina = camara.to_screen(roca.pos.x, roca.pos.y);
         draw_sprite(sprite, SDL2pp::Rect(esquina.x, esquina.y + tam - alto, tam, alto));
+    }
+}
+
+void MapRenderer::draw_mine_chests(const std::vector<MineChestInfo>& cofres, const Camera& camara) {
+    const int tam = camara.get_tile_size();
+    for (const MineChestInfo& cofre: cofres) {
+        const ScreenPoint esquina = camara.to_screen(cofre.pos.x, cofre.pos.y);
+        draw_sprite(mine_chest_sprite_ref(cofre.opened),
+                    SDL2pp::Rect(esquina.x, esquina.y, tam, tam));
     }
 }
 
