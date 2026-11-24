@@ -124,29 +124,12 @@ void Match::handle(PlayerId id, const MoveCommand& cmd) {
     }
     jugador.take_step();
     if (result == MoveResult::CHANGED_ZONE) {
-        // set de pelea: entró o salió de una sala de la mina (puede completarse).
-        send(center_handler.on_zone_changed(id, zona_anterior, game.get_player_zone_id(id)));
-        // al jugador: la zona nueva, antes que su posición nueva.
-        broadcaster.send_to(id, ZoneEvent{game.get_player_zone(id)});
-        // al jugador: si entró a la mina, las rocas, los enemigos y el loot de ese nivel.
-        const ZoneId zone = game.get_player_zone_id(id);
-        if (zone.kind == ZoneKind::CAVE) {
-            broadcaster.send_to(id, game.get_rocks(zone));
-            broadcaster.send_to(id, game.get_enemies(zone));
-            broadcaster.send_to(id, game.get_loot(zone));
-            broadcaster.send_to(id, game.get_flames(zone));
-            broadcaster.send_to(id, game.get_mine_chests(zone));
-            broadcaster.send_to(id, game.get_blood(zone));
-        }
-    }
-
-    const auto positions = game.get_players_positions();
-    const auto it = positions.find(id);
-    if (it == positions.end()) {
-        return;
+        on_zone_changed(id, zona_anterior);
+        return;  // Llegó por una salida: no hay loot en la llegada.
     }
     // a todos los jugadores: la nueva posición del jugador que se movió.
-    pending.push_back(PlayerMovedEvent{id, it->second, game.get_player_zone_id(id)});
+    pending.push_back(
+            PlayerMovedEvent{id, game.get_player_position(id), game.get_player_zone_id(id)});
     // al jugador: si se alejó del cofre que tenía abierto, se cierra.
     send(chest_handler.on_player_moved(id));
     // Si pisó loot, lo junta: todos ven que ya no está; el inventario y el oro, solo él.
@@ -208,7 +191,35 @@ void Match::handle(PlayerId id, const ChestMoveCommand& cmd) { send(chest_handle
 
 void Match::handle(PlayerId id, const CloseChestCommand&) { chest_handler.close(id); }
 
-void Match::handle(PlayerId id, const ChatCommand& cmd) { send(chat_handler.handle(id, cmd.text)); }
+void Match::handle(PlayerId id, const ChatCommand& cmd) {
+    const ZoneId antes = game.get_player_zone_id(id);
+    send(chat_handler.handle(id, cmd.text));
+    // Un cheat lo puede llevar a otra zona (/cheat bajar).
+    if (!(game.get_player_zone_id(id) == antes)) {
+        on_zone_changed(id, antes);
+    }
+}
+
+void Match::on_zone_changed(PlayerId id, ZoneId antes) {
+    const ZoneId zone = game.get_player_zone_id(id);
+    // set de pelea: entró o salió de una sala de la mina (puede completarse).
+    send(center_handler.on_zone_changed(id, antes, zone));
+    // al jugador: la zona nueva, antes que su posición nueva.
+    broadcaster.send_to(id, ZoneEvent{game.get_player_zone(id)});
+    // al jugador: si entró a la mina, las rocas, los enemigos y el loot de ese nivel.
+    if (zone.kind == ZoneKind::CAVE) {
+        broadcaster.send_to(id, game.get_rocks(zone));
+        broadcaster.send_to(id, game.get_enemies(zone));
+        broadcaster.send_to(id, game.get_loot(zone));
+        broadcaster.send_to(id, game.get_flames(zone));
+        broadcaster.send_to(id, game.get_mine_chests(zone));
+        broadcaster.send_to(id, game.get_blood(zone));
+    }
+    // a todos los jugadores: dónde apareció.
+    pending.push_back(PlayerMovedEvent{id, game.get_player_position(id), zone});
+    // al jugador: se fue de la zona del cofre que tenía abierto, se cierra.
+    send(chest_handler.on_player_moved(id));
+}
 
 void Match::handle(PlayerId id, const OfferGiftCommand& cmd) { send(gift_handler.offer(id, cmd)); }
 

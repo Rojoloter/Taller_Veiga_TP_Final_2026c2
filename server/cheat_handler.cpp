@@ -8,6 +8,8 @@
 #include <string>
 #include <utility>
 
+#include "server_error.h"
+
 namespace {
 
 // La vida y la energía viajan como u16: un tope para no desbordar.
@@ -22,6 +24,8 @@ const char* const HELP[] = {
         "/cheat energia <n>: pone la energía en n",
         "/cheat oro <n>: suma n de oro (con n negativo, resta)",
         "/cheat regar: riega todos los cultivos que piden agua",
+        "/cheat animales: junta la leche y los huevos que estén listos",
+        "/cheat bajar: baja al nivel siguiente de la mina (o entra, si estás afuera)",
         "/cheat set <cultivos|metales|animales|pelea|dinero>: completa ese set del centro "
         "comunitario",
         "/cheat set todos: completa todos los sets (y termina el juego)",
@@ -63,6 +67,12 @@ std::vector<TargetedEvent> CheatHandler::handle(PlayerId id, const std::string& 
     input >> name;
     if (name == "regar") {
         return water_crops(id);
+    }
+    if (name == "animales") {
+        return collect_animals(id);
+    }
+    if (name == "bajar") {
+        return descend(id);
     }
     if (name == "set") {
         std::string set;
@@ -139,6 +149,52 @@ std::vector<TargetedEvent> CheatHandler::water_crops(PlayerId id) {
             system_answer(id, "Regué " + std::to_string(soil.size()) + " cultivos");
     events.insert(events.end(), soil.begin(), soil.end());
     return events;
+}
+
+std::vector<TargetedEvent> CheatHandler::collect_animals(PlayerId id) {
+    Farm& farm = game.get_farm();
+    ItemInventory& inventario = game.get_player(id).get_inventory();
+    int leche = 0;
+    int huevos = 0;
+    bool lleno = false;
+    try {
+        for (size_t i = 0; i < farm.get_cows().size(); ++i) {
+            const auto vaca = static_cast<uint8_t>(i);
+            if (farm.is_cow_ready_to_milk(vaca)) {
+                inventario.add_item(Item(ItemType::MILK), 1);  // Si no entra, lanza y no la ordeña.
+                farm.collect_cow_milk(vaca);
+                ++leche;
+            }
+        }
+        for (size_t i = 0; i < farm.get_chickens().size(); ++i) {
+            const auto gallina = static_cast<uint8_t>(i);
+            const int cantidad = farm.get_available_eggs(gallina);
+            if (cantidad > 0) {
+                inventario.add_item(Item(ItemType::EGG), cantidad);
+                farm.collect_chicken_eggs(gallina);
+                huevos += cantidad;
+            }
+        }
+    } catch (const FullInventoryError&) {
+        lleno = true;
+    }
+    std::string texto = "Juntaste " + std::to_string(leche) + " de leche y " +
+                        std::to_string(huevos) + " huevos";
+    if (lleno) {
+        texto += " (se llenó el inventario)";
+    }
+    std::vector<TargetedEvent> events = system_answer(id, texto);
+    events.push_back(to_all(game.get_animals()));  // Los animales los ven todos.
+    events.push_back(to_player(id, InventoryUpdatedEvent{game.get_inventory(id)}));
+    return events;
+}
+
+std::vector<TargetedEvent> CheatHandler::descend(PlayerId id) {
+    if (!game.descend_cave(id)) {
+        return system_answer(id, "Ya estás en el último nivel de la mina");
+    }
+    const int nivel = game.get_player_zone_id(id).level + 1;  // ZoneId cuenta desde 0.
+    return system_answer(id, "Bajaste al nivel " + std::to_string(nivel) + " de la mina");
 }
 
 std::vector<TargetedEvent> CheatHandler::complete_set(PlayerId id, const std::string& nombre) {

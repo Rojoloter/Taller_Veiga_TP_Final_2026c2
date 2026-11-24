@@ -131,6 +131,30 @@ TEST(MatchTest, ChatReachesEveryPlayerWithTheSenderName) {
     match.join();
 }
 
+// Un cheat que cambia de zona manda lo mismo que caminar hasta ahí: la zona
+// nueva y lo que hay en ella al jugador, y su posición a todos.
+TEST(MatchTest, CheatToGoDownTheCaveSendsTheNewZone) {
+    Match match("CODE01", "test", 2, test_map());
+    match.start();
+
+    Queue<ServerMessage> events1;
+    Queue<ServerMessage> events2;
+    JoinResult p1 = match.add_player(events1, "Santi", PEINADO_1);
+    match.add_player(events2, "Pandamos", PEINADO_2);
+
+    p1.command_queue.push(PlayerCommand{p1.id, ChatCommand{"/cheat bajar"}});
+
+    const ZoneId cueva{ZoneKind::CAVE, 0};
+    EXPECT_TRUE(wait_for_event<ZoneEvent>(
+            events1, [](const ZoneEvent& e) { return e.zone.get_kind() == ZoneKind::CAVE; }));
+    EXPECT_TRUE(wait_for_event<RocksEvent>(events1, [](const RocksEvent&) { return true; }));
+    EXPECT_TRUE(wait_for_event<PlayerMovedEvent>(
+            events2, [&](const PlayerMovedEvent& e) { return e.id == p1.id && e.zone == cueva; }));
+
+    match.stop();
+    match.join();
+}
+
 TEST(MatchTest, RemovedPlayerIsAnnouncedToTheOthers) {
     Match match("CODE01", "test", 2, test_map());
     match.start();

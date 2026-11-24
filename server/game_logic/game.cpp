@@ -327,7 +327,12 @@ MoveResult Game::move_player(PlayerId player_id, Direction direction) {
         player.teleport(ZoneId{ZoneKind::FARM}, to_world(spawn_position()));
         return MoveResult::CHANGED_ZONE;
     }
-    const std::optional<ExitDestination> exit = exit_destination(object->type, zone_id);
+    return take_exit(player_id, object->type);
+}
+
+MoveResult Game::take_exit(PlayerId player_id, ObjectType tipo) {
+    Player& player = get_player(player_id);
+    const std::optional<ExitDestination> exit = exit_destination(tipo, player.get_zone());
     if (!exit) {
         return MoveResult::MOVED;
     }
@@ -342,6 +347,12 @@ MoveResult Game::move_player(PlayerId player_id, Direction direction) {
         mine.populate_level(exit->zone.level + 1, get_zone(map, exit->zone), generator);
     }
     return MoveResult::CHANGED_ZONE;
+}
+
+bool Game::descend_cave(PlayerId player_id) {
+    const bool en_la_mina = get_player_zone_id(player_id).kind == ZoneKind::CAVE;
+    const ObjectType salida = en_la_mina ? ObjectType::STAIRS : ObjectType::MINE_ENTRANCE;
+    return take_exit(player_id, salida) == MoveResult::CHANGED_ZONE;
 }
 
 Player& Game::get_player(PlayerId player_id) {

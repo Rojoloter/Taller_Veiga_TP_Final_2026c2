@@ -89,6 +89,9 @@ class Match: public Thread {
     // tick anterior. Así no importa la causa: gastar la energía, un golpe, un
     // cheat o el día nuevo.
     void send_condition_changes();
+    // El jugador pasó de `antes` a otra zona (caminando o con un cheat): el set de
+    // pelea, la zona nueva y lo que hay en ella (a él) y su posición (a todos).
+    void on_zone_changed(PlayerId id, ZoneId antes);
 
 public:
     // `config`: los valores de server.toml (sin config, los de por defecto).

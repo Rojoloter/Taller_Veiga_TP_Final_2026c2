@@ -12,8 +12,6 @@
 /*
  * Cheats para probar el juego: /cheat <comando> <valor>.
  * Funcionan aunque el jugador esté desmayado
- *
- * TODO: los animales y bajar de nivel en la mazmorra.
  * */
 class CheatHandler {
     Game& game;
@@ -24,6 +22,12 @@ class CheatHandler {
     std::vector<TargetedEvent> change_gold(PlayerId id, int amount);
     // Riega todos los cultivos de la granja que piden agua.
     std::vector<TargetedEvent> water_crops(PlayerId id);
+    // Junta la leche y los huevos que estén listos (sin gastar energía) y los
+    // pone en su inventario, hasta que se llene.
+    std::vector<TargetedEvent> collect_animals(PlayerId id);
+    // Lo baja al nivel siguiente de la mina (o al 1, si no está en la mina). La
+    // zona nueva y lo que hay en ella los manda Match (ve que cambió de zona).
+    std::vector<TargetedEvent> descend(PlayerId id);
     // Completa un set del centro comunitario, o todos. El aviso a todos y los
     // premios los da CommunityCenterHandler (ChatHandler lo llama después).
     std::vector<TargetedEvent> complete_set(PlayerId id, const std::string& nombre);

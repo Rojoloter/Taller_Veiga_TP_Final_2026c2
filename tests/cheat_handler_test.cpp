@@ -1,6 +1,7 @@
 #include "server/cheat_handler.h"
 
 #include <algorithm>
+#include <numeric>
 #include <optional>
 #include <string>
 #include <variant>
@@ -49,8 +50,8 @@ TEST(CheatHandlerTest, WithoutArgumentsListsTheCheats) {
             return std::get<ChatMessageEvent>(e.event).text.find(cheat) != std::string::npos;
         });
     };
-    for (const std::string cheat:
-         {"/cheat vida", "/cheat energia", "/cheat oro", "/cheat regar", "/cheat set todos"}) {
+    for (const std::string cheat: {"/cheat vida", "/cheat energia", "/cheat oro", "/cheat regar",
+                                   "/cheat animales", "/cheat bajar", "/cheat set todos"}) {
         EXPECT_TRUE(menciona(cheat)) << cheat;
     }
 }
@@ -127,6 +128,57 @@ TEST(CheatHandlerTest, WatersEveryCropThatNeedsIt) {
     ASSERT_EQ(events.size(), 2u);                   // el aviso y la baldosa
     EXPECT_FALSE(events[1].recipient.has_value());  // la tierra la ven todos
     EXPECT_NE(std::get_if<SoilUpdatedEvent>(&events[1].event), nullptr);
+}
+
+// --- Animales ---
+
+namespace {
+int count_of(const Inventory& inventario, ItemType objeto) {
+    return std::accumulate(inventario.begin(), inventario.end(), 0,
+                           [objeto](int total, const InventorySlot& slot) {
+                               return slot.item == objeto ? total + slot.quantity : total;
+                           });
+}
+}  // namespace
+
+// Junta todo lo que está listo, sin gastar energía, y todos ven los animales.
+TEST(CheatHandlerTest, CollectsEveryAnimalProduct) {
+    OnePlayerGame g;
+    Farm& farm = g.game.get_farm();
+    farm.add_cow();
+    farm.add_chicken();
+    farm.add_chicken();
+    farm.add_time(2 * 1200);  // Dos días: la vaca da leche y cada gallina, dos huevos.
+    const uint16_t energia = g.game.get_status(1).energy;
+
+    const std::vector<TargetedEvent> events = g.cheats.handle(1, "animales");
+
+    EXPECT_EQ(count_of(g.game.get_inventory(1), ItemType::MILK), 1);
+    EXPECT_EQ(count_of(g.game.get_inventory(1), ItemType::EGG), 4);
+    EXPECT_FALSE(farm.is_cow_ready_to_milk(0));
+    EXPECT_EQ(g.game.get_status(1).energy, energia);
+    EXPECT_TRUE(has_event<AnimalsEvent>(events));
+    EXPECT_TRUE(has_event<InventoryUpdatedEvent>(events));
+}
+
+// --- Mina ---
+
+// Desde afuera entra al nivel 1; desde la mina, baja de a uno hasta el último.
+TEST(CheatHandlerTest, GoesDownTheCaveOneLevelAtATime) {
+    OnePlayerGame g;
+    g.cheats.handle(1, "bajar");
+    EXPECT_EQ(g.game.get_player_zone_id(1), (ZoneId{ZoneKind::CAVE, 0}));
+    g.cheats.handle(1, "bajar");
+    EXPECT_EQ(g.game.get_player_zone_id(1), (ZoneId{ZoneKind::CAVE, 1}));
+
+    for (size_t i = 2; i < CAVE_LEVELS; ++i) {
+        g.cheats.handle(1, "bajar");
+    }
+    const ZoneId ultimo{ZoneKind::CAVE, static_cast<uint8_t>(CAVE_LEVELS - 1)};
+    EXPECT_EQ(g.game.get_player_zone_id(1), ultimo);
+    const std::vector<TargetedEvent> events = g.cheats.handle(1, "bajar");
+    EXPECT_EQ(g.game.get_player_zone_id(1), ultimo);  // No hay más abajo.
+    EXPECT_NE(first_message(events).text.find("último"), std::string::npos);
 }
 
 // --- Centro comunitario ---

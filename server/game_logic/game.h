@@ -79,6 +79,11 @@ class Game {
     // Si ningún otro jugador está en esa zona.
     bool is_alone_in(ZoneId zone, PlayerId player_id) const;
 
+    // Pasa al jugador por la salida `tipo` de la zona donde está (a la zona a la
+    // que lleva). MOVED si esa salida no lleva a ningún lado (la escalera del
+    // último nivel).
+    MoveResult take_exit(PlayerId player_id, ObjectType tipo);
+
 public:
     // `config`: los valores de server.toml. Sin config, los de por defecto
     // (los mismos que el archivo inicial).
@@ -93,6 +98,11 @@ public:
     // Mueve al jugador si la baldosa de destino se puede caminar.
     // Si es una salida, lo pasa a la zona a la que lleva.
     MoveResult move_player(PlayerId player_id, Direction direction);
+
+    // Para el cheat: lo baja al nivel siguiente de la mina, como si bajara la
+    // escalera (o al nivel 1, como si entrara, si no está en la mina). False si
+    // ya está en el último nivel.
+    bool descend_cave(PlayerId player_id);
 
     // Elimina a un jugador de la partida. Devuelve los eventos que eso provoque
     // (si era el último que faltaba confirmar, arranca el día nuevo).
