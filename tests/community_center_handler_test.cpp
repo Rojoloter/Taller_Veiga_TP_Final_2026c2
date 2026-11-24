@@ -320,3 +320,38 @@ TEST(CommunityCenterHandlerTest, StatusFollowsTheDonations) {
     EXPECT_TRUE(says(eventos, "Productos animales: falta leche x5, huevo x6"));
     EXPECT_TRUE(says(eventos, "Metales: completo."));
 }
+
+// --- Set de pelea ---
+
+// Cuando se cumplen las cuatro partes, se anuncia y todos reciben el premio.
+TEST(CommunityCenterHandlerTest, CombatSetIsAnnouncedAndRewarded) {
+    AtTheCenter t;
+    CommunityCenter& centro = t.game.get_community_center();
+    for (int sala = 1; sala <= 3; ++sala) {
+        centro.register_skeleton_defeat(ANA, sala);
+    }
+    centro.register_vampire_defeat(ANA, 1, 10);
+    centro.register_vampire_defeat(ANA, 1, 11);
+    for (int orco = 0; orco < 4; ++orco) {
+        centro.register_orc_defeat(ANA, 2, orco);
+    }
+    centro.enter_room(ANA, true);  // Una sala con calavera...
+    centro.leave_room(ANA, true);  // ...de la que salió sin que le pegaran.
+
+    const int vida_antes = t.game.get_status(ANA).max_health;
+    const auto eventos = t.centro.announce_new_completions();
+    EXPECT_TRUE(says(eventos, "¡Se completó el set de pelea"));
+    EXPECT_GT(t.game.get_status(ANA).max_health, vida_antes);  // +25%
+    EXPECT_TRUE(t.centro.announce_new_completions().empty());  // No se anuncia dos veces.
+}
+
+// Al salir de la mina se corta la cuenta de esqueletos de salas consecutivas.
+TEST(CommunityCenterHandlerTest, LeavingTheMineResetsTheSkeletonCount) {
+    AtTheCenter t;
+    CommunityCenter& centro = t.game.get_community_center();
+    centro.register_skeleton_defeat(ANA, 1);
+    centro.register_skeleton_defeat(ANA, 2);
+    t.centro.on_zone_changed(ANA, ZoneId{ZoneKind::CAVE, 1}, ZoneId{ZoneKind::TOWN});
+    centro.register_skeleton_defeat(ANA, 3);  // Ya no es la tercera seguida.
+    EXPECT_FALSE(centro.get_combat_status().skeletons);
+}

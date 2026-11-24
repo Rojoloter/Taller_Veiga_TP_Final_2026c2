@@ -106,11 +106,14 @@ void Match::handle(PlayerId id, const JoinCommand& cmd) {
 
 // TODO: pasarlo al action_hanlder
 void Match::handle(PlayerId id, const MoveCommand& cmd) {
+    const ZoneId zona_anterior = game.get_player_zone_id(id);
     const MoveResult result = game.move_player(id, cmd.dir);
     if (result == MoveResult::BLOCKED) {
         return;  // chocó: no cambió nada, no hay que avisar
     }
     if (result == MoveResult::CHANGED_ZONE) {
+        // set de pelea: entró o salió de una sala de la mina (puede completarse).
+        send(center_handler.on_zone_changed(id, zona_anterior, game.get_player_zone_id(id)));
         // al jugador: la zona nueva, antes que su posición nueva.
         broadcaster.send_to(id, ZoneEvent{game.get_player_zone(id)});
         // al jugador: si entró a la mina, las rocas, los enemigos y el loot de ese nivel.
@@ -168,6 +171,8 @@ void Match::handle(PlayerId id, const UseItemCommand& cmd) {
         send({*accion});
     }
     send(action_handler.use_item(id, cmd));
+    // Si el golpe mató a un enemigo, puede haberse completado el set de pelea.
+    send(center_handler.announce_new_completions());
 }
 
 void Match::handle(PlayerId id, const InteractCommand& cmd) {

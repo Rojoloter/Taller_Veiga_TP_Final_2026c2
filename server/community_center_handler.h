@@ -26,6 +26,11 @@ class CommunityCenterHandler {
     Game& game;
     // Los jugadores que tocaron el edificio (pueden donar mientras estén al lado).
     std::set<PlayerId> visitantes;
+    // Los sets cuyo "se completó" ya se anunció (y se repartieron los premios).
+    std::set<CommunitySetType> anunciados;
+
+    // Si en ese nivel de la mina hay una calavera.
+    bool room_has_skull(ZoneId nivel) const;
 
     // Si el jugador está al lado de alguna baldosa del edificio, en el pueblo.
     bool is_near(PlayerId id) const;
@@ -56,6 +61,16 @@ public:
     // completaron antes) y al tocar el edificio (lo que no entró, por ejemplo
     // las semillas con el inventario lleno, queda pendiente hasta entonces).
     std::vector<TargetedEvent> grant_pending(PlayerId id);
+
+    // Los sets que se completaron desde la última vez (por donaciones o por el
+    // set de pelea): se anuncian a todos y se reparten sus premios. Se llama
+    // después de cualquier cosa que pueda completar un set.
+    std::vector<TargetedEvent> announce_new_completions();
+
+    // El jugador pasó de una zona a otra: para el set de pelea, entró o salió de
+    // una sala de la mina (y si salió de la mina, se corta la cuenta de
+    // esqueletos de salas consecutivas).
+    std::vector<TargetedEvent> on_zone_changed(PlayerId id, ZoneId antes, ZoneId ahora);
 
     void remove_player(PlayerId id) { visitantes.erase(id); }
 

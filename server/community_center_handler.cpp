@@ -233,10 +233,8 @@ std::vector<TargetedEvent> CommunityCenterHandler::donate_gold(PlayerId id, int 
     if (centro.is_set_complete(CommunitySetType::MONEY)) {
         eventos.push_back(answer(id, "¡Gracias! Con tus " + std::to_string(dona) +
                                              " de oro se completó el set de dinero."));
-        eventos.push_back(to_all(ChatMessageEvent{
-                ChatKind::SYSTEM, "", "¡Se completó el set de dinero del centro comunitario!"}));
-        const std::vector<TargetedEvent> premios = grant_to_everyone();
-        eventos.insert(eventos.end(), premios.begin(), premios.end());
+        const std::vector<TargetedEvent> aviso = announce_new_completions();
+        eventos.insert(eventos.end(), aviso.begin(), aviso.end());
     } else {
         eventos.push_back(answer(id, "¡Gracias! Donaste " + std::to_string(dona) +
                                              " de oro. Faltan " +
@@ -287,11 +285,8 @@ std::vector<TargetedEvent> CommunityCenterHandler::donate_items(PlayerId id, Ite
     if (centro.is_set_complete(*set)) {
         eventos.push_back(answer(id, "¡Gracias! Con " + donacion + " se completó el set de " +
                                              set_name(*set) + "."));
-        eventos.push_back(to_all(ChatMessageEvent{
-                ChatKind::SYSTEM, "",
-                "¡Se completó el set de " + set_name(*set) + " del centro comunitario!"}));
-        const std::vector<TargetedEvent> premios = grant_to_everyone();
-        eventos.insert(eventos.end(), premios.begin(), premios.end());
+        const std::vector<TargetedEvent> aviso = announce_new_completions();
+        eventos.insert(eventos.end(), aviso.begin(), aviso.end());
     } else {
         eventos.push_back(answer(
                 id, "¡Gracias! Donaste " + donacion + " al set de " + set_name(*set) + ". Faltan " +
@@ -380,4 +375,47 @@ std::vector<TargetedEvent> CommunityCenterHandler::status(PlayerId id) const {
         eventos.push_back(answer(id, titulo + ": " + (falta.empty() ? "completo." : falta + ".")));
     }
     return eventos;
+}
+
+std::vector<TargetedEvent> CommunityCenterHandler::announce_new_completions() {
+    const CommunityCenter& centro = game.get_community_center();
+    std::vector<TargetedEvent> eventos;
+    for (const CommunitySetType set: SETS) {
+        if (centro.is_set_complete(set) && anunciados.insert(set).second) {
+            eventos.push_back(to_all(ChatMessageEvent{
+                    ChatKind::SYSTEM, "",
+                    "¡Se completó el set de " + set_name(set) + " del centro comunitario!"}));
+        }
+    }
+    if (!eventos.empty()) {
+        const std::vector<TargetedEvent> premios = grant_to_everyone();
+        eventos.insert(eventos.end(), premios.begin(), premios.end());
+    }
+    return eventos;
+}
+
+std::vector<TargetedEvent> CommunityCenterHandler::on_zone_changed(PlayerId id, ZoneId antes,
+                                                                   ZoneId ahora) {
+    CommunityCenter& centro = game.get_community_center();
+    if (antes.kind == ZoneKind::CAVE) {
+        // Se fue de una sala: si tenía calavera y no le pegaron, cumplió esa parte.
+        // Desmayado no se puede mover, así que si salió caminando, sobrevivió.
+        centro.leave_room(id, !game.get_player(id).is_unconscious());
+    }
+    if (ahora.kind == ZoneKind::CAVE) {
+        // TODO: cuando los enemigos ataquen, cada golpe que reciba el jugador en la
+        // mina tiene que llamar a centro.register_enemy_damage(id): hoy nadie le
+        // pega, así que sobrevivir a la calavera "sin daño" se cumple siempre.
+        centro.enter_room(id, room_has_skull(ahora));
+    } else if (antes.kind == ZoneKind::CAVE) {
+        // Salió de la mina: los esqueletos tienen que ser de salas consecutivas.
+        centro.reset_skeleton_sequence(id);
+    }
+    return announce_new_completions();
+}
+
+bool CommunityCenterHandler::room_has_skull(ZoneId nivel) const {
+    const EnemiesEvent enemigos = game.get_enemies(nivel);
+    return std::any_of(enemigos.enemies.begin(), enemigos.enemies.end(),
+                       [](const EnemyInfo& enemigo) { return enemigo.type == EnemyType::SKULL; });
 }
