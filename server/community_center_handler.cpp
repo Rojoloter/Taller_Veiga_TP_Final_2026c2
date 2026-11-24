@@ -1,9 +1,12 @@
 #include "community_center_handler.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cstdlib>
 #include <sstream>
+#include <string>
 #include <utility>
+#include <vector>
 
 #include "../common/item_names.h"
 
@@ -60,6 +63,64 @@ std::string set_name(CommunitySetType set) {
             return "dinero";
     }
     return "";
+}
+
+// Los objetos que pide cada set (los mismos que reconoce set_of).
+std::vector<ItemType> items_of(CommunitySetType set) {
+    switch (set) {
+        case CommunitySetType::CROPS:
+            return {ItemType::STRAWBERRY, ItemType::GREEN_ONION, ItemType::POTATO,
+                    ItemType::PUMPKIN};
+        case CommunitySetType::MINERALS:
+            return {ItemType::COAL, ItemType::LAPIS_LAZULI, ItemType::SILVER, ItemType::GOLD};
+        case CommunitySetType::ANIMAL_PRODUCTS:
+            return {ItemType::MILK, ItemType::EGG};
+        case CommunitySetType::COMBAT:
+        case CommunitySetType::MONEY:
+            break;
+    }
+    return {};
+}
+
+// "1.500": con separador de miles, como el oro del HUD.
+std::string format_gold(int oro) {
+    std::string digitos = std::to_string(oro);
+    for (int i = static_cast<int>(digitos.size()) - 3; i > 0; i -= 3) {
+        digitos.insert(static_cast<size_t>(i), ".");
+    }
+    return digitos;
+}
+
+// Une partes de una frase: "a, b" con `entre`.
+std::string join(const std::vector<std::string>& partes, const std::string& entre) {
+    std::string texto;
+    for (const std::string& parte: partes) {
+        texto += (texto.empty() ? "" : entre) + parte;
+    }
+    return texto;
+}
+
+// Lo que falta del set de pelea ("vencer 2 vampiros de la misma pareja y
+// sobrevivir a una calavera sin daño"), o vacío si nada.
+std::string missing_combat(const CombatStatus& pelea) {
+    std::vector<std::string> vencer;
+    if (!pelea.skeletons) {
+        vencer.emplace_back("3 esqueletos de salas consecutivas");
+    }
+    if (!pelea.vampires) {
+        vencer.emplace_back("2 vampiros de la misma pareja");
+    }
+    if (!pelea.orcs) {
+        vencer.emplace_back("4 orcos del mismo grupo");
+    }
+    std::vector<std::string> partes;
+    if (!vencer.empty()) {
+        partes.push_back("vencer " + join(vencer, ", "));
+    }
+    if (!pelea.skull) {
+        partes.emplace_back("sobrevivir a una calavera sin daño");
+    }
+    return join(partes, " y ");
 }
 
 // Los sets, en el orden en que se entregan los premios.
@@ -119,6 +180,9 @@ std::optional<std::vector<TargetedEvent>> CommunityCenterHandler::greet(PlayerId
             answer(id, "¡Bienvenido al centro comunitario! Para donar: /donar <producto> "
                        "<cantidad> (cultivos increíbles o perfectos, minerales, leche y huevos), "
                        "o /donar oro <cantidad>.")};
+    // Qué falta de cada set.
+    const std::vector<TargetedEvent> estado = status(id);
+    eventos.insert(eventos.end(), estado.begin(), estado.end());
     // Los premios que no se pudieron entregar antes (por ejemplo, inventario lleno).
     const std::vector<TargetedEvent> pendientes = grant_pending(id);
     eventos.insert(eventos.end(), pendientes.begin(), pendientes.end());
@@ -278,6 +342,42 @@ std::vector<TargetedEvent> CommunityCenterHandler::grant_to_everyone() {
     for (const auto& [jugador, posicion]: game.get_players_positions()) {
         const std::vector<TargetedEvent> premios = grant_pending(jugador);
         eventos.insert(eventos.end(), premios.begin(), premios.end());
+    }
+    return eventos;
+}
+
+std::string CommunityCenterHandler::missing_items(CommunitySetType set) const {
+    const CommunityCenter& centro = game.get_community_center();
+    std::vector<std::string> faltan;
+    for (const ItemType objeto: items_of(set)) {
+        const int falta = centro.get_remaining_quantity(set, objeto);
+        if (falta > 0) {
+            faltan.push_back(Market::name_of_product(objeto) + " x" + std::to_string(falta));
+        }
+    }
+    return join(faltan, ", ");
+}
+
+std::vector<TargetedEvent> CommunityCenterHandler::status(PlayerId id) const {
+    const CommunityCenter& centro = game.get_community_center();
+    std::vector<TargetedEvent> eventos;
+    for (const CommunitySetType set: SETS) {
+        std::string titulo = set_name(set);
+        titulo[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(titulo[0])));
+        if (set == CommunitySetType::CROPS) {
+            titulo += " (increíbles o perfectos)";
+        }
+        std::string falta;
+        if (!centro.is_set_complete(set)) {
+            if (set == CommunitySetType::COMBAT) {
+                falta = "falta " + missing_combat(centro.get_combat_status());
+            } else if (set == CommunitySetType::MONEY) {
+                falta = "faltan " + format_gold(centro.get_remaining_gold()) + " de oro";
+            } else {
+                falta = "falta " + missing_items(set);
+            }
+        }
+        eventos.push_back(answer(id, titulo + ": " + (falta.empty() ? "completo." : falta + ".")));
     }
     return eventos;
 }

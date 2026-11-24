@@ -161,6 +161,8 @@ std::optional<ItemType> Market::product_named(const std::string& name) {
     return product_type(name);
 }
 
+std::string Market::name_of_product(ItemType type) { return product_name(type); }
+
 bool Market::is_market_command(const std::string& command) {
     return command == "consultar_catalogo" || command == "comprar" || command == "vender";
 }

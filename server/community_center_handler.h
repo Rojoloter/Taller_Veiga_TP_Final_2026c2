@@ -32,6 +32,10 @@ class CommunityCenterHandler {
     std::vector<TargetedEvent> donate_gold(PlayerId id, int cantidad);
     std::vector<TargetedEvent> donate_items(PlayerId id, ItemType producto,
                                             const std::string& nombre, int cantidad);
+    // Qué falta de cada set, un mensaje por set (al tocar el edificio).
+    std::vector<TargetedEvent> status(PlayerId id) const;
+    // Lo que falta de los objetos de un set ("frutilla x3, papa x1"), o vacío si nada.
+    std::string missing_items(CommunitySetType set) const;
     // Se completó un set: su premio para todos los jugadores de la partida.
     std::vector<TargetedEvent> grant_to_everyone();
 

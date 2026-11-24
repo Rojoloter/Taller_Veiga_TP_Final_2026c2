@@ -267,8 +267,8 @@ TEST(CommunityCenterHandlerTest, SeedsWaitForRoomInTheInventory) {
         t.game.add_item(BETO, Item(cosa), 1);
     }
     t.visit();
-    for (const ItemType cultivo: {ItemType::STRAWBERRY, ItemType::GREEN_ONION, ItemType::POTATO,
-                                  ItemType::PUMPKIN}) {
+    for (const ItemType cultivo:
+         {ItemType::STRAWBERRY, ItemType::GREEN_ONION, ItemType::POTATO, ItemType::PUMPKIN}) {
         t.game.add_item(ANA, Item(cultivo, CropQuality::PERFECT), 3);
     }
     t.centro.donate(ANA, "frutilla 3");
@@ -293,4 +293,30 @@ TEST(CommunityCenterHandlerTest, MoneyRewardIsTheMarketBonus) {
     t.game.get_player(ANA).add_gold_coins(10000);
     const auto eventos = t.centro.donate(ANA, "oro 10000");
     EXPECT_TRUE(says(eventos, "mitad de precio"));
+}
+
+// --- Estado de los sets ---
+
+// Al tocar el edificio se ve qué falta de cada set, con los nombres de /donar.
+TEST(CommunityCenterHandlerTest, TouchingShowsWhatEachSetNeeds) {
+    AtTheCenter t;
+    const auto eventos = *t.centro.greet(ANA, EDIFICIO);
+    EXPECT_TRUE(says(eventos, "Cultivos (increíbles o perfectos): falta frutilla x3"));
+    EXPECT_TRUE(says(eventos, "Metales: falta orbe_carbon x10, orbe_lapislazuli x7"));
+    EXPECT_TRUE(says(eventos, "Productos animales: falta leche x5, huevo x10"));
+    EXPECT_TRUE(says(eventos, "Pelea: falta vencer 3 esqueletos"));
+    EXPECT_TRUE(says(eventos, "sobrevivir a una calavera sin daño"));
+    EXPECT_TRUE(says(eventos, "Dinero: faltan 10.000 de oro"));
+}
+
+// Lo donado ya no aparece, y un set completo dice "completo".
+TEST(CommunityCenterHandlerTest, StatusFollowsTheDonations) {
+    AtTheCenter t;
+    t.visit();
+    t.game.add_item(ANA, Item(ItemType::EGG), 4);
+    t.centro.donate(ANA, "huevo 4");
+    t.complete_minerals();
+    const auto eventos = *t.centro.greet(ANA, EDIFICIO);
+    EXPECT_TRUE(says(eventos, "Productos animales: falta leche x5, huevo x6"));
+    EXPECT_TRUE(says(eventos, "Metales: completo."));
 }

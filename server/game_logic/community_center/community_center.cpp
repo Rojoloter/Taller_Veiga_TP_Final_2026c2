@@ -6,19 +6,21 @@ CommunityCenter::CommunityCenter(const DonationSet& crops, const DonationSet& mi
                                  const DonationSet& animal_products):
         crops(crops), minerals(minerals), animal_products(animal_products), donated_gold(0) {}
 
-bool CommunityCenter::is_combat_complete() const {
-    bool skeletons = false;
-    bool vampires = false;
-    bool orcs = false;
-    bool skull = false;
+CombatStatus CommunityCenter::get_combat_status() const {
+    CombatStatus estado{false, false, false, false};
     for (const auto& pair: combat_progress) {
         const CombatProgress& progress = pair.second;
-        skeletons = skeletons || progress.has_completed_skeletons();
-        vampires = vampires || progress.has_completed_vampires();
-        orcs = orcs || progress.has_completed_orcs();
-        skull = skull || progress.has_completed_skull();
+        estado.skeletons = estado.skeletons || progress.has_completed_skeletons();
+        estado.vampires = estado.vampires || progress.has_completed_vampires();
+        estado.orcs = estado.orcs || progress.has_completed_orcs();
+        estado.skull = estado.skull || progress.has_completed_skull();
     }
-    return skeletons && vampires && orcs && skull;
+    return estado;
+}
+
+bool CommunityCenter::is_combat_complete() const {
+    const CombatStatus estado = get_combat_status();
+    return estado.skeletons && estado.vampires && estado.orcs && estado.skull;
 }
 
 void CommunityCenter::donate_items_from(Player& player, const CommunitySetType type, const int slot,

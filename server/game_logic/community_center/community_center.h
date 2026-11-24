@@ -12,6 +12,14 @@
 
 enum class CommunitySetType { CROPS, MINERALS, ANIMAL_PRODUCTS, COMBAT, MONEY };
 
+// Qué partes del set de pelea ya se cumplieron (entre todos los jugadores).
+struct CombatStatus {
+    bool skeletons;
+    bool vampires;
+    bool orcs;
+    bool skull;
+};
+
 class CommunityCenter {
     static constexpr int REQUIRED_GOLD = 10000;
     static constexpr int MINERALS_GOLD_REWARD = 500;
@@ -64,6 +72,9 @@ public:
     // Reinicia la secuencia de esqueletos derrotados, por ejemplo al abandonar la mina, para cierto
     // jugador
     void reset_skeleton_sequence(PlayerId player_id);
+
+    // Qué partes del set de pelea ya cumplió alguno de los jugadores.
+    CombatStatus get_combat_status() const;
 
     // Si el jugador ya recibió el premio de ese set.
     bool was_rewarded(CommunitySetType type, PlayerId player_id) const;
