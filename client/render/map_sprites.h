@@ -54,18 +54,23 @@ SpriteRef ready_icon_sprite_ref();
 // 24x22: se dibuja ocupando su baldosa.
 SpriteRef mineral_rock_sprite_ref(MineralType mineral);
 
-// Los enemigos de la mina. Vivos se animan en el lugar (la tira "idle"); muertos
-// se dibuja el último cuadro de su muerte (el cuerpo en el piso). Cada cuadro
-// viene recortado alrededor del personaje, con los pies en el borde de abajo:
-// se dibuja al doble, apoyado en el centro de su baldosa.
-int enemy_frame_count(EnemyType tipo, bool vivo);
+// Los enemigos de la mina. Vivos se animan en el lugar (la tira "idle", o la
+// de "ataque" si tiene a un jugador en su rango); muertos se dibuja el último
+// cuadro de su muerte (el cuerpo en el piso). Cada cuadro viene recortado
+// alrededor del personaje, con los pies en el borde de abajo: se dibuja al
+// doble, apoyado en el centro de su baldosa.
+int enemy_frame_count(EnemyType tipo, bool vivo, bool atacando);
 // `frame` se toma módulo la cantidad de cuadros.
-SpriteRef enemy_sprite_ref(EnemyType tipo, bool vivo, int frame);
+SpriteRef enemy_sprite_ref(EnemyType tipo, bool vivo, bool atacando, int frame);
 
 // El botín que sueltan los enemigos: una moneda que gira. El server no dice qué
 // hay (oro o plata): se ve igual. `frame` se toma módulo FRAMES_BOTIN.
 constexpr int FRAMES_BOTIN = 4;
 SpriteRef loot_sprite_ref(int frame);
+
+// Una llama de la mina (la que tira la calavera o la del lanzallamas): un
+// mismo sprite, que se tiñe según el color (ver MapRenderer::draw_flames).
+SpriteRef flame_sprite_ref();
 
 // Un mueble de la granja o de la cabaña (el cofre y la cama también lo son). El
 // mismo recorte es su ícono en la barra de inventario. nullopt si `tipo` no es un mueble

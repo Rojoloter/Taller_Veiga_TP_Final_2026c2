@@ -158,4 +158,15 @@ std::vector<Position> GameState::get_loot_here() const {
     return nivel == botines.end() ? std::vector<Position>{} : nivel->second;
 }
 
+void GameState::apply(const FlamesEvent& e) { llamas[e.level] = e.flames; }
+
+std::vector<FlameInfo> GameState::get_flames_here() const {
+    const std::optional<ZoneId> aca = get_my_zone();
+    if (!aca || aca->kind != ZoneKind::CAVE) {
+        return {};
+    }
+    const auto nivel = llamas.find(aca->level);
+    return nivel == llamas.end() ? std::vector<FlameInfo>{} : nivel->second;
+}
+
 void GameState::apply(const GameCompletedEvent&) { felicitacion_pendiente = true; }

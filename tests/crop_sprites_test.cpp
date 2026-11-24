@@ -83,15 +83,18 @@ TEST(CropSprites, EachMineralHasItsRock) {
     EXPECT_EQ(recortes.size(), 4u);
 }
 
-// Cada enemigo tiene sus cuadros en los assets: vivo, animado; muerto, un solo cuadro.
+// Cada enemigo tiene sus cuadros en los assets: vivo (quieto y atacando,
+// animados) y muerto, un solo cuadro.
 TEST(CropSprites, EnemySpritesAreInTheAssets) {
     for (const EnemyType tipo: {EnemyType::SKELETON, EnemyType::ORC, EnemyType::VAMPIRE_WOMAN,
                                 EnemyType::VAMPIRE_MAN, EnemyType::SKULL}) {
         for (const bool vivo: {true, false}) {
-            for (int frame = 0; frame < enemy_frame_count(tipo, vivo); ++frame) {
-                const SpriteRef sprite = enemy_sprite_ref(tipo, vivo, frame);
-                EXPECT_NO_THROW(resource(sprite.archivo)) << sprite.archivo;
-                EXPECT_GT(sprite.ancho, 0);
+            for (const bool atacando: {true, false}) {
+                for (int frame = 0; frame < enemy_frame_count(tipo, vivo, atacando); ++frame) {
+                    const SpriteRef sprite = enemy_sprite_ref(tipo, vivo, atacando, frame);
+                    EXPECT_NO_THROW(resource(sprite.archivo)) << sprite.archivo;
+                    EXPECT_GT(sprite.ancho, 0);
+                }
             }
         }
     }
@@ -99,14 +102,27 @@ TEST(CropSprites, EnemySpritesAreInTheAssets) {
 
 // Vivo se anima en loop; muerto queda el último cuadro de su muerte.
 TEST(CropSprites, EnemiesLoopAliveAndLieDead) {
-    EXPECT_GT(enemy_frame_count(EnemyType::SKELETON, true), 1);
-    EXPECT_EQ(enemy_sprite_ref(EnemyType::SKELETON, true, 0).x,
-              enemy_sprite_ref(EnemyType::SKELETON, true,
-                               enemy_frame_count(EnemyType::SKELETON, true))
+    EXPECT_GT(enemy_frame_count(EnemyType::SKELETON, true, false), 1);
+    EXPECT_EQ(enemy_sprite_ref(EnemyType::SKELETON, true, false, 0).x,
+              enemy_sprite_ref(EnemyType::SKELETON, true, false,
+                               enemy_frame_count(EnemyType::SKELETON, true, false))
                       .x);
-    EXPECT_EQ(enemy_frame_count(EnemyType::ORC, false), 1);
-    EXPECT_EQ(enemy_sprite_ref(EnemyType::ORC, false, 0).x,
-              enemy_sprite_ref(EnemyType::ORC, false, 7).x);
+    EXPECT_EQ(enemy_frame_count(EnemyType::ORC, false, false), 1);
+    EXPECT_EQ(enemy_sprite_ref(EnemyType::ORC, false, false, 0).x,
+              enemy_sprite_ref(EnemyType::ORC, false, false, 7).x);
+}
+
+// Atacando se ve distinto de parado quieto (otra tira de cuadros).
+TEST(CropSprites, AttackingLooksDifferentFromIdle) {
+    for (const EnemyType tipo:
+         {EnemyType::SKELETON, EnemyType::ORC, EnemyType::VAMPIRE_WOMAN, EnemyType::VAMPIRE_MAN}) {
+        EXPECT_NE(enemy_sprite_ref(tipo, true, true, 0).archivo,
+                  enemy_sprite_ref(tipo, true, false, 0).archivo)
+                << static_cast<int>(tipo);
+    }
+    // La calavera ataca a distancia: no tiene tira propia de ataque.
+    EXPECT_EQ(enemy_sprite_ref(EnemyType::SKULL, true, true, 0).archivo,
+              enemy_sprite_ref(EnemyType::SKULL, true, false, 0).archivo);
 }
 
 // El botín es una moneda que gira: sus cuadros están en los assets y dan la vuelta.

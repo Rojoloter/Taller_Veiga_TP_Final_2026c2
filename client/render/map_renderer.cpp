@@ -34,13 +34,15 @@ void MapRenderer::render(const Zone& zona, const SoilTiles& tierra,
                          const std::vector<AnimalInfo>& animales,
                          const std::vector<FurnitureInfo>& muebles,
                          const std::vector<RockInfo>& rocas, const std::vector<EnemyInfo>& enemigos,
-                         const std::vector<Position>& botines, const Camera& camara) {
+                         const std::vector<Position>& botines, const std::vector<FlameInfo>& llamas,
+                         const Camera& camara) {
     draw_ground(zona, camara);
     draw_soil(zona, tierra, camara);
     draw_furniture(zona, muebles, camara);
     draw_rocks(rocas, camara);
     draw_enemies(enemigos, camara);
-    draw_loot(botines, camara);  // Encima del cuerpo del enemigo que lo soltó.
+    draw_loot(botines, camara);   // Encima del cuerpo del enemigo que lo soltó.
+    draw_flames(llamas, camara);  // Encima de todo: vuelan por el cuarto.
     draw_animals(zona, animales, camara);
     draw_objects(zona, camara);
 }
@@ -142,7 +144,8 @@ void MapRenderer::draw_enemies(const std::vector<EnemyInfo>& enemigos, const Cam
     const int tam = camara.get_tile_size();
     for (const EnemyInfo& enemigo: orden) {
         const int frame = static_cast<int>(ahora / FRAME_ENEMIGO_MS) + enemigo.id;
-        const SpriteRef sprite = enemy_sprite_ref(enemigo.type, enemigo.alive, frame);
+        const SpriteRef sprite =
+                enemy_sprite_ref(enemigo.type, enemigo.alive, enemigo.attacking, frame);
         // Al doble (como el mapa), centrado en la baldosa y con los pies en su borde de abajo.
         const int ancho = sprite.ancho * tam / 16;
         const int alto = sprite.alto * tam / 16;
@@ -192,6 +195,26 @@ void MapRenderer::draw_loot(const std::vector<Position>& botines, const Camera& 
                     SDL2pp::Rect(esquina.x + (tam - lado) / 2,
                                  esquina.y + (tam - lado) / 2 + rebote, lado, lado));
     }
+}
+
+void MapRenderer::draw_flames(const std::vector<FlameInfo>& llamas, const Camera& camara) {
+    const int tam = camara.get_tile_size();
+    const int lado = tam * 3 / 4;  // Ocupa tres cuartos de la baldosa, centrada.
+    const SpriteRef sprite = flame_sprite_ref();
+    SDL2pp::Texture& textura = texturas.get(sprite.archivo);
+    for (const FlameInfo& llama: llamas) {
+        // Un solo sprite: se tiñe según el color, como la vampira con el vampiro.
+        const bool verde = llama.color == FlameColor::GREEN;
+        if (verde) {
+            textura.SetColorMod(140, 255, 140);
+        } else {
+            textura.SetColorMod(140, 190, 255);
+        }
+        const ScreenPoint esquina = camara.to_screen(llama.pos.x, llama.pos.y);
+        draw_sprite(sprite, SDL2pp::Rect(esquina.x + (tam - lado) / 2, esquina.y + (tam - lado) / 2,
+                                         lado, lado));
+    }
+    textura.SetColorMod(255, 255, 255);
 }
 
 void MapRenderer::draw_ready_icon(const SDL2pp::Rect& sobre) {

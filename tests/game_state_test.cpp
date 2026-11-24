@@ -246,3 +246,21 @@ TEST(GameState, ShowsTheLootOfMyMineLevel) {
     partida.update(PlayerMovedEvent{YO, Position{1, 1}, GRANJA});
     EXPECT_TRUE(partida.get_loot_here().empty());
 }
+
+// Se ven las llamas del nivel donde estoy; el server manda la lista entera cada vez.
+TEST(GameState, ShowsTheFlamesOfMyMineLevel) {
+    GameState partida(YO);
+    partida.update(PlayerJoinedEvent{YO, Position{1, 1}, ZoneId{ZoneKind::CAVE, 2}, 0});
+    partida.update(FlamesEvent{
+            2, {FlameInfo{{4, 4}, FlameColor::BLUE}, FlameInfo{{5, 5}, FlameColor::GREEN}}});
+    partida.update(FlamesEvent{0, {FlameInfo{{2, 2}, FlameColor::BLUE}}});  // Otro nivel.
+    ASSERT_EQ(partida.get_flames_here().size(), 2u);
+    EXPECT_EQ(partida.get_flames_here()[1].color, FlameColor::GREEN);
+
+    // Se apagaron: llega la lista vacía.
+    partida.update(FlamesEvent{2, {}});
+    EXPECT_TRUE(partida.get_flames_here().empty());
+
+    partida.update(PlayerMovedEvent{YO, Position{1, 1}, GRANJA});
+    EXPECT_TRUE(partida.get_flames_here().empty());
+}

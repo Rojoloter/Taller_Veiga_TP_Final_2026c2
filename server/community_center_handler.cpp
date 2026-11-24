@@ -411,9 +411,8 @@ std::vector<TargetedEvent> CommunityCenterHandler::on_zone_changed(PlayerId id, 
         centro.leave_room(id, !game.get_player(id).is_unconscious());
     }
     if (ahora.kind == ZoneKind::CAVE) {
-        // TODO: cuando los enemigos ataquen, cada golpe que reciba el jugador en la
-        // mina tiene que llamar a centro.register_enemy_damage(id): hoy nadie le
-        // pega, así que sobrevivir a la calavera "sin daño" se cumple siempre.
+        // Los golpes que reciba en la sala los anota Game::tick_mine
+        // (register_enemy_damage): con uno solo, la calavera ya no cuenta.
         centro.enter_room(id, room_has_skull(ahora));
     } else if (antes.kind == ZoneKind::CAVE) {
         // Salió de la mina: los esqueletos tienen que ser de salas consecutivas.

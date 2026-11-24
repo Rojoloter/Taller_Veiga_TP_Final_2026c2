@@ -419,6 +419,10 @@ struct EnemyInfo {
     // Para la barra de vida que se dibuja sobre cada enemigo.
     uint16_t health = 0;
     uint16_t max_health = 0;
+    // Está en rango de ataque cuerpo a cuerpo de algún jugador ahora mismo:
+    // el cliente lo anima atacando en vez de parado quieto. La calavera (que
+    // ataca a distancia) no usa este campo.
+    bool attacking = false;
 };
 
 struct EnemiesEvent {

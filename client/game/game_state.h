@@ -43,6 +43,8 @@ class GameState {
     // Dónde hay botín tirado en cada nivel de la mina (lo que sueltan los
     // enemigos al morir; se junta pisándolo).
     std::map<uint8_t, std::vector<Position>> botines;
+    // Las llamas de cada nivel de la mina que vi (la calavera y el lanzallamas).
+    std::map<uint8_t, std::vector<FlameInfo>> llamas;
     uint16_t dia_ = 1;
     uint16_t minuto_del_dia_ = 0;
     Inventory inventario_{};
@@ -90,8 +92,7 @@ class GameState {
     void apply(const ChestClosedEvent& e);
     // TODO (cliente): guardar y dibujar el loot del nivel donde estoy.
     void apply(const LootEvent& e);
-    // TODO (cliente): guardar y dibujar las llamas del nivel donde estoy.
-    void apply(const FlamesEvent&) {}
+    void apply(const FlamesEvent& e);
     void apply(const GameCompletedEvent& e);
 
 public:
@@ -121,6 +122,8 @@ public:
     std::vector<EnemyInfo> get_enemies_here() const;
     // El botín tirado en la zona donde estoy (vacío fuera de la mina).
     std::vector<Position> get_loot_here() const;
+    // Las llamas de la zona donde estoy (vacío fuera de la mina).
+    std::vector<FlameInfo> get_flames_here() const;
     Hairstyle get_hairstyle(PlayerId id) const;
     const Zone& get_zone() const { return zona; }
     uint16_t get_day() const { return dia_; }

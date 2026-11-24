@@ -4,8 +4,8 @@
 #include <cmath>
 #include <utility>
 
-#include "../player.h"
 #include "../../server_error.h"
+#include "../player.h"
 
 MineRoom::MineRoom(const int width, const int height): width(width), height(height) {
     if (width <= 0 || height <= 0) {
@@ -204,7 +204,7 @@ std::vector<EnemySpot> MineRoom::get_enemies() const {
     std::vector<EnemySpot> enemies;
     const auto add = [&enemies](const Enemy& enemy, EnemyKind kind) {
         enemies.push_back({enemy.get_id(), kind, enemy.get_position(), enemy.is_alive(),
-                           enemy.get_current_hp(), enemy.get_max_hp()});
+                           enemy.get_current_hp(), enemy.get_max_hp(), enemy.is_attacking()});
     };
     for (const Skeleton& skeleton: skeletons) {
         add(skeleton, EnemyKind::SKELETON);
@@ -408,11 +408,11 @@ void MineRoom::step_towards(Enemy& enemy, const WorldPosition target, const int 
     if (dy != 0.0) {
         options.push_back({from.x, from.y + (dy > 0 ? step : -step)});
     }
-    for (const WorldPosition& next: options) {
-        if (is_walkable(room_map, next)) {
-            enemy.move_towards(next, dt_ms);
-            return;
-        }
+    const auto walkable = std::find_if(
+            options.begin(), options.end(),
+            [this, &room_map](const WorldPosition& next) { return is_walkable(room_map, next); });
+    if (walkable != options.end()) {
+        enemy.move_towards(*walkable, dt_ms);
     }
 }
 
@@ -437,10 +437,14 @@ void MineRoom::chase_and_attack(Enemy& enemy, const int dt_ms,
     const WorldPosition position = enemy.get_position();
     const RoomTarget* nearest = nearest_target(position, targets, CHASE_RADIUS);
     if (nearest == nullptr) {
-        return;  // nadie cerca: se queda quieto
+        enemy.set_attacking(false);  // nadie cerca: se queda quieto
+        return;
     }
-    const double distance = std::hypot(nearest->position.x - position.x, nearest->position.y - position.y);
-    if (distance <= enemy.get_attack_range()) {
+    const double distance =
+            std::hypot(nearest->position.x - position.x, nearest->position.y - position.y);
+    const bool in_range = distance <= enemy.get_attack_range();
+    enemy.set_attacking(in_range);
+    if (in_range) {
         // En su alcance: le pega (o espera el cooldown), sin moverse.
         const int damage = enemy.attack(nearest->position);
         if (damage > 0) {
@@ -460,13 +464,16 @@ RoomTickResult MineRoom::tick(const int dt_ms, const std::vector<RoomTarget>& ta
     };
     for_each_walker([&](Enemy& enemy) {
         const bool was_alive = enemy.is_alive();
+        const bool was_attacking = enemy.is_attacking();
         const auto tile_before = tile_of(enemy.get_position());
         enemy.add_time(dt_ms);  // el cooldown y, si está muerto, la resurrección
         if (enemy.is_alive()) {
             chase_and_attack(enemy, dt_ms, targets, room_map, result.hits);
         }
-        // Al cliente le llegan baldosas: solo cambia si pasó a otra (o murió o revivió).
-        if (was_alive != enemy.is_alive() || tile_before != tile_of(enemy.get_position())) {
+        // Al cliente le llegan baldosas: solo cambia si pasó a otra (o murió,
+        // revivió, o entró/salió de su rango de ataque).
+        if (was_alive != enemy.is_alive() || tile_before != tile_of(enemy.get_position()) ||
+            was_attacking != enemy.is_attacking()) {
             result.changed = true;
         }
     });

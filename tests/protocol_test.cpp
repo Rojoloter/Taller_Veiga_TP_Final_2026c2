@@ -410,7 +410,7 @@ TEST(Protocol, RocksEventRoundTrip) {
 TEST(Protocol, EnemiesEventRoundTrip) {
     Connection conn;
     const EnemiesEvent sent{2,
-                            {EnemyInfo{7, EnemyType::ORC, {4, 5}, true, 25, 40},
+                            {EnemyInfo{7, EnemyType::ORC, {4, 5}, true, 25, 40, true},
                              EnemyInfo{9, EnemyType::SKULL, {8, 1}, false}}};
     conn.server.send_event_to_client(sent);
     const ServerMessage message = conn.client.receive_event_from_server();
@@ -426,6 +426,7 @@ TEST(Protocol, EnemiesEventRoundTrip) {
         EXPECT_EQ(received->enemies[i].alive, sent.enemies[i].alive) << i;
         EXPECT_EQ(received->enemies[i].health, sent.enemies[i].health) << i;
         EXPECT_EQ(received->enemies[i].max_health, sent.enemies[i].max_health) << i;
+        EXPECT_EQ(received->enemies[i].attacking, sent.enemies[i].attacking) << i;
     }
 }
 
@@ -493,8 +494,8 @@ TEST(Protocol, GameCompletedEventRoundTrip) {
 
 TEST(Protocol, FlamesEventRoundTrip) {
     Connection conn;
-    const FlamesEvent sent{4, {FlameInfo{{3, 2}, FlameColor::BLUE},
-                               FlameInfo{{6, 7}, FlameColor::GREEN}}};
+    const FlamesEvent sent{
+            4, {FlameInfo{{3, 2}, FlameColor::BLUE}, FlameInfo{{6, 7}, FlameColor::GREEN}}};
     conn.server.send_event_to_client(sent);
     const ServerMessage message = conn.client.receive_event_from_server();
     const auto* received = std::get_if<FlamesEvent>(&message);

@@ -230,9 +230,11 @@ TEST(MineRoomTest, EnemiesIgnoreFarPlayers) {
     const std::vector<RoomTarget> players{{1, WorldPosition{9.5, 9.5}}};
     EXPECT_FALSE(room.tick(1000, players, open_cave()).changed);
     EXPECT_DOUBLE_EQ(room.get_enemies()[0].position.x, 0.5);
+    EXPECT_FALSE(room.get_enemies()[0].attacking);
 }
 
-// En su alcance le pega; el siguiente golpe espera el cooldown.
+// En su alcance le pega; el siguiente golpe espera el cooldown. Mientras lo
+// tiene cerca, el cliente lo anima atacando.
 TEST(MineRoomTest, EnemiesHitPlayersInRange) {
     MineRoom room(10, 10);
     room.add_skeleton(Skeleton(STATS, 3000, WorldPosition{1.5, 1.5}));
@@ -241,7 +243,18 @@ TEST(MineRoomTest, EnemiesHitPlayersInRange) {
     ASSERT_EQ(first.hits.size(), 1u);
     EXPECT_EQ(first.hits[0].player, 1);
     EXPECT_EQ(first.hits[0].damage, STATS.damage_hp);
+    EXPECT_TRUE(room.get_enemies()[0].attacking);
     EXPECT_TRUE(room.tick(10, players, open_cave()).hits.empty());  // cooldown
+    EXPECT_TRUE(room.get_enemies()[0].attacking);  // sigue cerca: sigue animado atacando
+}
+
+// Entrar en rango de ataque cuenta como cambio para el cliente, aunque el
+// enemigo no se haya movido de baldosa ni haya muerto.
+TEST(MineRoomTest, EnteringAttackRangeCountsAsChanged) {
+    MineRoom room(10, 10);
+    room.add_skeleton(Skeleton(STATS, 3000, WorldPosition{1.5, 1.5}));
+    const std::vector<RoomTarget> players{{1, WorldPosition{1.5 + STATS.attack_range, 1.5}}};
+    EXPECT_TRUE(room.tick(10, players, open_cave()).changed);
 }
 
 // Una pared en el medio: el enemigo no la atraviesa.
