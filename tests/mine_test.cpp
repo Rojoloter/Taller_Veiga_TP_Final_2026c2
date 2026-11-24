@@ -350,6 +350,49 @@ TEST(MineRoomTest, FlamethrowerShootsIntoTheRoom) {
     EXPECT_GE(room.get_flames()[0].get_position().x, 1.0);  // ya salió de la pared
 }
 
+// Con sangre cerca, el vampiro muerto revive a los pocos segundos.
+TEST(MineRoomTest, BloodNearbyRevivesADeadVampire) {
+    MineRoom room(10, 10);
+    room.add_vampire_pair(VampirePair(1, STATS, WorldPosition{1.5, 1.5}, WorldPosition{6.5, 1.5}));
+    std::mt19937 generator(1);
+    room.hit_enemy_at(1, 1, 100, generator);  // muere la vampira
+    ASSERT_FALSE(room.has_living_enemy_at(1, 1));
+
+    room.notify_blood(WorldPosition{2.5, 1.5});  // a una baldosa
+    EXPECT_TRUE(room.tick(3000, {}, open_cave()).changed);
+    EXPECT_TRUE(room.has_living_enemy_at(1, 1));
+}
+
+// Sangre lejos, o sin sangre: el vampiro sigue muerto.
+TEST(MineRoomTest, BloodFarAwayDoesNothing) {
+    MineRoom room(10, 10);
+    room.add_vampire_pair(VampirePair(1, STATS, WorldPosition{1.5, 1.5}, WorldPosition{6.5, 1.5}));
+    std::mt19937 generator(1);
+    room.hit_enemy_at(1, 1, 100, generator);
+    room.notify_blood(WorldPosition{8.5, 8.5});
+    room.tick(5000, {}, open_cave());
+    EXPECT_FALSE(room.has_living_enemy_at(1, 1));
+}
+
+// La sangre queda en el piso y se seca a los 3 segundos.
+TEST(MineRoomTest, BloodStainDriesAfterAWhile) {
+    MineRoom room(10, 10);
+    room.notify_blood(WorldPosition{2.5, 1.5});
+    ASSERT_EQ(room.get_blood_stains().size(), 1u);
+    room.tick_blood(BLOOD_DURATION_MS - 1);
+    EXPECT_EQ(room.get_blood_stains().size(), 1u);  // todavía no se secó
+    room.tick_blood(1);
+    EXPECT_TRUE(room.get_blood_stains().empty());
+}
+
+// Al volver a poblar la sala, la sangre de la visita anterior desaparece.
+TEST(MineRoomTest, ClearingTheRoomRemovesTheBlood) {
+    MineRoom room(10, 10);
+    room.notify_blood(WorldPosition{2.5, 1.5});
+    room.clear_creatures();
+    EXPECT_TRUE(room.get_blood_stains().empty());
+}
+
 // --- Aparición ---
 
 // En el nivel 1 no hay calavera: el único spawn tiene un enemigo común.

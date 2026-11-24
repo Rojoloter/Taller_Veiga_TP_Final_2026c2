@@ -83,6 +83,24 @@ bool same_flames(const FlamesEvent& a, const FlamesEvent& b) {
                       });
 }
 
+bool same_blood(const BloodEvent& a, const BloodEvent& b) {
+    return a.stains.size() == b.stains.size() &&
+           std::equal(a.stains.begin(), a.stains.end(), b.stains.begin(),
+                      [](const Position& p, const Position& q) { return p.x == q.x && p.y == q.y; });
+}
+
+// Con esta parte de la vida o menos, el jugador está "gravemente herido"
+constexpr double BADLY_HURT_RATIO = 0.20;
+
+// Si con ese golpe cae sangre: el jugador quedó gravemente herido o murió
+bool bled(const int health_before, const int health_after, const int max_health) {
+    const double badly_hurt = max_health * BADLY_HURT_RATIO;
+    const bool became_badly_hurt = health_before > badly_hurt && health_after <= badly_hurt;
+    const bool died = health_before > 0 && health_after == 0;
+    return became_badly_hurt || died;
+}
+
+
 }  // namespace
 
 const DonationSet Game::CROPS_SET({{ItemType::STRAWBERRY, 3},
@@ -577,7 +595,7 @@ MineUpdate Game::tick_mine(const int64_t dt_ms) {
     std::map<uint8_t, std::vector<Player*>> in_level;
     for (auto& [id, player]: players) {
         const ZoneId zone = player.get_zone();
-        if (zone.kind == ZoneKind::CAVE && !player.is_unconscious()) {
+        if (zone.kind == ZoneKind::CAVE) {
             in_level[zone.level].push_back(&player);
         }
     }
@@ -586,17 +604,25 @@ MineUpdate Game::tick_mine(const int64_t dt_ms) {
         const Zone& room_map = get_zone(map, zone);
         // ZoneId cuenta los niveles desde 0; Mine, desde 1.
         MineRoom& room = mine.get_room(level + 1);
+
+        // Solo los despiertos son blanco de enemigos, llamas y trampas.
+        std::vector<Player*> awake;
         std::vector<RoomTarget> targets;
-        std::transform(level_players.begin(), level_players.end(), std::back_inserter(targets),
-                       [](const Player* player) {
-                           return RoomTarget{player->get_id(), player->get_position()};
-                       });
+        std::map<PlayerId, int> health_before;
+        for (Player* player: level_players) {
+            health_before[player->get_id()] = player->get_health();
+            if (!player->is_unconscious()) {
+                awake.push_back(player);
+                targets.push_back({player->get_id(), player->get_position()});
+            }
+        }
         const FlamesEvent flames_before = get_flames(zone);
+        const BloodEvent blood_before = get_blood(zone);
+        room.tick_blood(static_cast<int>(dt_ms));  // se secan las manchas viejas
 
         // Los enemigos (y los disparos de la calavera), y después las trampas y las llamas.
         const RoomTickResult result = room.tick(static_cast<int>(dt_ms), targets, room_map);
-        std::set<PlayerId> hurt =
-                room.tick_hazards(static_cast<int>(dt_ms), level_players, room_map);
+        std::set<PlayerId> hurt = room.tick_hazards(static_cast<int>(dt_ms), awake, room_map);
         for (const EnemyHit& hit: result.hits) {
             players.at(hit.player).receive_damage(hit.damage);
             hurt.insert(hit.player);
@@ -607,12 +633,25 @@ MineUpdate Game::tick_mine(const int64_t dt_ms) {
             update.hurt_players.insert(id);
         }
 
+        // La sangre: si alguno quedó gravemente herido o murió, los vampiros
+        // muertos de al lado reviven en unos segundos.
+        for (const Player* player: level_players) {
+            if (bled(health_before[player->get_id()], player->get_health(),
+                     player->get_max_health())) {
+                room.notify_blood(player->get_position());
+            }
+        }
+
         if (result.changed) {
             update.events.push_back(get_enemies(zone));
         }
         const FlamesEvent flames_after = get_flames(zone);
         if (!same_flames(flames_before, flames_after)) {
             update.events.push_back(flames_after);
+        }
+        const BloodEvent blood_after = get_blood(zone);
+        if (!same_blood(blood_before, blood_after)) {
+            update.events.push_back(blood_after);
         }
     }
     return update;
@@ -645,6 +684,14 @@ MineChestsEvent Game::get_mine_chests(const ZoneId zone) const {
     MineChestsEvent event{zone.level, {}};
     for (const MineChest& chest: mine.get_room(zone.level + 1).get_chests()) {
         event.chests.push_back({to_tile(chest.get_position()), chest.was_opened()});
+    }
+    return event;
+}
+
+BloodEvent Game::get_blood(const ZoneId zone) const {
+    BloodEvent event{zone.level, {}};
+    for (const BloodStain& stain: mine.get_room(zone.level + 1).get_blood_stains()) {
+        event.stains.push_back(to_tile(stain.position));
     }
     return event;
 }

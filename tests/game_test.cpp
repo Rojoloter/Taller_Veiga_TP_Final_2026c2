@@ -10,6 +10,7 @@
 #include "common/walking.h"
 #include "server/config/game_config.h"
 #include "server/game_logic/enemies/skeleton.h"
+#include "server/game_logic/enemies/vampire_pair.h"
 #include "server/game_logic/farm/crop_factory.h"
 #include "server/server_error.h"
 #include "tests/test_maps.h"
@@ -512,4 +513,39 @@ TEST(GameTest, OrcPackDoesNotAppearOnThePlayer) {
     for (const EnemyInfo& enemy: after.enemies) {
         EXPECT_FALSE(enemy.pos.x == player.x && enemy.pos.y == player.y);
     }
+}
+
+// El vampiro deja al jugador gravemente herido: cae sangre donde está el
+// jugador y la vampira muerta de al lado revive (aunque el jugador quede desmayado).
+TEST(GameTest, BloodFromAHurtPlayerRevivesTheVampire) {
+    Game game("test", 1, test_map());
+    game.add_player(1);
+    go_to_the_cave(game, 1);
+    const ZoneId cave{ZoneKind::CAVE, 0};
+    const Position tile = game.get_player_position(1);
+    const GameConfig config;
+    MineRoom& room = game.get_mine().get_room(1);
+    // La vampira a la izquierda; el vampiro arriba, a una baldosa (su alcance).
+    room.add_vampire_pair(VampirePair(90, config.vampire,
+                                      WorldPosition{tile.x - 0.5, tile.y + 0.5},
+                                      WorldPosition{tile.x + 0.5, tile.y - 0.5}));
+    std::mt19937 generator(1);
+    room.hit_enemy_at(tile.x - 1, tile.y, 1000, generator);  // muere la vampira
+    // Al borde de quedar gravemente herido (20% de la vida).
+    const int max_health = game.get_status(1).max_health;
+    game.get_player(1).set_health(max_health / 5 + 1);
+
+    game.tick_mine(10);  // el vampiro le pega: cae sangre donde está el jugador
+    const BloodEvent blood = game.get_blood(cave);
+    ASSERT_FALSE(blood.stains.empty());
+    EXPECT_EQ(blood.stains[0].x, tile.x);
+    EXPECT_EQ(blood.stains[0].y, tile.y);
+
+    game.tick_mine(3000);  // pasan los segundos de la resurrección
+    const EnemiesEvent enemies = game.get_enemies(cave);
+    const bool woman_alive =
+            std::any_of(enemies.enemies.begin(), enemies.enemies.end(), [](const EnemyInfo& e) {
+                return e.type == EnemyType::VAMPIRE_WOMAN && e.alive;
+            });
+    EXPECT_TRUE(woman_alive);
 }
