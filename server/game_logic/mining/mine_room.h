@@ -1,12 +1,14 @@
 #ifndef MINE_ROOM_H
 #define MINE_ROOM_H
+#include <functional>
 #include <map>
 #include <memory>
-#include <functional>
 #include <optional>
 #include <set>
 #include <vector>
 
+#include "../../../common/map.h"
+#include "../../../common/message.h"
 #include "../enemies/flame.h"
 #include "../enemies/loot_drop.h"
 #include "../enemies/orc_group.h"
@@ -16,8 +18,6 @@
 #include "../inventory/item_inventory.h"
 #include "../traps/flamethrower_trap.h"
 #include "../traps/spike_trap.h"
-#include "../../../common/map.h"
-#include "../../../common/message.h"
 
 #include "mine_chest.h"
 #include "mineral_rock.h"
@@ -46,6 +46,7 @@ struct EnemySpot {
     bool alive;
     int health = 0;
     int max_health = 0;
+    bool attacking = false;
 };
 
 // Un jugador en la sala, para que los enemigos lo persigan.
@@ -115,10 +116,11 @@ class MineRoom {
     void step_towards(Enemy& enemy, WorldPosition target, int dt_ms, const Zone& room_map);
     // Persigue al jugador más cercano y, si lo alcanza, le pega
     void chase_and_attack(Enemy& enemy, int dt_ms, const std::vector<RoomTarget>& targets,
-                        const Zone& room_map, std::vector<EnemyHit>& hits);
+                          const Zone& room_map, std::vector<EnemyHit>& hits);
     // El jugador de `targets` más cercano a `from`
-    static const RoomTarget* nearest_target(WorldPosition from, 
-                        const std::vector<RoomTarget>& targets, double max_distance);
+    static const RoomTarget* nearest_target(WorldPosition from,
+                                            const std::vector<RoomTarget>& targets,
+                                            double max_distance);
 
 public:
     MineRoom(int width, int height);
@@ -211,7 +213,8 @@ public:
     // Pasa el tiempo en la sala
     RoomTickResult tick(int dt_ms, const std::vector<RoomTarget>& targets, const Zone& room_map);
     // Pasa el tiempo en las trampas y las llamas
-    std::set<PlayerId> tick_hazards(int dt_ms, const std::vector<Player*>& players, const Zone& room_map);
+    std::set<PlayerId> tick_hazards(int dt_ms, const std::vector<Player*>& players,
+                                    const Zone& room_map);
 
     // El cofre en esa baldosa (su índice para get_chest), si hay uno
     std::optional<int> chest_index_at(int x, int y) const;

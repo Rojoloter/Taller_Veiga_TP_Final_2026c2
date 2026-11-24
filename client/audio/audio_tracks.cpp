@@ -1,7 +1,9 @@
 #include "audio_tracks.h"
 
+#include <algorithm>
 #include <string>
 #include <variant>
+#include <vector>
 
 MusicTrack music_for_zone(ZoneId zona) {
     switch (zona.kind) {
@@ -64,6 +66,45 @@ std::optional<SoundEffect> soil_sound(const GameState& antes, const SoilUpdatedE
     return std::nullopt;
 }
 
+// Un enemigo del nivel donde estoy recibió daño o murió.
+std::optional<SoundEffect> enemy_sound(const GameState& antes, const EnemiesEvent& evento) {
+    const std::optional<ZoneId> mi_zona = antes.get_my_zone();
+    if (!mi_zona || mi_zona->kind != ZoneKind::CAVE || mi_zona->level != evento.level) {
+        return std::nullopt;
+    }
+    const std::vector<EnemyInfo>& antes_enemigos = antes.get_enemies_here();
+    for (const EnemyInfo& enemigo: evento.enemies) {
+        const auto previo =
+                std::find_if(antes_enemigos.begin(), antes_enemigos.end(),
+                             [&enemigo](const EnemyInfo& e) { return e.id == enemigo.id; });
+        if (previo == antes_enemigos.end()) {
+            continue;  // Recién aparece: no es que lo lastimaron.
+        }
+        if (enemigo.health < previo->health || (previo->alive && !enemigo.alive)) {
+            return SoundEffect::ENEMY_HIT;
+        }
+    }
+    return std::nullopt;
+}
+
+// Un animal de la granja que tenía producto dejó de tenerlo: alguien lo recolectó.
+std::optional<SoundEffect> animal_product_sound(const GameState& antes,
+                                                const AnimalsEvent& evento) {
+    if (antes.get_zone().get_kind() != ZoneKind::FARM) {
+        return std::nullopt;
+    }
+    const std::vector<AnimalInfo>& anteriores = antes.get_animals();
+    for (const AnimalInfo& animal: evento.animals) {
+        const auto previo =
+                std::find_if(anteriores.begin(), anteriores.end(),
+                             [&animal](const AnimalInfo& a) { return a.id == animal.id; });
+        if (previo != anteriores.end() && previo->has_product && !animal.has_product) {
+            return animal.kind == AnimalKind::COW ? SoundEffect::MILK : SoundEffect::EGG;
+        }
+    }
+    return std::nullopt;
+}
+
 // Mis pasos (los de los demás no: con varios jugadores sería un ruido constante).
 std::optional<SoundEffect> step_sound(const GameState& antes, const PlayerMovedEvent& paso) {
     if (paso.id != antes.get_my_id()) {
@@ -119,6 +160,24 @@ std::string effect_file(SoundEffect efecto, int variante) {
             return "Audio/sfx/step_stone_" + numero + ".ogg";
         case SoundEffect::DAY_END:
             return "Audio/sfx/day_end.ogg";
+        case SoundEffect::MINE:
+            return "Audio/sfx/mine.ogg";
+        case SoundEffect::SWORD:
+            return "Audio/sfx/sword.ogg";
+        case SoundEffect::ENEMY_HIT:
+            return "Audio/sfx/enemy_hit.ogg";
+        case SoundEffect::CHEST_OPEN:
+            return "Audio/sfx/chest_open.ogg";
+        case SoundEffect::COIN:
+            return "Audio/sfx/coin.ogg";
+        case SoundEffect::MILK:
+            return "Audio/sfx/milk.ogg";
+        case SoundEffect::EGG:
+            return "Audio/sfx/egg.ogg";
+        case SoundEffect::FAINT:
+            return "Audio/sfx/faint.ogg";
+        case SoundEffect::TRADE:
+            return "Audio/sfx/trade.ogg";
     }
     return "";
 }
@@ -138,12 +197,38 @@ std::optional<SoundEffect> sound_for(const GameState& antes, const ServerMessage
     if (std::holds_alternative<DayEndedEvent>(evento)) {
         return SoundEffect::DAY_END;
     }
+    if (const auto* enemigos = std::get_if<EnemiesEvent>(&evento)) {
+        return enemy_sound(antes, *enemigos);
+    }
+    if (std::holds_alternative<ChestContentsEvent>(evento)) {
+        // Llega al abrirlo y cada vez que cambia: solo suena la primera vez.
+        return antes.get_open_chest() ? std::nullopt : std::optional(SoundEffect::CHEST_OPEN);
+    }
+    if (const auto* estado = std::get_if<PlayerStatusEvent>(&evento)) {
+        return estado->gold > antes.get_status().gold ? std::optional(SoundEffect::COIN) :
+                                                        std::nullopt;
+    }
+    if (const auto* animales = std::get_if<AnimalsEvent>(&evento)) {
+        return animal_product_sound(antes, *animales);
+    }
+    if (const auto* condicion = std::get_if<PlayerConditionEvent>(&evento)) {
+        return condicion->id == antes.get_my_id() &&
+                               condicion->condition == PlayerCondition::UNCONSCIOUS ?
+                       std::optional(SoundEffect::FAINT) :
+                       std::nullopt;
+    }
     return std::nullopt;
 }
 
 std::optional<SoundEffect> tool_sound(CharacterAnimation accion) {
-    if (accion == CharacterAnimation::WATERING) {
-        return SoundEffect::WATER;
+    switch (accion) {
+        case CharacterAnimation::WATERING:
+            return SoundEffect::WATER;
+        case CharacterAnimation::MINING:
+            return SoundEffect::MINE;
+        case CharacterAnimation::ATTACK:
+            return SoundEffect::SWORD;
+        default:
+            return std::nullopt;
     }
-    return std::nullopt;
 }

@@ -25,6 +25,9 @@ class Enemy {
     int attack_cooldown_ms;
     bool loot_dropped;
     int id = -1;
+    // En rango de ataque cuerpo a cuerpo de su objetivo en este instante (lo
+    // actualiza MineRoom en cada tick, para que el cliente lo anime atacando).
+    bool in_attack_range = false;
 
 protected:
     EnemyStats stats;
@@ -80,6 +83,12 @@ public:
 
     // Hasta dónde pega, en baldosas
     double get_attack_range() const;
+
+    // Si está en rango de ataque cuerpo a cuerpo de algún jugador ahora mismo
+    // (para la animación del cliente: ataca en loop mientras lo tiene cerca).
+    bool is_attacking() const;
+    // MineRoom avisa si lo tiene a su objetivo más cercano en rango, en cada tick.
+    void set_attacking(bool in_range);
 
     // Deshabilito copia
     Enemy(const Enemy&) = delete;

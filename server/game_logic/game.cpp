@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -84,24 +85,18 @@ bool same_flames(const FlamesEvent& a, const FlamesEvent& b) {
 
 }  // namespace
 
-const DonationSet Game::CROPS_SET({
-    {ItemType::STRAWBERRY, 3},
-    {ItemType::GREEN_ONION, 3},
-    {ItemType::POTATO, 3},
-    {ItemType::PUMPKIN, 3}
-}, CropQuality::INCREDIBLE);
+const DonationSet Game::CROPS_SET({{ItemType::STRAWBERRY, 3},
+                                   {ItemType::GREEN_ONION, 3},
+                                   {ItemType::POTATO, 3},
+                                   {ItemType::PUMPKIN, 3}},
+                                  CropQuality::INCREDIBLE);
 
-const DonationSet Game::MINERALS_SET({
-    {ItemType::COAL, 10},
-    {ItemType::LAPIS_LAZULI, 7},
-    {ItemType::SILVER, 5},
-    {ItemType::GOLD, 3}
-});
+const DonationSet Game::MINERALS_SET({{ItemType::COAL, 10},
+                                      {ItemType::LAPIS_LAZULI, 7},
+                                      {ItemType::SILVER, 5},
+                                      {ItemType::GOLD, 3}});
 
-const DonationSet Game::ANIMAL_PRODUCTS_SET({
-    {ItemType::MILK, 5},
-    {ItemType::EGG, 10}
-});
+const DonationSet Game::ANIMAL_PRODUCTS_SET({{ItemType::MILK, 5}, {ItemType::EGG, 10}});
 
 Game::Game(const std::string& game_name, uint8_t max_players, Map game_map,
            const GameConfig& config):
@@ -114,7 +109,7 @@ Game::Game(const std::string& game_name, uint8_t max_players, Map game_map,
         generator(std::random_device{}()),
         config(config),
         day_cycle(config.ms_per_minute),
-        community_center(CROPS_SET, MINERALS_SET, ANIMAL_PRODUCTS_SET){
+        community_center(CROPS_SET, MINERALS_SET, ANIMAL_PRODUCTS_SET) {
     farm.set_pasture(pasture());
     farm.set_animal_limits(config.max_cows, config.max_chickens);
     // Una sala por nivel de la caverna. Las trampas van una sola vez.
@@ -540,7 +535,8 @@ EnemiesEvent Game::get_enemies(const ZoneId zone) const {
         event.enemies.push_back({static_cast<uint16_t>(enemy.id), to_enemy_type(enemy.kind),
                                  to_tile(enemy.position), enemy.alive,
                                  static_cast<uint16_t>(std::max(0, enemy.health)),
-                                 static_cast<uint16_t>(std::max(0, enemy.max_health))});
+                                 static_cast<uint16_t>(std::max(0, enemy.max_health)),
+                                 enemy.attacking});
     }
     return event;
 }
@@ -563,9 +559,7 @@ bool Game::collect_loot(const PlayerId id) {
     return mine.get_room(zone.level + 1).collect_loot_at(tile.x, tile.y, get_player(id));
 }
 
-CommunityCenter& Game::get_community_center() {
-    return community_center;
-}
+CommunityCenter& Game::get_community_center() { return community_center; }
 
 bool Game::has_market_bonus() const {
     return community_center.has_market_bonus(day_cycle.get_day());
@@ -590,9 +584,10 @@ MineUpdate Game::tick_mine(const int64_t dt_ms) {
         // ZoneId cuenta los niveles desde 0; Mine, desde 1.
         MineRoom& room = mine.get_room(level + 1);
         std::vector<RoomTarget> targets;
-        for (const Player* player: level_players) {
-            targets.push_back({player->get_id(), player->get_position()});
-        }
+        std::transform(level_players.begin(), level_players.end(), std::back_inserter(targets),
+                       [](const Player* player) {
+                           return RoomTarget{player->get_id(), player->get_position()};
+                       });
         const FlamesEvent flames_before = get_flames(zone);
 
         // Los enemigos (y los disparos de la calavera), y después las trampas y las llamas.

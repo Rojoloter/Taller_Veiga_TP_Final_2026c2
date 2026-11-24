@@ -198,60 +198,81 @@ struct EnemyStrip {
     int alto;
 };
 
-// La tira de un enemigo: quieto si está vivo, muriendo si no. La calavera no
-// muere: siempre es la de quieta (sus cuadros son archivos sueltos, ver abajo).
-EnemyStrip enemy_strip(EnemyType tipo, bool vivo) {
+// La tira de un enemigo: atacando si tiene a un jugador en rango, quieto si
+// no y está vivo, muriendo si no está vivo (atacando se ignora ahí). La
+// calavera no entra acá: siempre es la de quieta (ver más abajo).
+//
+// El recorte se dibuja centrado en la baldosa y con su borde de abajo en el
+// piso: para que el personaje no salte de lugar al pasar de una tira a otra,
+// las tiras de un mismo enemigo comparten el centro y el borde de abajo (los
+// pies). El de ataque es más grande, para que entre el arma.
+EnemyStrip enemy_strip(EnemyType tipo, bool vivo, bool atacando) {
     const std::string base = ENEMIGOS;
     switch (tipo) {
         case EnemyType::ORC:
-            return vivo ? EnemyStrip{base + "Orcs/Orc_Idle.png", 100, 6, 34, 37, 34, 21} :
-                          EnemyStrip{base + "Orcs/Orc_Death.png", 100, 4, 34, 37, 34, 21};
+            // Cuadros de 100x100, el orco chiquito en el medio. El ataque levanta el
+            // hacha y la revolea a la derecha: más ancho (mismo centro, x = 51) y
+            // más alto (mismos pies, y = 58).
+            if (!vivo) {
+                return {base + "Orcs/Orc_Death.png", 100, 4, 34, 37, 34, 21};
+            }
+            return atacando ? EnemyStrip{base + "Orcs/Orc_Attack01.png", 100, 6, 28, 33, 46, 25} :
+                              EnemyStrip{base + "Orcs/Orc_Idle.png", 100, 6, 34, 37, 34, 21};
         case EnemyType::VAMPIRE_WOMAN:
         case EnemyType::VAMPIRE_MAN:
-            return vivo ? EnemyStrip{base + "Vampire/enemies-vampire_idle.png",
-                                     32,
-                                     6,
-                                     0,
-                                     10,
-                                     22,
-                                     20} :
-                          EnemyStrip{base + "Vampire/enemies-vampire_death.png",
-                                     32,
-                                     14,
-                                     0,
-                                     10,
-                                     22,
-                                     20};
+            // El ataque se estira a la derecha y hacia arriba: las tres tiras usan el
+            // ancho entero del cuadro (mismo centro), con los pies en y = 30.
+            if (!vivo) {
+                return {base + "Vampire/enemies-vampire_death.png", 32, 14, 0, 10, 32, 20};
+            }
+            return atacando ?
+                           EnemyStrip{base + "Vampire/enemies-vampire_attack.png",
+                                      32,
+                                      16,
+                                      0,
+                                      4,
+                                      32,
+                                      26} :
+                           EnemyStrip{
+                                   base + "Vampire/enemies-vampire_idle.png", 32, 6, 0, 10, 32, 20};
         case EnemyType::SKELETON:
         case EnemyType::SKULL:
             break;
     }
-    return vivo ?
+    if (!vivo) {
+        return {base + "Skeleton/V1/enemies-skeleton1_death.png", 32, 17, 2, 10, 30, 20};
+    }
+    return atacando ?
+                   EnemyStrip{base + "Skeleton/V1/enemies-skeleton1_attack.png",
+                              32,
+                              9,
+                              2,
+                              10,
+                              30,
+                              20} :
                    EnemyStrip{
-                           base + "Skeleton/V1/enemies-skeleton1_idle.png", 32, 6, 2, 10, 30, 20} :
-                   EnemyStrip{
-                           base + "Skeleton/V1/enemies-skeleton1_death.png", 32, 17, 2, 10, 30, 20};
+                           base + "Skeleton/V1/enemies-skeleton1_idle.png", 32, 6, 2, 10, 30, 20};
 }
 
 constexpr int CUADROS_CALAVERA = 4;
 
 }  // namespace
 
-int enemy_frame_count(EnemyType tipo, bool vivo) {
+int enemy_frame_count(EnemyType tipo, bool vivo, bool atacando) {
     if (tipo == EnemyType::SKULL) {
         return CUADROS_CALAVERA;
     }
-    return vivo ? enemy_strip(tipo, vivo).cuadros : 1;  // Muerto: el cuerpo, quieto.
+    return vivo ? enemy_strip(tipo, vivo, atacando).cuadros : 1;  // Muerto: el cuerpo, quieto.
 }
 
-SpriteRef enemy_sprite_ref(EnemyType tipo, bool vivo, int frame) {
+SpriteRef enemy_sprite_ref(EnemyType tipo, bool vivo, bool atacando, int frame) {
     if (tipo == EnemyType::SKULL) {
         // Un archivo por cuadro (la versión 1 tiene un recuadro rojo de depuración).
         const int cuadro = frame % CUADROS_CALAVERA + 1;
         return {std::string(ENEMIGOS) + "Skull/Idle/v2/skull_v2_" + std::to_string(cuadro) + ".png",
                 0, 0, 16, 16};
     }
-    const EnemyStrip tira = enemy_strip(tipo, vivo);
+    const EnemyStrip tira = enemy_strip(tipo, vivo, atacando);
     const int cuadro = vivo ? frame % tira.cuadros : tira.cuadros - 1;
     return {tira.archivo, cuadro * tira.ancho_cuadro + tira.x, tira.y, tira.ancho, tira.alto};
 }
@@ -261,4 +282,8 @@ SpriteRef loot_sprite_ref(int frame) {
     return {"Caverns/items and trap_animation/coin/coin_" +
                     std::to_string(frame % FRAMES_BOTIN + 1) + ".png",
             0, 0, 16, 16};
+}
+
+SpriteRef flame_sprite_ref() {
+    return {std::string(ENEMIGOS) + "Skull/fire/fire_skull.png", 0, 0, 0, 0};
 }
