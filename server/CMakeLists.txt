@@ -65,6 +65,7 @@ target_sources(taller_server
     gift_handler.cpp
     market.cpp
     cheat_handler.cpp
+    persistance/player_serialize.cpp
     PUBLIC
     # .h files
     game_logic/game.h
@@ -137,4 +138,5 @@ target_sources(taller_server
     targeted_event.h
     market.h
     cheat_handler.h
+    persistance/player_serialize.h
     )
