@@ -177,6 +177,9 @@ public:
 
     // El loot en el piso de un nivel de la caverna, para mandarlo al cliente.
     LootEvent get_loot(ZoneId zone) const;
+    // Las llamas de un nivel de la caverna, para mandarlas al cliente.
+    FlamesEvent get_flames(ZoneId zone) const;
+    
     // Si el jugador está parado sobre loot en la caverna, lo junta
     bool collect_loot(PlayerId id);
 

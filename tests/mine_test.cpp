@@ -20,12 +20,18 @@
 #include "server/game_logic/mining/gold_rock.h"
 #include "server/game_logic/mining/mine_chest.h"
 #include "server/game_logic/mining/mine_room.h"
+#include "server/game_logic/player.h"
+#include "server/game_logic/traps/flamethrower_trap.h"
+#include "server/game_logic/traps/spike_trap.h"
 #include "server/server_error.h"
 
 namespace {
 
 // daño, vida, velocidad, rango de ataque, intervalo entre ataques (ms)
 const EnemyStats STATS{5, 20, 1.0, 1.0, 1000};
+
+// La calavera dispara hasta 6 baldosas.
+const EnemyStats SKULL_STATS{5, 1, 1.0, 6.0, 1000};
 
 // Un nivel de caverna de 10x10 (todo caminable) con un spawn de enemigos en cada lugar indicado.
 Zone cave_with_spawns(const std::vector<std::pair<int16_t, int16_t>>& spawns) {
@@ -46,6 +52,11 @@ Mine mine_with_levels(const int levels) {
         mine.add_room(10, 10);
     }
     return mine;
+}
+
+// Un jugador de prueba en esa posición de la caverna.
+Player player_at(const WorldPosition position) {
+    return Player(GameConfig{}.player, 1, position, ZoneId{ZoneKind::CAVE, 0}, 0);
 }
 
 }  // namespace
@@ -258,6 +269,72 @@ TEST(MineRoomTest, DeadSkeletonsComeBack) {
     }
     EXPECT_TRUE(room.tick(3000, {}, open_cave()).changed);
     EXPECT_TRUE(room.has_living_enemy_at(1, 1));
+}
+
+// La calavera le dispara al jugador que tiene a su alcance.
+TEST(MineRoomTest, SkullShootsAtANearbyPlayer) {
+    MineRoom room(10, 10);
+    room.set_skull(Skull(SKULL_STATS, FlameType::BLUE, 2.0, WorldPosition{1.5, 1.5}));
+    const std::vector<RoomTarget> players{{1, WorldPosition{5.5, 1.5}}};
+    room.tick(10, players, open_cave());
+    EXPECT_EQ(room.get_flames().size(), 1u);
+    room.tick(10, players, open_cave());
+    EXPECT_EQ(room.get_flames().size(), 1u);  // cooldown: no vuelve a disparar enseguida
+}
+
+// La llama avanza, lastima al que toca y se apaga.
+TEST(MineRoomTest, FlamesHurtWhoTheyTouch) {
+    MineRoom room(10, 10);
+    Player player = player_at(WorldPosition{4.5, 1.5});
+    const int initial_health = player.get_health();
+    room.add_flame(Flame(FlameType::BLUE, 1.5, 1.5, 1.0, 0.0, 4.0, 5));
+    std::set<PlayerId> hurt;
+    for (int i = 0; i < 20 && hurt.empty(); ++i) {
+        hurt = room.tick_hazards(100, {&player}, open_cave());
+    }
+    EXPECT_EQ(hurt.count(1), 1u);
+    EXPECT_EQ(player.get_health(), initial_health - 5);
+    EXPECT_TRUE(room.get_flames().empty());
+}
+
+// Contra una pared, la llama se apaga.
+TEST(MineRoomTest, FlamesStopAtWalls) {
+    Zone cave = open_cave();
+    for (int16_t y = 0; y < 10; ++y) {
+        cave.set_ground(3, y, GroundType::WALL);
+    }
+    MineRoom room(10, 10);
+    room.add_flame(Flame(FlameType::BLUE, 1.5, 1.5, 1.0, 0.0, 4.0, 5));
+    for (int i = 0; i < 10; ++i) {
+        room.tick_hazards(100, {}, cave);
+    }
+    EXPECT_TRUE(room.get_flames().empty());
+}
+
+// Los pinches activos lastiman al que está parado encima.
+TEST(MineRoomTest, SpikesHurtWhoStandsOnThem) {
+    MineRoom room(10, 10);
+    room.add_spike_trap(SpikeTrap(WorldPosition{2.5, 2.5}, 1000, 1000, 7));
+    Player player = player_at(WorldPosition{2.5, 2.5});
+    const int initial_health = player.get_health();
+    for (int i = 0; i < 25; ++i) {
+        room.tick_hazards(100, {&player}, open_cave());
+    }
+    EXPECT_LT(player.get_health(), initial_health);
+}
+
+// El lanzallamas, desde la pared, dispara hacia la sala.
+TEST(MineRoomTest, FlamethrowerShootsIntoTheRoom) {
+    Zone cave = open_cave();
+    cave.set_ground(0, 5, GroundType::WALL);
+    MineRoom room(10, 10);
+    room.add_flamethrower(FlamethrowerTrap(WorldPosition{0.5, 5.5}, 10, 5000,
+                                           FlamethrowerStats{1.0, 0.0, 4.0, 5, 500}));
+    for (int i = 0; i < 5; ++i) {
+        room.tick_hazards(20, {}, cave);
+    }
+    ASSERT_FALSE(room.get_flames().empty());
+    EXPECT_GE(room.get_flames()[0].get_position().x, 1.0);  // ya salió de la pared
 }
 
 // --- Aparición ---

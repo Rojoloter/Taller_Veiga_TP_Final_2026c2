@@ -74,6 +74,14 @@ EnemyType to_enemy_type(const EnemyKind kind) {
     return EnemyType::SKELETON;
 }
 
+// Si las dos listas de llamas se ven igual en el cliente (mismas baldosas y colores).
+bool same_flames(const FlamesEvent& a, const FlamesEvent& b) {
+    return std::equal(a.flames.begin(), a.flames.end(), b.flames.begin(), b.flames.end(),
+                      [](const FlameInfo& x, const FlameInfo& y) {
+                          return x.pos.x == y.pos.x && x.pos.y == y.pos.y && x.color == y.color;
+                      });
+}
+
 }  // namespace
 
 const DonationSet Game::CROPS_SET({
@@ -569,26 +577,55 @@ MineUpdate Game::tick_mine(const int64_t dt_ms) {
         return update;
     }
     // Los jugadores despiertos de cada nivel; los niveles sin nadie no avanzan.
-    std::map<uint8_t, std::vector<RoomTarget>> targets;
-    for (const auto& [id, player]: players) {
+    std::map<uint8_t, std::vector<Player*>> in_level;
+    for (auto& [id, player]: players) {
         const ZoneId zone = player.get_zone();
         if (zone.kind == ZoneKind::CAVE && !player.is_unconscious()) {
-            targets[zone.level].push_back({id, player.get_position()});
+            in_level[zone.level].push_back(&player);
         }
     }
-    for (const auto& [level, level_targets]: targets) {
+    for (const auto& [level, level_players]: in_level) {
         const ZoneId zone{ZoneKind::CAVE, level};
-        const RoomTickResult result = mine.get_room(level + 1).tick(
-                static_cast<int>(dt_ms), level_targets, get_zone(map, zone));
+        const Zone& room_map = get_zone(map, zone);
+        // ZoneId cuenta los niveles desde 0; Mine, desde 1.
+        MineRoom& room = mine.get_room(level + 1);
+        std::vector<RoomTarget> targets;
+        for (const Player* player: level_players) {
+            targets.push_back({player->get_id(), player->get_position()});
+        }
+        const FlamesEvent flames_before = get_flames(zone);
+
+        // Los enemigos (y los disparos de la calavera), y después las trampas y las llamas.
+        const RoomTickResult result = room.tick(static_cast<int>(dt_ms), targets, room_map);
+        std::set<PlayerId> hurt =
+                room.tick_hazards(static_cast<int>(dt_ms), level_players, room_map);
         for (const EnemyHit& hit: result.hits) {
             players.at(hit.player).receive_damage(hit.damage);
-            // Para el set de pelea: le pegaron en esta sala (ya no la "sobrevive sin daño").
-            community_center.register_enemy_damage(hit.player);
-            update.hurt_players.insert(hit.player);
+            hurt.insert(hit.player);
         }
+        for (const PlayerId id: hurt) {
+            // Para el set de pelea: recibió daño en esta sala.
+            community_center.register_enemy_damage(id);
+            update.hurt_players.insert(id);
+        }
+
         if (result.changed) {
             update.events.push_back(get_enemies(zone));
         }
+        const FlamesEvent flames_after = get_flames(zone);
+        if (!same_flames(flames_before, flames_after)) {
+            update.events.push_back(flames_after);
+        }
     }
     return update;
+}
+
+FlamesEvent Game::get_flames(const ZoneId zone) const {
+    FlamesEvent event{zone.level, {}};
+    for (const Flame& flame: mine.get_room(zone.level + 1).get_flames()) {
+        const FlameColor color =
+                flame.get_type() == FlameType::GREEN ? FlameColor::GREEN : FlameColor::BLUE;
+        event.flames.push_back({to_tile(flame.get_position()), color});
+    }
+    return event;
 }

@@ -488,3 +488,22 @@ TEST(Protocol, GameCompletedEventRoundTrip) {
     const ServerMessage message = conn.client.receive_event_from_server();
     EXPECT_NE(std::get_if<GameCompletedEvent>(&message), nullptr);
 }
+
+// --- Mina: llamas ---
+
+TEST(Protocol, FlamesEventRoundTrip) {
+    Connection conn;
+    const FlamesEvent sent{4, {FlameInfo{{3, 2}, FlameColor::BLUE},
+                               FlameInfo{{6, 7}, FlameColor::GREEN}}};
+    conn.server.send_event_to_client(sent);
+    const ServerMessage message = conn.client.receive_event_from_server();
+    const auto* received = std::get_if<FlamesEvent>(&message);
+    ASSERT_NE(received, nullptr);
+    EXPECT_EQ(received->level, 4);
+    ASSERT_EQ(received->flames.size(), 2u);
+    for (size_t i = 0; i < 2; ++i) {
+        EXPECT_EQ(received->flames[i].pos.x, sent.flames[i].pos.x) << i;
+        EXPECT_EQ(received->flames[i].pos.y, sent.flames[i].pos.y) << i;
+        EXPECT_EQ(received->flames[i].color, sent.flames[i].color) << i;
+    }
+}

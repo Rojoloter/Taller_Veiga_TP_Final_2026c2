@@ -262,6 +262,17 @@ Encoder encode(const LootEvent& event) {
     return message;
 }
 
+Encoder encode(const FlamesEvent& event) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::FLAMES))
+            .put_u8(event.level)
+            .put_u16(static_cast<uint16_t>(event.flames.size()));
+    for (const FlameInfo& flame: event.flames) {
+        message.put_i16(flame.pos.x).put_i16(flame.pos.y).put_u8(static_cast<uint8_t>(flame.color));
+    }
+    return message;
+}
+
 Encoder encode(const GameCompletedEvent&) {
     Encoder message;
     message.put_u8(static_cast<uint8_t>(Event::GAME_COMPLETED));

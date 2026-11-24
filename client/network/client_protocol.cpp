@@ -357,6 +357,21 @@ ServerMessage ClientProtocol::receive_event_from_server() {
             }
             return loot;
         }
+        case Event::FLAMES: {
+            FlamesEvent flames;
+            flames.level = recv_u8(socket);
+            const uint16_t count = recv_u16(socket);
+            for (uint16_t i = 0; i < count; ++i) {
+                const int16_t x = recv_i16(socket);
+                const int16_t y = recv_i16(socket);
+                const uint8_t color = recv_u8(socket);
+                if (color > static_cast<uint8_t>(FlameColor::GREEN)) {  // El último FlameColor.
+                    throw std::invalid_argument("LLAMA DESCONOCIDA");
+                }
+                flames.flames.push_back(FlameInfo{{x, y}, static_cast<FlameColor>(color)});
+            }
+            return flames;
+        }
         default:
             throw std::invalid_argument("EVENTO DESCONOCIDO");
     }
