@@ -216,6 +216,12 @@ public:
     std::set<PlayerId> tick_hazards(int dt_ms, const std::vector<Player*>& players,
                                     const Zone& room_map);
 
+    // El cofre en esa baldosa (su índice para get_chest), si hay uno
+    std::optional<int> chest_index_at(int x, int y) const;
+    bool has_chest_at(int x, int y) const;
+    // Saca los cofres, para volver a poblar la sala
+    void clear_chests();
+
     // Deshabilita copia
     MineRoom(const MineRoom&) = delete;
     MineRoom& operator=(const MineRoom&) = delete;

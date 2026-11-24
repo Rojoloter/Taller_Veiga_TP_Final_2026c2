@@ -378,6 +378,18 @@ ServerMessage ClientProtocol::receive_event_from_server() {
             }
             return flames;
         }
+        case Event::MINE_CHESTS: {
+            MineChestsEvent chests;
+            chests.level = recv_u8(socket);
+            const uint16_t count = recv_u16(socket);
+            for (uint16_t i = 0; i < count; ++i) {
+                const int16_t x = recv_i16(socket);
+                const int16_t y = recv_i16(socket);
+                const bool opened = recv_u8(socket) != 0;
+                chests.chests.push_back(MineChestInfo{{x, y}, opened});
+            }
+            return chests;
+        }
         default:
             throw std::invalid_argument("EVENTO DESCONOCIDO");
     }

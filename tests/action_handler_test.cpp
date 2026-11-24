@@ -804,3 +804,36 @@ TEST(ActionHandlerTest, SwordKillIsRegistered) {
     f.actions.register_defeat(1, 3, EnemyDefeat{EnemyKind::SKELETON, 91, 0});
     EXPECT_TRUE(f.game.get_community_center().get_combat_status().skeletons);
 }
+
+// El cofre abandonado da su oro una sola vez; todos lo ven abierto.
+TEST(ActionHandlerTest, MineChestGivesItsGoldOnce) {
+    CaveFight f;
+    f.game.get_mine().get_room(1).place_chest(8, 8, 40);  // en diagonal al jugador
+    const uint32_t gold_before = f.game.get_status(1).gold;
+
+    const std::vector<TargetedEvent> events = f.actions.interact(1, {{8, 8}});
+
+    EXPECT_EQ(f.game.get_status(1).gold, gold_before + 40);
+    ASSERT_FALSE(events.empty());
+    EXPECT_FALSE(events[0].recipient.has_value());  // los cofres, a todos
+    const auto* chests = std::get_if<MineChestsEvent>(&events[0].event);
+    ASSERT_NE(chests, nullptr);
+    const bool opened = std::any_of(chests->chests.begin(), chests->chests.end(),
+                                    [](const MineChestInfo& c) {
+                                        return c.pos.x == 8 && c.pos.y == 8 && c.opened;
+                                    });
+    EXPECT_TRUE(opened);
+
+    f.actions.interact(1, {{8, 8}});  // ya está vacío
+    EXPECT_EQ(f.game.get_status(1).gold, gold_before + 40);
+}
+
+// El cofre no bloquea el paso: se puede pisar, y abrirlo desde encima.
+TEST(ActionHandlerTest, MineChestCanBeWalkedOver) {
+    CaveFight f;
+    f.game.get_mine().get_room(1).place_chest(9, 8, 10);  // arriba del jugador
+    ASSERT_EQ(f.game.move_player(1, Direction::UP), MoveResult::MOVED);
+    const uint32_t gold_before = f.game.get_status(1).gold;
+    f.actions.interact(1, {{9, 8}});  // parado encima
+    EXPECT_EQ(f.game.get_status(1).gold, gold_before + 10);
+}

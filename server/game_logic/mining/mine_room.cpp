@@ -527,3 +527,20 @@ std::set<PlayerId> MineRoom::tick_hazards(const int dt_ms, const std::vector<Pla
     }
     return hurt;
 }
+
+std::optional<int> MineRoom::chest_index_at(const int x, const int y) const {
+    for (size_t i = 0; i < chests.size(); ++i) {
+        const WorldPosition position = chests[i].get_position();
+        if (static_cast<int>(std::floor(position.x)) == x &&
+            static_cast<int>(std::floor(position.y)) == y) {
+            return static_cast<int>(i);
+        }
+    }
+    return std::nullopt;
+}
+
+bool MineRoom::has_chest_at(const int x, const int y) const {
+    return chest_index_at(x, y).has_value();
+}
+
+void MineRoom::clear_chests() { chests.clear(); }

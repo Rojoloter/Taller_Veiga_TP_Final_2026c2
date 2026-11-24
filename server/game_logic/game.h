@@ -180,6 +180,12 @@ public:
     // Las llamas de un nivel de la caverna, para mandarlas al cliente.
     FlamesEvent get_flames(ZoneId zone) const;
     
+    // Los cofres abandonados de un nivel de la caverna, para mandarlos al cliente.
+    MineChestsEvent get_mine_chests(ZoneId zone) const;
+
+    // Aparece una manada de orcos cerca de esa baldosa
+    bool spawn_orc_pack(ZoneId zone, Position near);
+    
     // Si el jugador está parado sobre loot en la caverna, lo junta
     bool collect_loot(PlayerId id);
 

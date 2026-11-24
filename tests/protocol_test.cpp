@@ -508,3 +508,19 @@ TEST(Protocol, FlamesEventRoundTrip) {
         EXPECT_EQ(received->flames[i].color, sent.flames[i].color) << i;
     }
 }
+
+TEST(Protocol, MineChestsEventRoundTrip) {
+    Connection conn;
+    const MineChestsEvent sent{5, {MineChestInfo{{2, 3}, false}, MineChestInfo{{7, 4}, true}}};
+    conn.server.send_event_to_client(sent);
+    const ServerMessage message = conn.client.receive_event_from_server();
+    const auto* received = std::get_if<MineChestsEvent>(&message);
+    ASSERT_NE(received, nullptr);
+    EXPECT_EQ(received->level, 5);
+    ASSERT_EQ(received->chests.size(), 2u);
+    for (size_t i = 0; i < 2; ++i) {
+        EXPECT_EQ(received->chests[i].pos.x, sent.chests[i].pos.x) << i;
+        EXPECT_EQ(received->chests[i].pos.y, sent.chests[i].pos.y) << i;
+        EXPECT_EQ(received->chests[i].opened, sent.chests[i].opened) << i;
+    }
+}

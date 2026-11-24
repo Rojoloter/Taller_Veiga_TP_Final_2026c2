@@ -216,6 +216,9 @@ std::vector<TargetedEvent> ActionHandler::interact(PlayerId id, const InteractCo
     if (zone.get_kind() == ZoneKind::FARM && game.get_farm().has_animal_at(command.target)) {
         return collect_from_animal(id, command.target);
     }
+    if (zone.get_kind() == ZoneKind::CAVE) {
+        return open_mine_chest(id, command.target);
+    }
     return {};
 }
 
@@ -355,7 +358,11 @@ std::vector<TargetedEvent> ActionHandler::mine_rock(PlayerId id, Position target
     if (!result->mineral) {
         events.push_back(system_notice(id, "El lapislázuli se rompió al picarlo."));
     }
-    // TODO: result->spawn_orcs (al sacar plata), cuando se conecten los enemigos.
+    // Al sacar plata, 10% de probabilidad de spawnear orcos.
+    if (result->spawn_orcs && game.spawn_orc_pack(zone, target)) {
+        events.push_back(to_all(game.get_enemies(zone)));
+        events.push_back(system_notice(id, "¡Se avecina una manada de orcos!"));
+    }
     return events;
 }
 
@@ -405,4 +412,23 @@ std::vector<TargetedEvent> ActionHandler::attack(PlayerId id, Position target) {
         events.push_back(to_all(game.get_loot(zone)));  // murió: soltó su loot
     }
     return events;
+}
+
+std::vector<TargetedEvent> ActionHandler::open_mine_chest(PlayerId id, Position target) {
+    const ZoneId zone = game.get_player_zone_id(id);
+    MineRoom& room = game.get_mine().get_room(zone.level + 1);
+    const std::optional<int> index = room.chest_index_at(target.x, target.y);
+    if (!index) {
+        return {};
+    }
+    MineChest& chest = room.get_chest(*index);
+    if (chest.was_opened()) {
+        return {system_notice(id, "El cofre está vacío.")};
+    }
+    const uint32_t gold_before = game.get_status(id).gold;
+    game.get_player(id).open_mine_chest(chest);
+    const uint32_t found = game.get_status(id).gold - gold_before;
+    // Todos ven que quedó abierto; el oro, solo él.
+    return {to_all(game.get_mine_chests(zone)), to_player(id, game.get_status(id)),
+            system_notice(id, "Encontraste " + std::to_string(found) + " de oro en el cofre.")};
 }

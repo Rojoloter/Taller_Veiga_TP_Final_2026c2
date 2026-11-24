@@ -56,6 +56,16 @@ class Mine {
     void spawn_enemies_at(int level, const MapObject& spawn, const Zone& room_map,
                         std::mt19937& generator, std::set<std::pair<int, int>>& taken);
 
+    // Cofres abandonados: uno por nivel con esta probabilidad, con más oro más abajo.
+    static constexpr double CHEST_PROBABILITY = 0.5;
+    static constexpr int MIN_CHEST_GOLD_PER_LEVEL = 10;
+    static constexpr int MAX_CHEST_GOLD_PER_LEVEL = 25;
+
+    // A veces pone un cofre abandonado en una baldosa libre, lejos de la
+    // entrada y de la escalera. Marca su baldosa en `taken`.
+    void place_random_chest(int level, const Zone& room_map, std::mt19937& generator,
+                            std::set<std::pair<int, int>>& taken);
+
 public:
     explicit Mine(const CaveConfig& config);
 
@@ -107,6 +117,10 @@ public:
 
     // Vuelve a poblar un nivel: rocas nuevas y enemigos nuevos en los ENEMY_SPAWN
     void populate_level(int level, const Zone& room_map, std::mt19937& generator);
+
+    // Aparece una manada de orcos (3 a 6) alrededor de la baldosa (x, y)
+    bool spawn_orc_pack(int level, const Zone& room_map, int x, int y, std::mt19937& generator,
+        std::set<std::pair<int, int>> taken);
 
     // Deshabilito copia
     Mine(const Mine&) = delete;
