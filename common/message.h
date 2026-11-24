@@ -224,6 +224,7 @@ enum class Event : uint8_t {
     CHEST_CONTENTS = 23,    // El contenido del cofre que tengo abierto (al abrirlo y al cambiar).
     CHEST_CLOSED = 24,      // Se cerró el cofre que tenía abierto (me alejé).
     LOOT = 25,              // El loot en el piso de un nivel de la mina.
+    GAME_COMPLETED = 26,    // Se completaron los cinco sets del centro comunitario.
 };
 enum class DayEndReason : uint8_t { CLOCK = 0, ALL_UNCONSCIOUS = 1 };
 
@@ -424,6 +425,10 @@ struct EnemiesEvent {
     std::vector<EnemyInfo> enemies;
 };
 
+// Se completaron los cinco sets del centro comunitario: se terminó el juego.
+// Se manda una sola vez, a todos; la partida sigue (se puede seguir jugando).
+struct GameCompletedEvent {};
+
 struct LootEvent {
     uint8_t level;
     std::vector<Position> drops;
@@ -439,7 +444,7 @@ using ServerMessage =
                      ChatMessageEvent, PlayerStatusEvent, WorldMapEvent, AnimalsEvent,
                      FurnitureEvent, PlayerActionEvent, PlayerConditionEvent, GiftOfferedEvent,
                      GiftClosedEvent, RocksEvent, EnemiesEvent, ChestContentsEvent,
-                     ChestClosedEvent, LootEvent>;
+                     ChestClosedEvent, LootEvent, GameCompletedEvent>;
 
 // Lobby: respuesta a un CreateCommand o JoinCommand exitoso.
 struct JoinedEvent {

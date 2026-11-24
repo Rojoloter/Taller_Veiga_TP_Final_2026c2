@@ -13,6 +13,7 @@ target_sources(taller_tests
     collect_popups_test.cpp
     settings_panel_test.cpp
     day_end_panel_test.cpp
+    game_completed_panel_test.cpp
     gift_panel_test.cpp
     chest_panel_test.cpp
     item_sprites_test.cpp
@@ -107,6 +108,7 @@ target_sources(taller_tests
     ../client/settings/audio_settings.cpp
     ../client/settings/settings_panel.cpp
     ../client/hud/day_end/day_end_panel.cpp
+    ../client/hud/game_completed/game_completed_panel.cpp
     ../client/hud/gift/gift_panel.cpp
     ../client/hud/chest/chest_panel.cpp
     ../client/hud/item_sprites.cpp

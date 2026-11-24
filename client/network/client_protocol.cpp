@@ -192,6 +192,8 @@ ServerMessage ClientProtocol::receive_event_from_server() {
         }
         case Event::CHEST_CLOSED:
             return ChestClosedEvent{};
+        case Event::GAME_COMPLETED:
+            return GameCompletedEvent{};
         case Event::DAY_ENDED: {
             const uint16_t dia = recv_u16(socket);
             const uint8_t motivo = recv_u8(socket);

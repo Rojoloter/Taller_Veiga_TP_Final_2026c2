@@ -391,6 +391,14 @@ std::vector<TargetedEvent> CommunityCenterHandler::announce_new_completions() {
         const std::vector<TargetedEvent> premios = grant_to_everyone();
         eventos.insert(eventos.end(), premios.begin(), premios.end());
     }
+    // Los cinco sets: se terminó el juego (una sola vez). La partida sigue.
+    if (centro.is_complete() && !fin_anunciado) {
+        fin_anunciado = true;
+        eventos.push_back(to_all(ChatMessageEvent{ChatKind::SYSTEM, "",
+                                                  "¡Completaron el centro comunitario! Terminaron "
+                                                  "el juego, y pueden seguir jugando."}));
+        eventos.push_back(to_all(GameCompletedEvent{}));
+    }
     return eventos;
 }
 

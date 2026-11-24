@@ -355,3 +355,49 @@ TEST(CommunityCenterHandlerTest, LeavingTheMineResetsTheSkeletonCount) {
     centro.register_skeleton_defeat(ANA, 3);  // Ya no es la tercera seguida.
     EXPECT_FALSE(centro.get_combat_status().skeletons);
 }
+
+// --- Fin del juego ---
+
+// Al completarse el quinto set se avisa a todos que se terminó el juego, una sola vez.
+TEST(CommunityCenterHandlerTest, CompletingEverySetEndsTheGame) {
+    AtTheCenter t;
+    t.visit();
+    const auto termino = [](const std::vector<TargetedEvent>& eventos) {
+        return std::any_of(eventos.begin(), eventos.end(), [](const TargetedEvent& e) {
+            return !e.recipient.has_value() && std::holds_alternative<GameCompletedEvent>(e.event);
+        });
+    };
+    // Metales, productos animales y cultivos, donando (los cultivos al final:
+    // su premio, las semillas, ocupa el inventario).
+    t.complete_minerals();
+    t.game.add_item(ANA, Item(ItemType::MILK), 5);
+    t.game.add_item(ANA, Item(ItemType::EGG), 10);
+    t.centro.donate(ANA, "leche 5");
+    t.centro.donate(ANA, "huevo 10");
+    for (const ItemType cultivo:
+         {ItemType::STRAWBERRY, ItemType::GREEN_ONION, ItemType::POTATO, ItemType::PUMPKIN}) {
+        t.game.add_item(ANA, Item(cultivo, CropQuality::PERFECT), 3);
+    }
+    t.centro.donate(ANA, "frutilla 3");
+    t.centro.donate(ANA, "cebolla 3");
+    t.centro.donate(ANA, "papa 3");
+    t.centro.donate(ANA, "calabaza 3");
+    // Pelea.
+    CommunityCenter& centro = t.game.get_community_center();
+    for (int sala = 1; sala <= 3; ++sala) {
+        centro.register_skeleton_defeat(ANA, sala);
+    }
+    centro.register_vampire_defeat(ANA, 1, 10);
+    centro.register_vampire_defeat(ANA, 1, 11);
+    for (int orco = 0; orco < 4; ++orco) {
+        centro.register_orc_defeat(ANA, 2, orco);
+    }
+    centro.enter_room(ANA, true);
+    centro.leave_room(ANA, true);
+    EXPECT_FALSE(termino(t.centro.announce_new_completions()));  // Falta el dinero.
+
+    // El último: dinero.
+    t.game.get_player(ANA).add_gold_coins(10000);
+    EXPECT_TRUE(termino(t.centro.donate(ANA, "oro 10000")));
+    EXPECT_FALSE(termino(t.centro.announce_new_completions()));  // Una sola vez.
+}

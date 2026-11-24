@@ -28,6 +28,8 @@ class CommunityCenterHandler {
     std::set<PlayerId> visitantes;
     // Los sets cuyo "se completó" ya se anunció (y se repartieron los premios).
     std::set<CommunitySetType> anunciados;
+    // Si ya se anunció que se completaron los cinco sets (el fin del juego).
+    bool fin_anunciado = false;
 
     // Si en ese nivel de la mina hay una calavera.
     bool room_has_skull(ZoneId nivel) const;

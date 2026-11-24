@@ -157,3 +157,5 @@ std::vector<Position> GameState::get_loot_here() const {
     const auto nivel = botines.find(aca->level);
     return nivel == botines.end() ? std::vector<Position>{} : nivel->second;
 }
+
+void GameState::apply(const GameCompletedEvent&) { felicitacion_pendiente = true; }
