@@ -151,6 +151,9 @@ public:
     // True si ese jugador está desmayado (lo avisa el server con
     // PLAYER_CONDITION). Uno que no conozco, despierto.
     bool is_unconscious(PlayerId id) const;
+    // Cómo está ese jugador (PLAYER_CONDITION): agotado camina más lento. Uno que
+    // no conozco, despierto.
+    PlayerCondition get_condition(PlayerId id) const;
     // True si mi jugador está desmayado: hasta el día siguiente no se puede mover.
     bool am_i_unconscious() const { return is_unconscious(mi_id_); }
     // Si hay que mostrar el cartel de que se terminó el juego (se completaron los

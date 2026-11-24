@@ -260,7 +260,9 @@ void GameLoop::send_movement() {
     if (SDL_GetTicks() < accion_hasta) {
         return;  // Mientras usa una herramienta no camina (como en el juego original).
     }
-    if (auto direccion = caminata.update(SDL_GetTicks())) {
+    // Agotado camina a la mitad de velocidad: el server no acepta pasos más seguidos.
+    const uint32_t paso_ms = step_duration_ms(partida.get_condition(partida.get_my_id()));
+    if (auto direccion = caminata.update(SDL_GetTicks(), paso_ms)) {
         conexion.send(MoveCommand{*direccion});
     }
 }

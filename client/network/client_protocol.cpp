@@ -121,7 +121,7 @@ InventorySlot recv_slot(Socket& socket) {
 
 PlayerCondition recv_condition(Socket& socket) {
     const uint8_t condicion = recv_u8(socket);
-    if (condicion > static_cast<uint8_t>(PlayerCondition::UNCONSCIOUS)) {
+    if (condicion > static_cast<uint8_t>(PlayerCondition::EXHAUSTED)) {
         throw std::invalid_argument("CONDICIÓN DE JUGADOR DESCONOCIDA");
     }
     return static_cast<PlayerCondition>(condicion);

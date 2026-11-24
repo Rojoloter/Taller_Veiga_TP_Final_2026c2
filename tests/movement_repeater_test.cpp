@@ -31,6 +31,18 @@ TEST(MovementRepeater, HoldingAKeyKeepsStepping) {
     EXPECT_EQ(repetidor.update(1000 + 2 * PASO), Direction::RIGHT);
 }
 
+// Agotado, cada paso tarda el doble.
+TEST(MovementRepeater, ExhaustedStepsTakeTwiceAsLong) {
+    MovementRepeater repetidor;
+    repetidor.press(Direction::LEFT);
+    const uint32_t agotado = step_duration_ms(PlayerCondition::EXHAUSTED);
+    EXPECT_EQ(agotado, 2 * PASO);
+
+    EXPECT_EQ(repetidor.update(1000, agotado), Direction::LEFT);
+    EXPECT_EQ(repetidor.update(1000 + PASO, agotado), std::nullopt);
+    EXPECT_EQ(repetidor.update(1000 + agotado, agotado), Direction::LEFT);
+}
+
 TEST(MovementRepeater, ReleasingTheKeyStops) {
     MovementRepeater repetidor;
     repetidor.press(Direction::DOWN);

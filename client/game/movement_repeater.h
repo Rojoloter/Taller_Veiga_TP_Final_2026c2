@@ -6,11 +6,13 @@
 #include <vector>
 
 #include "../../common/message.h"
+#include "../../common/walking.h"
 
 // Decide cuándo mandarle al server un paso del jugador. El server mueve de a
 // una baldosa por MoveCommand: para que mantener apretada una tecla haga
 // caminar sin parar, mientras haya una dirección apretada se da un paso cada
-// DURACION_PASO_MS. No usa SDL: recibe el tiempo de afuera, así se puede testear.
+// lo que dura un paso (el doble si está agotado, ver common/walking.h). No usa SDL: recibe el
+// tiempo de afuera, así se puede testear.
 //
 // Si hay varias direcciones apretadas, manda la última que se apretó (al
 // soltarla, se vuelve a la anterior).
@@ -19,9 +21,9 @@ class MovementRepeater {
     std::optional<uint32_t> ultimo_paso_ms;
 
 public:
-    // Lo que tarda un paso. GameView desliza al personaje en este mismo tiempo,
-    // así que un paso termina de dibujarse justo cuando llega el siguiente.
-    static constexpr uint32_t DURACION_PASO_MS = 150;
+    // Lo que tarda un paso normal. PlayerRenderer desliza al personaje en este
+    // mismo tiempo, así que un paso termina de dibujarse justo cuando llega el siguiente.
+    static constexpr uint32_t DURACION_PASO_MS = STEP_MS;
 
     void press(Direction direccion);
     void release(Direction direccion);
@@ -33,7 +35,9 @@ public:
     // primer paso sale apenas se aprieta la tecla, salvo que el anterior haya
     // sido hace menos de DURACION_PASO_MS (así apretar y soltar rápido no
     // permite ir más rápido que caminando).
-    std::optional<Direction> update(uint32_t ahora_ms);
+    // `duracion_paso_ms`: lo que tarda un paso según cómo está el jugador.
+    std::optional<Direction> update(uint32_t ahora_ms,
+                                    uint32_t duracion_paso_ms = DURACION_PASO_MS);
 };
 
 #endif

@@ -4,7 +4,7 @@
 #include <cstdlib>
 
 #include "../../common/resources_path.h"
-#include "../game/movement_repeater.h"
+#include "../../common/walking.h"
 
 PlayerRenderer::PlayerRenderer(SDL2pp::Renderer& renderer, int tam_baldosa):
         renderer(renderer),
@@ -16,7 +16,7 @@ void PlayerRenderer::update(const GameState& partida, Uint32 ahora) {
     forget_missing_players(partida);
     for (const auto& [id, pos]: partida.get_players()) {
         if (partida.is_in_my_zone(id)) {
-            update_pose(id, pos, ahora);
+            update_pose(id, pos, step_duration_ms(partida.get_condition(id)), ahora);
         }
     }
 }
@@ -32,9 +32,10 @@ void PlayerRenderer::forget_missing_players(const GameState& partida) {
     }
 }
 
-void PlayerRenderer::update_pose(PlayerId id, const Position& pos, Uint32 ahora) {
+void PlayerRenderer::update_pose(PlayerId id, const Position& pos, Uint32 duracion_paso,
+                                 Uint32 ahora) {
     const WorldPixel destino{pos.x * tam_baldosa, pos.y * tam_baldosa};
-    const auto [it, nuevo] = poses.try_emplace(id, Pose{destino, pos, 0, false});
+    const auto [it, nuevo] = poses.try_emplace(id, Pose{destino, pos, 0, false, duracion_paso});
     Pose& pose = it->second;
     if (nuevo || (pose.hasta.x == pos.x && pose.hasta.y == pos.y)) {
         return;
@@ -53,16 +54,16 @@ void PlayerRenderer::update_pose(PlayerId id, const Position& pos, Uint32 ahora)
     }
     pose.hasta = pos;
     pose.inicio_paso = ahora;
+    pose.duracion_paso = duracion_paso;
 }
 
 PlayerRenderer::WorldPixel PlayerRenderer::pixel_of(const Pose& pose, Uint32 ahora) const {
     const WorldPixel destino{pose.hasta.x * tam_baldosa, pose.hasta.y * tam_baldosa};
     const Uint32 transcurrido = ahora - pose.inicio_paso;
-    if (transcurrido >= MovementRepeater::DURACION_PASO_MS) {
+    if (transcurrido >= pose.duracion_paso) {
         return destino;
     }
-    const float avance = static_cast<float>(transcurrido) /
-                         static_cast<float>(MovementRepeater::DURACION_PASO_MS);
+    const float avance = static_cast<float>(transcurrido) / static_cast<float>(pose.duracion_paso);
     return WorldPixel{
             pose.desde.x + static_cast<int>(static_cast<float>(destino.x - pose.desde.x) * avance),
             pose.desde.y + static_cast<int>(static_cast<float>(destino.y - pose.desde.y) * avance)};
@@ -104,8 +105,7 @@ void PlayerRenderer::start_action(PlayerId id, CharacterAnimation animacion,
 
 void PlayerRenderer::draw_player(const GameState& partida, PlayerId id, const Pose& pose,
                                  const Camera& camara, Uint32 ahora) {
-    const bool corriendo =
-            ahora - pose.inicio_paso < MovementRepeater::DURACION_PASO_MS + MARGEN_CORRER_MS;
+    const bool corriendo = ahora - pose.inicio_paso < pose.duracion_paso + MARGEN_CORRER_MS;
     CharacterAnimation animacion = corriendo ? CharacterAnimation::RUN : CharacterAnimation::IDLE;
     Uint32 duracion_frame = corriendo ? FRAME_CORRER_MS : FRAME_REPOSO_MS;
     Uint32 desde = 0;  // Las acciones arrancan en su primer frame.

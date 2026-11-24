@@ -226,7 +226,7 @@ enum class Event : uint8_t {
     LOOT = 25,              // El loot en el piso de un nivel de la mina.
     GAME_COMPLETED = 26,    // Se completaron los cinco sets del centro comunitario.
     FLAMES = 27,            // Las llamas de un nivel de la mina (al aparecer, moverse o apagarse).
-    MINE_CHESTS = 28,       // Los cofres abandonados de un nivel de la mina (al entrar y al abrir uno).
+    MINE_CHESTS = 28,  // Los cofres abandonados de un nivel de la mina (al entrar y al abrir uno).
 };
 enum class DayEndReason : uint8_t { CLOCK = 0, ALL_UNCONSCIOUS = 1 };
 
@@ -260,8 +260,9 @@ struct GiftClosedEvent {};
 
 // Cómo está un jugador, para dibujarlo. No es PLAYER_STATUS (la vida y la
 // energía, que solo le llegan a cada uno): esto lo ven todos.
-// Más adelante: SLEEPING, cuando se pueda dormir en la cama.
-enum class PlayerCondition : uint8_t { AWAKE = 0, UNCONSCIOUS = 1 };
+// EXHAUSTED: con 10% de energía o menos camina a la mitad de velocidad (ver
+// common/walking.h). Más adelante: SLEEPING, cuando se pueda dormir en la cama.
+enum class PlayerCondition : uint8_t { AWAKE = 0, UNCONSCIOUS = 1, EXHAUSTED = 2 };
 
 // La posición de un jugador viaja con su zona: el server manda las de todos,
 // y cada cliente dibuja solo a los que están en su misma zona.

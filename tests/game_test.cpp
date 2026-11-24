@@ -7,6 +7,7 @@
 
 #include <gtest/gtest.h>
 
+#include "common/walking.h"
 #include "server/config/game_config.h"
 #include "server/game_logic/enemies/skeleton.h"
 #include "server/game_logic/farm/crop_factory.h"
@@ -304,6 +305,37 @@ TEST(GameTest, PlayerConditionFollowsUnconsciousness) {
     game.spend_energy(1, 1000);
     EXPECT_EQ(game.get_player_condition(1), PlayerCondition::UNCONSCIOUS);
     EXPECT_THROW(game.get_player_condition(9), ClientNotInGameError);
+}
+
+// Con 10% de energía o menos camina a la mitad de velocidad: los demás lo ven.
+TEST(GameTest, LowEnergyMakesThePlayerExhausted) {
+    Game game{"test", 1, test_map()};
+    game.add_player(1);
+    Player& jugador = game.get_player(1);
+    game.spend_energy(1, jugador.get_energy() - jugador.get_max_energy() / 10 - 1);
+    EXPECT_EQ(game.get_player_condition(1), PlayerCondition::AWAKE);
+    game.spend_energy(1, 1);
+    EXPECT_EQ(game.get_player_condition(1), PlayerCondition::EXHAUSTED);
+}
+
+// Después de un paso, el siguiente tiene que esperar a que termine (con un
+// margen por la red); agotado, el doble.
+TEST(GameTest, StepsCannotBeFasterThanWalking) {
+    Game game{"test", 1, test_map()};
+    game.add_player(1);
+    Player& jugador = game.get_player(1);
+    EXPECT_TRUE(jugador.can_step());
+    jugador.take_step();
+    EXPECT_FALSE(jugador.can_step());
+    jugador.add_time(static_cast<int>(STEP_MS));
+    EXPECT_TRUE(jugador.can_step());
+
+    game.spend_energy(1, jugador.get_energy() - 1);  // Agotado.
+    jugador.take_step();
+    jugador.add_time(static_cast<int>(STEP_MS));
+    EXPECT_FALSE(jugador.can_step());
+    jugador.add_time(static_cast<int>(STEP_MS));
+    EXPECT_TRUE(jugador.can_step());
 }
 
 // --- Dormir ---

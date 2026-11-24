@@ -75,7 +75,7 @@ TEST(StatusBar, OneNotePerWeakness) {
 
     const auto agotado = status_bar::weakness_notes(status(100, 10));
     ASSERT_EQ(agotado.size(), 1u);
-    EXPECT_NE(agotado[0].find("lento"), std::string::npos);
+    EXPECT_NE(agotado[0].find("velocidad"), std::string::npos);
 
     EXPECT_EQ(status_bar::weakness_notes(status(5, 5)).size(), 3u);
 }

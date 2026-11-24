@@ -396,7 +396,10 @@ PlayerCondition Game::get_player_condition(PlayerId player_id) const {
     if (it == players.end()) {
         throw ClientNotInGameError();
     }
-    return it->second.is_unconscious() ? PlayerCondition::UNCONSCIOUS : PlayerCondition::AWAKE;
+    if (it->second.is_unconscious()) {
+        return PlayerCondition::UNCONSCIOUS;
+    }
+    return it->second.is_exhausted() ? PlayerCondition::EXHAUSTED : PlayerCondition::AWAKE;
 }
 
 Position Game::get_player_position(PlayerId player_id) const {

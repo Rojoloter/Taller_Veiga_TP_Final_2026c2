@@ -347,6 +347,12 @@ TEST(Protocol, PlayerConditionEventRoundTrip) {
     const auto* despierto = std::get_if<PlayerConditionEvent>(&segundo);
     ASSERT_NE(despierto, nullptr);
     EXPECT_EQ(despierto->condition, PlayerCondition::AWAKE);
+
+    conn.server.send_event_to_client(PlayerConditionEvent{4, PlayerCondition::EXHAUSTED});
+    const ServerMessage tercero = conn.client.receive_event_from_server();
+    const auto* agotado = std::get_if<PlayerConditionEvent>(&tercero);
+    ASSERT_NE(agotado, nullptr);
+    EXPECT_EQ(agotado->condition, PlayerCondition::EXHAUSTED);
 }
 
 // --- Regalos ---

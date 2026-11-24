@@ -27,6 +27,8 @@ class Player {
     ZoneId zone;
     int gold_coins;
     int attack_cooldown_ms;
+    // Cuánto falta para que pueda dar otro paso (ver take_step).
+    int step_cooldown_ms;
 
     void validate_state() const;
 
@@ -141,8 +143,18 @@ public:
     // Intenta atacar una posición y devuelve el daño hecho. Devuelve 0 si no puede atacar
     int attack(WorldPosition target);
 
-    // Avanza el tiempo del cooldown de ataque, en milisegundos
+    // Avanza el tiempo de los cooldowns de ataque y de paso, en milisegundos
     void add_time(int time);
+
+    // Si con 10% de energía o menos (pero no 0): camina a la mitad de velocidad.
+    bool is_exhausted() const;
+
+    // Si ya terminó el paso anterior y puede dar otro (step_duration_ms).
+    bool can_step() const;
+
+    // Arranca un paso: hasta que termine no puede dar otro. Con un margen, porque
+    // los pasos que manda el cliente a ritmo pueden llegar un poco amontonados.
+    void take_step();
 
     // Abre el cofre de una mina y recibe las monedas si es la primera vez que fue abierto
     void open_mine_chest(MineChest& chest);

@@ -117,8 +117,12 @@ std::optional<PlayerId> GameState::other_player_at(Position baldosa) const {
 void GameState::apply(const PlayerConditionEvent& e) { condiciones[e.id] = e.condition; }
 
 bool GameState::is_unconscious(PlayerId id) const {
+    return get_condition(id) == PlayerCondition::UNCONSCIOUS;
+}
+
+PlayerCondition GameState::get_condition(PlayerId id) const {
     const auto condicion = condiciones.find(id);
-    return condicion != condiciones.end() && condicion->second == PlayerCondition::UNCONSCIOUS;
+    return condicion == condiciones.end() ? PlayerCondition::AWAKE : condicion->second;
 }
 
 void GameState::apply(const RocksEvent& e) { rocas[e.level] = e.rocks; }

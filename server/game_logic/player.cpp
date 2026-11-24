@@ -1,9 +1,11 @@
 #include "player.h"
 
+#include <algorithm>
 #include <cmath>
 #include <utility>
 #include <vector>
 
+#include "../../common/walking.h"
 #include "../server_error.h"
 
 Player::Player(const PlayerStats& stats, const PlayerId player_id,
@@ -18,7 +20,8 @@ Player::Player(const PlayerStats& stats, const PlayerId player_id,
         inventory(static_cast<int>(INVENTORY_SLOTS)),
         zone(zone),
         gold_coins(gold_coins),
-        attack_cooldown_ms(0) {
+        attack_cooldown_ms(0),
+        step_cooldown_ms(0) {
     validate_state();
     inventory.add_item(Item(ItemType::PICKAXE), 1);
     inventory.add_item(Item(ItemType::WATERING_CAN), 1);
@@ -36,7 +39,8 @@ Player::Player(const PlayerSaveData& data):
         inventory(data.inventory),
         zone(data.zone),
         gold_coins(data.gold_coins),
-        attack_cooldown_ms(0) {
+        attack_cooldown_ms(0),
+        step_cooldown_ms(0) {
     validate_state();
 }
 
@@ -149,7 +153,7 @@ double Player::get_speed() const {
     if (is_unconscious()) {
         return 0.0;
     }
-    if (energy <= stats.max_energy * 0.10) {
+    if (is_exhausted()) {
         return stats.base_speed * 0.5;
     }
     return stats.base_speed;
@@ -319,11 +323,20 @@ void Player::add_time(const int time) {
     if (time < 0) {
         throw InvalidTimeError();
     }
-    if (time >= attack_cooldown_ms) {
-        attack_cooldown_ms = 0;
-    } else {
-        attack_cooldown_ms -= time;
-    }
+    attack_cooldown_ms = std::max(0, attack_cooldown_ms - time);
+    step_cooldown_ms = std::max(0, step_cooldown_ms - time);
+}
+
+bool Player::is_exhausted() const { return !is_unconscious() && energy <= stats.max_energy * 0.10; }
+
+bool Player::can_step() const { return !is_unconscious() && step_cooldown_ms == 0; }
+
+void Player::take_step() {
+    // Lo que puede adelantarse un paso por la red (y por lo que dura un tick).
+    constexpr int MARGEN_RED_MS = 50;
+    const PlayerCondition condicion =
+            is_exhausted() ? PlayerCondition::EXHAUSTED : PlayerCondition::AWAKE;
+    step_cooldown_ms = static_cast<int>(step_duration_ms(condicion)) - MARGEN_RED_MS;
 }
 
 std::optional<MiningResult> Player::mine_rock_in(Mine& mine, const int level, const int x,

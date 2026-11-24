@@ -16,8 +16,8 @@
 
 // Dibuja a los jugadores de mi zona. El server solo manda la baldosa en la que
 // está cada uno: cuando cambia, el personaje se desliza desde donde se lo
-// estaba dibujando hasta la baldosa nueva (en MovementRepeater::DURACION_PASO_MS),
-// con la animación de correr.
+// estaba dibujando hasta la baldosa nueva (en lo que dura un paso de ese
+// jugador: el doble si está agotado, ver common/walking.h), con la animación de correr.
 //
 // En cada frame: update() con las posiciones del GameState, después la cámara
 // sigue a my_pixel(), y por último draw().
@@ -49,6 +49,8 @@ private:
         Position hasta;
         Uint32 inicio_paso;
         bool espejado;
+        // Lo que tarda el paso que está dando (agotado, el doble).
+        Uint32 duracion_paso;
     };
 
     // El cuerpo acostado (ver CharacterPainter::draw_lying) queda a la derecha
@@ -75,7 +77,7 @@ private:
     // zona: si vuelven, aparecen de golpe en vez de deslizarse desde otra zona.
     void forget_missing_players(const GameState& partida);
     // Actualiza la pose del jugador según su posición actual.
-    void update_pose(PlayerId id, const Position& pos, Uint32 ahora);
+    void update_pose(PlayerId id, const Position& pos, Uint32 duracion_paso, Uint32 ahora);
     // Dónde se dibuja el jugador ahora: a mitad de camino si está dando un paso.
     WorldPixel pixel_of(const Pose& pose, Uint32 ahora) const;
     void draw_player(const GameState& partida, PlayerId id, const Pose& pose, const Camera& camara,

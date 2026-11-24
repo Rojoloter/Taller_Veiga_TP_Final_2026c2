@@ -111,11 +111,18 @@ void Match::handle(PlayerId id, const JoinCommand& cmd) {
 
 // TODO: pasarlo al action_hanlder
 void Match::handle(PlayerId id, const MoveCommand& cmd) {
+    // Un paso antes de que termine el anterior es caminar más rápido de lo que
+    // puede (agotado, la mitad): se ignora. El cliente manda los pasos a ese ritmo.
+    Player& jugador = game.get_player(id);
+    if (!jugador.can_step()) {
+        return;
+    }
     const ZoneId zona_anterior = game.get_player_zone_id(id);
     const MoveResult result = game.move_player(id, cmd.dir);
     if (result == MoveResult::BLOCKED) {
         return;  // chocó: no cambió nada, no hay que avisar
     }
+    jugador.take_step();
     if (result == MoveResult::CHANGED_ZONE) {
         // set de pelea: entró o salió de una sala de la mina (puede completarse).
         send(center_handler.on_zone_changed(id, zona_anterior, game.get_player_zone_id(id)));

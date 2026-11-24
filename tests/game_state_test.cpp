@@ -132,6 +132,15 @@ TEST(GameState, StatusAloneDoesNotMakeMeUnconscious) {
     EXPECT_FALSE(partida.am_i_unconscious());
 }
 
+// Agotado camina más lento, pero no está desmayado.
+TEST(GameState, KnowsWhoIsExhausted) {
+    GameState partida(YO);
+    EXPECT_EQ(partida.get_condition(OTRO), PlayerCondition::AWAKE);  // No lo conozco.
+    partida.update(PlayerConditionEvent{OTRO, PlayerCondition::EXHAUSTED});
+    EXPECT_EQ(partida.get_condition(OTRO), PlayerCondition::EXHAUSTED);
+    EXPECT_FALSE(partida.is_unconscious(OTRO));
+}
+
 // Al día siguiente el server avisa que se recuperó.
 TEST(GameState, RecoversWhenTheServerSaysSo) {
     GameState partida(YO);

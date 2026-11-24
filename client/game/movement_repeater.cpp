@@ -13,11 +13,11 @@ void MovementRepeater::release(Direction direccion) {
 
 void MovementRepeater::clear() { apretadas.clear(); }
 
-std::optional<Direction> MovementRepeater::update(uint32_t ahora_ms) {
+std::optional<Direction> MovementRepeater::update(uint32_t ahora_ms, uint32_t duracion_paso_ms) {
     if (apretadas.empty()) {
         return std::nullopt;
     }
-    if (ultimo_paso_ms && ahora_ms - *ultimo_paso_ms < DURACION_PASO_MS) {
+    if (ultimo_paso_ms && ahora_ms - *ultimo_paso_ms < duracion_paso_ms) {
         return std::nullopt;
     }
     ultimo_paso_ms = ahora_ms;
