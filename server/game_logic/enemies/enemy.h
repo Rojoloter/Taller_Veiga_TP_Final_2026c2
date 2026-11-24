@@ -78,6 +78,9 @@ public:
 
     bool is_alive() const;
 
+    // Hasta dónde pega, en baldosas
+    double get_attack_range() const;
+
     // Deshabilito copia
     Enemy(const Enemy&) = delete;
     Enemy& operator=(const Enemy&) = delete;

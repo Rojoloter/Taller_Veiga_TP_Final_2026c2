@@ -36,6 +36,9 @@ Zone cave_with_spawns(const std::vector<std::pair<int16_t, int16_t>>& spawns) {
     return zone;
 }
 
+// Una sala abierta de 10x10, sin paredes.
+Zone open_cave() { return Zone(ZoneKind::CAVE, 10, 10); }
+
 // Una mina con `levels` salas de 10x10.
 Mine mine_with_levels(const int levels) {
     Mine mine(GameConfig{}.cave());
@@ -196,6 +199,65 @@ TEST(MineRoomTest, StrikeReportsTheGroupOrPair) {
     ASSERT_TRUE(vampira.has_value());
     EXPECT_EQ(vampira->kind, EnemyKind::VAMPIRE_WOMAN);
     EXPECT_EQ(vampira->group_id, 7);
+}
+
+// Un jugador cerca: el enemigo camina hacia él.
+TEST(MineRoomTest, EnemiesChaseANearbyPlayer) {
+    MineRoom room(10, 10);
+    room.add_skeleton(Skeleton(STATS, 3000, WorldPosition{1.5, 1.5}));
+    const std::vector<RoomTarget> players{{1, WorldPosition{5.5, 1.5}}};
+    room.tick(100, players, open_cave());
+    const WorldPosition position = room.get_enemies()[0].position;
+    EXPECT_GT(position.x, 1.5);
+    EXPECT_DOUBLE_EQ(position.y, 1.5);
+}
+
+// Lejos no lo ve: se queda quieto.
+TEST(MineRoomTest, EnemiesIgnoreFarPlayers) {
+    MineRoom room(10, 10);
+    room.add_skeleton(Skeleton(STATS, 3000, WorldPosition{0.5, 0.5}));
+    const std::vector<RoomTarget> players{{1, WorldPosition{9.5, 9.5}}};
+    EXPECT_FALSE(room.tick(1000, players, open_cave()).changed);
+    EXPECT_DOUBLE_EQ(room.get_enemies()[0].position.x, 0.5);
+}
+
+// En su alcance le pega; el siguiente golpe espera el cooldown.
+TEST(MineRoomTest, EnemiesHitPlayersInRange) {
+    MineRoom room(10, 10);
+    room.add_skeleton(Skeleton(STATS, 3000, WorldPosition{1.5, 1.5}));
+    const std::vector<RoomTarget> players{{1, WorldPosition{1.5 + STATS.attack_range, 1.5}}};
+    const RoomTickResult first = room.tick(10, players, open_cave());
+    ASSERT_EQ(first.hits.size(), 1u);
+    EXPECT_EQ(first.hits[0].player, 1);
+    EXPECT_EQ(first.hits[0].damage, STATS.damage_hp);
+    EXPECT_TRUE(room.tick(10, players, open_cave()).hits.empty());  // cooldown
+}
+
+// Una pared en el medio: el enemigo no la atraviesa.
+TEST(MineRoomTest, WallsStopEnemies) {
+    Zone cave = open_cave();
+    for (int16_t y = 0; y < 10; ++y) {
+        cave.set_ground(3, y, GroundType::WALL);
+    }
+    MineRoom room(10, 10);
+    room.add_skeleton(Skeleton(STATS, 3000, WorldPosition{1.5, 1.5}));
+    const std::vector<RoomTarget> players{{1, WorldPosition{5.5, 1.5}}};
+    for (int i = 0; i < 50; ++i) {
+        room.tick(100, players, cave);
+    }
+    EXPECT_LT(room.get_enemies()[0].position.x, 3.0);
+}
+
+// El esqueleto muerto revive pasado su tiempo.
+TEST(MineRoomTest, DeadSkeletonsComeBack) {
+    MineRoom room(10, 10);
+    room.add_skeleton(Skeleton(STATS, 3000, WorldPosition{1.5, 1.5}));
+    std::mt19937 generator(1);
+    while (room.has_living_enemy_at(1, 1)) {
+        room.hit_enemy_at(1, 1, 100, generator);
+    }
+    EXPECT_TRUE(room.tick(3000, {}, open_cave()).changed);
+    EXPECT_TRUE(room.has_living_enemy_at(1, 1));
 }
 
 // --- Aparición ---

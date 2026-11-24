@@ -2,6 +2,7 @@
 #define MINE_ROOM_H
 #include <map>
 #include <memory>
+#include <functional>
 #include <optional>
 #include <vector>
 
@@ -14,6 +15,8 @@
 #include "../inventory/item_inventory.h"
 #include "../traps/flamethrower_trap.h"
 #include "../traps/spike_trap.h"
+#include "../../../common/map.h"
+#include "../../../common/message.h"
 
 #include "mine_chest.h"
 #include "mineral_rock.h"
@@ -42,6 +45,25 @@ struct EnemySpot {
     bool alive;
     int health = 0;
     int max_health = 0;
+};
+
+// Un jugador en la sala, para que los enemigos lo persigan.
+struct RoomTarget {
+    PlayerId player;
+    WorldPosition position;
+};
+
+// Un golpe de un enemigo a un jugador.
+struct EnemyHit {
+    PlayerId player;
+    int damage;
+};
+
+// Lo que pasó en la sala en un tick: los golpes a los jugadores y si algún
+// enemigo cambió de baldosa, murió o revivió (para mandar ENEMIES).
+struct RoomTickResult {
+    std::vector<EnemyHit> hits;
+    bool changed = false;
 };
 
 class MineRoom {
@@ -81,6 +103,18 @@ class MineRoom {
     int group_of_orc(int id) const;
     // Le saca vida al enemigo y, si muere, guarda su loot
     void damage_enemy(Enemy& enemy, int damage, std::mt19937& generator);
+
+    // Hasta dónde ve un enemigo a un jugador para perseguirlo, en baldosas
+    static constexpr double CHASE_RADIUS = 6.0;
+    // Los enemigos que se mueven y pegan
+    void for_each_walker(const std::function<void(Enemy&)>& action);
+    // Si un enemigo puede pararse ahí: caminable y sin roca
+    bool is_walkable(const Zone& room_map, WorldPosition position) const;
+    // Un paso hacia el objetivo; con una pared adelante, se desliza por ella
+    void step_towards(Enemy& enemy, WorldPosition target, int dt_ms, const Zone& room_map);
+    // Persigue al jugador más cercano y, si lo alcanza, le pega
+    void chase_and_attack(Enemy& enemy, int dt_ms, const std::vector<RoomTarget>& targets,
+                          const Zone& room_map, std::vector<EnemyHit>& hits);
 
 public:
     MineRoom(int width, int height);
@@ -169,6 +203,9 @@ public:
 
     // El jugador junta el loot que está en la baldosa (x, y)
     bool collect_loot_at(int x, int y, Player& player);
+
+    // Pasa el tiempo en la sala
+    RoomTickResult tick(int dt_ms, const std::vector<RoomTarget>& targets, const Zone& room_map);
 
     // Deshabilita copia
     MineRoom(const MineRoom&) = delete;
