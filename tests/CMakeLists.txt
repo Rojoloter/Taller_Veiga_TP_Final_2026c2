@@ -31,6 +31,7 @@ target_sources(taller_tests
     game_test.cpp
     match_test.cpp
     server_lobby_test.cpp
+    game_manager_test.cpp
     map_test.cpp
     map_file_test.cpp
     action_handler_test.cpp
@@ -93,6 +94,7 @@ target_sources(taller_tests
     ../server/game_logic/community_center/combat_progress.cpp
     ../server/game_logic/community_center/community_center.cpp
     ../server/match.cpp
+    ../server/game_manager.cpp
     ../server/broadcaster.cpp
     ../server/server_protocol.cpp
     ../server/server_sender.cpp

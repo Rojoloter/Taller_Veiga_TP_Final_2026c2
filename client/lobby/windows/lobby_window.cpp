@@ -3,6 +3,7 @@
 #include <QMessageBox>
 #include <exception>
 #include <string>
+#include <vector>
 
 #include "../../../common/byte_io.h"
 #include "../saved_games.h"
@@ -11,8 +12,13 @@
 #include "resume_window.h"
 #include "ui_lobby_window.h"
 
+namespace {
+// El mapa que el server usa si no se elige ninguno: se deja elegido de entrada.
+const char* const MAPA_POR_DEFECTO = "default";
+}  // namespace
+
 LobbyWindow::LobbyWindow(Lobby& lobby_, LobbyMode modo_, const Character& personaje_,
-                         QWidget* parent):
+                         const std::vector<std::string>& mapas, QWidget* parent):
         QDialog(parent),
         ui(std::make_unique<Ui::LobbyWindow>()),
         lobby(lobby_),
@@ -26,12 +32,28 @@ LobbyWindow::LobbyWindow(Lobby& lobby_, LobbyMode modo_, const Character& person
 
     ui->etiquetaPartida->setVisible(crear);
     ui->inputPartida->setVisible(crear);
-    // TODO: el mundo elegido todavía no se manda al server; cuando exista el
-    // editor, la lista va a salir de los mapas disponibles.
     ui->etiquetaMundo->setVisible(crear);
     ui->comboMundo->setVisible(crear);
     ui->etiquetaCodigo->setVisible(!crear);
     ui->inputCodigo->setVisible(!crear);
+    if (crear) {
+        show_maps(mapas);
+    }
+}
+
+void LobbyWindow::show_maps(const std::vector<std::string>& mapas) {
+    ui->comboMundo->clear();
+    for (const std::string& mapa: mapas) {
+        ui->comboMundo->addItem(QString::fromStdString(mapa));
+    }
+    const int por_defecto = ui->comboMundo->findText(MAPA_POR_DEFECTO);
+    if (por_defecto >= 0) {
+        ui->comboMundo->setCurrentIndex(por_defecto);
+    }
+    ui->botonConfirmar->setEnabled(!mapas.empty());
+    if (mapas.empty()) {
+        ui->etiquetaError->setText("El servidor no tiene mapas para crear una partida.");
+    }
 }
 
 LobbyWindow::~LobbyWindow() = default;
@@ -39,8 +61,15 @@ LobbyWindow::~LobbyWindow() = default;
 void LobbyWindow::on_botonConfirmar_clicked() {
     try {
         if (modo == LobbyMode::CREATE) {
-            handle_result(
-                    lobby.create_game(ui->inputPartida->text().trimmed().toStdString(), personaje));
+            const LobbyResult r =
+                    lobby.create_game(ui->inputPartida->text().trimmed().toStdString(), personaje,
+                                      ui->comboMundo->currentText().toStdString());
+            if (!r.ok) {
+                // Puede que el mapa ya no esté (lo borraron): se vuelve a pedir la
+                // lista para elegir otro. show_maps no pisa el error si hay mapas.
+                show_maps(lobby.list_maps());
+            }
+            handle_result(r);
         } else {
             handle_result(lobby.join_game(ui->inputCodigo->text().trimmed().toUpper().toStdString(),
                                           personaje));
@@ -92,7 +121,22 @@ LobbyOutcome run_lobby(Lobby& lobby, LobbyResult& resultado) {
             return LobbyOutcome::CANCELLED;
         }
 
-        LobbyWindow formulario(lobby, menu.get_mode(), personalizacion.get_character());
+        // Para crear hay que elegir el mapa: se piden antes de abrir el formulario.
+        std::vector<std::string> mapas;
+        if (menu.get_mode() == LobbyMode::CREATE) {
+            try {
+                mapas = lobby.list_maps();
+            } catch (const ConnectionClosed&) {
+                QMessageBox::critical(nullptr, "Error", "Se perdió la conexión con el servidor.");
+                return LobbyOutcome::CONNECTION_LOST;
+            } catch (const std::exception& e) {
+                QMessageBox::critical(
+                        nullptr, "Error",
+                        QString("Error de comunicación con el servidor: %1").arg(e.what()));
+                return LobbyOutcome::CONNECTION_LOST;
+            }
+        }
+        LobbyWindow formulario(lobby, menu.get_mode(), personalizacion.get_character(), mapas);
         switch (formulario.exec()) {
             case LobbyWindow::CODIGO_VOLVER:
                 continue;

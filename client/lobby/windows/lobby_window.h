@@ -3,6 +3,8 @@
 
 #include <QDialog>
 #include <memory>
+#include <string>
+#include <vector>
 
 #include "../../character/character.h"
 #include "../lobby.h"
@@ -15,7 +17,8 @@ class LobbyWindow;
 
 // Última pantalla del lobby: el formulario para crear o unirse a una partida
 // (según el modo elegido en el LobbyMenu), con el personaje ya elegido. Al
-// crear se elige además el mundo; al unirse no, porque la granja ya existe.
+// crear se elige además el mapa (de los que tiene el server); al unirse no,
+// porque la granja ya existe.
 // Solo llama a Lobby y muestra el resultado.
 class LobbyWindow: public QDialog {
     Q_OBJECT
@@ -35,14 +38,18 @@ private:
     // Muestra el error y deja reintentar, o cierra la ventana si el cliente
     // entró a la partida.
     void handle_result(const LobbyResult& r);
+    // Llena el combo con los mapas del server (elige "default" si está). Sin
+    // mapas no se puede crear: se avisa y se desactiva el botón.
+    void show_maps(const std::vector<std::string>& mapas);
 
 private slots:
     void on_botonConfirmar_clicked();
     void on_botonVolver_clicked();
 
 public:
+    // `mapas`: los de Lobby::list_maps (solo se usan al crear).
     LobbyWindow(Lobby& lobby_, LobbyMode modo_, const Character& personaje_,
-                QWidget* parent = nullptr);
+                const std::vector<std::string>& mapas, QWidget* parent = nullptr);
     ~LobbyWindow() override;
 
     const LobbyResult& get_result() const { return resultado; }

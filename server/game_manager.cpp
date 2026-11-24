@@ -57,7 +57,9 @@ std::string GameManager::generate_code() {
 std::vector<std::string> GameManager::list_maps() const {
     std::vector<std::string> names;
     std::error_code error;  // sin carpeta de mapas: la lista queda vacía
-    for (const auto& entry: std::filesystem::directory_iterator(resource(MAPS_DIR), error)) {
+    // resource() es solo para archivos: la carpeta se arma a mano.
+    const std::string carpeta = resources_path() + MAPS_DIR;
+    for (const auto& entry: std::filesystem::directory_iterator(carpeta, error)) {
         if (entry.path().extension() != ".json") {
             continue;
         }

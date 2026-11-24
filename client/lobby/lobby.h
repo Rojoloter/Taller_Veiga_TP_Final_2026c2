@@ -2,6 +2,7 @@
 #define LOBBY_H
 
 #include <string>
+#include <vector>
 
 #include "../../common/message.h"
 #include "../character/character.h"
@@ -33,9 +34,16 @@ class Lobby {
 public:
     explicit Lobby(ClientProtocol& protocol);
 
-    // Crea una partida nueva. Si sale bien, el server ya nos unió a ella.
+    // Los mapas con los que se puede crear una partida (los del editor que el
+    // server tiene y son válidos), ordenados. Puede venir vacía.
     // Lanza ConnectionClosed si se pierde la conexión con el server.
-    LobbyResult create_game(const std::string& nombre_partida, const Character& personaje);
+    std::vector<std::string> list_maps();
+
+    // Crea una partida nueva en el mapa `mapa` (uno de list_maps; vacío, el
+    // del server por defecto). Si sale bien, el server ya nos unió a ella.
+    // Lanza ConnectionClosed si se pierde la conexión con el server.
+    LobbyResult create_game(const std::string& nombre_partida, const Character& personaje,
+                            const std::string& mapa = "");
 
     // Se une a una partida existente con su código de invitación.
     // Lanza ConnectionClosed si se pierde la conexión con el server.

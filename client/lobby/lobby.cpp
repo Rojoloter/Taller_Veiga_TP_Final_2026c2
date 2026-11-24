@@ -1,13 +1,24 @@
 #include "lobby.h"
 
+#include <stdexcept>
 #include <variant>
 
 Lobby::Lobby(ClientProtocol& protocol): protocol(protocol) {}
 
-LobbyResult Lobby::create_game(const std::string& nombre_partida, const Character& personaje) {
-    protocol.send_lobby_command(
-            // TODO (cliente): elegir el mapa de los que llegan en MAPS; vacío = el por defecto.
-            CreateCommand{nombre_partida, personaje.nombre, hairstyle_to_id(personaje.peinado), ""});
+std::vector<std::string> Lobby::list_maps() {
+    protocol.send_lobby_command(ListMapsCommand{});
+    const LobbyResponse respuesta = protocol.receive_lobby_response();
+    const MapsEvent* mapas = std::get_if<MapsEvent>(&respuesta);
+    if (!mapas) {
+        throw std::runtime_error("el server no respondió la lista de mapas");
+    }
+    return mapas->names;
+}
+
+LobbyResult Lobby::create_game(const std::string& nombre_partida, const Character& personaje,
+                               const std::string& mapa) {
+    protocol.send_lobby_command(CreateCommand{nombre_partida, personaje.nombre,
+                                              hairstyle_to_id(personaje.peinado), mapa});
     return wait_response();
 }
 
@@ -23,6 +34,9 @@ LobbyResult Lobby::wait_response() {
     if (const JoinedEvent* unido = std::get_if<JoinedEvent>(&respuesta)) {
         return LobbyResult{true, unido->id, unido->inv_code, ""};
     }
-    const LobbyErrorEvent& error = std::get<LobbyErrorEvent>(respuesta);
-    return LobbyResult{false, 0, "", error.reason};
+    const LobbyErrorEvent* error = std::get_if<LobbyErrorEvent>(&respuesta);
+    if (!error) {
+        throw std::runtime_error("respuesta inesperada del server");  // un MapsEvent suelto
+    }
+    return LobbyResult{false, 0, "", error->reason};
 }

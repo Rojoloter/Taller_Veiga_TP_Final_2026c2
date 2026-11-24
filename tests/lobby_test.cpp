@@ -1,6 +1,7 @@
 #include "client/lobby/lobby.h"
 
 #include <string>
+#include <vector>
 
 #include <gtest/gtest.h>
 #include <sys/socket.h>
@@ -66,6 +67,51 @@ TEST(Lobby, CreateGameSendsCreateAndReturnsTheInviteCode) {
     EXPECT_EQ(recv_string(conn.server), "Mi granja");
     EXPECT_EQ(recv_string(conn.server), "personaje2");
     EXPECT_EQ(recv_u8(conn.server), hairstyle_to_id(Hairstyle::LONG));
+    EXPECT_EQ(recv_string(conn.server), "");  // Sin elegir mapa: el del server por defecto.
+}
+
+TEST(Lobby, CreateGameSendsTheChosenMap) {
+    Connection conn;
+    Lobby lobby(conn.client);
+    answer_joined(conn.server, 0, "ABC123");
+
+    EXPECT_TRUE(lobby.create_game("Mi granja", PERSONAJE_1, "default2").ok);
+
+    EXPECT_EQ(recv_u8(conn.server), static_cast<uint8_t>(Operation::CREATE));
+    recv_string(conn.server);
+    recv_string(conn.server);
+    recv_u8(conn.server);
+    EXPECT_EQ(recv_string(conn.server), "default2");
+}
+
+TEST(Lobby, ListMapsAsksTheServerForItsMaps) {
+    Connection conn;
+    Lobby lobby(conn.client);
+    Encoder respuesta;
+    respuesta.put_u8(static_cast<uint8_t>(Event::MAPS))
+            .put_u16(2)
+            .put_string("default")
+            .put_string("default2");
+    send_message(conn.server, respuesta);
+
+    const std::vector<std::string> mapas = lobby.list_maps();
+
+    ASSERT_EQ(mapas.size(), 2u);
+    EXPECT_EQ(mapas[0], "default");
+    EXPECT_EQ(mapas[1], "default2");
+    EXPECT_EQ(recv_u8(conn.server), static_cast<uint8_t>(Operation::LIST_MAPS));
+}
+
+// Si el server no tiene el mapa (por ejemplo, lo borraron), llega su error.
+TEST(Lobby, MissingMapIsAnError) {
+    Connection conn;
+    Lobby lobby(conn.client);
+    answer_error(conn.server, "Error: El mapa de la partida no es válido");
+
+    const LobbyResult resultado = lobby.create_game("Mi granja", PERSONAJE_1, "borrado");
+
+    EXPECT_FALSE(resultado.ok);
+    EXPECT_EQ(resultado.error, "Error: El mapa de la partida no es válido");
 }
 
 TEST(Lobby, JoinGameSendsJoinAndReturnsThePlayerId) {
