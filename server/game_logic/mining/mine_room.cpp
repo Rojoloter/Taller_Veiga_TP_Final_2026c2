@@ -233,25 +233,47 @@ void MineRoom::clear_creatures() {
 }
 
 bool MineRoom::hit_enemy_at(int x, int y, int damage, std::mt19937& generator) {
-    const std::optional<EnemySpot> target = living_enemy_at(x, y);  // con su kind e id
-    if (!target) {
+    if (!living_enemy_at(x, y)) {
         return false;
     }
+    strike_enemy_at(x, y, damage, generator);
+    return true;
+}
+
+std::optional<EnemyDefeat> MineRoom::strike_enemy_at(int x, int y, int damage,
+                                                     std::mt19937& generator) {
+    const std::optional<EnemySpot> target = living_enemy_at(x, y);  // con su kind e id
+    if (!target) {
+        return std::nullopt;
+    }
+    int group_id = 0;
+    bool murio = false;
     switch (target->kind) {
-        case EnemyKind::SKELETON:
-            damage_enemy(find_skeleton(target->id), damage, generator);
+        case EnemyKind::SKELETON: {
+            Skeleton& skeleton = find_skeleton(target->id);
+            damage_enemy(skeleton, damage, generator);
+            murio = !skeleton.is_alive();
             break;
-        case EnemyKind::ORC:
-            damage_enemy(find_orc(target->id), damage, generator);
+        }
+        case EnemyKind::ORC: {
+            Orc& orc = find_orc(target->id);
+            damage_enemy(orc, damage, generator);
+            murio = !orc.is_alive();
+            group_id = group_of_orc(target->id);
             break;
+        }
         case EnemyKind::VAMPIRE_WOMAN:
         case EnemyKind::VAMPIRE_MAN:
-            hit_vampire(target->id, damage, generator);
+            group_id = hit_vampire(target->id, damage, generator);
+            murio = !living_enemy_at(x, y);
             break;
         case EnemyKind::SKULL:
             break;  // no se puede matar
     }
-    return true;
+    if (!murio) {
+        return std::nullopt;
+    }
+    return EnemyDefeat{target->kind, target->id, group_id};
 }
 
 std::optional<EnemySpot> MineRoom::living_enemy_at(const int x, const int y) const {
@@ -289,7 +311,18 @@ Orc& MineRoom::find_orc(const int id) {
     throw InvalidIndexError();
 }
 
-void MineRoom::hit_vampire(const int id, const int damage, std::mt19937& generator) {
+int MineRoom::group_of_orc(const int id) const {
+    for (const auto& [group_id, group]: orc_groups) {
+        for (int i = 0; i < group.get_size(); ++i) {
+            if (group.get_orc(i).get_id() == id) {
+                return group_id;
+            }
+        }
+    }
+    throw InvalidIndexError();
+}
+
+int MineRoom::hit_vampire(const int id, const int damage, std::mt19937& generator) {
     for (auto& [pair_id, pair]: vampire_pairs) {
         for (const VampireType type: {VampireType::WOMAN, VampireType::MAN}) {
             Vampire& vampire = pair.get_vampire(type);
@@ -298,7 +331,7 @@ void MineRoom::hit_vampire(const int id, const int damage, std::mt19937& generat
                 if (!vampire.is_alive()) {
                     drop_enemy_loot(vampire, generator);
                 }
-                return;
+                return pair_id;
             }
         }
     }

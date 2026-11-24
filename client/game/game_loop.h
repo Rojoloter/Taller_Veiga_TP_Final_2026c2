@@ -8,6 +8,7 @@
 #include "../hud/chest/chest_panel.h"
 #include "../hud/controls/controls_panel.h"
 #include "../hud/day_end/day_end_panel.h"
+#include "../hud/game_completed/game_completed_panel.h"
 #include "../hud/gift/gift_panel.h"
 #include "../hud/map/world_map.h"
 #include "../lobby/lobby.h"
@@ -56,6 +57,7 @@ class GameLoop {
     DayEndPanel fin_dia;
     GiftPanel regalo;
     ChestPanel cofre;
+    GameCompletedPanel felicitacion;
     // Los íconos de leche y huevos que suben de los animales al recolectarlos.
     CollectPopups recolecciones;
     ChatBox chat;
@@ -82,6 +84,8 @@ class GameLoop {
     // Con un cofre abierto: un casillero del cofre lo trae al inventario, uno
     // de la barra lo guarda en el cofre, y la cruz lo cierra.
     void handle_chest_click(int x, int y);
+    // Con el cartel de fin del juego: el botón, Enter o ESC lo cierran.
+    void handle_game_completed_event(const SDL_Event& event);
     // Cierra el cofre abierto (y le avisa al server).
     void close_chest();
     // Da el Ok al fin del día (una sola vez).

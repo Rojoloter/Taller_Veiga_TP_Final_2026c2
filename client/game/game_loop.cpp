@@ -16,6 +16,7 @@ GameLoop::GameLoop(ClientProtocol& protocol, const LobbyResult& resultado, Audio
         fin_dia(GameView::ANCHO, GameView::ALTO),
         regalo(GameView::ANCHO, GameView::ALTO),
         cofre(GameView::ANCHO, GameView::ALTO - HotbarView::TAM_SLOT - HotbarView::MARGEN_BARRA),
+        felicitacion(GameView::ANCHO, GameView::ALTO),
         controles(GameView::ANCHO, GameView::ALTO) {
     // SDL arranca recibiendo texto (SDL_TEXTINPUT): solo hace falta con el chat abierto.
     SDL_StopTextInput();
@@ -30,8 +31,8 @@ void GameLoop::run() {
         send_movement();
         process_server_events();
         update_music();
-        imagen.render(partida, panel, fin_dia, regalo, cofre, chat, mapa_general, controles,
-                      recolecciones.active(SDL_GetTicks()));
+        imagen.render(partida, panel, fin_dia, regalo, cofre, felicitacion, chat, mapa_general,
+                      controles, recolecciones.active(SDL_GetTicks()));
 
         next_frame += FRAME_DURATION;
         const auto now = clock::now();
@@ -52,6 +53,8 @@ void GameLoop::handle_input() {
     while (SDL_PollEvent(&event)) {
         if (parser.is_quit(event)) {
             running = false;
+        } else if (partida.is_game_completed_shown()) {
+            handle_game_completed_event(event);  // El cartel de fin del juego, encima de todo.
         } else if (controles.is_open()) {
             handle_controls_event(event);
         } else if (parser.is_settings_toggle(event) && mapa_general.is_open()) {
@@ -205,6 +208,17 @@ void GameLoop::handle_chest_click(int x, int y) {
         }
     }
     // Un click en otro lado no hace nada mientras el cofre está abierto.
+}
+
+void GameLoop::handle_game_completed_event(const SDL_Event& event) {
+    // Mientras está el cartel no se camina: se olvidan las teclas apretadas.
+    caminata.clear();
+    const bool click_boton = event.type == SDL_MOUSEBUTTONDOWN &&
+                             event.button.button == SDL_BUTTON_LEFT &&
+                             felicitacion.is_continue_button(event.button.x, event.button.y);
+    if (click_boton || parser.is_chat_key(event) || parser.is_settings_toggle(event)) {
+        partida.dismiss_game_completed();  // La partida sigue.
+    }
 }
 
 void GameLoop::close_chest() {

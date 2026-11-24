@@ -56,6 +56,8 @@ class GameState {
     std::vector<ChatMessageEvent> chat;
 
     PlayerStatusEvent estado_jugador{};
+    // Se completaron los cinco sets y todavía no cerré el cartel de felicitación.
+    bool felicitacion_pendiente = false;
     // El contenido del cofre que tengo abierto, si tengo uno.
     std::optional<ChestContents> cofre_abierto;
     // El regalo que otro jugador me ofrece y todavía no respondí.
@@ -88,6 +90,7 @@ class GameState {
     void apply(const ChestClosedEvent& e);
     // TODO (cliente): guardar y dibujar el loot del nivel donde estoy.
     void apply(const LootEvent& e);
+    void apply(const GameCompletedEvent& e);
 
 public:
     // `mi_id` es el id que asignó el server en el lobby (JoinedEvent).
@@ -140,6 +143,12 @@ public:
     bool is_unconscious(PlayerId id) const;
     // True si mi jugador está desmayado: hasta el día siguiente no se puede mover.
     bool am_i_unconscious() const { return is_unconscious(mi_id_); }
+    // Si hay que mostrar el cartel de que se terminó el juego (se completaron los
+    // cinco sets del centro comunitario).
+    bool is_game_completed_shown() const { return felicitacion_pendiente; }
+    // Cerré el cartel: la partida sigue.
+    void dismiss_game_completed() { felicitacion_pendiente = false; }
+
     // El contenido del cofre que tengo abierto, o nullopt si no tengo ninguno.
     const std::optional<ChestContents>& get_open_chest() const { return cofre_abierto; }
     // Cerré el cofre (el server no avisa: el cliente lo cierra solo).

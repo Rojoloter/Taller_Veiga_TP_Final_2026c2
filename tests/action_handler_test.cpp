@@ -765,8 +765,7 @@ TEST(ActionHandlerTest, HitEnemyShowsItsRemainingHealth) {
 // El enemigo muerto suelta loot en su baldosa; al pisarla, el jugador lo junta.
 TEST(ActionHandlerTest, KilledEnemiesLeaveLootThatCanBePickedUp) {
     CaveFight f;
-    for (int hits = 0; has_living_enemy_at(f.game.get_enemies(f.cave), 8, 9) && hits < 10;
-         ++hits) {
+    for (int hits = 0; has_living_enemy_at(f.game.get_enemies(f.cave), 8, 9) && hits < 10; ++hits) {
         f.actions.use_item(1, {SWORD_SLOT, {8, 9}});
         f.game.tick(1000);
     }
@@ -779,4 +778,29 @@ TEST(ActionHandlerTest, KilledEnemiesLeaveLootThatCanBePickedUp) {
     ASSERT_EQ(f.game.move_player(1, Direction::LEFT), MoveResult::MOVED);
     EXPECT_TRUE(f.game.collect_loot(1));
     EXPECT_TRUE(f.game.get_loot(f.cave).drops.empty());
+}
+
+// Matar enemigos con la espada cuenta para el set de pelea: tres esqueletos en
+// tres salas seguidas lo cumplen.
+TEST(ActionHandlerTest, KillingSkeletonsCountsForTheCombatSet) {
+    CaveFight f;
+    for (int sala = 1; sala <= 3; ++sala) {
+        f.actions.register_defeat(1, sala, EnemyDefeat{EnemyKind::SKELETON, sala, 0});
+    }
+    EXPECT_TRUE(f.game.get_community_center().get_combat_status().skeletons);
+}
+
+// El golpe de espada que mata anota la muerte: el esqueleto de la sala 1, más
+// los de las salas 2 y 3, cumplen esa parte del set de pelea.
+TEST(ActionHandlerTest, SwordKillIsRegistered) {
+    CaveFight f;
+    for (int golpes = 0; golpes < 10 && has_living_enemy_at(f.game.get_enemies(f.cave), 8, 9);
+         ++golpes) {
+        f.actions.use_item(1, {SWORD_SLOT, {8, 9}});
+        f.game.tick(1000);  // pasa el cooldown
+    }
+    ASSERT_FALSE(has_living_enemy_at(f.game.get_enemies(f.cave), 8, 9));
+    f.actions.register_defeat(1, 2, EnemyDefeat{EnemyKind::SKELETON, 90, 0});
+    f.actions.register_defeat(1, 3, EnemyDefeat{EnemyKind::SKELETON, 91, 0});
+    EXPECT_TRUE(f.game.get_community_center().get_combat_status().skeletons);
 }

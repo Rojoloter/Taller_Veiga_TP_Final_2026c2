@@ -1,3 +1,5 @@
+#include "server/game_logic/mining/mine.h"
+
 #include <algorithm>
 #include <memory>
 #include <random>
@@ -8,6 +10,7 @@
 #include <gtest/gtest.h>
 
 #include "common/map.h"
+#include "server/config/game_config.h"
 #include "server/game_logic/enemies/orc_group.h"
 #include "server/game_logic/enemies/skeleton.h"
 #include "server/game_logic/enemies/skull.h"
@@ -15,11 +18,9 @@
 #include "server/game_logic/inventory/item_inventory.h"
 #include "server/game_logic/mining/coal_rock.h"
 #include "server/game_logic/mining/gold_rock.h"
-#include "server/game_logic/mining/mine.h"
 #include "server/game_logic/mining/mine_chest.h"
 #include "server/game_logic/mining/mine_room.h"
 #include "server/server_error.h"
-#include "server/config/game_config.h"
 
 namespace {
 
@@ -165,6 +166,36 @@ TEST(MineRoomTest, KillingOneVampireLeavesTheOther) {
     EXPECT_FALSE(room.has_living_enemy_at(1, 1));
     EXPECT_TRUE(room.has_living_enemy_at(2, 1));
     EXPECT_EQ(room.get_loot_drops().size(), 1u);
+}
+
+// El golpe que mata dice a quién: para el set de pelea del centro comunitario.
+TEST(MineRoomTest, StrikeReportsWhoDied) {
+    MineRoom room(10, 10);
+    room.add_skeleton(Skeleton(STATS, 3000, WorldPosition{2.5, 2.5}));  // 20 de vida
+    std::mt19937 generator(1);
+    EXPECT_FALSE(room.strike_enemy_at(2, 2, 10, generator).has_value());  // sigue vivo
+    const std::optional<EnemyDefeat> muerto = room.strike_enemy_at(2, 2, 10, generator);
+    ASSERT_TRUE(muerto.has_value());
+    EXPECT_EQ(muerto->kind, EnemyKind::SKELETON);
+    EXPECT_FALSE(room.strike_enemy_at(2, 2, 10, generator).has_value());  // ya no hay nadie
+}
+
+// De un orco o un vampiro también dice su grupo o su pareja.
+TEST(MineRoomTest, StrikeReportsTheGroupOrPair) {
+    MineRoom room(10, 10);
+    room.add_orc_group(OrcGroup(4, STATS, {{2.5, 2.5}, {3.5, 2.5}, {4.5, 2.5}}));
+    room.add_vampire_pair(VampirePair(7, STATS, WorldPosition{1.5, 6.5}, WorldPosition{2.5, 6.5}));
+    std::mt19937 generator(1);
+
+    const std::optional<EnemyDefeat> orco = room.strike_enemy_at(3, 2, 100, generator);
+    ASSERT_TRUE(orco.has_value());
+    EXPECT_EQ(orco->kind, EnemyKind::ORC);
+    EXPECT_EQ(orco->group_id, 4);
+
+    const std::optional<EnemyDefeat> vampira = room.strike_enemy_at(1, 6, 100, generator);
+    ASSERT_TRUE(vampira.has_value());
+    EXPECT_EQ(vampira->kind, EnemyKind::VAMPIRE_WOMAN);
+    EXPECT_EQ(vampira->group_id, 7);
 }
 
 // --- Aparición ---

@@ -359,6 +359,24 @@ std::vector<TargetedEvent> ActionHandler::mine_rock(PlayerId id, Position target
     return events;
 }
 
+void ActionHandler::register_defeat(PlayerId id, int sala, const EnemyDefeat& muerto) {
+    CommunityCenter& centro = game.get_community_center();
+    switch (muerto.kind) {
+        case EnemyKind::SKELETON:
+            centro.register_skeleton_defeat(id, sala);
+            break;
+        case EnemyKind::ORC:
+            centro.register_orc_defeat(id, muerto.group_id, muerto.id);
+            break;
+        case EnemyKind::VAMPIRE_WOMAN:
+        case EnemyKind::VAMPIRE_MAN:
+            centro.register_vampire_defeat(id, muerto.group_id, muerto.id);
+            break;
+        case EnemyKind::SKULL:
+            break;  // no se puede matar
+    }
+}
+
 std::vector<TargetedEvent> ActionHandler::attack(PlayerId id, Position target) {
     const ZoneId zone = game.get_player_zone_id(id);
     if (zone.kind != ZoneKind::CAVE) {
@@ -374,7 +392,12 @@ std::vector<TargetedEvent> ActionHandler::attack(PlayerId id, Position target) {
     if (damage == 0) {
         return {};
     }
-    room.hit_enemy_at(target.x, target.y, damage, game.get_generator());
+    const std::optional<EnemyDefeat> muerto =
+            room.strike_enemy_at(target.x, target.y, damage, game.get_generator());
+    if (muerto) {
+        // Para el set de pelea del centro comunitario: quién lo mató y dónde.
+        register_defeat(id, zone.level + 1, *muerto);
+    }
     // Todos ven cómo quedó el enemigo; la energía, solo él.
     std::vector<TargetedEvent> events{to_all(game.get_enemies(zone)),
                                       to_player(id, game.get_status(id))};

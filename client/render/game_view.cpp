@@ -37,6 +37,7 @@ GameView::GameView(const std::string& title):
         vista_fin_dia(renderer),
         vista_regalo(renderer),
         vista_cofre(renderer),
+        vista_felicitacion(renderer),
         vista_panel(renderer),
         vista_controles(renderer) {
     renderer.SetLogicalSize(ANCHO, ALTO);
@@ -45,8 +46,8 @@ GameView::GameView(const std::string& title):
 
 void GameView::render(const GameState& partida, const SettingsPanel& panel,
                       const DayEndPanel& fin_dia, const GiftPanel& regalo, const ChestPanel& cofre,
-                      const ChatBox& chat, const WorldMap& mapa_general,
-                      const ControlsPanel& controles,
+                      const GameCompletedPanel& felicitacion, const ChatBox& chat,
+                      const WorldMap& mapa_general, const ControlsPanel& controles,
                       const std::vector<CollectPopup>& recolecciones) {
     renderer.SetDrawColor(30, 34, 40, 255);
     renderer.Clear();
@@ -85,6 +86,7 @@ void GameView::render(const GameState& partida, const SettingsPanel& panel,
     const SDL_Point mouse = mouse_position();
     vista_cofre.draw(cofre, partida, mouse.x, mouse.y);
     vista_fin_dia.draw(fin_dia, partida, ANCHO, ALTO);
+    vista_felicitacion.draw(felicitacion, partida, ANCHO, ALTO);
     vista_panel.draw(panel, ANCHO, ALTO);
     vista_controles.draw(controles, ANCHO, ALTO);
     renderer.Present();

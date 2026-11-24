@@ -262,6 +262,12 @@ Encoder encode(const LootEvent& event) {
     return message;
 }
 
+Encoder encode(const GameCompletedEvent&) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::GAME_COMPLETED));
+    return message;
+}
+
 }  // namespace
 
 bool ServerProtocol::try_receive_lobby_command(LobbyCommand& command) {

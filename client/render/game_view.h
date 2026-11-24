@@ -21,6 +21,8 @@
 #include "../hud/controls/controls_panel_view.h"
 #include "../hud/day_end/day_end_panel.h"
 #include "../hud/day_end/day_end_panel_view.h"
+#include "../hud/game_completed/game_completed_panel.h"
+#include "../hud/game_completed/game_completed_panel_view.h"
 #include "../hud/gift/gift_panel.h"
 #include "../hud/gift/gift_panel_view.h"
 #include "../hud/hotbar_view.h"
@@ -57,6 +59,7 @@ class GameView {
     DayEndPanelView vista_fin_dia;
     GiftPanelView vista_regalo;
     ChestPanelView vista_cofre;
+    GameCompletedPanelView vista_felicitacion;
     SettingsPanelView vista_panel;
     ControlsPanelView vista_controles;
 
@@ -88,8 +91,10 @@ public:
     // regalo, el de fin del día y el panel de configuración si están abiertos.
     // `recolecciones`: los íconos de leche y huevos recién recolectados.
     // `cofre`: el panel del cofre abierto (se dibuja si hay uno abierto).
+    // `felicitacion`: el cartel de que se terminó el juego (si se completó).
     void render(const GameState& partida, const SettingsPanel& panel, const DayEndPanel& fin_dia,
-                const GiftPanel& regalo, const ChestPanel& cofre, const ChatBox& chat,
+                const GiftPanel& regalo, const ChestPanel& cofre,
+                const GameCompletedPanel& felicitacion, const ChatBox& chat,
                 const WorldMap& mapa_general, const ControlsPanel& controles,
                 const std::vector<CollectPopup>& recolecciones);
 

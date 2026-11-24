@@ -48,6 +48,8 @@ target_sources(taller_client
     hud/controls/controls_panel_view.cpp
     hud/day_end/day_end_panel.cpp
     hud/day_end/day_end_panel_view.cpp
+    hud/game_completed/game_completed_panel.cpp
+    hud/game_completed/game_completed_panel_view.cpp
     hud/gift/gift_panel.cpp
     hud/gift/gift_panel_view.cpp
     hud/chest/chest_panel.cpp
@@ -116,6 +118,8 @@ target_sources(taller_client
     hud/controls/controls_panel_view.h
     hud/day_end/day_end_panel.h
     hud/day_end/day_end_panel_view.h
+    hud/game_completed/game_completed_panel.h
+    hud/game_completed/game_completed_panel_view.h
     hud/gift/gift_panel.h
     hud/gift/gift_panel_view.h
     hud/chest/chest_panel.h

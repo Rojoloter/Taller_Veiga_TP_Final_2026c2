@@ -26,6 +26,14 @@ struct RockTile {
 
 enum class EnemyKind { SKELETON, ORC, VAMPIRE_WOMAN, VAMPIRE_MAN, SKULL };
 
+// Un enemigo que murió por un golpe: quién era, para el set de pelea del
+// centro comunitario.
+struct EnemyDefeat {
+    EnemyKind kind;
+    int id;        // El id del enemigo.
+    int group_id;  // El grupo de orcos o la pareja de vampiros; 0 para el esqueleto.
+};
+
 // Un enemigo de la sala, para mandarlo al cliente.
 struct EnemySpot {
     int id;
@@ -67,7 +75,10 @@ class MineRoom {
     Orc& find_orc(int id);
     // Le pega al vampiro con ese id a través de su pareja, para que el otro
     // entre en frenesí si muere; si muere, suelta su loot
-    void hit_vampire(int id, int damage, std::mt19937& generator);
+    // Le pega a un vampiro; devuelve el id de su pareja.
+    int hit_vampire(int id, int damage, std::mt19937& generator);
+    // El id del grupo del orco.
+    int group_of_orc(int id) const;
     // Le saca vida al enemigo y, si muere, guarda su loot
     void damage_enemy(Enemy& enemy, int damage, std::mt19937& generator);
 
@@ -152,8 +163,12 @@ public:
     // Le pega al enemigo vivo de la baldosa
     bool hit_enemy_at(int x, int y, int damage, std::mt19937& generator);
 
-        // El jugador junta el loot que está en la baldosa (x, y)
-        bool collect_loot_at(int x, int y, Player& player);
+    // Como hit_enemy_at, pero si el golpe lo mató devuelve quién era (para el
+    // set de pelea). nullopt si no había enemigo o si sigue vivo.
+    std::optional<EnemyDefeat> strike_enemy_at(int x, int y, int damage, std::mt19937& generator);
+
+    // El jugador junta el loot que está en la baldosa (x, y)
+    bool collect_loot_at(int x, int y, Player& player);
 
     // Deshabilita copia
     MineRoom(const MineRoom&) = delete;

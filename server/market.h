@@ -64,6 +64,8 @@ public:
     // El producto que tiene ese nombre en los comandos ("papa", "orbe_plata"...),
     // o nullopt si no hay ninguno. Lo usa también el centro comunitario.
     static std::optional<ItemType> product_named(const std::string& name);
+    // Al revés: cómo se escribe un producto en los comandos ("orbe_plata").
+    static std::string name_of_product(ItemType type);
 
     // Clic sobre un comerciante: lo saluda y le dice los comandos. Vacío si está lejos o no puede
     // actuar.

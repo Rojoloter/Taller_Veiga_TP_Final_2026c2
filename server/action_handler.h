@@ -44,6 +44,11 @@ class ActionHandler {
     std::vector<TargetedEvent> attack(PlayerId id, Position target);
 
 public:
+    // Anota en el set de pelea del centro comunitario un enemigo que mató el
+    // jugador, en la sala (nivel de la mina, desde 1) indicada. El aviso de que
+    // se completó el set lo da CommunityCenterHandler (ver Match).
+    void register_defeat(PlayerId id, int sala, const EnemyDefeat& muerto);
+
     explicit ActionHandler(Game& game, Market& market);
 
     // Usa el objeto del slot sobre la baldosa. Devuelve los eventos para los

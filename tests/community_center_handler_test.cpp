@@ -16,6 +16,7 @@
 namespace {
 
 constexpr PlayerId ANA = 1;
+constexpr PlayerId BETO = 2;
 // Una baldosa del edificio (que va de (17, 4) a (28, 13)).
 const Position EDIFICIO{20, 8};
 
@@ -30,7 +31,7 @@ Map town_with_center() {
 
 // Ana, en la puerta del pueblo (29, 14), al lado del centro comunitario.
 struct AtTheCenter {
-    Game game{"test", 1, town_with_center()};
+    Game game{"test", 2, town_with_center()};
     CommunityCenterHandler centro{game};
 
     AtTheCenter() {
@@ -45,6 +46,23 @@ struct AtTheCenter {
 
     // Tocó el edificio y puede donar.
     void visit() { centro.greet(ANA, EDIFICIO); }
+
+    // Beto entra a la partida y se queda en la granja.
+    void add_beto() { game.add_player(BETO); }
+
+    // Ana completa el set de metales donando todo lo que pide.
+    std::vector<TargetedEvent> complete_minerals() {
+        game.add_item(ANA, Item(ItemType::COAL), 10);
+        game.add_item(ANA, Item(ItemType::LAPIS_LAZULI), 7);
+        game.add_item(ANA, Item(ItemType::SILVER), 5);
+        game.add_item(ANA, Item(ItemType::GOLD), 3);
+        centro.donate(ANA, "orbe_carbon 10");
+        centro.donate(ANA, "orbe_lapislazuli 7");
+        centro.donate(ANA, "orbe_plata 5");
+        return centro.donate(ANA, "orbe_oro 3");
+    }
+
+    int gold(PlayerId id) { return game.get_player(id).get_gold_coins(); }
 
     int count(ItemType objeto) const {
         const Inventory inventario = game.get_inventory(ANA);
@@ -184,4 +202,224 @@ TEST(CommunityCenterHandlerTest, DonarIsAChatCommand) {
     t.game.add_item(ANA, Item(ItemType::MILK), 2);
     chat.handle(ANA, "/donar leche 2");
     EXPECT_EQ(t.count(ItemType::MILK), 0);
+}
+
+// --- Premios ---
+
+// Al completar un set, todos reciben el premio, estén donde estén.
+TEST(CommunityCenterHandlerTest, EveryoneGetsTheReward) {
+    AtTheCenter t;
+    t.add_beto();
+    t.visit();
+    const int ana_antes = t.gold(ANA);
+    const int beto_antes = t.gold(BETO);
+    const auto eventos = t.complete_minerals();
+    EXPECT_EQ(t.gold(ANA), ana_antes + 500);
+    EXPECT_EQ(t.gold(BETO), beto_antes + 500);
+    EXPECT_TRUE(says(eventos, "Premio del set de metales"));
+}
+
+// Cada premio se entrega una sola vez.
+TEST(CommunityCenterHandlerTest, RewardsAreGivenOnlyOnce) {
+    AtTheCenter t;
+    t.visit();
+    t.complete_minerals();
+    const int despues = t.gold(ANA);
+    t.centro.greet(ANA, EDIFICIO);
+    EXPECT_TRUE(t.centro.grant_pending(ANA).empty());
+    EXPECT_EQ(t.gold(ANA), despues);
+}
+
+// Quien entra a la partida después recibe los premios de los sets ya completos.
+TEST(CommunityCenterHandlerTest, LateJoinersGetTheRewards) {
+    AtTheCenter t;
+    t.visit();
+    t.complete_minerals();
+    t.add_beto();
+    const int antes = t.gold(BETO);
+    t.centro.grant_pending(BETO);
+    EXPECT_EQ(t.gold(BETO), antes + 500);
+}
+
+// El premio de productos animales pone animales en la granja: los ven todos.
+TEST(CommunityCenterHandlerTest, AnimalRewardAddsAnimalsToTheFarm) {
+    AtTheCenter t;
+    t.visit();
+    t.game.add_item(ANA, Item(ItemType::MILK), 5);
+    t.game.add_item(ANA, Item(ItemType::EGG), 10);
+    t.centro.donate(ANA, "leche 5");
+    const auto eventos = t.centro.donate(ANA, "huevo 10");
+    EXPECT_EQ(t.game.get_farm().get_cow_count(), 1);
+    EXPECT_EQ(t.game.get_farm().get_chicken_count(), 2);
+    const bool animales_a_todos =
+            std::any_of(eventos.begin(), eventos.end(), [](const TargetedEvent& e) {
+                return !e.recipient.has_value() && std::holds_alternative<AnimalsEvent>(e.event);
+            });
+    EXPECT_TRUE(animales_a_todos);
+}
+
+// Con el inventario lleno, las semillas quedan pendientes hasta que haya lugar.
+TEST(CommunityCenterHandlerTest, SeedsWaitForRoomInTheInventory) {
+    AtTheCenter t;
+    t.add_beto();
+    // Beto con el inventario lleno: herramientas, cama y cuatro cosas más.
+    for (const ItemType cosa: {ItemType::COAL, ItemType::EGG, ItemType::MILK, ItemType::SILVER}) {
+        t.game.add_item(BETO, Item(cosa), 1);
+    }
+    t.visit();
+    for (const ItemType cultivo:
+         {ItemType::STRAWBERRY, ItemType::GREEN_ONION, ItemType::POTATO, ItemType::PUMPKIN}) {
+        t.game.add_item(ANA, Item(cultivo, CropQuality::PERFECT), 3);
+    }
+    t.centro.donate(ANA, "frutilla 3");
+    t.centro.donate(ANA, "cebolla 3");
+    t.centro.donate(ANA, "papa 3");
+    const auto eventos = t.centro.donate(ANA, "calabaza 3");
+    EXPECT_TRUE(says(eventos, "inventario lleno"));
+    EXPECT_FALSE(t.game.get_community_center().was_rewarded(CommunitySetType::CROPS, BETO));
+
+    for (int slot = 5; slot < 9; ++slot) {
+        t.game.remove_item(BETO, slot, 1);
+    }
+    t.centro.grant_pending(BETO);
+    EXPECT_TRUE(t.game.get_community_center().was_rewarded(CommunitySetType::CROPS, BETO));
+    EXPECT_EQ(t.game.get_inventory(BETO)[5].quantity, 5);  // Semillas.
+}
+
+// El set de dinero no da cosas: avisa el beneficio del mercado.
+TEST(CommunityCenterHandlerTest, MoneyRewardIsTheMarketBonus) {
+    AtTheCenter t;
+    t.visit();
+    t.game.get_player(ANA).add_gold_coins(10000);
+    const auto eventos = t.centro.donate(ANA, "oro 10000");
+    EXPECT_TRUE(says(eventos, "mitad de precio"));
+}
+
+// --- Estado de los sets ---
+
+// Al tocar el edificio se ve qué falta de cada set, con los nombres de /donar.
+TEST(CommunityCenterHandlerTest, TouchingShowsWhatEachSetNeeds) {
+    AtTheCenter t;
+    const auto eventos = *t.centro.greet(ANA, EDIFICIO);
+    EXPECT_TRUE(says(eventos, "Cultivos (increíbles o perfectos): falta frutilla x3"));
+    EXPECT_TRUE(says(eventos, "Metales: falta orbe_carbon x10, orbe_lapislazuli x7"));
+    EXPECT_TRUE(says(eventos, "Productos animales: falta leche x5, huevo x10"));
+    EXPECT_TRUE(says(eventos, "Pelea: falta vencer 3 esqueletos"));
+    EXPECT_TRUE(says(eventos, "sobrevivir a una calavera sin daño"));
+    EXPECT_TRUE(says(eventos, "Dinero: faltan 10.000 de oro"));
+}
+
+// Lo donado ya no aparece, y un set completo dice "completo".
+TEST(CommunityCenterHandlerTest, StatusFollowsTheDonations) {
+    AtTheCenter t;
+    t.visit();
+    t.game.add_item(ANA, Item(ItemType::EGG), 4);
+    t.centro.donate(ANA, "huevo 4");
+    t.complete_minerals();
+    const auto eventos = *t.centro.greet(ANA, EDIFICIO);
+    EXPECT_TRUE(says(eventos, "Productos animales: falta leche x5, huevo x6"));
+    EXPECT_TRUE(says(eventos, "Metales: completo."));
+}
+
+// --- Set de pelea ---
+
+// Cuando se cumplen las cuatro partes, se anuncia y todos reciben el premio.
+TEST(CommunityCenterHandlerTest, CombatSetIsAnnouncedAndRewarded) {
+    AtTheCenter t;
+    CommunityCenter& centro = t.game.get_community_center();
+    for (int sala = 1; sala <= 3; ++sala) {
+        centro.register_skeleton_defeat(ANA, sala);
+    }
+    centro.register_vampire_defeat(ANA, 1, 10);
+    centro.register_vampire_defeat(ANA, 1, 11);
+    for (int orco = 0; orco < 4; ++orco) {
+        centro.register_orc_defeat(ANA, 2, orco);
+    }
+    centro.enter_room(ANA, true);  // Una sala con calavera...
+    centro.leave_room(ANA, true);  // ...de la que salió sin que le pegaran.
+
+    const int vida_antes = t.game.get_status(ANA).max_health;
+    const auto eventos = t.centro.announce_new_completions();
+    EXPECT_TRUE(says(eventos, "¡Se completó el set de pelea"));
+    EXPECT_GT(t.game.get_status(ANA).max_health, vida_antes);  // +25%
+    EXPECT_TRUE(t.centro.announce_new_completions().empty());  // No se anuncia dos veces.
+}
+
+// Al salir de la mina se corta la cuenta de esqueletos de salas consecutivas.
+TEST(CommunityCenterHandlerTest, LeavingTheMineResetsTheSkeletonCount) {
+    AtTheCenter t;
+    CommunityCenter& centro = t.game.get_community_center();
+    centro.register_skeleton_defeat(ANA, 1);
+    centro.register_skeleton_defeat(ANA, 2);
+    t.centro.on_zone_changed(ANA, ZoneId{ZoneKind::CAVE, 1}, ZoneId{ZoneKind::TOWN});
+    centro.register_skeleton_defeat(ANA, 3);  // Ya no es la tercera seguida.
+    EXPECT_FALSE(centro.get_combat_status().skeletons);
+}
+
+// --- Fin del juego ---
+
+// Al completarse el quinto set se avisa a todos que se terminó el juego, una sola vez.
+TEST(CommunityCenterHandlerTest, CompletingEverySetEndsTheGame) {
+    AtTheCenter t;
+    t.visit();
+    const auto termino = [](const std::vector<TargetedEvent>& eventos) {
+        return std::any_of(eventos.begin(), eventos.end(), [](const TargetedEvent& e) {
+            return !e.recipient.has_value() && std::holds_alternative<GameCompletedEvent>(e.event);
+        });
+    };
+    // Metales, productos animales y cultivos, donando (los cultivos al final:
+    // su premio, las semillas, ocupa el inventario).
+    t.complete_minerals();
+    t.game.add_item(ANA, Item(ItemType::MILK), 5);
+    t.game.add_item(ANA, Item(ItemType::EGG), 10);
+    t.centro.donate(ANA, "leche 5");
+    t.centro.donate(ANA, "huevo 10");
+    for (const ItemType cultivo:
+         {ItemType::STRAWBERRY, ItemType::GREEN_ONION, ItemType::POTATO, ItemType::PUMPKIN}) {
+        t.game.add_item(ANA, Item(cultivo, CropQuality::PERFECT), 3);
+    }
+    t.centro.donate(ANA, "frutilla 3");
+    t.centro.donate(ANA, "cebolla 3");
+    t.centro.donate(ANA, "papa 3");
+    t.centro.donate(ANA, "calabaza 3");
+    // Pelea.
+    CommunityCenter& centro = t.game.get_community_center();
+    for (int sala = 1; sala <= 3; ++sala) {
+        centro.register_skeleton_defeat(ANA, sala);
+    }
+    centro.register_vampire_defeat(ANA, 1, 10);
+    centro.register_vampire_defeat(ANA, 1, 11);
+    for (int orco = 0; orco < 4; ++orco) {
+        centro.register_orc_defeat(ANA, 2, orco);
+    }
+    centro.enter_room(ANA, true);
+    centro.leave_room(ANA, true);
+    EXPECT_FALSE(termino(t.centro.announce_new_completions()));  // Falta el dinero.
+
+    // El último: dinero.
+    t.game.get_player(ANA).add_gold_coins(10000);
+    EXPECT_TRUE(termino(t.centro.donate(ANA, "oro 10000")));
+    EXPECT_FALSE(termino(t.centro.announce_new_completions()));  // Una sola vez.
+}
+
+// El cheat desde el chat completa los sets como si se hubieran jugado: se
+// anuncian, se reparten los premios y, con todos, se termina el juego.
+TEST(CommunityCenterHandlerTest, CheatCompletesSetsLikePlaying) {
+    AtTheCenter t;
+    Market market{t.game};
+    CheatHandler cheats{t.game};
+    ChatHandler chat{market, cheats, t.centro};
+    chat.add_player(ANA, "Ana");
+
+    const int oro_antes = t.gold(ANA);
+    const auto metales = chat.handle(ANA, "/cheat set metales");
+    EXPECT_TRUE(says(metales, "¡Se completó el set de metales"));
+    EXPECT_EQ(t.gold(ANA), oro_antes + 500);  // El premio.
+
+    const auto todos = chat.handle(ANA, "/cheat set todos");
+    const bool termino = std::any_of(todos.begin(), todos.end(), [](const TargetedEvent& e) {
+        return std::holds_alternative<GameCompletedEvent>(e.event);
+    });
+    EXPECT_TRUE(termino);
+    EXPECT_FALSE(says(todos, "set de metales"));  // Ya estaba anunciado.
 }

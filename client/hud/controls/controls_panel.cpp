@@ -41,10 +41,6 @@ std::vector<ControlSection> ControlsPanel::controls() {
              {{"M", "Mapa general"},
               {"ESC", "Configuración (volumen, código multiplayer, salir)"},
               {"H", "Esta pantalla de controles"}}},
-            {"Trucos (en el chat)",
-             {{"/cheat vida N", "Poner la vida en N"},
-              {"/cheat energia N", "Poner la energía en N"},
-              {"/cheat oro N", "Sumar N de oro (con N negativo, resta)"},
-              {"/cheat regar", "Regar todos los cultivos que piden agua"}}},
+            {"Trucos (en el chat)", {{"/cheat", "Ver en el chat todos los trucos"}}},
     };
 }

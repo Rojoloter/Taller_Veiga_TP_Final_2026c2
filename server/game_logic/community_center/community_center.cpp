@@ -6,19 +6,45 @@ CommunityCenter::CommunityCenter(const DonationSet& crops, const DonationSet& mi
                                  const DonationSet& animal_products):
         crops(crops), minerals(minerals), animal_products(animal_products), donated_gold(0) {}
 
-bool CommunityCenter::is_combat_complete() const {
-    bool skeletons = false;
-    bool vampires = false;
-    bool orcs = false;
-    bool skull = false;
+void CommunityCenter::complete_set(const CommunitySetType type, const PlayerId player_id,
+                                   const int current_day) {
+    switch (type) {
+        case CommunitySetType::CROPS:
+            crops.complete();
+            break;
+        case CommunitySetType::MINERALS:
+            minerals.complete();
+            break;
+        case CommunitySetType::ANIMAL_PRODUCTS:
+            animal_products.complete();
+            break;
+        case CommunitySetType::COMBAT:
+            combat_progress[player_id].complete();
+            break;
+        case CommunitySetType::MONEY:
+            if (donated_gold < REQUIRED_GOLD) {
+                donated_gold = REQUIRED_GOLD;
+                money_completion_day = current_day;
+            }
+            break;
+    }
+}
+
+CombatStatus CommunityCenter::get_combat_status() const {
+    CombatStatus estado{false, false, false, false};
     for (const auto& pair: combat_progress) {
         const CombatProgress& progress = pair.second;
-        skeletons = skeletons || progress.has_completed_skeletons();
-        vampires = vampires || progress.has_completed_vampires();
-        orcs = orcs || progress.has_completed_orcs();
-        skull = skull || progress.has_completed_skull();
+        estado.skeletons = estado.skeletons || progress.has_completed_skeletons();
+        estado.vampires = estado.vampires || progress.has_completed_vampires();
+        estado.orcs = estado.orcs || progress.has_completed_orcs();
+        estado.skull = estado.skull || progress.has_completed_skull();
     }
-    return skeletons && vampires && orcs && skull;
+    return estado;
+}
+
+bool CommunityCenter::is_combat_complete() const {
+    const CombatStatus estado = get_combat_status();
+    return estado.skeletons && estado.vampires && estado.orcs && estado.skull;
 }
 
 void CommunityCenter::donate_items_from(Player& player, const CommunitySetType type, const int slot,
@@ -168,6 +194,11 @@ int CommunityCenter::get_remaining_quantity(const CommunitySetType type,
         default:
             throw InvalidCommunitySetError();
     }
+}
+
+bool CommunityCenter::was_rewarded(const CommunitySetType type, const PlayerId player_id) const {
+    const auto premiados = rewarded_players.find(type);
+    return premiados != rewarded_players.end() && premiados->second.count(player_id) > 0;
 }
 
 int CommunityCenter::get_remaining_gold() const { return REQUIRED_GOLD - donated_gold; }

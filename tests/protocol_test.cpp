@@ -481,3 +481,10 @@ TEST(Protocol, ChestEventsRoundTrip) {
     const ServerMessage segundo = conn.client.receive_event_from_server();
     EXPECT_NE(std::get_if<ChestClosedEvent>(&segundo), nullptr);
 }
+
+TEST(Protocol, GameCompletedEventRoundTrip) {
+    Connection conn;
+    conn.server.send_event_to_client(GameCompletedEvent{});
+    const ServerMessage message = conn.client.receive_event_from_server();
+    EXPECT_NE(std::get_if<GameCompletedEvent>(&message), nullptr);
+}
