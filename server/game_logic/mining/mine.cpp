@@ -155,6 +155,21 @@ std::optional<std::pair<double, double>> flame_direction(const Zone& zone, const
 
 WorldPosition tile_center(const int x, const int y) { return {x + 0.5, y + 0.5}; }
 
+// Si la baldosa está en la entrada o la escalera, o al lado: ahí no va un cofre
+bool near_an_exit(const Zone& zone, const int x, const int y) {
+    for (int dy = -1; dy <= 1; ++dy) {
+        for (int dx = -1; dx <= 1; ++dx) {
+            const auto object =
+                    zone.object_at(static_cast<int16_t>(x + dx), static_cast<int16_t>(y + dy));
+            if (object && (object->type == ObjectType::CAVE_EXIT ||
+                           object->type == ObjectType::STAIRS)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 }  // namespace
 
 void Mine::place_traps(const int level, const Zone& room_map) {
@@ -185,6 +200,10 @@ void Mine::populate_level(const int level, const Zone& room_map, std::mt19937& g
     regenerate_minerals(level, room_map, generator);  // también valida el nivel
     MineRoom& room = rooms[level - 1];
     room.clear_creatures();
+    room.clear_chests();
+
+    std::set<std::pair<int, int>> taken;
+    place_random_chest(level, room_map, generator, taken);
 
     std::vector<MapObject> spawns;
     for (const MapObject& object: room_map.get_objects()) {
@@ -201,7 +220,6 @@ void Mine::populate_level(const int level, const Zone& room_map, std::mt19937& g
         std::uniform_int_distribution<size_t> random_index(0, spawns.size() - 1);
         skull_spawn = random_index(generator);
     }
-    std::set<std::pair<int, int>> taken;
     for (size_t i = 0; i < spawns.size(); ++i) {
         if (skull_spawn && i == *skull_spawn) {
             const auto tiles = free_tiles_around(room_map, room, spawns[i].x, spawns[i].y, 1, taken);
@@ -292,4 +310,52 @@ void Mine::spawn_enemies_at(const int level, const MapObject& spawn, const Zone&
             break;
         }
     }
+}
+
+bool Mine::spawn_orc_pack(const int level, const Zone& room_map, const int x, const int y,
+                          std::mt19937& generator, std::set<std::pair<int, int>> taken) {
+    check_valid_level(level);
+    MineRoom& room = rooms[level - 1];
+    // Donde ya hay un enemigo (vivo o caído) no aparece otro.
+    for (const EnemySpot& enemy: room.get_enemies()) {
+        taken.insert({static_cast<int>(std::floor(enemy.position.x)),
+                      static_cast<int>(std::floor(enemy.position.y))});
+    }
+    std::uniform_int_distribution<int> orc_count(MIN_ORCS, MAX_ORCS);
+    const auto tiles = free_tiles_around(room_map, room, x, y,
+                                         static_cast<size_t>(orc_count(generator)), taken);
+    if (static_cast<int>(tiles.size()) < MIN_ORCS) {
+        return false;  // no hay lugar para una manada
+    }
+    create_orc_group(level, config.orc, tiles);
+    return true;
+}
+
+void Mine::place_random_chest(const int level, const Zone& room_map, std::mt19937& generator,
+                              std::set<std::pair<int, int>>& taken) {
+    std::uniform_real_distribution<double> chance(0.0, 1.0);
+    if (chance(generator) >= CHEST_PROBABILITY) {
+        return;
+    }
+    MineRoom& room = rooms[level - 1];
+    std::vector<std::pair<int, int>> free_tiles;
+    for (int y = 0; y < room_map.get_height(); ++y) {
+        for (int x = 0; x < room_map.get_width(); ++x) {
+            const auto tx = static_cast<int16_t>(x);
+            const auto ty = static_cast<int16_t>(y);
+            if (room_map.can_walk(tx, ty) && !room_map.object_at(tx, ty) &&
+                !room.has_mineral_rock(x, y) && !near_an_exit(room_map, x, y)) {
+                free_tiles.emplace_back(x, y);
+            }
+        }
+    }
+    if (free_tiles.empty()) {
+        return;
+    }
+    std::uniform_int_distribution<size_t> pick(0, free_tiles.size() - 1);
+    const auto [x, y] = free_tiles[pick(generator)];
+    std::uniform_int_distribution<int> gold(MIN_CHEST_GOLD_PER_LEVEL * level,
+                                            MAX_CHEST_GOLD_PER_LEVEL * level);
+    room.place_chest(x, y, gold(generator));
+    taken.insert({x, y});  // ningún enemigo aparece encima
 }

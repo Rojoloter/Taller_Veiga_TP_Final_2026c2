@@ -42,6 +42,8 @@ class ActionHandler {
     std::vector<TargetedEvent> mine_rock(PlayerId id, Position target);
     // Espada: le pega al enemigo de la baldosa (en la mina).
     std::vector<TargetedEvent> attack(PlayerId id, Position target);
+    // Abre el cofre abandonado de la baldosa (en la mina): da su oro, una sola vez.
+    std::vector<TargetedEvent> open_mine_chest(PlayerId id, Position target);
 
 public:
     // Anota en el set de pelea del centro comunitario un enemigo que mató el

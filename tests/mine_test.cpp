@@ -421,3 +421,71 @@ TEST(MineTest, TrapsComeFromTheMap) {
     EXPECT_EQ(mine.get_room(1).get_flamethrowers().size(), 1u);
     EXPECT_EQ(mine.get_room(1).get_flamethrowers()[0].get_position().x, 0.5);
 }
+
+// La manada aparece alrededor de la roca: de 3 a 6 orcos, todos cerca.
+TEST(MineTest, OrcPackAppearsAroundTheRock) {
+    Mine mine = mine_with_levels(1);
+    std::mt19937 generator(1);
+    ASSERT_TRUE(mine.spawn_orc_pack(1, open_cave(), 5, 5, generator, {}));
+    const auto enemies = mine.get_room(1).get_enemies();
+    EXPECT_GE(enemies.size(), 3u);
+    EXPECT_LE(enemies.size(), 6u);
+    for (const EnemySpot& enemy: enemies) {
+        EXPECT_EQ(enemy.kind, EnemyKind::ORC);
+        EXPECT_LE(std::abs(enemy.position.x - 5.5), 2.0);
+        EXPECT_LE(std::abs(enemy.position.y - 5.5), 2.0);
+    }
+}
+
+// Ningún orco aparece en una baldosa ocupada (por ejemplo, la del jugador).
+TEST(MineTest, OrcPackAvoidsTakenTiles) {
+    Mine mine = mine_with_levels(1);
+    for (unsigned seed = 0; seed < 20; ++seed) {
+        std::mt19937 generator(seed);
+        mine.get_room(1).clear_creatures();
+        mine.spawn_orc_pack(1, open_cave(), 5, 5, generator, {{5, 6}});
+        for (const EnemySpot& enemy: mine.get_room(1).get_enemies()) {
+            EXPECT_FALSE(enemy.position.x == 5.5 && enemy.position.y == 6.5) << "semilla " << seed;
+        }
+    }
+}
+
+// Encerrada entre paredes, no hay lugar para una manada.
+TEST(MineTest, NoRoomNoOrcPack) {
+    Mine mine = mine_with_levels(1);
+    Zone cave = open_cave();
+    for (int16_t y = 0; y < 10; ++y) {
+        for (int16_t x = 0; x < 10; ++x) {
+            if (x != 5 || y != 5) {
+                cave.set_ground(x, y, GroundType::WALL);
+            }
+        }
+    }
+    std::mt19937 generator(1);
+    EXPECT_FALSE(mine.spawn_orc_pack(1, cave, 5, 5, generator, {}));
+    EXPECT_TRUE(mine.get_room(1).get_enemies().empty());
+}
+
+// Como mucho un cofre por nivel, nunca en la entrada, la escalera ni al lado;
+// y con muchas tiradas, alguna vez aparece.
+TEST(MineTest, AbandonedChestsAppearAwayFromTheExits) {
+    Mine mine = mine_with_levels(1);
+    Zone cave = open_cave();
+    cave.add_object({ObjectType::CAVE_EXIT, 9, 9});
+    cave.add_object({ObjectType::STAIRS, 0, 0});
+    int with_chest = 0;
+    for (unsigned seed = 0; seed < 50; ++seed) {
+        std::mt19937 generator(seed);
+        mine.populate_level(1, cave, generator);
+        const auto& chests = mine.get_room(1).get_chests();
+        ASSERT_LE(chests.size(), 1u) << "semilla " << seed;
+        for (const MineChest& chest: chests) {
+            const WorldPosition p = chest.get_position();
+            EXPECT_FALSE(p.x >= 8.0 && p.y >= 8.0) << "al lado de la salida, semilla " << seed;
+            EXPECT_FALSE(p.x < 2.0 && p.y < 2.0) << "al lado de la escalera, semilla " << seed;
+            EXPECT_FALSE(chest.was_opened());
+            ++with_chest;
+        }
+    }
+    EXPECT_GT(with_chest, 0);
+}
