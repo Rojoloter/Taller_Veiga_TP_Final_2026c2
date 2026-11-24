@@ -315,12 +315,21 @@ void GameLoop::process_server_events() {
     // Un mismo efecto suena una sola vez por frame aunque lleguen varios
     // eventos juntos (por ejemplo, dos jugadores arando a la vez).
     std::set<SoundEffect> sonidos;
+    // Para el sonido de compra/venta: no hay un evento único que diga "se
+    // cerró un trato", así que se arma con dos eventos que llegan juntos
+    // (ver transaction_done en el server): le habló un comerciante y le
+    // cambió el oro.
+    const uint32_t oro_antes = partida.get_status().gold;
+    bool le_hablo_un_comerciante = false;
     while (auto msg = conexion.try_pop_event()) {
         if (auto sonido = sound_for(partida, *msg)) {
             sonidos.insert(*sonido);
         }
         if (const auto* accion = std::get_if<PlayerActionEvent>(&*msg)) {
             animate_other_player(*accion);
+        }
+        if (const auto* texto = std::get_if<ChatMessageEvent>(&*msg)) {
+            le_hablo_un_comerciante |= texto->kind == ChatKind::MERCHANT;
         }
         // Antes de aplicarlos: se compara con lo que había (qué ganó mi
         // inventario, qué animal dejó de tener producto).
@@ -331,6 +340,9 @@ void GameLoop::process_server_events() {
             recolecciones.on_animals(partida.get_animals(), animales->animals, SDL_GetTicks());
         }
         partida.update(*msg);
+    }
+    if (le_hablo_un_comerciante && partida.get_status().gold != oro_antes) {
+        sonidos.insert(SoundEffect::TRADE);
     }
     for (const SoundEffect sonido: sonidos) {
         audio.play_effect(sonido);

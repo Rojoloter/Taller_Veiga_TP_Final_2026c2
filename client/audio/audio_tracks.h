@@ -22,6 +22,18 @@ enum class SoundEffect {
     STEP_SOFT,   // Pasos sobre pasto, tierra o camino.
     STEP_STONE,  // Pasos sobre piedra (la mazmorra).
     DAY_END,
+    MINE,        // El pico contra una roca.
+    SWORD,       // Un golpe de espada.
+    ENEMY_HIT,   // Un enemigo recibió daño o murió.
+    CHEST_OPEN,  // Se abrió un cofre.
+    COIN,        // Ganaste monedas de oro.
+    MILK,        // Ordeñaste una vaca.
+    EGG,         // Recogiste huevos.
+    FAINT,       // Mi jugador cayó inconsciente.
+    // Se cierra un trato con un comerciante (compra o venta). No sale de
+    // sound_for: GameLoop lo decide mirando varios eventos del mismo lote
+    // (ver process_server_events).
+    TRADE,
 };
 
 // A partir de este nivel de la mazmorra (0 = el primero) suena la música de la

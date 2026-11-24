@@ -18,8 +18,31 @@ GameState partida_en_la_granja() {
 }
 
 const SoundEffect TODOS_LOS_EFECTOS[] = {
-        SoundEffect::TILL,      SoundEffect::WATER,      SoundEffect::PLANT,  SoundEffect::HARVEST,
-        SoundEffect::STEP_SOFT, SoundEffect::STEP_STONE, SoundEffect::DAY_END};
+        SoundEffect::TILL,      SoundEffect::WATER,      SoundEffect::PLANT,
+        SoundEffect::HARVEST,   SoundEffect::STEP_SOFT,  SoundEffect::STEP_STONE,
+        SoundEffect::DAY_END,   SoundEffect::MINE,       SoundEffect::SWORD,
+        SoundEffect::ENEMY_HIT, SoundEffect::CHEST_OPEN, SoundEffect::COIN,
+        SoundEffect::MILK,      SoundEffect::EGG,        SoundEffect::FAINT,
+        SoundEffect::TRADE};
+
+// Un enemigo en la mazmorra, en el nivel 0, con una vida dada.
+EnemyInfo enemigo(uint16_t id, uint16_t vida, bool vivo = true) {
+    return EnemyInfo{id, EnemyType::ORC, Position{1, 1}, vivo, vida, 100};
+}
+
+// Una partida dentro de la mazmorra, nivel 0, con la entrada terminada.
+GameState partida_en_la_mina() {
+    GameState partida(YO);
+    const ZoneId cueva{ZoneKind::CAVE, 0};
+    partida.update(ZoneEvent{Zone(ZoneKind::CAVE, 10, 10)});
+    partida.update(PlayerJoinedEvent{YO, Position{1, 1}, cueva, 0});
+    partida.update(PlayerStatusEvent{100, 100, 100, 100});
+    return partida;
+}
+
+AnimalInfo animal(uint16_t id, AnimalKind tipo, bool producto) {
+    return AnimalInfo{id, tipo, Position{1, 1}, producto};
+}
 
 SoilUpdatedEvent baldosa(bool arada, bool cultivo, bool agua, bool listo = false) {
     return SoilUpdatedEvent{{3, 4}, arada, cultivo, agua, listo, CropType::GREEN_ONION};
@@ -76,12 +99,15 @@ TEST(AudioTracks, WateringSoundsWithTheWateringCan) {
     EXPECT_EQ(tool_sound(CharacterAnimation::WATERING), SoundEffect::WATER);
 }
 
-// Las herramientas sin sonido propio todavía no suenan al usarlas (la pala
-// suena cuando la tierra queda arada).
-TEST(AudioTracks, OtherToolsHaveNoOwnSoundYet) {
+// La pala no tiene sonido propio: suena cuando la tierra queda arada.
+TEST(AudioTracks, TheShovelHasNoOwnSoundYet) {
     EXPECT_EQ(tool_sound(CharacterAnimation::DIG), std::nullopt);
-    EXPECT_EQ(tool_sound(CharacterAnimation::MINING), std::nullopt);
-    EXPECT_EQ(tool_sound(CharacterAnimation::ATTACK), std::nullopt);
+}
+
+// El pico y la espada suenan siempre que se usan, como la regadera.
+TEST(AudioTracks, MiningAndAttackingSound) {
+    EXPECT_EQ(tool_sound(CharacterAnimation::MINING), SoundEffect::MINE);
+    EXPECT_EQ(tool_sound(CharacterAnimation::ATTACK), SoundEffect::SWORD);
 }
 
 // Una cosecha también deja de "pedir agua", pero no es regar.
@@ -177,4 +203,97 @@ TEST(AudioTracks, StepsAreQuieter) {
     EXPECT_LT(effect_volume(SoundEffect::STEP_SOFT), effect_volume(SoundEffect::TILL));
     EXPECT_EQ(effect_volume(SoundEffect::STEP_STONE), effect_volume(SoundEffect::STEP_SOFT));
     EXPECT_EQ(effect_volume(SoundEffect::DAY_END), 100);
+}
+
+// --- Mazmorra ---
+
+TEST(AudioTracks, AHurtEnemySounds) {
+    GameState partida = partida_en_la_mina();
+    partida.update(EnemiesEvent{0, {enemigo(1, 100)}});
+    EXPECT_EQ(sound_for(partida, EnemiesEvent{0, {enemigo(1, 60)}}), SoundEffect::ENEMY_HIT);
+}
+
+TEST(AudioTracks, ADeadEnemySounds) {
+    GameState partida = partida_en_la_mina();
+    partida.update(EnemiesEvent{0, {enemigo(1, 10)}});
+    EXPECT_EQ(sound_for(partida, EnemiesEvent{0, {enemigo(1, 0, false)}}), SoundEffect::ENEMY_HIT);
+}
+
+// Un enemigo que recién aparece no es que lo lastimaron.
+TEST(AudioTracks, ANewEnemyIsSilent) {
+    const GameState partida = partida_en_la_mina();
+    EXPECT_EQ(sound_for(partida, EnemiesEvent{0, {enemigo(1, 100)}}), std::nullopt);
+}
+
+// Desde otro nivel de la mazmorra no se escucha.
+TEST(AudioTracks, EnemiesInAnotherLevelAreSilent) {
+    GameState partida = partida_en_la_mina();
+    partida.update(EnemiesEvent{0, {enemigo(1, 100)}});
+    EXPECT_EQ(sound_for(partida, EnemiesEvent{1, {enemigo(2, 0, false)}}), std::nullopt);
+}
+
+TEST(AudioTracks, OpeningAChestSounds) {
+    const GameState partida = partida_en_la_granja();
+    EXPECT_EQ(sound_for(partida, ChestContentsEvent{{}}), SoundEffect::CHEST_OPEN);
+}
+
+// Mover cosas dentro del cofre no es abrirlo.
+TEST(AudioTracks, MovingItemsInAnOpenChestIsSilent) {
+    GameState partida = partida_en_la_granja();
+    partida.update(ChestContentsEvent{{}});
+    EXPECT_EQ(sound_for(partida, ChestContentsEvent{{}}), std::nullopt);
+}
+
+// --- Oro, animales y desmayo ---
+
+TEST(AudioTracks, GainingGoldSounds) {
+    const GameState partida = partida_en_la_granja();
+    EXPECT_EQ(sound_for(partida, PlayerStatusEvent{100, 100, 100, 100, 50}), SoundEffect::COIN);
+}
+
+// Gastar oro (comprar) no suena a monedas ganadas.
+TEST(AudioTracks, SpendingGoldIsSilent) {
+    GameState partida = partida_en_la_granja();
+    partida.update(PlayerStatusEvent{100, 100, 100, 100, 50});
+    EXPECT_EQ(sound_for(partida, PlayerStatusEvent{100, 100, 100, 100, 30}), std::nullopt);
+}
+
+TEST(AudioTracks, MilkingACowSounds) {
+    GameState partida = partida_en_la_granja();
+    partida.update(AnimalsEvent{{animal(1, AnimalKind::COW, true)}});
+    EXPECT_EQ(sound_for(partida, AnimalsEvent{{animal(1, AnimalKind::COW, false)}}),
+              SoundEffect::MILK);
+}
+
+TEST(AudioTracks, CollectingEggsSounds) {
+    GameState partida = partida_en_la_granja();
+    partida.update(AnimalsEvent{{animal(1, AnimalKind::CHICKEN, true)}});
+    EXPECT_EQ(sound_for(partida, AnimalsEvent{{animal(1, AnimalKind::CHICKEN, false)}}),
+              SoundEffect::EGG);
+}
+
+// Que un animal todavía no tenga producto no es que lo recolectaron.
+TEST(AudioTracks, AnAnimalWithoutProductIsSilent) {
+    GameState partida = partida_en_la_granja();
+    partida.update(AnimalsEvent{{animal(1, AnimalKind::COW, false)}});
+    EXPECT_EQ(sound_for(partida, AnimalsEvent{{animal(1, AnimalKind::COW, false)}}), std::nullopt);
+}
+
+TEST(AudioTracks, FaintingSounds) {
+    const GameState partida = partida_en_la_granja();
+    EXPECT_EQ(sound_for(partida, PlayerConditionEvent{YO, PlayerCondition::UNCONSCIOUS}),
+              SoundEffect::FAINT);
+}
+
+// Que otro jugador se desmaye no suena para mí.
+TEST(AudioTracks, OtherPlayersFaintingIsSilent) {
+    const GameState partida = partida_en_la_granja();
+    EXPECT_EQ(sound_for(partida, PlayerConditionEvent{YO + 1, PlayerCondition::UNCONSCIOUS}),
+              std::nullopt);
+}
+
+// Recuperarse (despertar) no es desmayarse.
+TEST(AudioTracks, WakingUpIsSilent) {
+    const GameState partida = partida_en_la_granja();
+    EXPECT_EQ(sound_for(partida, PlayerConditionEvent{YO, PlayerCondition::AWAKE}), std::nullopt);
 }
