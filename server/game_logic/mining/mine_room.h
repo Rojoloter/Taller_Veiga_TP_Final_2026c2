@@ -68,6 +68,14 @@ struct RoomTickResult {
     bool changed = false;
 };
 
+// Cuánto dura una mancha de sangre en el piso (lo mismo que tarda el vampiro en revivir)
+constexpr int BLOOD_DURATION_MS = 3000;
+
+struct BloodStain {
+    WorldPosition position;
+    int remaining_ms;
+};
+
 class MineRoom {
     int width;
     int height;
@@ -81,6 +89,7 @@ class MineRoom {
     std::vector<SpikeTrap> spike_traps;
     std::vector<FlamethrowerTrap> flamethrowers;
     std::vector<Flame> flames;
+    std::vector<BloodStain> blood_stains;
     int next_enemy_id = 1;
 
     // Le da al enemigo el próximo id libre de la sala
@@ -221,6 +230,13 @@ public:
     bool has_chest_at(int x, int y) const;
     // Saca los cofres, para volver a poblar la sala
     void clear_chests();
+
+    // Cayó sangre en esa posición (un jugador murió o quedó muy herido)
+    void notify_blood(WorldPosition position);
+
+    // Seca las manchas: les descuenta el tiempo y borra las que se terminaron
+    void tick_blood(int dt_ms);
+    const std::vector<BloodStain>& get_blood_stains() const;
 
     // Deshabilita copia
     MineRoom(const MineRoom&) = delete;

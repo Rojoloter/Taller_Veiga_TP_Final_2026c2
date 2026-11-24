@@ -390,6 +390,17 @@ ServerMessage ClientProtocol::receive_event_from_server() {
             }
             return chests;
         }
+        case Event::BLOOD: {
+            BloodEvent blood;
+            blood.level = recv_u8(socket);
+            const uint16_t count = recv_u16(socket);
+            for (uint16_t i = 0; i < count; ++i) {
+                const int16_t x = recv_i16(socket);
+                const int16_t y = recv_i16(socket);
+                blood.stains.push_back(Position{x, y});
+            }
+            return blood;
+        }
         default:
             throw std::invalid_argument("EVENTO DESCONOCIDO");
     }

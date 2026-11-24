@@ -291,6 +291,17 @@ Encoder encode(const MineChestsEvent& event) {
     return message;
 }
 
+Encoder encode(const BloodEvent& event) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::BLOOD))
+            .put_u8(event.level)
+            .put_u16(static_cast<uint16_t>(event.stains.size()));
+    for (const Position& stain: event.stains) {
+        message.put_i16(stain.x).put_i16(stain.y);
+    }
+    return message;
+}
+
 }  // namespace
 
 bool ServerProtocol::try_receive_lobby_command(LobbyCommand& command) {

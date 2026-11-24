@@ -96,6 +96,8 @@ class GameState {
     void apply(const GameCompletedEvent& e);
     // TODO (cliente): guardar y dibujar los cofres abandonados del nivel donde estoy.
     void apply(const MineChestsEvent&) {}
+    // TODO (cliente): guardar y dibujar las manchas de sangre del nivel donde estoy.
+    void apply(const BloodEvent&) {}
 
 public:
     // `mi_id` es el id que asignó el server en el lobby (JoinedEvent).

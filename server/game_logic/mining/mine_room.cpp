@@ -231,6 +231,7 @@ void MineRoom::clear_creatures() {
     vampire_pairs.clear();
     flames.clear();
     loot_drops.clear();
+    blood_stains.clear();
 }
 
 bool MineRoom::hit_enemy_at(int x, int y, int damage, std::mt19937& generator) {
@@ -544,3 +545,21 @@ bool MineRoom::has_chest_at(const int x, const int y) const {
 }
 
 void MineRoom::clear_chests() { chests.clear(); }
+
+void MineRoom::notify_blood(const WorldPosition position) {
+    blood_stains.push_back({position, BLOOD_DURATION_MS});
+    for (auto& [id, pair]: vampire_pairs) {
+        pair.notify_blood(position);  // cada vampiro decide si está cerca y muerto
+    }
+}
+
+void MineRoom::tick_blood(const int dt_ms) {
+    for (BloodStain& stain: blood_stains) {
+        stain.remaining_ms -= dt_ms;
+    }
+    blood_stains.erase(std::remove_if(blood_stains.begin(), blood_stains.end(),
+                                      [](const BloodStain& stain) {
+                                        return stain.remaining_ms <= 0;}), blood_stains.end());
+}
+
+const std::vector<BloodStain>& MineRoom::get_blood_stains() const { return blood_stains; }

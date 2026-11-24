@@ -524,3 +524,18 @@ TEST(Protocol, MineChestsEventRoundTrip) {
         EXPECT_EQ(received->chests[i].opened, sent.chests[i].opened) << i;
     }
 }
+
+TEST(Protocol, BloodEventRoundTrip) {
+    Connection conn;
+    const BloodEvent sent{2, {Position{3, 4}, Position{7, 1}}};
+    conn.server.send_event_to_client(sent);
+    const ServerMessage message = conn.client.receive_event_from_server();
+    const auto* received = std::get_if<BloodEvent>(&message);
+    ASSERT_NE(received, nullptr);
+    EXPECT_EQ(received->level, 2);
+    ASSERT_EQ(received->stains.size(), 2u);
+    for (size_t i = 0; i < 2; ++i) {
+        EXPECT_EQ(received->stains[i].x, sent.stains[i].x) << i;
+        EXPECT_EQ(received->stains[i].y, sent.stains[i].y) << i;
+    }
+}
