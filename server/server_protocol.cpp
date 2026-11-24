@@ -279,6 +279,17 @@ Encoder encode(const GameCompletedEvent&) {
     return message;
 }
 
+Encoder encode(const MineChestsEvent& event) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Event::MINE_CHESTS))
+            .put_u8(event.level)
+            .put_u16(static_cast<uint16_t>(event.chests.size()));
+    for (const MineChestInfo& chest: event.chests) {
+        message.put_i16(chest.pos.x).put_i16(chest.pos.y).put_u8(chest.opened ? 1 : 0);
+    }
+    return message;
+}
+
 }  // namespace
 
 bool ServerProtocol::try_receive_lobby_command(LobbyCommand& command) {

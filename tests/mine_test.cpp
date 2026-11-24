@@ -465,3 +465,27 @@ TEST(MineTest, NoRoomNoOrcPack) {
     EXPECT_FALSE(mine.spawn_orc_pack(1, cave, 5, 5, generator, {}));
     EXPECT_TRUE(mine.get_room(1).get_enemies().empty());
 }
+
+// Como mucho un cofre por nivel, nunca en la entrada, la escalera ni al lado;
+// y con muchas tiradas, alguna vez aparece.
+TEST(MineTest, AbandonedChestsAppearAwayFromTheExits) {
+    Mine mine = mine_with_levels(1);
+    Zone cave = open_cave();
+    cave.add_object({ObjectType::CAVE_EXIT, 9, 9});
+    cave.add_object({ObjectType::STAIRS, 0, 0});
+    int with_chest = 0;
+    for (unsigned seed = 0; seed < 50; ++seed) {
+        std::mt19937 generator(seed);
+        mine.populate_level(1, cave, generator);
+        const auto& chests = mine.get_room(1).get_chests();
+        ASSERT_LE(chests.size(), 1u) << "semilla " << seed;
+        for (const MineChest& chest: chests) {
+            const WorldPosition p = chest.get_position();
+            EXPECT_FALSE(p.x >= 8.0 && p.y >= 8.0) << "al lado de la salida, semilla " << seed;
+            EXPECT_FALSE(p.x < 2.0 && p.y < 2.0) << "al lado de la escalera, semilla " << seed;
+            EXPECT_FALSE(chest.was_opened());
+            ++with_chest;
+        }
+    }
+    EXPECT_GT(with_chest, 0);
+}
