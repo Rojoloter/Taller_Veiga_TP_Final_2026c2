@@ -62,6 +62,28 @@ std::string set_name(CommunitySetType set) {
     return "";
 }
 
+// Los sets, en el orden en que se entregan los premios.
+const CommunitySetType SETS[] = {CommunitySetType::CROPS, CommunitySetType::MINERALS,
+                                 CommunitySetType::ANIMAL_PRODUCTS, CommunitySetType::COMBAT,
+                                 CommunitySetType::MONEY};
+
+// Qué se recibió con el premio de cada set (enunciado).
+std::string reward_text(CommunitySetType set) {
+    switch (set) {
+        case CommunitySetType::CROPS:
+            return "5 semillas de cada cultivo";
+        case CommunitySetType::MINERALS:
+            return "500 de oro";
+        case CommunitySetType::ANIMAL_PRODUCTS:
+            return "una vaca y dos gallinas para la granja (o su precio, si ya no entran)";
+        case CommunitySetType::COMBAT:
+            return "un 25% más de vida y energía máximas";
+        case CommunitySetType::MONEY:
+            return "mañana el mercado te vende a mitad de precio y te compra al doble";
+    }
+    return "";
+}
+
 }  // namespace
 
 CommunityCenterHandler::CommunityCenterHandler(Game& game): game(game) {}
@@ -93,10 +115,14 @@ std::optional<std::vector<TargetedEvent>> CommunityCenterHandler::greet(PlayerId
         return std::vector<TargetedEvent>{};
     }
     visitantes.insert(id);
-    return std::vector<TargetedEvent>{
+    std::vector<TargetedEvent> eventos{
             answer(id, "¡Bienvenido al centro comunitario! Para donar: /donar <producto> "
                        "<cantidad> (cultivos increíbles o perfectos, minerales, leche y huevos), "
                        "o /donar oro <cantidad>.")};
+    // Los premios que no se pudieron entregar antes (por ejemplo, inventario lleno).
+    const std::vector<TargetedEvent> pendientes = grant_pending(id);
+    eventos.insert(eventos.end(), pendientes.begin(), pendientes.end());
+    return eventos;
 }
 
 std::vector<TargetedEvent> CommunityCenterHandler::donate(PlayerId id, const std::string& args) {
@@ -145,6 +171,8 @@ std::vector<TargetedEvent> CommunityCenterHandler::donate_gold(PlayerId id, int 
                                              " de oro se completó el set de dinero."));
         eventos.push_back(to_all(ChatMessageEvent{
                 ChatKind::SYSTEM, "", "¡Se completó el set de dinero del centro comunitario!"}));
+        const std::vector<TargetedEvent> premios = grant_to_everyone();
+        eventos.insert(eventos.end(), premios.begin(), premios.end());
     } else {
         eventos.push_back(answer(id, "¡Gracias! Donaste " + std::to_string(dona) +
                                              " de oro. Faltan " +
@@ -198,11 +226,58 @@ std::vector<TargetedEvent> CommunityCenterHandler::donate_items(PlayerId id, Ite
         eventos.push_back(to_all(ChatMessageEvent{
                 ChatKind::SYSTEM, "",
                 "¡Se completó el set de " + set_name(*set) + " del centro comunitario!"}));
+        const std::vector<TargetedEvent> premios = grant_to_everyone();
+        eventos.insert(eventos.end(), premios.begin(), premios.end());
     } else {
         eventos.push_back(answer(
                 id, "¡Gracias! Donaste " + donacion + " al set de " + set_name(*set) + ". Faltan " +
                             std::to_string(centro.get_remaining_quantity(*set, producto)) + " de " +
                             nombre + "."));
+    }
+    return eventos;
+}
+
+std::vector<TargetedEvent> CommunityCenterHandler::grant_pending(PlayerId id) {
+    CommunityCenter& centro = game.get_community_center();
+    Player& jugador = game.get_player(id);
+    std::vector<TargetedEvent> eventos;
+    bool cambio_la_granja = false;
+    bool recibio_algo = false;
+    for (const CommunitySetType set: SETS) {
+        if (!centro.is_set_complete(set) || centro.was_rewarded(set, id)) {
+            continue;
+        }
+        try {
+            centro.grant_reward_to(jugador, set, game.get_farm());
+        } catch (const FullInventoryError&) {
+            // Queda pendiente: se reintenta al tocar el centro comunitario.
+            eventos.push_back(notice(id, "Tenés el inventario lleno: hacé lugar y tocá el centro "
+                                         "comunitario para recibir el premio del set de " +
+                                                 set_name(set) + "."));
+            continue;
+        }
+        recibio_algo = true;
+        cambio_la_granja = cambio_la_granja || set == CommunitySetType::ANIMAL_PRODUCTS;
+        eventos.push_back(
+                notice(id, "Premio del set de " + set_name(set) + ": " + reward_text(set) + "."));
+    }
+    if (recibio_algo) {
+        // Lo que puede haber cambiado: el inventario (semillas), el oro y la vida
+        // y energía máximas, y los animales de la granja (los ven todos).
+        eventos.push_back(to_player(id, InventoryUpdatedEvent{game.get_inventory(id)}));
+        eventos.push_back(to_player(id, game.get_status(id)));
+    }
+    if (cambio_la_granja) {
+        eventos.push_back(to_all(game.get_animals()));
+    }
+    return eventos;
+}
+
+std::vector<TargetedEvent> CommunityCenterHandler::grant_to_everyone() {
+    std::vector<TargetedEvent> eventos;
+    for (const auto& [jugador, posicion]: game.get_players_positions()) {
+        const std::vector<TargetedEvent> premios = grant_pending(jugador);
+        eventos.insert(eventos.end(), premios.begin(), premios.end());
     }
     return eventos;
 }

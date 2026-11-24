@@ -170,6 +170,11 @@ int CommunityCenter::get_remaining_quantity(const CommunitySetType type,
     }
 }
 
+bool CommunityCenter::was_rewarded(const CommunitySetType type, const PlayerId player_id) const {
+    const auto premiados = rewarded_players.find(type);
+    return premiados != rewarded_players.end() && premiados->second.count(player_id) > 0;
+}
+
 int CommunityCenter::get_remaining_gold() const { return REQUIRED_GOLD - donated_gold; }
 
 bool CommunityCenter::is_complete() const {

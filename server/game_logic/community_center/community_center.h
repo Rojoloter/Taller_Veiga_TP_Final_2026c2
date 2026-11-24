@@ -65,6 +65,9 @@ public:
     // jugador
     void reset_skeleton_sequence(PlayerId player_id);
 
+    // Si el jugador ya recibió el premio de ese set.
+    bool was_rewarded(CommunitySetType type, PlayerId player_id) const;
+
     // Entrega la recompensa de un set completado al jugador indicado
     void grant_reward_to(Player& player, CommunitySetType type, Farm& farm);
 

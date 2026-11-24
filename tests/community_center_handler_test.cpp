@@ -16,6 +16,7 @@
 namespace {
 
 constexpr PlayerId ANA = 1;
+constexpr PlayerId BETO = 2;
 // Una baldosa del edificio (que va de (17, 4) a (28, 13)).
 const Position EDIFICIO{20, 8};
 
@@ -30,7 +31,7 @@ Map town_with_center() {
 
 // Ana, en la puerta del pueblo (29, 14), al lado del centro comunitario.
 struct AtTheCenter {
-    Game game{"test", 1, town_with_center()};
+    Game game{"test", 2, town_with_center()};
     CommunityCenterHandler centro{game};
 
     AtTheCenter() {
@@ -45,6 +46,23 @@ struct AtTheCenter {
 
     // Tocó el edificio y puede donar.
     void visit() { centro.greet(ANA, EDIFICIO); }
+
+    // Beto entra a la partida y se queda en la granja.
+    void add_beto() { game.add_player(BETO); }
+
+    // Ana completa el set de metales donando todo lo que pide.
+    std::vector<TargetedEvent> complete_minerals() {
+        game.add_item(ANA, Item(ItemType::COAL), 10);
+        game.add_item(ANA, Item(ItemType::LAPIS_LAZULI), 7);
+        game.add_item(ANA, Item(ItemType::SILVER), 5);
+        game.add_item(ANA, Item(ItemType::GOLD), 3);
+        centro.donate(ANA, "orbe_carbon 10");
+        centro.donate(ANA, "orbe_lapislazuli 7");
+        centro.donate(ANA, "orbe_plata 5");
+        return centro.donate(ANA, "orbe_oro 3");
+    }
+
+    int gold(PlayerId id) { return game.get_player(id).get_gold_coins(); }
 
     int count(ItemType objeto) const {
         const Inventory inventario = game.get_inventory(ANA);
@@ -184,4 +202,95 @@ TEST(CommunityCenterHandlerTest, DonarIsAChatCommand) {
     t.game.add_item(ANA, Item(ItemType::MILK), 2);
     chat.handle(ANA, "/donar leche 2");
     EXPECT_EQ(t.count(ItemType::MILK), 0);
+}
+
+// --- Premios ---
+
+// Al completar un set, todos reciben el premio, estén donde estén.
+TEST(CommunityCenterHandlerTest, EveryoneGetsTheReward) {
+    AtTheCenter t;
+    t.add_beto();
+    t.visit();
+    const int ana_antes = t.gold(ANA);
+    const int beto_antes = t.gold(BETO);
+    const auto eventos = t.complete_minerals();
+    EXPECT_EQ(t.gold(ANA), ana_antes + 500);
+    EXPECT_EQ(t.gold(BETO), beto_antes + 500);
+    EXPECT_TRUE(says(eventos, "Premio del set de metales"));
+}
+
+// Cada premio se entrega una sola vez.
+TEST(CommunityCenterHandlerTest, RewardsAreGivenOnlyOnce) {
+    AtTheCenter t;
+    t.visit();
+    t.complete_minerals();
+    const int despues = t.gold(ANA);
+    t.centro.greet(ANA, EDIFICIO);
+    EXPECT_TRUE(t.centro.grant_pending(ANA).empty());
+    EXPECT_EQ(t.gold(ANA), despues);
+}
+
+// Quien entra a la partida después recibe los premios de los sets ya completos.
+TEST(CommunityCenterHandlerTest, LateJoinersGetTheRewards) {
+    AtTheCenter t;
+    t.visit();
+    t.complete_minerals();
+    t.add_beto();
+    const int antes = t.gold(BETO);
+    t.centro.grant_pending(BETO);
+    EXPECT_EQ(t.gold(BETO), antes + 500);
+}
+
+// El premio de productos animales pone animales en la granja: los ven todos.
+TEST(CommunityCenterHandlerTest, AnimalRewardAddsAnimalsToTheFarm) {
+    AtTheCenter t;
+    t.visit();
+    t.game.add_item(ANA, Item(ItemType::MILK), 5);
+    t.game.add_item(ANA, Item(ItemType::EGG), 10);
+    t.centro.donate(ANA, "leche 5");
+    const auto eventos = t.centro.donate(ANA, "huevo 10");
+    EXPECT_EQ(t.game.get_farm().get_cow_count(), 1);
+    EXPECT_EQ(t.game.get_farm().get_chicken_count(), 2);
+    const bool animales_a_todos =
+            std::any_of(eventos.begin(), eventos.end(), [](const TargetedEvent& e) {
+                return !e.recipient.has_value() && std::holds_alternative<AnimalsEvent>(e.event);
+            });
+    EXPECT_TRUE(animales_a_todos);
+}
+
+// Con el inventario lleno, las semillas quedan pendientes hasta que haya lugar.
+TEST(CommunityCenterHandlerTest, SeedsWaitForRoomInTheInventory) {
+    AtTheCenter t;
+    t.add_beto();
+    // Beto con el inventario lleno: herramientas, cama y cuatro cosas más.
+    for (const ItemType cosa: {ItemType::COAL, ItemType::EGG, ItemType::MILK, ItemType::SILVER}) {
+        t.game.add_item(BETO, Item(cosa), 1);
+    }
+    t.visit();
+    for (const ItemType cultivo: {ItemType::STRAWBERRY, ItemType::GREEN_ONION, ItemType::POTATO,
+                                  ItemType::PUMPKIN}) {
+        t.game.add_item(ANA, Item(cultivo, CropQuality::PERFECT), 3);
+    }
+    t.centro.donate(ANA, "frutilla 3");
+    t.centro.donate(ANA, "cebolla 3");
+    t.centro.donate(ANA, "papa 3");
+    const auto eventos = t.centro.donate(ANA, "calabaza 3");
+    EXPECT_TRUE(says(eventos, "inventario lleno"));
+    EXPECT_FALSE(t.game.get_community_center().was_rewarded(CommunitySetType::CROPS, BETO));
+
+    for (int slot = 5; slot < 9; ++slot) {
+        t.game.remove_item(BETO, slot, 1);
+    }
+    t.centro.grant_pending(BETO);
+    EXPECT_TRUE(t.game.get_community_center().was_rewarded(CommunitySetType::CROPS, BETO));
+    EXPECT_EQ(t.game.get_inventory(BETO)[5].quantity, 5);  // Semillas.
+}
+
+// El set de dinero no da cosas: avisa el beneficio del mercado.
+TEST(CommunityCenterHandlerTest, MoneyRewardIsTheMarketBonus) {
+    AtTheCenter t;
+    t.visit();
+    t.game.get_player(ANA).add_gold_coins(10000);
+    const auto eventos = t.centro.donate(ANA, "oro 10000");
+    EXPECT_TRUE(says(eventos, "mitad de precio"));
 }

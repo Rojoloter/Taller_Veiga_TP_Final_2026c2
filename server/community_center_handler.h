@@ -32,6 +32,8 @@ class CommunityCenterHandler {
     std::vector<TargetedEvent> donate_gold(PlayerId id, int cantidad);
     std::vector<TargetedEvent> donate_items(PlayerId id, ItemType producto,
                                             const std::string& nombre, int cantidad);
+    // Se completó un set: su premio para todos los jugadores de la partida.
+    std::vector<TargetedEvent> grant_to_everyone();
 
 public:
     explicit CommunityCenterHandler(Game& game);
@@ -44,6 +46,12 @@ public:
 
     // "/donar <args>" por chat.
     std::vector<TargetedEvent> donate(PlayerId id, const std::string& args);
+
+    // Le entrega al jugador los premios de los sets completos que todavía no
+    // recibió: al completarse un set, al entrar a la partida (los que se
+    // completaron antes) y al tocar el edificio (lo que no entró, por ejemplo
+    // las semillas con el inventario lleno, queda pendiente hasta entonces).
+    std::vector<TargetedEvent> grant_pending(PlayerId id);
 
     void remove_player(PlayerId id) { visitantes.erase(id); }
 

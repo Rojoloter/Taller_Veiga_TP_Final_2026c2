@@ -98,6 +98,8 @@ void Match::handle(PlayerId id, const JoinCommand& cmd) {
     broadcaster.send_to(id, game.get_time());
     broadcaster.send_to(id, InventoryUpdatedEvent{game.get_inventory(id)});
     broadcaster.send_to(id, game.get_status(id));
+    // al nuevo jugador: los premios de los sets del centro comunitario que ya estaban completos.
+    send(center_handler.grant_pending(id));
     pending.push_back(PlayerJoinedEvent{id, initial, game.get_player_zone_id(id), cmd.hairstyle,
                                         conditions[id]});
 }
