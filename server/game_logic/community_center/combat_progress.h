@@ -3,6 +3,7 @@
 
 #include <map>
 #include <set>
+#include "../../persistance/combat_progress_save_data.h"
 
 class CombatProgress {
     int last_skeleton_room = 0;
@@ -18,6 +19,11 @@ class CombatProgress {
     bool received_enemy_damage = false;
 
 public:
+    CombatProgress() = default;
+
+    //Reconstruye el progreso desde su estado guardado
+    explicit CombatProgress(const CombatProgressSaveData& data);
+
     // Registra un esqueleto derrotado en una habitación
     void register_skeleton_defeat(int room);
 
@@ -43,6 +49,9 @@ public:
     bool has_completed_vampires() const;
     bool has_completed_orcs() const;
     bool has_completed_skull() const;
+
+    // Devuelve el estado necesario para guardar el progreso de combate
+    CombatProgressSaveData get_save_data() const;
 };
 
 #endif

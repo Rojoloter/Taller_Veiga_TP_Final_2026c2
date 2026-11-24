@@ -184,7 +184,9 @@ endif()
 
 if(TALLER_SERVER)
     # HEY!! TODO XXX: Change the name of the executable to the one you like!
-    add_executable(taller_server)
+    add_executable(taller_server
+            server/persistance/donation_set_save_data.h
+            server/persistance/combat_progress_save_data.h)
 
     # Make them depend on taller_common lib
     add_dependencies(taller_server taller_common)

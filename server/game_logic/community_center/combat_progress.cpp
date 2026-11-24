@@ -2,6 +2,43 @@
 
 #include "../../server_error.h"
 
+CombatProgress::CombatProgress(const CombatProgressSaveData& data):
+        last_skeleton_room(data.last_skeleton_room),
+        consecutive_skeleton_rooms(data.consecutive_skeleton_rooms),
+        defeated_vampires(data.defeated_vampires),
+        defeated_orcs(data.defeated_orcs),
+        skeletons_completed(data.skeletons_completed),
+        vampires_completed(data.vampires_completed),
+        orcs_completed(data.orcs_completed),
+        skull_completed(data.skull_completed),
+        room_has_skull(data.room_has_skull),
+        received_enemy_damage(data.received_enemy_damage) {
+    if (last_skeleton_room < 0 ||consecutive_skeleton_rooms < 0 ||consecutive_skeleton_rooms > 3) {
+        throw InvalidIndexError();
+    }
+
+    for (const auto& pair : defeated_vampires) {
+        if (pair.first < 0) {
+            throw InvalidIndexError();
+        }
+        for (const int vampire_id : pair.second) {
+            if (vampire_id < 0) {
+                throw InvalidIndexError();
+            }
+        }
+    }
+    for (const auto& group : defeated_orcs) {
+        if (group.first < 0) {
+            throw InvalidIndexError();
+        }
+        for (const int orc_id : group.second) {
+            if (orc_id < 0) {
+                throw InvalidIndexError();
+            }
+        }
+    }
+}
+
 void CombatProgress::register_skeleton_defeat(const int room) {
     if (room < 1) {
         throw InvalidIndexError();
@@ -66,4 +103,19 @@ bool CombatProgress::has_completed_skull() const { return skull_completed; }
 void CombatProgress::reset_skeleton_sequence() {
     last_skeleton_room = 0;
     consecutive_skeleton_rooms = 0;
+}
+
+CombatProgressSaveData CombatProgress::get_save_data() const {
+    return CombatProgressSaveData{
+        .last_skeleton_room = last_skeleton_room,
+        .consecutive_skeleton_rooms = consecutive_skeleton_rooms,
+        .defeated_vampires = defeated_vampires,
+        .defeated_orcs = defeated_orcs,
+        .skeletons_completed = skeletons_completed,
+        .vampires_completed = vampires_completed,
+        .orcs_completed = orcs_completed,
+        .skull_completed = skull_completed,
+        .room_has_skull = room_has_skull,
+        .received_enemy_damage = received_enemy_damage
+    };
 }
