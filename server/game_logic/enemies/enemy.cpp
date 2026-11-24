@@ -119,3 +119,5 @@ int Enemy::get_id() const { return id; }
 void Enemy::set_id(const int new_id) { id = new_id; }
 
 bool Enemy::is_alive() const { return current_hp > 0; }
+
+double Enemy::get_attack_range() const { return stats.attack_range; }

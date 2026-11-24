@@ -365,3 +365,101 @@ bool MineRoom::collect_loot_at(const int x, const int y, Player& player) {
                      loot_drops.end());
     return collected;
 }
+
+void MineRoom::for_each_walker(const std::function<void(Enemy&)>& action) {
+    for (Skeleton& skeleton: skeletons) {
+        action(skeleton);
+    }
+    for (auto& [id, group]: orc_groups) {
+        for (int i = 0; i < group.get_size(); ++i) {
+            action(group.get_orc(i));
+        }
+    }
+    for (auto& [id, pair]: vampire_pairs) {
+        action(pair.get_vampire(VampireType::WOMAN));
+        action(pair.get_vampire(VampireType::MAN));
+    }
+}
+
+bool MineRoom::is_walkable(const Zone& room_map, const WorldPosition position) const {
+    const int x = static_cast<int>(std::floor(position.x));
+    const int y = static_cast<int>(std::floor(position.y));
+    return room_map.can_walk(static_cast<int16_t>(x), static_cast<int16_t>(y)) &&
+           !has_mineral_rock(x, y);
+}
+
+void MineRoom::step_towards(Enemy& enemy, const WorldPosition target, const int dt_ms,
+                            const Zone& room_map) {
+    const WorldPosition from = enemy.get_position();
+    const double dx = target.x - from.x;
+    const double dy = target.y - from.y;
+    const double distance = std::hypot(dx, dy);
+    if (distance == 0.0) {
+        return;
+    }
+    const double step = std::min(distance, enemy.get_speed() * dt_ms / 1000.0);
+    // Primero derecho hacia el jugador; si hay pared, solo en x o solo en y.
+    std::vector<WorldPosition> options{
+            {from.x + dx / distance * step, from.y + dy / distance * step}};
+    if (dx != 0.0) {
+        options.push_back({from.x + (dx > 0 ? step : -step), from.y});
+    }
+    if (dy != 0.0) {
+        options.push_back({from.x, from.y + (dy > 0 ? step : -step)});
+    }
+    for (const WorldPosition& next: options) {
+        if (is_walkable(room_map, next)) {
+            enemy.move_towards(next, dt_ms);
+            return;
+        }
+    }
+}
+
+void MineRoom::chase_and_attack(Enemy& enemy, const int dt_ms,
+                                const std::vector<RoomTarget>& targets, const Zone& room_map,
+                                std::vector<EnemyHit>& hits) {
+    const WorldPosition position = enemy.get_position();
+    const RoomTarget* nearest = nullptr;
+    double nearest_distance = CHASE_RADIUS;
+    for (const RoomTarget& target: targets) {
+        const double distance = std::hypot(target.position.x - position.x, target.position.y - position.y);
+        if (distance <= nearest_distance) {
+            nearest = &target;
+            nearest_distance = distance;
+        }
+    }
+    if (nearest == nullptr) {
+        return;  // nadie cerca: se queda quieto
+    }
+    if (nearest_distance <= enemy.get_attack_range()) {
+        // En su alcance: le pega (o espera el cooldown), sin moverse.
+        const int damage = enemy.attack(nearest->position);
+        if (damage > 0) {
+            hits.push_back({nearest->player, damage});
+        }
+        return;
+    }
+    step_towards(enemy, nearest->position, dt_ms, room_map);
+}
+
+RoomTickResult MineRoom::tick(const int dt_ms, const std::vector<RoomTarget>& targets,
+                              const Zone& room_map) {
+    RoomTickResult result;
+    const auto tile_of = [](const WorldPosition position) {
+        return std::make_pair(static_cast<int>(std::floor(position.x)),
+                              static_cast<int>(std::floor(position.y)));
+    };
+    for_each_walker([&](Enemy& enemy) {
+        const bool was_alive = enemy.is_alive();
+        const auto tile_before = tile_of(enemy.get_position());
+        enemy.add_time(dt_ms);  // el cooldown y, si está muerto, la resurrección
+        if (enemy.is_alive()) {
+            chase_and_attack(enemy, dt_ms, targets, room_map, result.hits);
+        }
+        // Al cliente le llegan baldosas: solo cambia si pasó a otra (o murió o revivió).
+        if (was_alive != enemy.is_alive() || tile_before != tile_of(enemy.get_position())) {
+            result.changed = true;
+        }
+    });
+    return result;
+}

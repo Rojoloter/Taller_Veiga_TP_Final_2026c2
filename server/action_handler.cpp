@@ -392,16 +392,16 @@ std::vector<TargetedEvent> ActionHandler::attack(PlayerId id, Position target) {
     if (damage == 0) {
         return {};
     }
-    const std::optional<EnemyDefeat> muerto =
+    const std::optional<EnemyDefeat> defeat =
             room.strike_enemy_at(target.x, target.y, damage, game.get_generator());
-    if (muerto) {
+    if (defeat) {
         // Para el set de pelea del centro comunitario: quién lo mató y dónde.
-        register_defeat(id, zone.level + 1, *muerto);
+        register_defeat(id, zone.level + 1, *defeat);
     }
     // Todos ven cómo quedó el enemigo; la energía, solo él.
     std::vector<TargetedEvent> events{to_all(game.get_enemies(zone)),
                                       to_player(id, game.get_status(id))};
-    if (!room.has_living_enemy_at(target.x, target.y)) {
+    if (defeat) {
         events.push_back(to_all(game.get_loot(zone)));  // murió: soltó su loot
     }
     return events;

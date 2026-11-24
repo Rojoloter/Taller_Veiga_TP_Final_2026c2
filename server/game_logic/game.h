@@ -5,6 +5,7 @@
 #include <map>
 #include <optional>
 #include <random>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -25,6 +26,13 @@ enum class MoveResult {
     BLOCKED,       // no se movió
     MOVED,         // se movió dentro de la misma zona
     CHANGED_ZONE,  // cambió de zona
+};
+
+// Lo que pasó en la mina en un tick: los eventos para todos (los enemigos que
+// cambiaron) y los jugadores que recibieron daño (a cada uno, su estado nuevo).
+struct MineUpdate {
+    std::vector<ServerMessage> events;
+    std::set<PlayerId> hurt_players;
 };
 
 class Game {
@@ -172,11 +180,15 @@ public:
     // Si el jugador está parado sobre loot en la caverna, lo junta
     bool collect_loot(PlayerId id);
 
+    // Pasa el tiempo en los niveles de la caverna donde hay jugadores
+    MineUpdate tick_mine(int64_t dt_ms);
+
     // Devuelve el centro comunitario de la partida
     CommunityCenter& get_community_center();
 
     // Indica si el beneficio del mercado está vigente hoy
     bool has_market_bonus() const;
+
 
     // Deshabilito copia
     Game(const Game&) = delete;

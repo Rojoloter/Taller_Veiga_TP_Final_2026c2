@@ -562,3 +562,33 @@ CommunityCenter& Game::get_community_center() {
 bool Game::has_market_bonus() const {
     return community_center.has_market_bonus(day_cycle.get_day());
 }
+
+MineUpdate Game::tick_mine(const int64_t dt_ms) {
+    MineUpdate update;
+    if (day_cycle.is_waiting_ok()) {
+        return update;
+    }
+    // Los jugadores despiertos de cada nivel; los niveles sin nadie no avanzan.
+    std::map<uint8_t, std::vector<RoomTarget>> targets;
+    for (const auto& [id, player]: players) {
+        const ZoneId zone = player.get_zone();
+        if (zone.kind == ZoneKind::CAVE && !player.is_unconscious()) {
+            targets[zone.level].push_back({id, player.get_position()});
+        }
+    }
+    for (const auto& [level, level_targets]: targets) {
+        const ZoneId zone{ZoneKind::CAVE, level};
+        const RoomTickResult result = mine.get_room(level + 1).tick(
+                static_cast<int>(dt_ms), level_targets, get_zone(map, zone));
+        for (const EnemyHit& hit: result.hits) {
+            players.at(hit.player).receive_damage(hit.damage);
+            // Para el set de pelea: le pegaron en esta sala (ya no la "sobrevive sin daño").
+            community_center.register_enemy_damage(hit.player);
+            update.hurt_players.insert(hit.player);
+        }
+        if (result.changed) {
+            update.events.push_back(get_enemies(zone));
+        }
+    }
+    return update;
+}

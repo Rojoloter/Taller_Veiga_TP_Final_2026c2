@@ -7,6 +7,8 @@
 
 #include <gtest/gtest.h>
 
+#include "server/config/game_config.h"
+#include "server/game_logic/enemies/skeleton.h"
 #include "server/game_logic/farm/crop_factory.h"
 #include "server/server_error.h"
 #include "tests/test_maps.h"
@@ -441,4 +443,23 @@ TEST(GameTest, EnteringTheCaveSpawnsEnemies) {
         EXPECT_TRUE(enemy.alive);
         EXPECT_TRUE(zone.can_walk(enemy.pos.x, enemy.pos.y));  // nada adentro de una pared
     }
+}
+
+// Un enemigo al lado le pega al jugador.
+TEST(GameTest, EnemiesHurtPlayersInTheCave) {
+    Game game("test", 1, test_map());
+    game.add_player(1);
+    go_to_the_cave(game, 1);
+    const Position tile = game.get_player_position(1);
+    const GameConfig config;
+    // En la baldosa de la izquierda, a una de distancia (su alcance).
+    game.get_mine().get_room(1).add_skeleton(Skeleton(config.skeleton,
+                                                      config.skeleton_resurrection_ms,
+                                                      WorldPosition{tile.x - 0.5, tile.y + 0.5}));
+    const int initial_health = game.get_status(1).health;
+
+    const MineUpdate update = game.tick_mine(10);
+
+    EXPECT_LT(game.get_status(1).health, initial_health);
+    EXPECT_EQ(update.hurt_players.count(1), 1u);
 }

@@ -48,6 +48,11 @@ void Match::run() {
 
 void Match::tick(int64_t dt_ms) {
     process_commands();
+    const MineUpdate mine_update = game.tick_mine(dt_ms);
+    pending.insert(pending.end(), mine_update.events.begin(), mine_update.events.end());
+    for (const PlayerId id: mine_update.hurt_players) {
+        broadcaster.send_to(id, game.get_status(id));
+    }
     const auto eventos = game.tick(dt_ms);
     pending.insert(pending.end(), eventos.begin(), eventos.end());
     send_condition_changes();
