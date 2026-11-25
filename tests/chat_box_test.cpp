@@ -109,3 +109,116 @@ TEST(ChatBox, FormatDependsOnTheKindOfMessage) {
     EXPECT_EQ(ChatBox::format({ChatKind::SYSTEM, "", "personaje2 no está conectado"}),
               "personaje2 no está conectado");
 }
+
+// --- Historial (flechas) ---
+
+namespace {
+void send(ChatBox& chat, const std::string& texto) {
+    chat.open();
+    chat.type(texto);
+    chat.submit();
+}
+}  // namespace
+
+// ↑ trae lo último que mandé, y cada vez uno más viejo (en el más viejo se queda).
+TEST(ChatBox, UpBringsBackWhatWasSent) {
+    ChatBox chat;
+    send(chat, "/cheat bajar");
+    send(chat, "hola");
+    chat.open();
+
+    chat.previous();
+    EXPECT_EQ(chat.get_text(), "hola");
+    chat.previous();
+    EXPECT_EQ(chat.get_text(), "/cheat bajar");
+    chat.previous();
+    EXPECT_EQ(chat.get_text(), "/cheat bajar");
+}
+
+// ↓ vuelve hacia los más nuevos y, pasando el último, a lo que estaba escribiendo.
+TEST(ChatBox, DownGoesBackToWhatIWasTyping) {
+    ChatBox chat;
+    send(chat, "uno");
+    send(chat, "dos");
+    chat.open();
+    chat.type("a medias");
+
+    chat.previous();
+    chat.previous();
+    chat.next();
+    EXPECT_EQ(chat.get_text(), "dos");
+    chat.next();
+    EXPECT_EQ(chat.get_text(), "a medias");
+    chat.next();  // Ya está en lo mío: no hace nada.
+    EXPECT_EQ(chat.get_text(), "a medias");
+}
+
+// Lo traído se puede editar y mandar: se agrega como uno nuevo.
+TEST(ChatBox, RecalledMessageCanBeEditedAndSent) {
+    ChatBox chat;
+    send(chat, "/comprar papa 1");
+    chat.open();
+    chat.previous();
+    chat.erase();
+    chat.type("5");
+
+    EXPECT_EQ(chat.submit(), "/comprar papa 5");
+    chat.open();
+    chat.previous();
+    EXPECT_EQ(chat.get_text(), "/comprar papa 5");
+    chat.previous();
+    EXPECT_EQ(chat.get_text(), "/comprar papa 1");
+}
+
+// Mandar lo mismo varias veces seguidas ocupa un solo lugar.
+TEST(ChatBox, RepeatedMessagesAreKeptOnce) {
+    ChatBox chat;
+    send(chat, "/cheat bajar");
+    send(chat, "/cheat bajar");
+    send(chat, "/cheat bajar");
+    chat.open();
+    chat.type("algo");
+
+    chat.previous();
+    chat.previous();  // No hay otro más viejo.
+    chat.next();
+    EXPECT_EQ(chat.get_text(), "algo");
+}
+
+// Al cerrar, la próxima ↑ vuelve a empezar desde el último.
+TEST(ChatBox, ClosingStartsTheHistoryAgain) {
+    ChatBox chat;
+    send(chat, "uno");
+    send(chat, "dos");
+    chat.open();
+    chat.previous();
+    chat.previous();
+    chat.close();
+
+    chat.open();
+    chat.previous();
+    EXPECT_EQ(chat.get_text(), "dos");
+}
+
+// Sin nada mandado, las flechas no hacen nada; los vacíos no se guardan.
+TEST(ChatBox, EmptyHistoryDoesNothing) {
+    ChatBox chat;
+    send(chat, "   ");
+    chat.open();
+    chat.type("hola");
+    chat.previous();
+    EXPECT_EQ(chat.get_text(), "hola");
+}
+
+// Recuerda los últimos MAX_HISTORIAL: los más viejos se olvidan.
+TEST(ChatBox, HistoryIsLimited) {
+    ChatBox chat;
+    for (size_t i = 0; i < ChatBox::MAX_HISTORIAL + 5; ++i) {
+        send(chat, "mensaje " + std::to_string(i));
+    }
+    chat.open();
+    for (size_t i = 0; i < ChatBox::MAX_HISTORIAL + 5; ++i) {
+        chat.previous();
+    }
+    EXPECT_EQ(chat.get_text(), "mensaje 5");
+}

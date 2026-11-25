@@ -33,6 +33,7 @@ std::vector<ControlSection> ControlsPanel::controls() {
               {"Enter  o  clic en Ok", "Confirmar el fin del día"}}},
             {"Chat y comerciantes",
              {{"Enter", "Abrir el chat y mandar el mensaje"},
+              {"Flechas arriba/abajo", "En el chat: repetir lo que ya mandaste"},
               {"@nombre mensaje", "Mensaje privado a un jugador"},
               {"/consultar_catalogo", "Ver qué vende y compra el comerciante"},
               {"/comprar producto N", "Comprarle N de un producto"},

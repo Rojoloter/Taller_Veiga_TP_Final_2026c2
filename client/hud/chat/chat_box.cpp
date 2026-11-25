@@ -7,6 +7,38 @@ void ChatBox::open() { abierto = true; }
 void ChatBox::close() {
     abierto = false;
     texto.clear();
+    leave_history();
+}
+
+void ChatBox::leave_history() {
+    en_historial.reset();
+    borrador.clear();
+}
+
+void ChatBox::previous() {
+    if (historial.empty()) {
+        return;
+    }
+    if (!en_historial) {
+        borrador = texto;  // Lo que estaba escribiendo: vuelve al bajar del todo.
+        en_historial = historial.size() - 1;
+    } else if (*en_historial > 0) {
+        --*en_historial;
+    }
+    texto = historial[*en_historial];
+}
+
+void ChatBox::next() {
+    if (!en_historial) {
+        return;
+    }
+    if (*en_historial + 1 < historial.size()) {
+        ++*en_historial;
+        texto = historial[*en_historial];
+        return;
+    }
+    texto = borrador;
+    leave_history();
 }
 
 void ChatBox::type(const std::string& caracteres) {
@@ -30,6 +62,13 @@ std::optional<std::string> ChatBox::submit() {
     std::optional<std::string> enviado;
     if (!vacio) {
         enviado = texto;
+        // Mandar lo mismo varias veces seguidas ocupa un solo lugar.
+        if (historial.empty() || historial.back() != texto) {
+            historial.push_back(texto);
+            if (historial.size() > MAX_HISTORIAL) {
+                historial.erase(historial.begin());
+            }
+        }
     }
     close();
     return enviado;

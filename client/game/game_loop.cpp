@@ -121,6 +121,10 @@ void GameLoop::handle_chat_event(const SDL_Event& event) {
         chat.type(event.text.text);
     } else if (parser.is_chat_erase(event)) {
         chat.erase();
+    } else if (parser.is_chat_history_previous(event)) {
+        chat.previous();
+    } else if (parser.is_chat_history_next(event)) {
+        chat.next();
     } else if (parser.is_chat_key(event)) {
         if (auto texto = chat.submit()) {
             conexion.send(ChatCommand{*texto});

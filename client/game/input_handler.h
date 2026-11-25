@@ -33,6 +33,10 @@ public:
     bool is_map_toggle(const SDL_Event& event) const;
     // True si el evento borra el último caracter del chat (Backspace).
     bool is_chat_erase(const SDL_Event& event) const;
+    // True si el evento trae el mensaje anterior (↑) o el siguiente (↓) de los
+    // que mandé, con el chat abierto.
+    bool is_chat_history_previous(const SDL_Event& event) const;
+    bool is_chat_history_next(const SDL_Event& event) const;
 };
 
 #endif
