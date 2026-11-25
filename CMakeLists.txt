@@ -192,7 +192,9 @@ if(TALLER_SERVER)
             server/persistance/donation_set_serialize.cpp
             server/persistance/donation_set_serialize.h
             server/persistance/combat_progress_serialize.cpp
-            server/persistance/combat_progress_serialize.h)
+            server/persistance/combat_progress_serialize.h
+            server/persistance/community_center_serialize.cpp
+            server/persistance/community_center_serialize.h)
 
     # Make them depend on taller_common lib
     add_dependencies(taller_server taller_common)
