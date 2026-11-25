@@ -67,6 +67,11 @@ target_sources(taller_server
     community_center_handler.cpp
     market.cpp
     cheat_handler.cpp
+    persistance/player_serialize.cpp
+    persistance/donation_set_serialize.cpp
+    persistance/combat_progress_serialize.cpp
+    persistance/community_center_serialize.cpp
+    persistance/animal_serialize.cpp
     PUBLIC
     # .h files
     game_logic/game.h
@@ -141,4 +146,14 @@ target_sources(taller_server
     targeted_event.h
     market.h
     cheat_handler.h
+    persistance/player_serialize.h
+    persistance/player_save_date.h
+    persistance/donation_set_save_data.h
+    persistance/donation_set_serialize.h
+    persistance/combat_progress_save_data.h
+    persistance/combat_progress_serialize.h
+    persistance/community_center_save_data.h
+    persistance/community_center_serialize.h
+    persistance/animal_save_data.h
+    persistance/animal_serialize.h
     )

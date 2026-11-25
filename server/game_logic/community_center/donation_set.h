@@ -3,7 +3,7 @@
 
 #include <map>
 #include <optional>
-
+#include "../../persistance/donation_set_save_data.h"
 #include "../inventory/item.h"
 
 class DonationSet {
@@ -12,8 +12,12 @@ class DonationSet {
     std::optional<CropQuality> minimum_quality;
 
 public:
+    //Crea un set de donacion nuevo
     explicit DonationSet(const std::map<ItemType, int>& required_items,
                          std::optional<CropQuality> minimum_quality = std::nullopt);
+
+    // Reconstruye el set desde su estado guardado
+    explicit DonationSet(const DonationSetSaveData& data);
 
     // Registra una donación válida para este set
     void donate(const Item& item, int quantity);
@@ -26,6 +30,9 @@ public:
 
     // Da por donado todo lo que pide (para el cheat de completar sets)
     void complete();
+
+    // Devuelve el estado necesario para guardar el set
+    DonationSetSaveData get_save_data() const;
 };
 
 #endif
