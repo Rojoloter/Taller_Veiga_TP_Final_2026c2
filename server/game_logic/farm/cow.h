@@ -2,7 +2,7 @@
 #define COW_H
 
 #include <cstdint>
-
+#include "../../persistance/animal_save_data.h"
 #include "animal.h"
 
 
@@ -16,6 +16,9 @@ public:
     // Un animal nuevo, con su id y la baldosa de la granja donde vive.
     Cow(uint16_t id, Position posicion);
 
+    //Restaura una vaca a partir de la data guardada
+    explicit Cow(const CowSaveData& data);
+
     // Avisa si la vaca ya se puede ordeñar
     bool is_ready_to_milk() const;
 
@@ -27,6 +30,9 @@ public:
 
     // Devuelve el precio de venta de la vaca
     static int get_sell_price();
+
+    //Devuelve una copia del estado de la vaca para guardarla
+    CowSaveData get_save_data() const;
 
     // Deshabilito copia
     Cow(const Cow&) = delete;
