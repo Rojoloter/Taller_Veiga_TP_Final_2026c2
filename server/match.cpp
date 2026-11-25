@@ -73,6 +73,15 @@ void Match::process_commands() {
     }
 }
 
+PlayerId Match::take_free_id() {
+    while (ids_in_use.count(next_id) > 0) {
+        ++next_id;  // al pasar de 255 vuelve a 0: sigue buscando
+    }
+    const PlayerId id = next_id++;
+    ids_in_use.insert(id);
+    return id;
+}
+
 void Match::handle(PlayerId id, const JoinCommand& cmd) {
     // El Game lo ubica al lado de la cabaña.
     const Position initial = game.add_player(id);
@@ -109,34 +118,15 @@ void Match::handle(PlayerId id, const JoinCommand& cmd) {
                                         conditions[id]});
 }
 
-// TODO: pasarlo al action_hanlder
 void Match::handle(PlayerId id, const MoveCommand& cmd) {
-    // Un paso antes de que termine el anterior es caminar más rápido de lo que
-    // puede (agotado, la mitad): se ignora. El cliente manda los pasos a ese ritmo.
-    Player& jugador = game.get_player(id);
-    if (!jugador.can_step()) {
-        return;
-    }
-    const ZoneId zona_anterior = game.get_player_zone_id(id);
-    const MoveResult result = game.move_player(id, cmd.dir);
-    if (result == MoveResult::BLOCKED) {
-        return;  // chocó: no cambió nada, no hay que avisar
-    }
-    jugador.take_step();
-    if (result == MoveResult::CHANGED_ZONE) {
-        on_zone_changed(id, zona_anterior);
-        return;  // Llegó por una salida: no hay loot en la llegada.
-    }
-    // a todos los jugadores: la nueva posición del jugador que se movió.
-    pending.push_back(
-            PlayerMovedEvent{id, game.get_player_position(id), game.get_player_zone_id(id)});
-    // al jugador: si se alejó del cofre que tenía abierto, se cierra.
-    send(chest_handler.on_player_moved(id));
-    // Si pisó loot, lo junta: todos ven que ya no está; el inventario y el oro, solo él.
-    if (game.collect_loot(id)) {
-        pending.push_back(game.get_loot(game.get_player_zone_id(id)));
-        broadcaster.send_to(id, InventoryUpdatedEvent{game.get_inventory(id)});
-        broadcaster.send_to(id, game.get_status(id));
+    const ZoneId previous_zone = game.get_player_zone_id(id);
+    const MoveOutcome outcome = action_handler.move(id, cmd);
+    send(outcome.events);
+    if (outcome.result == MoveResult::CHANGED_ZONE) {
+        on_zone_changed(id, previous_zone);
+    } else if (outcome.result == MoveResult::MOVED) {
+        // al jugador: si se alejó del cofre que tenía abierto, se cierra.
+        send(chest_handler.on_player_moved(id));
     }
 }
 
@@ -155,7 +145,6 @@ void Match::handle(PlayerId id, const DisconnectCommand&) {
     send_new_day_state(eventos);
 }
 
-// TODO: pasarlo al action_hanlder
 void Match::handle(PlayerId id, const ConfirmNextDayCommand&) {
     const auto eventos = game.confirm_next_day(id);
     // a todos los jugadores: si confirmaron todos, empezó el día nuevo.
@@ -272,17 +261,18 @@ void Match::send_condition_changes() {
 JoinResult Match::add_player(Queue<ServerMessage>& event_queue, const std::string& player_name,
                              HairstyleId hairstyle) {
     std::lock_guard<std::mutex> lock(mutex);
-    // pequeño TODO: chequear con connected_players
-    if (broadcaster.size() >= max_players) {
+    if (ids_in_use.size() >= max_players) {
         throw GameFullError();
     }
-    const PlayerId id = next_id++;
+    const PlayerId id = take_free_id();
     broadcaster.add(id, event_queue);
     command_queue.push(PlayerCommand{id, JoinCommand{"", player_name, hairstyle}});
     return {id, command_queue, *this};
 }
 
 void Match::remove_player(PlayerId id) {
+    std::lock_guard<std::mutex> lock(mutex);
+    ids_in_use.erase(id);
     broadcaster.remove(id);
     command_queue.push(PlayerCommand{id, DisconnectCommand{}});
 }

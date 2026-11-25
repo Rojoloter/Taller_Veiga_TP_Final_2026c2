@@ -433,3 +433,29 @@ std::vector<TargetedEvent> ActionHandler::open_mine_chest(PlayerId id, Position 
     return {to_all(game.get_mine_chests(zone)), to_player(id, game.get_status(id)),
             system_notice(id, "Encontraste " + std::to_string(found) + " de oro en el cofre.")};
 }
+
+MoveOutcome ActionHandler::move(const PlayerId id, const MoveCommand& command) {
+    MoveOutcome outcome;
+    Player& player = game.get_player(id);
+    if (!player.can_step()) {
+        return outcome;  // BLOCKED
+    }
+    outcome.result = game.move_player(id, command.dir);
+    if (outcome.result == MoveResult::BLOCKED) {
+        return outcome;
+    }
+    player.take_step();
+    if (outcome.result == MoveResult::CHANGED_ZONE) {
+        return outcome;  // Llegó por una salida: no hay loot en la llegada.
+    }
+    const ZoneId zone = game.get_player_zone_id(id);
+    // a todos: la nueva posición.
+    outcome.events.push_back(to_all(PlayerMovedEvent{id, game.get_player_position(id), zone}));
+    // Si pisó loot, lo junta: todos ven que ya no está; el inventario y el oro, solo él.
+    if (game.collect_loot(id)) {
+        outcome.events.push_back(to_all(game.get_loot(zone)));
+        outcome.events.push_back(to_player(id, InventoryUpdatedEvent{game.get_inventory(id)}));
+        outcome.events.push_back(to_player(id, game.get_status(id)));
+    }
+    return outcome;
+}

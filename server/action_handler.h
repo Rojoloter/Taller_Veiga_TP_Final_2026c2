@@ -10,6 +10,12 @@
 #include "market.h"
 #include "targeted_event.h"
 
+// Lo que pasó al intentar caminar: si se movió (o cambió de zona) y los eventos de la acción.
+struct MoveOutcome {
+    MoveResult result = MoveResult::BLOCKED;
+    std::vector<TargetedEvent> events;
+};
+
 /*
  * Traduce las acciones de los jugadores (usar un objeto, interactuar...) en
  * llamadas a los sistemas del Game, y devuelve los eventos que resultan.
@@ -71,6 +77,10 @@ public:
     // Clic sobre una baldosa sin usar un objeto.
     // Por ahora: cosechar.
     std::vector<TargetedEvent> interact(PlayerId id, const InteractCommand& command);
+
+    // Un paso del jugador
+    MoveOutcome move(PlayerId id, const MoveCommand& command);
+
 
     ActionHandler(const ActionHandler&) = delete;
     ActionHandler& operator=(const ActionHandler&) = delete;

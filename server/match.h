@@ -56,9 +56,13 @@ class Match: public Thread {
     std::vector<ServerMessage> pending;
 
     std::mutex mutex;
-    // TODO: como el id es un uint8_t, cuando se llega a 255 y se suma 1 vuelve a 0 y se podria
-    // repetir el id
+    // Los ids de los jugadores conectados
+    std::set<PlayerId> ids_in_use;
+    // Desde dónde buscar el próximo id libre: se saltean los que están en uso,
+    // y un id liberado no se reusa enseguida (recién al dar toda la vuelta).
     PlayerId next_id = 0;
+    // El próximo id que no está en uso
+    PlayerId take_free_id();
     std::map<PlayerId, HairstyleId> hairstyles;
     // La última condición (despierto o desmayado) que se le mandó a todos de
     // cada jugador: al final de cada tick se avisa solo lo que cambió.

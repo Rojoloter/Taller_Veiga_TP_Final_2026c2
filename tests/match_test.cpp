@@ -184,3 +184,29 @@ TEST(MatchTest, CannotJoinAFullMatch) {
 
     EXPECT_THROW(match.add_player(events3, "Otro", PEINADO_1), GameFullError);
 }
+
+TEST(MatchTest, LeavingFreesAPlaceInAFullMatch) {
+    Match match("CODE01", "test", 2, test_map());
+
+    Queue<ServerMessage> events1;
+    Queue<ServerMessage> events2;
+    Queue<ServerMessage> events3;
+    JoinResult p1 = match.add_player(events1, "Santi", PEINADO_1);
+    match.add_player(events2, "Pandamos", PEINADO_2);
+    match.remove_player(p1.id);
+
+    EXPECT_NO_THROW(match.add_player(events3, "Otro", PEINADO_1));
+}
+
+TEST(MatchTest, IdsAreNotRepeatedAfterWrappingAround) {
+    Match match("CODE01", "test", 2, test_map());
+
+    Queue<ServerMessage> stays_events;
+    const PlayerId stays = match.add_player(stays_events, "Santi", PEINADO_1).id;
+    for (int i = 0; i < 300; ++i) {
+        Queue<ServerMessage> events;
+        const PlayerId id = match.add_player(events, "Pandamos", PEINADO_2).id;
+        EXPECT_NE(id, stays) << "vuelta " << i;
+        match.remove_player(id);
+    }
+}
