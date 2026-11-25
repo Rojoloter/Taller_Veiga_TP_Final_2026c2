@@ -16,7 +16,6 @@ using SoilTiles = std::map<std::pair<int16_t, int16_t>, SoilUpdatedEvent>;
 
 // Lo que el cliente sabe de la partida, armado solo con los eventos del server.
 
-// TODO: cambiar a ingles
 class GameState {
     PlayerId mi_id_;
     std::map<PlayerId, Position> jugadores;
@@ -88,13 +87,10 @@ class GameState {
     void apply(const GiftClosedEvent& e);
     // Las acciones de los jugadores solo se animan (GameLoop): no cambian el estado.
     void apply(const PlayerActionEvent&) {}
-    // TODO: guardar y dibujar las rocas del nivel donde estoy.
     void apply(const RocksEvent& e);
-    // TODO (cliente): guardar y dibujar los enemigos del nivel donde estoy.
     void apply(const EnemiesEvent& e);
     void apply(const ChestContentsEvent& e);
     void apply(const ChestClosedEvent& e);
-    // TODO (cliente): guardar y dibujar el loot del nivel donde estoy.
     void apply(const LootEvent& e);
     void apply(const FlamesEvent& e);
     void apply(const GameCompletedEvent& e);

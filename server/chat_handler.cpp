@@ -51,7 +51,6 @@ std::vector<TargetedEvent> ChatHandler::handle(PlayerId id, std::string text) {
         if (CommunityCenterHandler::is_center_command(command)) {
             return centro.donate(id, args);
         }
-        // TODO: cheats.
         if (command == "cheat") {
             // Un cheat puede completar sets del centro comunitario: se anuncian
             // y se reparten sus premios como si se hubieran completado jugando.

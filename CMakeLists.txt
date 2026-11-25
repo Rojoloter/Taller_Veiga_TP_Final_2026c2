@@ -31,11 +31,9 @@ set(GAME_CONFIG_DIR "$ENV{HOME}/.config/${GAME_NAME}")
 message(CMAKE_CXX_COMPILER_ID="${CMAKE_CXX_COMPILER_ID}")
 
 # Define target: lib common between client, server and editor programs
-# HEY TODO XXX: change the name to something that you like
 add_library(taller_common STATIC)
 
 # add the source files that make the lib
-# HEY!! TODO XXX: add more subfolders here
 add_subdirectory(common/)
 
 
@@ -87,8 +85,8 @@ set_target_properties(tomlplusplus_tomlplusplus PROPERTIES
 
 target_link_libraries(taller_common PUBLIC Threads::Threads nlohmann_json::nlohmann_json
     tomlplusplus::tomlplusplus)
-# HEY!! TODO XXX: you need to install some runtime and dev libraries *before*
-# compiling the client/editor code.
+# Before compiling the client/editor code you need to install some runtime and
+# dev libraries.
 #
 # In xubuntu 24.04 these are:
 #
@@ -96,7 +94,6 @@ target_link_libraries(taller_common PUBLIC Threads::Threads nlohmann_json::nlohm
 #
 
 # Install libSDL2 and libSDL2pp (for client or editor)
-# HEY!! TODO XXX: add more dependendies (either for client, server or editor)
 if(TALLER_CLIENT)
     include(FetchContent)
     FetchContent_Declare(
@@ -155,14 +152,12 @@ endif()
 # Program section
 # ---------------
 if(TALLER_CLIENT)
-    # HEY!! TODO XXX: Change the name of the executable to the one you like!
     add_executable(taller_client)
  
     # Make them depend on taller_common lib
     add_dependencies(taller_client taller_common SDL2pp::SDL2pp)
  
     # Add source files and enable warnings
-    # HEY!! TODO XXX: add more subfolders here
     add_subdirectory(client)
  
     set_project_warnings(taller_client ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
@@ -183,14 +178,12 @@ if(TALLER_CLIENT)
 endif()
 
 if(TALLER_SERVER)
-    # HEY!! TODO XXX: Change the name of the executable to the one you like!
     add_executable(taller_server)
 
     # Make them depend on taller_common lib
     add_dependencies(taller_server taller_common)
 
     # Add source files and enable warnings
-    # HEY!! TODO XXX: add more subfolders here
     add_subdirectory(server)
 
     set_project_warnings(taller_server ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
@@ -200,14 +193,12 @@ if(TALLER_SERVER)
 endif()
 
 if(TALLER_EDITOR)
-    # HEY!! TODO XXX: Change the name of the executable to the one you like!
     add_executable(taller_editor)
 
     # Make them depend on taller_common lib
     add_dependencies(taller_editor taller_common)
 
     # Add source files and enable warnings
-    # HEY!! TODO XXX: add more subfolders here
     add_subdirectory(editor)
 
     set_project_warnings(taller_editor ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
@@ -244,19 +235,14 @@ if(TALLER_TESTS)
     include(GoogleTest)
 
     # target for testing
-    # HEY!! TODO XXX: Change the name of the executable to the one you like!
     add_executable(taller_tests)
 
-    # HEY!! TODO XXX: I'm assuming that the code under testing is in taller_common
-    # Change this if you have to.
     add_dependencies(taller_tests taller_common)
 
     # Say where to find the xoz headers
-    # HEY!! TODO XXX: add more subfolders here
     target_include_directories(taller_tests PUBLIC .)
 
     # Add the source files to the taller_tests target
-    # HEY!! TODO XXX: add more subfolders here
     add_subdirectory(tests/)
 
     # Set the compiler warnings to the tests target (but be a little lesser strict)
@@ -269,8 +255,6 @@ if(TALLER_TESTS)
         ${gmock_SOURCE_DIR}/include
         )
 
-    # HEY!! TODO XXX: I'm assuming that the code under testing is in taller_common
-    # Change this if you have to.
     target_link_libraries(taller_tests
         taller_common
         GTest::gtest_main

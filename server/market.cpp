@@ -12,7 +12,6 @@ namespace {
 
 // Distancia máxima para hablar con un comerciante.
 constexpr int MAX_REACH = 1;
-// Energía que gasta hablar con un comerciante (saludar o comerciar). TODO: ponerlo en el .toml
 // Tope de unidades por comando, para no aceptar cantidades absurdas.
 constexpr int MAX_QUANTITY = 500;
 
