@@ -6,11 +6,10 @@
 
 #include "../farm/farm.h"
 #include "../player.h"
-
+#include "community_set_type.h"
 #include "combat_progress.h"
 #include "donation_set.h"
-
-enum class CommunitySetType { CROPS, MINERALS, ANIMAL_PRODUCTS, COMBAT, MONEY };
+#include "../../persistance/community_center_save_data.h"
 
 class CommunityCenter {
     static constexpr int REQUIRED_GOLD = 10000;
@@ -31,8 +30,12 @@ class CommunityCenter {
     bool is_combat_complete() const;
 
 public:
+    //Crea un nuevo community center
     CommunityCenter(const DonationSet& crops, const DonationSet& minerals,
                     const DonationSet& animal_products);
+
+    //Restaura un community center a partir de los datos guardados
+    explicit CommunityCenter(const CommunityCenterSaveData& data);
 
     // Permite donar objetos del inventario al set indicado
     void donate_items_from(Player& player, CommunitySetType type, int slot, int quantity);
@@ -73,6 +76,9 @@ public:
     
     // Indica si el beneficio compartido del mercado está vigente ese día
     bool has_market_bonus(int day) const;
+
+    //Devuelve una copia del estado actual del community center para guardarlo
+    CommunityCenterSaveData get_save_data() const;
 };
 
 #endif
