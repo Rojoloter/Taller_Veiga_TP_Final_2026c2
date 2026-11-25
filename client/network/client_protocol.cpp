@@ -7,6 +7,7 @@
 #include <variant>
 
 #include "../../common/byte_io.h"
+#include "../../common/furniture_rules.h"
 #include "../../common/zone_io.h"
 
 namespace {
@@ -113,7 +114,7 @@ Encoder encode(const DisconnectCommand&) { throw std::logic_error("MENSAJE DESCO
 InventorySlot recv_slot(Socket& socket) {
     InventorySlot slot;
     const uint8_t item = recv_u8(socket);
-    if (item > static_cast<uint8_t>(ItemType::PAINTING)) {  // El último ItemType.
+    if (item > static_cast<uint8_t>(LAST_ITEM_TYPE)) {
         throw std::invalid_argument("OBJETO DESCONOCIDO");
     }
     slot.item = static_cast<ItemType>(item);
@@ -243,9 +244,10 @@ ServerMessage ClientProtocol::receive_event_from_server() {
             const uint16_t cantidad = recv_u16(socket);
             for (uint16_t i = 0; i < cantidad; ++i) {
                 const uint8_t tipo = recv_u8(socket);
-                if (tipo > static_cast<uint8_t>(
-                                   ItemType::PAINTING)) {  // El último ItemType. TODO: reemplazar
-                                                           // por cantidad de muebles
+                // Tiene que ser un mueble: ni un ItemType que no existe, ni
+                // otro objeto (una semilla, un mineral...).
+                if (tipo > static_cast<uint8_t>(LAST_ITEM_TYPE) ||
+                    !is_furniture(static_cast<ItemType>(tipo))) {
                     throw std::invalid_argument("MUEBLE DESCONOCIDO");
                 }
                 const int16_t x = recv_i16(socket);
@@ -298,7 +300,7 @@ ServerMessage ClientProtocol::receive_event_from_server() {
         case Event::PLAYER_ACTION: {
             const PlayerId id = recv_u8(socket);
             const uint8_t item = recv_u8(socket);
-            if (item > static_cast<uint8_t>(ItemType::PAINTING)) {  // El último ItemType.
+            if (item > static_cast<uint8_t>(LAST_ITEM_TYPE)) {
                 throw std::invalid_argument("OBJETO DESCONOCIDO");
             }
             const int16_t x = recv_i16(socket);
@@ -313,7 +315,7 @@ ServerMessage ClientProtocol::receive_event_from_server() {
             const PlayerId from = recv_u8(socket);
             std::string from_name = recv_string(socket);
             const uint8_t item = recv_u8(socket);
-            if (item > static_cast<uint8_t>(ItemType::PAINTING)) {  // El último ItemType.
+            if (item > static_cast<uint8_t>(LAST_ITEM_TYPE)) {
                 throw std::invalid_argument("OBJETO DESCONOCIDO");
             }
             const uint8_t quantity = recv_u8(socket);

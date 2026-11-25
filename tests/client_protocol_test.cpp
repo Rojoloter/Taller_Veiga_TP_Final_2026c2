@@ -104,3 +104,21 @@ TEST(ClientProtocolLobby, ThrowsIfServerClosesWhileWaitingResponse) {
 
     EXPECT_THROW(conn.client.receive_lobby_response(), ConnectionClosed);
 }
+
+// En FURNITURE solo pueden llegar muebles: otro objeto (una semilla) o un
+// ItemType que no existe es un error del protocolo.
+TEST(ClientProtocolGame, RejectsFurnitureThatIsNotAFurniture) {
+    for (const uint8_t tipo: {static_cast<uint8_t>(ItemType::POTATO_SEED),
+                              static_cast<uint8_t>(static_cast<uint8_t>(LAST_ITEM_TYPE) + 1)}) {
+        Connection conn;
+        Encoder message;
+        message.put_u8(static_cast<uint8_t>(Event::FURNITURE))
+                .put_u16(1)
+                .put_u8(tipo)
+                .put_i16(3)
+                .put_i16(4)
+                .put_u8(static_cast<uint8_t>(ZoneKind::FARM));
+        send_message(conn.server, message);
+        EXPECT_THROW(conn.client.receive_event_from_server(), std::invalid_argument) << +tipo;
+    }
+}

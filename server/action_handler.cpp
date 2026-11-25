@@ -241,7 +241,8 @@ std::vector<TargetedEvent> ActionHandler::collect_from_animal(PlayerId id, Posit
             game.get_player(id).collect_eggs_from(farm, static_cast<uint8_t>(*chicken));
         }
     } catch (const FullInventoryError&) {
-        return {};  // TODO: avisarle con system_notice ("inventario lleno")
+        return {system_notice(id, cow ? "Tenés el inventario lleno: no podés ordeñar la vaca." :
+                                        "Tenés el inventario lleno: no podés juntar los huevos.")};
     }
     // Player no recolecta (sin avisar) si no le alcanza la energía.
     if (has_product()) {
@@ -257,7 +258,7 @@ std::vector<TargetedEvent> ActionHandler::collect_from_animal(PlayerId id, Posit
 std::vector<TargetedEvent> ActionHandler::harvest(PlayerId id, Position target) {
     // Se chequea antes: al cosechar, el cultivo sale de la tierra.
     if (!has_empty_slot(game.get_inventory(id))) {
-        return {};  // TODO: avisarle con system_notice ("inventario lleno")
+        return {system_notice(id, "Tenés el inventario lleno: no podés cosechar.")};
     }
     const std::optional<HarvestedCrop> crop =
             game.get_farm().harvest_soil_block(target.x, target.y, game.get_generator());

@@ -66,6 +66,9 @@ enum class ItemType : uint8_t {
     BOOKCASE,
     PAINTING
 };
+// El último ItemType, para validar los que llegan por la red. Si se agrega uno
+// al final del enum, hay que cambiarlo acá.
+constexpr ItemType LAST_ITEM_TYPE = ItemType::PAINTING;
 
 // Calidad de un objeto. Solo los cultivos cosechados tienen calidad; el resto
 // (herramientas, semillas, minerales...) va con NONE.

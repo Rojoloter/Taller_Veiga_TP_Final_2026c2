@@ -213,8 +213,13 @@ TEST(ActionHandlerTest, CannotHarvestWithAFullInventory) {
     plant_ripe_potato(g, target);
     g.game.add_item(1, Item(ItemType::COAL), 4 * 50);  // llena los 4 slots libres
 
-    EXPECT_TRUE(g.actions.interact(1, {target}).empty());
-    EXPECT_TRUE(g.game.get_farm().is_ready_to_harvest(target.x, target.y));  // no se perdió
+    // Le avisa por qué no cosechó (solo a él), y el cultivo no se perdió.
+    const std::vector<TargetedEvent> events = g.actions.interact(1, {target});
+    ASSERT_EQ(events.size(), 1u);
+    EXPECT_EQ(events[0].recipient, std::optional<PlayerId>(1));
+    EXPECT_NE(std::get<ChatMessageEvent>(events[0].event).text.find("inventario lleno"),
+              std::string::npos);
+    EXPECT_TRUE(g.game.get_farm().is_ready_to_harvest(target.x, target.y));
 }
 
 TEST(ActionHandlerTest, InteractingOnAnEmptyTileDoesNothing) {
@@ -338,6 +343,22 @@ TEST(ActionHandlerTest, MilkingAReadyCowGivesMilk) {
         }
     }
     EXPECT_TRUE(aviso_a_todos);
+}
+
+// Con el inventario lleno no ordeña: le avisa, y la vaca sigue con su leche.
+TEST(ActionHandlerTest, CannotMilkWithAFullInventory) {
+    OnePlayerGame g;
+    const Position vaca = ready_cow(g);
+    g.game.add_item(1, Item(ItemType::COAL), 4 * 50);  // llena los 4 slots libres
+
+    const std::vector<TargetedEvent> events = g.actions.interact(1, {vaca});
+
+    ASSERT_EQ(events.size(), 1u);
+    EXPECT_EQ(events[0].recipient, std::optional<PlayerId>(1));
+    EXPECT_NE(std::get<ChatMessageEvent>(events[0].event).text.find("inventario lleno"),
+              std::string::npos);
+    EXPECT_TRUE(g.game.get_farm().is_cow_ready_to_milk(0));
+    EXPECT_EQ(count_of(g.game.get_inventory(1), ItemType::MILK), 0);
 }
 
 TEST(ActionHandlerTest, CowThatIsNotReadyGivesNothing) {
