@@ -24,9 +24,13 @@ option(TALLER_MAKE_WARNINGS_AS_ERRORS "Enable / disable warnings as errors." ON)
 
 # Nombre del TP: es la carpeta de instalación de los assets
 # (~/.local/share/<GAME_NAME>/) y de la configuración (~/.config/<GAME_NAME>/).
+# Lo nuestro se instala con COMPONENT game: install.sh instala solo ese
+# componente, así no se copian las librerías de los subproyectos (SDL, gtest...).
 set(GAME_NAME "stardew-taller")
 set(GAME_DATA_DIR "$ENV{HOME}/.local/share/${GAME_NAME}")
 set(GAME_CONFIG_DIR "$ENV{HOME}/.config/${GAME_NAME}")
+# Dónde se copian los binarios
+set(GAME_BIN_DIR "$ENV{HOME}/.local/bin")
 
 message(CMAKE_CXX_COMPILER_ID="${CMAKE_CXX_COMPILER_ID}")
 
@@ -54,13 +58,15 @@ target_compile_definitions(taller_common PRIVATE
     DEV_ASSETS_DIR="${CMAKE_SOURCE_DIR}/assets/"
     DEV_CONFIG_DIR="${CMAKE_SOURCE_DIR}/config/")
 
-# `make install` (o `cmake --install build`) copia los assets a
+# `cmake --install build --component game` copia los assets a
 # ~/.local/share/<GAME_NAME>/, sin los archivos que no son assets del juego.
 install(DIRECTORY ${CMAKE_SOURCE_DIR}/assets/ DESTINATION ${GAME_DATA_DIR}
+    COMPONENT game
     PATTERN ".DS_Store" EXCLUDE
     PATTERN "*.psd" EXCLUDE)
 # Y los archivos de configuración iniciales (.toml) a ~/.config/<GAME_NAME>/.
-install(DIRECTORY ${CMAKE_SOURCE_DIR}/config/ DESTINATION ${GAME_CONFIG_DIR})
+install(DIRECTORY ${CMAKE_SOURCE_DIR}/config/ DESTINATION ${GAME_CONFIG_DIR}
+    COMPONENT game)
 
 find_package(Threads REQUIRED)
 
@@ -92,6 +98,7 @@ target_link_libraries(taller_common PUBLIC Threads::Threads nlohmann_json::nlohm
 #
 # sudo apt-get install libopus-dev libopusfile-dev libxmp-dev libfluidsynth-dev fluidsynth libwavpack1 libwavpack-dev libfreetype-dev wavpack
 #
+# (install.sh las instala todas, junto con Qt y lo que SDL necesita.)
 
 # Install libSDL2 and libSDL2pp (for client or editor)
 if(TALLER_CLIENT)
@@ -138,6 +145,11 @@ if(TALLER_CLIENT)
         URL https://github.com/libSDL2pp/libSDL2pp/archive/cc198c9a5657048bee67ece82de620b2d5661084.zip
     )
 
+    # Todo estático: SDL queda adentro del binario. Si fueran librerías
+    # compartidas (.so), el cliente instalado en ~/.local/bin no las encontraría.
+    set(BUILD_SHARED_LIBS OFF)
+    set(SDL2PP_STATIC ON)
+
     # SDL2pp, incluido como subproyecto, no activa por su cuenta el soporte de
     # SDL_image, SDL_ttf ni SDL_mixer: hay que pedirlo desde acá. Sin SDL_image
     # no existe SDL2pp::Texture(renderer, "archivo.png"), con el que el cliente
@@ -147,6 +159,22 @@ if(TALLER_CLIENT)
     set(SDL2PP_WITH_MIXER ON)
 
     FetchContent_MakeAvailable(SDL2 SDL2_image SDL2_mixer SDL2_ttf libSDL2pp)
+
+    # Estáticas, SDL y sus librerías exportan los targets con otro nombre
+    # (SDL2::SDL2-static, ...), pero SDL2pp busca los de las compartidas.
+    # Estos alias le dan los nombres que espera.
+    if(NOT TARGET SDL2::SDL2)
+        add_library(SDL2::SDL2 ALIAS SDL2-static)
+    endif()
+    if(NOT TARGET SDL2_image::SDL2_image)
+        add_library(SDL2_image::SDL2_image ALIAS SDL2_image)
+    endif()
+    if(NOT TARGET SDL2_mixer::SDL2_mixer)
+        add_library(SDL2_mixer::SDL2_mixer ALIAS SDL2_mixer)
+    endif()
+    if(NOT TARGET SDL2_ttf::SDL2_ttf)
+        add_library(SDL2_ttf::SDL2_ttf ALIAS SDL2_ttf)
+    endif()
 endif()
 
 # Program section
@@ -175,6 +203,9 @@ if(TALLER_CLIENT)
  
     # Link the taller_common lib target
     target_link_libraries(taller_client taller_common SDL2pp::SDL2pp Qt${QT_VERSION_MAJOR}::Widgets)
+
+    # El binario va a ~/.local/bin.
+    install(TARGETS taller_client DESTINATION ${GAME_BIN_DIR} COMPONENT game)
 endif()
 
 if(TALLER_SERVER)
@@ -190,6 +221,9 @@ if(TALLER_SERVER)
 
     # Link the taller_common lib target
     target_link_libraries(taller_server taller_common)
+
+    # El binario va a ~/.local/bin.
+    install(TARGETS taller_server DESTINATION ${GAME_BIN_DIR} COMPONENT game)
 endif()
 
 if(TALLER_EDITOR)
@@ -214,6 +248,9 @@ if(TALLER_EDITOR)
 
     # Link the taller_common lib target
     target_link_libraries(taller_editor taller_common Qt${QT_VERSION_MAJOR}::Widgets)
+
+    # El binario va a ~/.local/bin.
+    install(TARGETS taller_editor DESTINATION ${GAME_BIN_DIR} COMPONENT game)
 endif()
 
 
