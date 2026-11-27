@@ -151,4 +151,6 @@ target_sources(taller_server
     persistance/soil_save_data.h
     persistance/chest_save_data.h
     persistance/furniture_save_data.h
+    persistance/cabin_save_data.h
+    persistance/farm_save_data.h
     )

@@ -10,11 +10,13 @@
 #include <nlohmann/json.hpp>
 
 #include "animal_save_data.h"
+#include "cabin_save_data.h"
 #include "chest_save_data.h"
 #include "combat_progress_save_data.h"
 #include "community_center_save_data.h"
 #include "crop_save_data.h"
 #include "donation_set_save_data.h"
+#include "farm_save_data.h"
 #include "furniture_save_data.h"
 #include "player_save_date.h"
 #include "soil_save_data.h"
@@ -25,7 +27,7 @@ class GameSerializer {
     static int read_combat_integer(const nlohmann::json& value);
     static int read_crop_integer(const nlohmann::json& value);
     static uint16_t read_animal_id(const nlohmann::json& value);
-    static Position read_animal_position(const nlohmann::json& json);
+    static Position read_tile_position(const nlohmann::json& json);
     static PlayerId read_player_id(const nlohmann::json& value);
     static std::map<int, std::set<int>> read_defeated(const nlohmann::json& groups);
 
@@ -64,6 +66,12 @@ public:
 
     static nlohmann::json decoration_to_json(const DecorationSaveData& data);
     static DecorationSaveData decoration_from_json(const nlohmann::json& json);
+
+    static nlohmann::json cabin_to_json(const CabinSaveData& data);
+    static CabinSaveData cabin_from_json(const nlohmann::json& json);
+
+    static nlohmann::json farm_to_json(const FarmSaveData& data);
+    static FarmSaveData farm_from_json(const nlohmann::json& json);
 };
 
 #endif

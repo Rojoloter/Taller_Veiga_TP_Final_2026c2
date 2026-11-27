@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <memory>
+#include <set>
 #include <utility>
 
 #include "../../server_error.h"
@@ -20,19 +21,140 @@ Farm::Farm(const int width, const int height, const int cabin_width, const int c
     // define un pastoreo con las baldosas caminables del mapa).
     for (int y = 0; y < height; ++y) {
         for (int x = 0; x < width; ++x) {
-            pastoreo.push_back(Position{static_cast<int16_t>(x), static_cast<int16_t>(y)});
+            pasture.push_back(Position{static_cast<int16_t>(x), static_cast<int16_t>(y)});
         }
     }
 }
 
-void Farm::set_pasture(std::vector<Position> baldosas) { pastoreo = std::move(baldosas); }
+Farm::Farm(const FarmSaveData& data, const Zone& farm_map):
+        max_cows(data.max_cows),
+        max_chickens(data.max_chickens),
+        width(data.width),
+        height(data.height),
+        pasture(data.pasture),
+        next_animal_id(data.next_animal_id),
+        cabin(data.cabin) {
+    if (width <= 0 || height <= 0 ||
+        farm_map.get_kind() != ZoneKind::FARM ||
+        farm_map.get_width() != width || farm_map.get_height() != height) {
+        throw InvalidPositionError();
+    }
+
+    if (max_cows < 0 || max_chickens < 0) {
+        throw InvalidQuantityError();
+    }
+
+    if (data.cows.size() > static_cast<std::size_t>(max_cows) ||
+        data.chickens.size() > static_cast<std::size_t>(max_chickens)) {
+        throw MaxAnimalsError();
+    }
+
+    if (data.soil_blocks.size() != static_cast<std::size_t>(height)) {
+        throw InvalidPositionError();
+    }
+
+    for (const auto& row : data.soil_blocks) {
+        if (row.size() != static_cast<std::size_t>(width)) {
+            throw InvalidPositionError();
+        }
+
+        soil_blocks.emplace_back();
+        for (const auto& soil : row) {
+            soil_blocks.back().emplace_back(soil);
+        }
+    }
+
+    for (const Position position : pasture) {
+        check_valid_coordinates(position.x, position.y);
+    }
+
+    std::set<uint16_t> animal_ids;
+    const auto check_animal = [&](uint16_t id, Position position) {
+        check_valid_coordinates(position.x, position.y);
+
+        if (!farm_map.can_walk(position.x, position.y)) {
+            throw InvalidPositionError();
+        }
+
+        if (has_animal_at(position)) {
+            throw OccupiedPositionError();
+        }
+
+        if (id >= next_animal_id || !animal_ids.insert(id).second) {
+            throw InvalidIndexError();
+        }
+    };
+
+    for (const auto& chicken : data.chickens) {
+        check_animal(chicken.id, chicken.position);
+        chickens.emplace_back(chicken);
+    }
+
+    for (const auto& cow : data.cows) {
+        check_animal(cow.id, cow.position);
+        cows.emplace_back(cow);
+    }
+
+    for (const auto& chest : data.chests) {
+        place_chest(Chest(chest), farm_map);
+    }
+
+    for (const auto& decoration : data.decorations) {
+        place_decoration(Decoration(decoration), farm_map);
+    }
+}
+
+FarmSaveData Farm::get_save_data() const {
+    FarmSaveData data{
+        .max_cows = max_cows,
+        .max_chickens = max_chickens,
+        .width = width,
+        .height = height,
+        .soil_blocks = {},
+        .chickens = {},
+        .cows = {},
+        .pasture = pasture,
+        .next_animal_id = next_animal_id,
+        .chests = {},
+        .decorations = {},
+        .cabin = cabin.get_save_data()
+    };
+
+    for (const auto& row : soil_blocks) {
+        std::vector<SoilSaveData> saved_row;
+        for (const auto& soil : row) {
+            saved_row.push_back(soil.get_save_data());
+        }
+        data.soil_blocks.push_back(std::move(saved_row));
+    }
+
+    for (const auto& chicken : chickens) {
+        data.chickens.push_back(chicken.get_save_data());
+    }
+
+    for (const auto& cow : cows) {
+        data.cows.push_back(cow.get_save_data());
+    }
+
+    for (const auto& chest : chests) {
+        data.chests.push_back(chest.get_save_data());
+    }
+
+    for (const auto& decoration : decorations) {
+        data.decorations.push_back(decoration.get_save_data());
+    }
+
+    return data;
+}
+
+void Farm::set_pasture(std::vector<Position> baldosas) { pasture = std::move(baldosas); }
 
 std::optional<Position> Farm::free_pasture_tile() const {
-    const auto libre = std::find_if(pastoreo.begin(), pastoreo.end(), [this](Position baldosa) {
+    const auto libre = std::find_if(pasture.begin(), pasture.end(), [this](Position baldosa) {
         return !is_soil_treated(baldosa.x, baldosa.y) && !has_animal_at(baldosa) &&
                !has_furniture_at(baldosa.x, baldosa.y);
     });
-    if (libre == pastoreo.end()) {
+    if (libre == pasture.end()) {
         return std::nullopt;
     }
     return *libre;
@@ -166,7 +288,7 @@ void Farm::add_cow() {
     if (static_cast<int>(cows.size()) >= max_cows || !lugar) {
         throw MaxAnimalsError();
     }
-    cows.push_back(Cow(proximo_id++, *lugar));
+    cows.push_back(Cow(next_animal_id++, *lugar));
 }
 
 void Farm::add_chicken() {
@@ -174,7 +296,7 @@ void Farm::add_chicken() {
     if (static_cast<int>(chickens.size()) >= max_chickens || !lugar) {
         throw MaxAnimalsError();
     }
-    chickens.push_back(Chicken(proximo_id++, *lugar));
+    chickens.push_back(Chicken(next_animal_id++, *lugar));
 }
 
 int Farm::get_available_eggs(const uint8_t index) const {

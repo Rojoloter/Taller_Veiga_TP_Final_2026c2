@@ -9,6 +9,7 @@
 #include "../../../common/furniture_rules.h"
 #include "../../../common/map.h"
 #include "../../../common/message.h"
+#include "../../persistance/farm_save_data.h"
 #include "../inventory/chest.h"
 
 #include "cabin.h"
@@ -30,9 +31,9 @@ class Farm {
     std::vector<Cow> cows;
     // Dónde pueden ir los animales, en orden de preferencia (cada animal nuevo
     // va a la primera baldosa libre). Por defecto, toda la granja.
-    std::vector<Position> pastoreo;
+    std::vector<Position> pasture;
     // El id del próximo animal: nunca se reusa, aunque se vendan animales.
-    uint16_t proximo_id = 0;
+    uint16_t next_animal_id = 0;
     std::vector<Chest> chests;
     std::vector<Decoration> decorations;
     Cabin cabin;
@@ -48,6 +49,12 @@ class Farm {
 
 public:
     Farm(int width, int height, int cabin_width, int cabin_height);
+
+    // Restaura la granja y valida sus ubicaciones contra el mapa
+    Farm(const FarmSaveData& data, const Zone& farm_map);
+
+    // Reúne el estado de la granja y sus componentes para guardarlo
+    FarmSaveData get_save_data() const;
 
     // Trata un bloque de tierra para permitir su cultivo
     void treat_soil_block(int x, int y);

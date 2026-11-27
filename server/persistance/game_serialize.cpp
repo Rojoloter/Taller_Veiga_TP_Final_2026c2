@@ -344,7 +344,7 @@ uint16_t GameSerializer::read_animal_id(const nlohmann::json& value) {
     return static_cast<uint16_t>(id);
 }
 
-Position GameSerializer::read_animal_position(const nlohmann::json& json) {
+Position GameSerializer::read_tile_position(const nlohmann::json& json) {
     const int x = read_integer(json.at("x"));
     const int y = read_integer(json.at("y"));
     if (x < INT16_MIN || x > INT16_MAX || y < INT16_MIN || y > INT16_MAX) {
@@ -356,7 +356,7 @@ Position GameSerializer::read_animal_position(const nlohmann::json& json) {
 ChickenSaveData GameSerializer::chicken_from_json(const nlohmann::json& json) {
     return ChickenSaveData{
             .id = read_animal_id(json.at("id")),
-            .position = read_animal_position(json.at("position")),
+            .position = read_tile_position(json.at("position")),
             .time_since_last_production = read_integer(json.at("time_since_last_production")),
             .available_eggs = read_integer(json.at("available_eggs"))};
 }
@@ -364,7 +364,7 @@ ChickenSaveData GameSerializer::chicken_from_json(const nlohmann::json& json) {
 CowSaveData GameSerializer::cow_from_json(const nlohmann::json& json) {
     return CowSaveData{
             .id = read_animal_id(json.at("id")),
-            .position = read_animal_position(json.at("position")),
+            .position = read_tile_position(json.at("position")),
             .time_since_last_production = read_integer(json.at("time_since_last_production"))};
 }
 
@@ -514,4 +514,180 @@ DecorationSaveData GameSerializer::decoration_from_json(const nlohmann::json& js
         .width = json.at("width").get<int>(),
         .height = json.at("height").get<int>()
     };
+}
+
+nlohmann::json GameSerializer::cabin_to_json(const CabinSaveData& data) {
+    nlohmann::json beds = nlohmann::json::array();
+    nlohmann::json chests = nlohmann::json::array();
+    nlohmann::json decorations = nlohmann::json::array();
+
+    for (const auto& bed : data.beds) {
+        beds.push_back(bed_to_json(bed));
+    }
+
+    for (const auto& chest : data.chests) {
+        chests.push_back(chest_to_json(chest));
+    }
+
+    for (const auto& decoration : data.decorations) {
+        decorations.push_back(decoration_to_json(decoration));
+    }
+
+    return {
+        {"width", data.width},
+        {"height", data.height},
+        {"beds", beds},
+        {"chests", chests},
+        {"decorations", decorations}
+    };
+}
+
+CabinSaveData GameSerializer::cabin_from_json(const nlohmann::json& json) {
+    if (!json.at("width").is_number_integer() ||
+        !json.at("height").is_number_integer()) {
+        throw InvalidPositionError();
+    }
+
+    const auto& beds = json.at("beds");
+    const auto& chests = json.at("chests");
+    const auto& decorations = json.at("decorations");
+
+    if (!beds.is_array() || !chests.is_array() || !decorations.is_array()) {
+        throw InvalidItemError();
+    }
+
+    CabinSaveData data{
+        .width = json.at("width").get<int>(),
+        .height = json.at("height").get<int>(),
+        .beds = {},
+        .chests = {},
+        .decorations = {}
+    };
+
+    for (const auto& bed : beds) {
+        data.beds.push_back(bed_from_json(bed));
+    }
+
+    for (const auto& chest : chests) {
+        data.chests.push_back(chest_from_json(chest));
+    }
+
+    for (const auto& decoration : decorations) {
+        data.decorations.push_back(decoration_from_json(decoration));
+    }
+
+    return data;
+}
+
+nlohmann::json GameSerializer::farm_to_json(const FarmSaveData& data) {
+    nlohmann::json soil_blocks = nlohmann::json::array();
+    nlohmann::json chickens = nlohmann::json::array();
+    nlohmann::json cows = nlohmann::json::array();
+    nlohmann::json pasture = nlohmann::json::array();
+    nlohmann::json chests = nlohmann::json::array();
+    nlohmann::json decorations = nlohmann::json::array();
+
+    for (const auto& row : data.soil_blocks) {
+        nlohmann::json saved_row = nlohmann::json::array();
+        for (const auto& soil : row) {
+            saved_row.push_back(soil_to_json(soil));
+        }
+        soil_blocks.push_back(saved_row);
+    }
+
+    for (const auto& chicken : data.chickens) {
+        chickens.push_back(chicken_to_json(chicken));
+    }
+
+    for (const auto& cow : data.cows) {
+        cows.push_back(cow_to_json(cow));
+    }
+
+    for (const Position position : data.pasture) {
+        pasture.push_back({
+            {"x", position.x},
+            {"y", position.y}
+        });
+    }
+
+    for (const auto& chest : data.chests) {
+        chests.push_back(chest_to_json(chest));
+    }
+
+    for (const auto& decoration : data.decorations) {
+        decorations.push_back(decoration_to_json(decoration));
+    }
+
+    return {
+        {"max_cows", data.max_cows},
+        {"max_chickens", data.max_chickens},
+        {"width", data.width},
+        {"height", data.height},
+        {"soil_blocks", soil_blocks},
+        {"chickens", chickens},
+        {"cows", cows},
+        {"pasture", pasture},
+        {"next_animal_id", data.next_animal_id},
+        {"chests", chests},
+        {"decorations", decorations},
+        {"cabin", cabin_to_json(data.cabin)}
+    };
+}
+
+FarmSaveData GameSerializer::farm_from_json(const nlohmann::json& json) {
+    for (const char* field : {
+            "soil_blocks", "chickens", "cows",
+            "pasture", "chests", "decorations"}) {
+        if (!json.at(field).is_array()) {
+            throw InvalidItemError();
+        }
+    }
+
+    FarmSaveData data{
+        .max_cows = read_integer(json.at("max_cows")),
+        .max_chickens = read_integer(json.at("max_chickens")),
+        .width = read_integer(json.at("width")),
+        .height = read_integer(json.at("height")),
+        .soil_blocks = {},
+        .chickens = {},
+        .cows = {},
+        .pasture = {},
+        .next_animal_id = read_animal_id(json.at("next_animal_id")),
+        .chests = {},
+        .decorations = {},
+        .cabin = cabin_from_json(json.at("cabin"))
+    };
+
+    for (const auto& row : json.at("soil_blocks")) {
+        if (!row.is_array()) {
+            throw InvalidItemError();
+        }
+
+        data.soil_blocks.emplace_back();
+        for (const auto& soil : row) {
+            data.soil_blocks.back().push_back(soil_from_json(soil));
+        }
+    }
+
+    for (const auto& chicken : json.at("chickens")) {
+        data.chickens.push_back(chicken_from_json(chicken));
+    }
+
+    for (const auto& cow : json.at("cows")) {
+        data.cows.push_back(cow_from_json(cow));
+    }
+
+    for (const auto& position : json.at("pasture")) {
+        data.pasture.push_back(read_tile_position(position));
+    }
+
+    for (const auto& chest : json.at("chests")) {
+        data.chests.push_back(chest_from_json(chest));
+    }
+
+    for (const auto& decoration : json.at("decorations")) {
+        data.decorations.push_back(decoration_from_json(decoration));
+    }
+
+    return data;
 }

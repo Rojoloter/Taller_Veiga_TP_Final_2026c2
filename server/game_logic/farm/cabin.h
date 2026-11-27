@@ -4,6 +4,7 @@
 #include <map>
 #include <vector>
 
+#include "../../persistance/cabin_save_data.h"
 #include "../inventory/chest.h"
 
 #include "bed.h"
@@ -20,6 +21,11 @@ class Cabin {
 
 public:
     Cabin(int width, int height);
+
+    // Restaura la cabaña y sus muebles desde el estado guardado
+    explicit Cabin(const CabinSaveData& data);
+
+    CabinSaveData get_save_data() const;
 
     // Pone una cama dentro de la cabaña
     void place_bed(Bed bed);
