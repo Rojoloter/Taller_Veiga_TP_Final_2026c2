@@ -18,11 +18,21 @@
 #include "donation_set_save_data.h"
 #include "farm_save_data.h"
 #include "furniture_save_data.h"
+#include "game_save_data.h"
 #include "player_save_date.h"
 #include "soil_save_data.h"
 
 // Convierte los estados guardados a JSON y viceversa
 class GameSerializer {
+    static nlohmann::json config_to_json(const GameConfig& config);
+    static GameConfig config_from_json(const nlohmann::json& json);
+
+    static nlohmann::json enemy_stats_to_json(const EnemyStats& stats);
+    static EnemyStats enemy_stats_from_json(const nlohmann::json& json);
+
+    static nlohmann::json player_stats_to_json(const PlayerStats& stats);
+    static PlayerStats player_stats_from_json(const nlohmann::json& json);
+
     static int read_integer(const nlohmann::json& value);
     static int read_combat_integer(const nlohmann::json& value);
     static int read_crop_integer(const nlohmann::json& value);
@@ -32,6 +42,9 @@ class GameSerializer {
     static std::map<int, std::set<int>> read_defeated(const nlohmann::json& groups);
 
 public:
+    static nlohmann::json game_to_json(const GameSaveData& data);
+    static GameSaveData game_from_json(const nlohmann::json& json);
+
     static nlohmann::json inventory_to_json(const std::vector<std::optional<ItemStack>>& slots);
     static std::vector<std::optional<ItemStack>> inventory_from_json(const nlohmann::json& json);
 

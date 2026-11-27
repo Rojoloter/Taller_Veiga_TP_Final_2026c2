@@ -3,7 +3,280 @@
 #include <cstdint>
 #include <limits>
 
+#include "../../common/map_file.h"
 #include "../server_error.h"
+
+nlohmann::json GameSerializer::game_to_json(const GameSaveData& data) {
+    nlohmann::json players = nlohmann::json::array();
+
+    for (const auto& player : data.players) {
+        players.push_back(player_to_json(player));
+    }
+
+    return {
+        {"game_name", data.game_name},
+        {"map", nlohmann::json::parse(map_to_json(data.map))},
+        {"config", config_to_json(data.config)},
+        {"day", data.day},
+        {"next_mine_group_id", data.next_mine_group_id},
+        {"players", players},
+        {"farm", farm_to_json(data.farm)},
+        {"community_center", community_center_to_json(data.community_center)}
+    };
+}
+
+GameSaveData GameSerializer::game_from_json(const nlohmann::json& json) {
+    const auto& players = json.at("players");
+    if (!players.is_array()) {
+        throw InvalidItemError();
+    }
+
+    GameSaveData data{
+        .game_name = json.at("game_name").get<std::string>(),
+        .map = json_to_map(json.at("map").dump()),
+        .config = config_from_json(json.at("config")),
+        .day = read_integer(json.at("day")),
+        .next_mine_group_id = read_integer(json.at("next_mine_group_id")),
+        .players = {},
+        .farm = farm_from_json(json.at("farm")),
+        .community_center = community_center_from_json(json.at("community_center"))
+    };
+
+    for (const auto& player : players) {
+        data.players.push_back(player_from_json(player));
+    }
+
+    return data;
+}
+
+nlohmann::json GameSerializer::config_to_json(const GameConfig& config) {
+    nlohmann::json crops = nlohmann::json::array();
+
+    for (const auto& pair : config.crops) {
+        const CropRules& rules = pair.second;
+
+        crops.push_back({
+            {"type", static_cast<int>(pair.first)},
+            {"growth_days", rules.growth_days},
+            {"water_per_day", rules.water_per_day},
+            {"base_gold_price", rules.base_gold_price},
+            {"regrow_days", rules.regrow_days}
+        });
+    }
+
+    return {
+        {"max_players", config.max_players},
+        {"max_initial_gold", config.max_initial_gold},
+        {"ms_per_minute", config.ms_per_minute},
+        {"player", player_stats_to_json(config.player)},
+        {"energy", {
+            {"till", config.energy.till},
+            {"water", config.energy.water},
+            {"plant", config.energy.plant},
+            {"harvest", config.energy.harvest},
+            {"collect_from_animal", config.energy.collect_from_animal},
+            {"place_furniture", config.energy.place_furniture},
+            {"talk_to_merchant", config.energy.talk_to_merchant},
+            {"attack", config.energy.attack},
+            {"mine", config.energy.mine}
+        }},
+        {"seed_prices", config.seed_prices},
+        {"crop_prices", config.crop_prices},
+        {"animal_product_prices", config.animal_product_prices},
+        {"mineral_prices", config.mineral_prices},
+        {"furniture_prices", config.furniture_prices},
+        {"cow_prices", {
+            {"buy", config.cow_prices.buy},
+            {"sell", config.cow_prices.sell}
+        }},
+        {"chicken_prices", {
+            {"buy", config.chicken_prices.buy},
+            {"sell", config.chicken_prices.sell}
+        }},
+        {"quality_multipliers", config.quality_multipliers},
+        {"crops", crops},
+        {"max_cows", config.max_cows},
+        {"max_chickens", config.max_chickens},
+        {"robin_products_per_day", config.robin_products_per_day},
+        {"max_gold_dropped", config.max_gold_dropped},
+        {"skeleton", enemy_stats_to_json(config.skeleton)},
+        {"skeleton_resurrection_ms", config.skeleton_resurrection_ms},
+        {"orc", enemy_stats_to_json(config.orc)},
+        {"vampire", enemy_stats_to_json(config.vampire)},
+        {"skull", enemy_stats_to_json(config.skull)},
+        {"skull_flame_speed", config.skull_flame_speed},
+        {"spikes", {
+            {"inactive_ms", config.spikes.inactive_ms},
+            {"active_ms", config.spikes.active_ms},
+            {"damage", config.spikes.damage}
+        }},
+        {"flamethrower", {
+            {"inactive_ms", config.flamethrower.inactive_ms},
+            {"active_ms", config.flamethrower.active_ms},
+            {"flame_speed", config.flamethrower.flame_speed},
+            {"damage", config.flamethrower.damage},
+            {"shot_interval_ms", config.flamethrower.shot_interval_ms}
+        }}
+    };
+}
+
+GameConfig GameSerializer::config_from_json(const nlohmann::json& json) {
+    GameConfig config;
+
+    const int max_players = read_integer(json.at("max_players"));
+    if (max_players < 0 || max_players > UINT8_MAX) {
+        throw InvalidQuantityError();
+    }
+    config.max_players = static_cast<uint8_t>(max_players);
+    config.max_initial_gold = read_integer(json.at("max_initial_gold"));
+
+    if (!json.at("ms_per_minute").is_number_integer()) {
+        throw InvalidTimeError();
+    }
+    config.ms_per_minute = json.at("ms_per_minute").get<int64_t>();
+
+    config.player = player_stats_from_json(json.at("player"));
+
+    const auto& energy = json.at("energy");
+    config.energy = EnergyCosts{
+        .till = read_integer(energy.at("till")),
+        .water = read_integer(energy.at("water")),
+        .plant = read_integer(energy.at("plant")),
+        .harvest = read_integer(energy.at("harvest")),
+        .collect_from_animal = read_integer(energy.at("collect_from_animal")),
+        .place_furniture = read_integer(energy.at("place_furniture")),
+        .talk_to_merchant = read_integer(energy.at("talk_to_merchant")),
+        .attack = read_integer(energy.at("attack")),
+        .mine = read_integer(energy.at("mine"))
+    };
+
+    config.seed_prices =
+        json.at("seed_prices").get<std::map<ItemType, int>>();
+    config.crop_prices =
+        json.at("crop_prices").get<std::map<ItemType, int>>();
+    config.animal_product_prices =
+        json.at("animal_product_prices").get<std::map<ItemType, int>>();
+    config.mineral_prices =
+        json.at("mineral_prices").get<std::map<ItemType, int>>();
+    config.furniture_prices =
+        json.at("furniture_prices").get<std::map<ItemType, int>>();
+
+    const auto& cow_prices = json.at("cow_prices");
+    config.cow_prices = AnimalPrices{
+        .buy = read_integer(cow_prices.at("buy")),
+        .sell = read_integer(cow_prices.at("sell"))
+    };
+
+    const auto& chicken_prices = json.at("chicken_prices");
+    config.chicken_prices = AnimalPrices{
+        .buy = read_integer(chicken_prices.at("buy")),
+        .sell = read_integer(chicken_prices.at("sell"))
+    };
+
+    config.quality_multipliers =
+        json.at("quality_multipliers").get<std::map<CropQuality, double>>();
+
+    const auto& crops = json.at("crops");
+    if (!crops.is_array()) {
+        throw InvalidCropError();
+    }
+
+    config.crops.clear();
+
+    for (const auto& crop : crops) {
+        const int type = read_integer(crop.at("type"));
+
+        switch (type) {
+            case static_cast<int>(CropType::STRAWBERRY):
+            case static_cast<int>(CropType::GREEN_ONION):
+            case static_cast<int>(CropType::POTATO):
+            case static_cast<int>(CropType::PUMPKIN):
+                break;
+            default:
+                throw InvalidCropError();
+        }
+
+        const CropRules rules{
+            .growth_days = read_integer(crop.at("growth_days")),
+            .water_per_day = read_integer(crop.at("water_per_day")),
+            .base_gold_price = read_integer(crop.at("base_gold_price")),
+            .regrow_days = read_integer(crop.at("regrow_days"))
+        };
+
+        const auto result =
+            config.crops.emplace(static_cast<CropType>(type), rules);
+
+        if (!result.second) {
+            throw InvalidCropError();
+        }
+    }
+
+    config.max_cows = read_integer(json.at("max_cows"));
+    config.max_chickens = read_integer(json.at("max_chickens"));
+    config.robin_products_per_day =
+        read_integer(json.at("robin_products_per_day"));
+
+    config.max_gold_dropped = read_integer(json.at("max_gold_dropped"));
+    config.skeleton = enemy_stats_from_json(json.at("skeleton"));
+    config.skeleton_resurrection_ms =
+        read_integer(json.at("skeleton_resurrection_ms"));
+    config.orc = enemy_stats_from_json(json.at("orc"));
+    config.vampire = enemy_stats_from_json(json.at("vampire"));
+    config.skull = enemy_stats_from_json(json.at("skull"));
+
+    if (!json.at("skull_flame_speed").is_number()) {
+        throw InvalidSpeedError();
+    }
+    config.skull_flame_speed = json.at("skull_flame_speed").get<double>();
+
+    const auto& spikes = json.at("spikes");
+    config.spikes = SpikesConfig{
+        .inactive_ms = read_integer(spikes.at("inactive_ms")),
+        .active_ms = read_integer(spikes.at("active_ms")),
+        .damage = read_integer(spikes.at("damage"))
+    };
+
+    const auto& flamethrower = json.at("flamethrower");
+    if (!flamethrower.at("flame_speed").is_number()) {
+        throw InvalidSpeedError();
+    }
+    config.flamethrower = FlamethrowerConfig{
+        .inactive_ms = read_integer(flamethrower.at("inactive_ms")),
+        .active_ms = read_integer(flamethrower.at("active_ms")),
+        .flame_speed = flamethrower.at("flame_speed").get<double>(),
+        .damage = read_integer(flamethrower.at("damage")),
+        .shot_interval_ms = read_integer(flamethrower.at("shot_interval_ms"))
+    };
+
+    return config;
+}
+
+nlohmann::json GameSerializer::enemy_stats_to_json(const EnemyStats& stats) {
+    return {
+        {"damage_hp", stats.damage_hp},
+        {"total_hp", stats.total_hp},
+        {"base_speed", stats.base_speed},
+        {"attack_range", stats.attack_range},
+        {"attack_interval_ms", stats.attack_interval_ms},
+        {"max_gold_dropped", stats.max_gold_dropped}
+    };
+}
+
+EnemyStats GameSerializer::enemy_stats_from_json(const nlohmann::json& json) {
+    if (!json.at("base_speed").is_number() ||
+        !json.at("attack_range").is_number()) {
+        throw InvalidItemError();
+    }
+
+    return EnemyStats{
+        .damage_hp = read_integer(json.at("damage_hp")),
+        .total_hp = read_integer(json.at("total_hp")),
+        .base_speed = json.at("base_speed").get<double>(),
+        .attack_range = json.at("attack_range").get<double>(),
+        .attack_interval_ms = read_integer(json.at("attack_interval_ms")),
+        .max_gold_dropped = read_integer(json.at("max_gold_dropped"))
+    };
+}
 
 nlohmann::json GameSerializer::inventory_to_json(
         const std::vector<std::optional<ItemStack>>& slots) {
@@ -66,20 +339,46 @@ std::vector<std::optional<ItemStack>> GameSerializer::inventory_from_json(
     return slots;
 }
 
+nlohmann::json GameSerializer::player_stats_to_json(const PlayerStats& stats) {
+    return {
+        {"max_health", stats.max_health},
+        {"max_energy", stats.max_energy},
+        {"base_speed", stats.base_speed},
+        {"attack_damage", stats.attack_damage},
+        {"attack_range", stats.attack_range},
+        {"attack_interval_ms", stats.attack_interval_ms},
+        {"attack_energy_cost", stats.attack_energy_cost},
+        {"mining_energy_cost", stats.mining_energy_cost},
+        {"furniture_energy_cost", stats.furniture_energy_cost},
+        {"animal_collection_energy_cost", stats.animal_collection_energy_cost}
+    };
+}
+
+PlayerStats GameSerializer::player_stats_from_json(const nlohmann::json& json) {
+    if (!json.at("base_speed").is_number() ||
+        !json.at("attack_range").is_number()) {
+        throw InvalidItemError();
+    }
+
+    return PlayerStats{
+        .max_health = read_integer(json.at("max_health")),
+        .max_energy = read_integer(json.at("max_energy")),
+        .base_speed = json.at("base_speed").get<double>(),
+        .attack_damage = read_integer(json.at("attack_damage")),
+        .attack_range = json.at("attack_range").get<double>(),
+        .attack_interval_ms = read_integer(json.at("attack_interval_ms")),
+        .attack_energy_cost = read_integer(json.at("attack_energy_cost")),
+        .mining_energy_cost = read_integer(json.at("mining_energy_cost")),
+        .furniture_energy_cost = read_integer(json.at("furniture_energy_cost")),
+        .animal_collection_energy_cost =
+            read_integer(json.at("animal_collection_energy_cost"))
+    };
+}
+
 nlohmann::json GameSerializer::player_to_json(const PlayerSaveData& data) {
     const nlohmann::json inventory = GameSerializer::inventory_to_json(data.inventory);
     return {{"id", data.id},
-            {"stats",
-             {{"max_health", data.stats.max_health},
-              {"max_energy", data.stats.max_energy},
-              {"base_speed", data.stats.base_speed},
-              {"attack_damage", data.stats.attack_damage},
-              {"attack_range", data.stats.attack_range},
-              {"attack_interval_ms", data.stats.attack_interval_ms},
-              {"attack_energy_cost", data.stats.attack_energy_cost},
-              {"mining_energy_cost", data.stats.mining_energy_cost},
-              {"furniture_energy_cost", data.stats.furniture_energy_cost},
-              {"animal_collection_energy_cost", data.stats.animal_collection_energy_cost}}},
+            {"stats", player_stats_to_json(data.stats)},
             {"position", {{"x", data.position.x}, {"y", data.position.y}}},
             {"zone", {{"kind", static_cast<int>(data.zone.kind)}, {"level", data.zone.level}}},
             {"health", data.health},
@@ -102,22 +401,10 @@ PlayerSaveData GameSerializer::player_from_json(const nlohmann::json& json) {
     if (level < 0 || level > std::numeric_limits<uint8_t>::max()) {
         throw InvalidPositionError();
     }
-    const auto& stats = json.at("stats");
     const auto& position = json.at("position");
     return PlayerSaveData{
             .id = static_cast<PlayerId>(id),
-            .stats = PlayerStats{.max_health = stats.at("max_health").get<int>(),
-                                 .max_energy = stats.at("max_energy").get<int>(),
-                                 .base_speed = stats.at("base_speed").get<double>(),
-                                 .attack_damage = stats.at("attack_damage").get<int>(),
-                                 .attack_range = stats.at("attack_range").get<double>(),
-                                 .attack_interval_ms = stats.at("attack_interval_ms").get<int>(),
-                                 .attack_energy_cost = stats.at("attack_energy_cost").get<int>(),
-                                 .mining_energy_cost = stats.at("mining_energy_cost").get<int>(),
-                                 .furniture_energy_cost =
-                                         stats.at("furniture_energy_cost").get<int>(),
-                                 .animal_collection_energy_cost =
-                                         stats.at("animal_collection_energy_cost").get<int>()},
+            .stats = player_stats_from_json(json.at("stats")),
             .position =
                     WorldPosition{position.at("x").get<double>(), position.at("y").get<double>()},
             .zone = ZoneId{static_cast<ZoneKind>(kind), static_cast<uint8_t>(level)},

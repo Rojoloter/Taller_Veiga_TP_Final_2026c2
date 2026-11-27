@@ -76,6 +76,9 @@ public:
     // jugador
     void reset_skeleton_sequence(PlayerId player_id);
 
+    // reseta valores del set de combate al cambiar de día, conservando desafíos completados
+    void reset_combat_visits();
+
     // Completa el set sin donar ni pelear (para los cheats). El de pelea queda a
     // nombre del jugador; el de dinero, completado en el día indicado.
     void complete_set(CommunitySetType type, PlayerId player_id, int current_day);

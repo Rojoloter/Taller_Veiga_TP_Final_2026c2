@@ -9,6 +9,27 @@
 
 #include "../server_error.h"
 
+GameSaveData Game::get_save_data() const {
+    GameSaveData data{
+        .game_name = game_name,
+        .map = map,
+        .config = config,
+        .day = day_cycle.get_day(),
+        .next_mine_group_id = mine.get_next_group_id(),
+        .players = {},
+        .farm = farm.get_save_data(),
+        .community_center = community_center.get_save_data()
+    };
+
+    data.config.max_players = max_players;
+
+    for (const auto& pair : players) {
+        data.players.push_back(pair.second.get_save_data());
+    }
+
+    return data;
+}
+
 namespace {
 
 
@@ -138,6 +159,38 @@ Game::Game(const std::string& game_name, uint8_t max_players, Map game_map,
     }
 }
 
+Game::Game(const GameSaveData& data):
+        game_name(data.game_name),
+        max_players(data.config.max_players),
+        map(data.map),
+        farm(data.farm, map.farm),
+        mine(data.config.cave(), data.next_mine_group_id),
+        generator(std::random_device{}()),
+        config(data.config),
+        day_cycle(config.ms_per_minute, data.day),
+        community_center(data.community_center) {
+    if (max_players == 0) {
+        throw InvalidQuantityError();
+    }
+    if (data.players.size() > max_players) {
+        throw GameFullError();
+    }
+
+    for (const auto& saved_player : data.players) {
+        if (players.count(saved_player.id) > 0) {
+            throw ClientAlreadyInGameError();
+        }
+
+        players.try_emplace(saved_player.id, saved_player);
+    }
+
+    for (size_t i = 0; i < map.cave.size(); ++i) {
+        const Zone& room = map.cave[i];
+        mine.add_room(room.get_width(), room.get_height());
+        mine.place_traps(static_cast<int>(i) + 1, room);
+    }
+}
+
 std::vector<Position> Game::pasture() const {
     const Zone& zona = map.farm;
     const Position puerta = spawn_position();
@@ -259,6 +312,7 @@ std::vector<ServerMessage> Game::confirm_next_day(PlayerId player_id) {
 }
 
 std::vector<ServerMessage> Game::start_day() {
+    community_center.reset_combat_visits();
     for (auto& [id, player]: players) {
         // Recupera todo solo el que llegó a las 2 am a su cama (sin desmayarse);
         // el resto, la mitad. Todos se despiertan en su cama.

@@ -67,7 +67,10 @@ class Mine {
                             std::set<std::pair<int, int>>& taken);
 
 public:
-    explicit Mine(const CaveConfig& config);
+    explicit Mine(const CaveConfig& config, int initial_group_id = 1);
+
+    // Devuelve el ID que recibirá el próximo grupo de enemigos
+    int get_next_group_id() const;
 
     // Permite agregar una sala de la mina
     void add_room(int width, int height);

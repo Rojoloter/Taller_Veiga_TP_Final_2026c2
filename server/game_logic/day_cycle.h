@@ -33,7 +33,7 @@ class DayCycle {
     void start_new_day();
 
 public:
-    explicit DayCycle(int64_t ms_por_minuto);
+    explicit DayCycle(int64_t ms_per_minute, int initial_day = 1);
 
     // Cada tick del loop. Devuelve los minutos que pasaron y, si el día terminó, el evento.
     DayTick tick(int64_t dt_ms, const std::map<PlayerId, Player>& jugadores);

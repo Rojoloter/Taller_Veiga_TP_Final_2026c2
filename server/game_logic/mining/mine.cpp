@@ -10,7 +10,16 @@
 #include "gold_rock.h"
 #include "../../server_error.h"
 
-Mine::Mine(const CaveConfig& config): config(config) {}
+Mine::Mine(const CaveConfig& config, const int initial_group_id):
+        config(config), next_group_id(initial_group_id) {
+    if (initial_group_id < 1) {
+        throw InvalidIndexError();
+    }
+}
+
+int Mine::get_next_group_id() const {
+    return next_group_id;
+}
 
 void Mine::check_valid_level(const int level) const {
     if (level < 1 || static_cast<std::size_t>(level) > rooms.size()) {

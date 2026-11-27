@@ -156,6 +156,13 @@ void CommunityCenter::reset_skeleton_sequence(const PlayerId player_id) {
     combat_progress[player_id].reset_skeleton_sequence();
 }
 
+void CommunityCenter::reset_combat_visits() {
+    for (auto& pair : combat_progress) {
+        pair.second.leave_room(false);
+        pair.second.reset_skeleton_sequence();
+    }
+}
+
 void CommunityCenter::grant_reward_to(Player& player, const CommunitySetType type, Farm& farm) {
     if (!is_set_complete(type)) {
         throw CommunitySetNotCompleteError();

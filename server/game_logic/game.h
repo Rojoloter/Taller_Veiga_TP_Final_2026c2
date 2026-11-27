@@ -12,6 +12,7 @@
 
 #include "../../common/map.h"
 #include "../config/game_config.h"
+#include "../persistance/game_save_data.h"
 #include "community_center/community_center.h"
 #include "farm/farm.h"
 
@@ -89,6 +90,9 @@ public:
     // (los mismos que el archivo inicial).
     Game(const std::string& game_name, uint8_t max_players, Map game_map,
          const GameConfig& config = GameConfig{});
+
+    //Restaura una partida guardada al comenzar un nuevo día
+    explicit Game(const GameSaveData& data);
 
     const GameConfig& get_config() const { return config; }
 
@@ -210,6 +214,9 @@ public:
 
     // Indica si el beneficio del mercado está vigente hoy
     bool has_market_bonus() const;
+
+    // Obtiene el estado para guardar inmediatamente después de comenzar un nuevo día
+    GameSaveData get_save_data() const;
 
 
     // Deshabilito copia

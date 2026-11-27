@@ -1,9 +1,16 @@
 #include "day_cycle.h"
 
+#include "../server_error.h"
+
 #include <algorithm>
 
 
-DayCycle::DayCycle(int64_t ms_por_minuto): ms_por_minuto(ms_por_minuto) {}
+DayCycle::DayCycle(const int64_t ms_per_minute, const int initial_day):
+        dia(initial_day), ms_por_minuto(ms_per_minute) {
+    if (ms_per_minute <= 0 || initial_day < 1) {
+        throw InvalidTimeError();
+    }
+}
 
 bool DayCycle::all_unconscious(const std::map<PlayerId, Player>& jugadores) const {
     return std::all_of(jugadores.begin(), jugadores.end(),
