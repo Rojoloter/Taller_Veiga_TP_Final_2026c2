@@ -150,4 +150,5 @@ target_sources(taller_server
     persistance/animal_save_data.h
     persistance/soil_save_data.h
     persistance/chest_save_data.h
+    persistance/furniture_save_data.h
     )

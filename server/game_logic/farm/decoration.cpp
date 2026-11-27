@@ -20,3 +20,15 @@ Decoration::Decoration(const ItemType type, const WorldPosition position, const 
 }
 
 ItemType Decoration::get_type() const { return type; }
+
+Decoration::Decoration(const DecorationSaveData& data):
+        Decoration(data.type, data.position, data.width, data.height) {}
+
+DecorationSaveData Decoration::get_save_data() const {
+    return DecorationSaveData{
+        .type = type,
+        .position = get_position(),
+        .width = get_width(),
+        .height = get_height()
+    };
+}

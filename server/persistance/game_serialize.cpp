@@ -446,3 +446,72 @@ ChestSaveData GameSerializer::chest_from_json(const nlohmann::json& json) {
                          .height = json.at("height").get<int>(),
                          .inventory = GameSerializer::inventory_from_json(json.at("inventory"))};
 }
+
+nlohmann::json GameSerializer::bed_to_json(const BedSaveData& data) {
+    return {
+        {"owner_id", data.owner_id},
+        {"position", {
+            {"x", data.position.x},
+            {"y", data.position.y}
+        }},
+        {"width", data.width},
+        {"height", data.height}
+    };
+}
+
+BedSaveData GameSerializer::bed_from_json(const nlohmann::json& json) {
+    if (!json.at("width").is_number_integer() ||
+        !json.at("height").is_number_integer()) {
+        throw InvalidPositionError();
+    }
+
+    const auto& position = json.at("position");
+
+    return BedSaveData{
+        .owner_id = read_player_id(json.at("owner_id")),
+        .position = WorldPosition{
+            position.at("x").get<double>(),
+            position.at("y").get<double>()
+        },
+        .width = json.at("width").get<int>(),
+        .height = json.at("height").get<int>()
+    };
+}
+
+nlohmann::json GameSerializer::decoration_to_json(const DecorationSaveData& data) {
+    return {
+        {"type", static_cast<int>(data.type)},
+        {"position", {
+            {"x", data.position.x},
+            {"y", data.position.y}
+        }},
+        {"width", data.width},
+        {"height", data.height}
+    };
+}
+
+DecorationSaveData GameSerializer::decoration_from_json(const nlohmann::json& json) {
+    const int type = read_integer(json.at("type"));
+
+    if (type <= static_cast<int>(ItemType::NONE) ||
+        type > static_cast<int>(ItemType::PAINTING)) {
+        throw InvalidItemError();
+    }
+
+    if (!json.at("width").is_number_integer() ||
+        !json.at("height").is_number_integer()) {
+        throw InvalidPositionError();
+    }
+
+    const auto& position = json.at("position");
+
+    return DecorationSaveData{
+        .type = static_cast<ItemType>(type),
+        .position = WorldPosition{
+            position.at("x").get<double>(),
+            position.at("y").get<double>()
+        },
+        .width = json.at("width").get<int>(),
+        .height = json.at("height").get<int>()
+    };
+}

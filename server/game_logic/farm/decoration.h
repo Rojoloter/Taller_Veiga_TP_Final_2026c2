@@ -2,6 +2,7 @@
 #define DECORATION_H
 
 #include "../../../common/message.h"
+#include "../../persistance/furniture_save_data.h"
 
 #include "furniture.h"
 
@@ -10,6 +11,11 @@ class Decoration: public Furniture {
 
 public:
     Decoration(ItemType type, WorldPosition position, int width, int height);
+
+    // Restaura la decoración desde su estado guardado
+    explicit Decoration(const DecorationSaveData& data);
+
+    DecorationSaveData get_save_data() const;
 
     ItemType get_type() const;
 };

@@ -15,6 +15,7 @@
 #include "community_center_save_data.h"
 #include "crop_save_data.h"
 #include "donation_set_save_data.h"
+#include "furniture_save_data.h"
 #include "player_save_date.h"
 #include "soil_save_data.h"
 
@@ -57,6 +58,12 @@ public:
 
     static nlohmann::json chest_to_json(const ChestSaveData& data);
     static ChestSaveData chest_from_json(const nlohmann::json& json);
+
+    static nlohmann::json bed_to_json(const BedSaveData& data);
+    static BedSaveData bed_from_json(const nlohmann::json& json);
+
+    static nlohmann::json decoration_to_json(const DecorationSaveData& data);
+    static DecorationSaveData decoration_from_json(const nlohmann::json& json);
 };
 
 #endif
