@@ -10,6 +10,7 @@ class Potato: public Crop {
 public:
     Potato();
     explicit Potato(const CropRules& rules);
+    explicit Potato(const CropSaveData& data);
 
     // Perdona hasta un intervalo de atraso acumulado
     int get_watering_delay() const override;

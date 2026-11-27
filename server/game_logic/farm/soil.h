@@ -3,6 +3,7 @@
 #include <memory>
 #include <optional>
 
+#include "../../persistance/soil_save_data.h"
 #include "crop.h"
 #include "crop_quality.h"
 
@@ -23,6 +24,11 @@ class Soil {
 
 public:
     Soil();
+
+    // Restaura la tierra y su cultivo desde el estado guardado
+    explicit Soil(const SoilSaveData& data);
+
+    SoilSaveData get_save_data() const;
 
     //Trata la tierra para poder plantar en ella
     void treat_soil();

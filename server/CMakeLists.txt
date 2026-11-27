@@ -72,6 +72,8 @@ target_sources(taller_server
     persistance/combat_progress_serialize.cpp
     persistance/community_center_serialize.cpp
     persistance/animal_serialize.cpp
+    persistance/crop_serialize.cpp
+    persistance/soil_serialize.cpp
     PUBLIC
     # .h files
     game_logic/game.h
@@ -156,4 +158,7 @@ target_sources(taller_server
     persistance/community_center_serialize.h
     persistance/animal_save_data.h
     persistance/animal_serialize.h
+    persistance/crop_serialize.h
+    persistance/soil_save_data.h
+    persistance/soil_serialize.h
     )

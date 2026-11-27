@@ -209,7 +209,8 @@ if(TALLER_CLIENT)
 endif()
 
 if(TALLER_SERVER)
-    add_executable(taller_server)
+    add_executable(taller_server
+            server/persistance/crop_save_data.h)
 
     # Make them depend on taller_common lib
     add_dependencies(taller_server taller_common)

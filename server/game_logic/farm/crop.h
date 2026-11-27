@@ -1,6 +1,7 @@
 #ifndef CROP_H
 #define CROP_H
 #include "../../../common/crop_type.h"
+#include "../../persistance/crop_save_data.h"
 
 // Las reglas de un tipo de cultivo (salen de server.toml).
 struct CropRules {
@@ -27,6 +28,9 @@ protected:
     int accumulated_watering_delay;
 
     Crop(CropType type, int growth_days, int water_per_day, int base_gold_price);
+
+    //Restaura un cultivo desde sus datos guardados
+    explicit Crop(const CropSaveData& data);
 
     // Habilito movimiento desde las clases hijas
     Crop(Crop&&) noexcept = default;
@@ -58,6 +62,9 @@ public:
     int get_harvest_delay() const;
 
     int get_base_gold_price() const;
+
+    //Devuelve una copia del estado del cultivo para guardarlo
+    virtual CropSaveData get_save_data() const;
 
     // Deshabilito copia
     Crop(const Crop&) = delete;

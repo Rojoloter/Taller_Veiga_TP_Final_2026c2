@@ -3,8 +3,53 @@
 #include <utility>
 
 #include "../../server_error.h"
+#include "green_onion.h"
+#include "potato.h"
+#include "pumpkin.h"
+#include "strawberry.h"
 
 Soil::Soil(): is_treated(false) {}
+
+Soil::Soil(const SoilSaveData& data): is_treated(data.is_treated) {
+    if (!data.planted_crop.has_value()) {
+        return;
+    }
+
+    if (!is_treated) {
+        throw InvalidCropError();
+    }
+
+    const CropSaveData& crop = data.planted_crop.value();
+    switch (crop.type) {
+        case CropType::STRAWBERRY:
+            planted_crop = std::make_unique<Strawberry>(crop);
+            break;
+        case CropType::GREEN_ONION:
+            planted_crop = std::make_unique<GreenOnion>(crop);
+            break;
+        case CropType::POTATO:
+            planted_crop = std::make_unique<Potato>(crop);
+            break;
+        case CropType::PUMPKIN:
+            planted_crop = std::make_unique<Pumpkin>(crop);
+            break;
+        default:
+            throw InvalidCropError();
+    }
+}
+
+SoilSaveData Soil::get_save_data() const {
+    SoilSaveData data{
+        .is_treated = is_treated,
+        .planted_crop = std::nullopt
+    };
+
+    if (planted_crop != nullptr) {
+        data.planted_crop = planted_crop->get_save_data();
+    }
+
+    return data;
+}
 
 CropQuality Soil::calculate_quality(const double random_mult) const {
     if (planted_crop == nullptr) {
