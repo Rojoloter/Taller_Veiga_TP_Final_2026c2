@@ -2,6 +2,7 @@
 #define CHEST_H
 
 #include "../../../common/message.h"
+#include "../../persistance/chest_save_data.h"
 #include "../farm/furniture.h"
 #include "../world_position.h"
 
@@ -12,6 +13,11 @@ class Chest: public Furniture {
 
 public:
     explicit Chest(WorldPosition position, int width = 1, int height = 1);
+
+    // Restaura el cofre conservando el contenido y la posición de sus slots
+    explicit Chest(const ChestSaveData& data);
+
+    ChestSaveData get_save_data() const;
 
     // Guarda un item de un inventario al cofre
     void store_from(ItemInventory& source, int slot, int quantity);

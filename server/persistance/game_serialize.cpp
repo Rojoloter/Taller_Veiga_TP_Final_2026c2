@@ -1,0 +1,448 @@
+#include "game_serialize.h"
+
+#include <cstdint>
+#include <limits>
+
+#include "../server_error.h"
+
+nlohmann::json GameSerializer::inventory_to_json(
+        const std::vector<std::optional<ItemStack>>& slots) {
+    nlohmann::json inventory = nlohmann::json::array();
+
+    for (const std::optional<ItemStack>& slot: slots) {
+        if (!slot.has_value()) {
+            inventory.push_back(nullptr);
+            continue;
+        }
+        nlohmann::json quality = nullptr;
+        if (slot->item.get_quality().has_value()) {
+            quality = static_cast<int>(slot->item.get_quality().value());
+        }
+        inventory.push_back({{"type", static_cast<int>(slot->item.get_type())},
+                             {"quality", quality},
+                             {"quantity", slot->quantity}});
+    }
+    return inventory;
+}
+
+std::vector<std::optional<ItemStack>> GameSerializer::inventory_from_json(
+        const nlohmann::json& inventory) {
+    if (!inventory.is_array()) {
+        throw InvalidItemError();
+    }
+    std::vector<std::optional<ItemStack>> slots;
+    for (const auto& slot: inventory) {
+        if (slot.is_null()) {
+            slots.emplace_back(std::nullopt);
+            continue;
+        }
+        if (!slot.at("type").is_number_integer() || !slot.at("quantity").is_number_integer()) {
+            throw InvalidItemError();
+        }
+        const int type = slot.at("type").get<int>();
+        if (type <= static_cast<int>(ItemType::NONE) ||
+            type > static_cast<int>(ItemType::PAINTING)) {
+            throw InvalidItemError();
+        }
+        std::optional<CropQuality> quality = std::nullopt;
+        if (!slot.at("quality").is_null()) {
+            if (!slot.at("quality").is_number_integer()) {
+                throw InvalidCropError();
+            }
+            const int value = slot.at("quality").get<int>();
+            if (value < static_cast<int>(CropQuality::BASE) ||
+                value > static_cast<int>(CropQuality::PERFECT)) {
+                throw InvalidCropError();
+            }
+            quality = static_cast<CropQuality>(value);
+        }
+        const Item item(static_cast<ItemType>(type), quality);
+        const int quantity = slot.at("quantity").get<int>();
+        if (quantity <= 0 || quantity > item.get_stack_limit()) {
+            throw InvalidQuantityError();
+        }
+        slots.emplace_back(ItemStack{item, quantity});
+    }
+    return slots;
+}
+
+nlohmann::json GameSerializer::player_to_json(const PlayerSaveData& data) {
+    const nlohmann::json inventory = GameSerializer::inventory_to_json(data.inventory);
+    return {{"id", data.id},
+            {"stats",
+             {{"max_health", data.stats.max_health},
+              {"max_energy", data.stats.max_energy},
+              {"base_speed", data.stats.base_speed},
+              {"attack_damage", data.stats.attack_damage},
+              {"attack_range", data.stats.attack_range},
+              {"attack_interval_ms", data.stats.attack_interval_ms},
+              {"attack_energy_cost", data.stats.attack_energy_cost},
+              {"mining_energy_cost", data.stats.mining_energy_cost},
+              {"furniture_energy_cost", data.stats.furniture_energy_cost},
+              {"animal_collection_energy_cost", data.stats.animal_collection_energy_cost}}},
+            {"position", {{"x", data.position.x}, {"y", data.position.y}}},
+            {"zone", {{"kind", static_cast<int>(data.zone.kind)}, {"level", data.zone.level}}},
+            {"health", data.health},
+            {"energy", data.energy},
+            {"gold_coins", data.gold_coins},
+            {"inventory", inventory}};
+}
+
+PlayerSaveData GameSerializer::player_from_json(const nlohmann::json& json) {
+    const int id = json.at("id").get<int>();
+    if (id < 0 || id > std::numeric_limits<PlayerId>::max()) {
+        throw InvalidIndexError();
+    }
+    const auto& zone = json.at("zone");
+    const int kind = zone.at("kind").get<int>();
+    const int level = zone.at("level").get<int>();
+    if (kind < static_cast<int>(ZoneKind::FARM) || kind > static_cast<int>(ZoneKind::CABIN)) {
+        throw InvalidPositionError();
+    }
+    if (level < 0 || level > std::numeric_limits<uint8_t>::max()) {
+        throw InvalidPositionError();
+    }
+    const auto& stats = json.at("stats");
+    const auto& position = json.at("position");
+    return PlayerSaveData{
+            .id = static_cast<PlayerId>(id),
+            .stats = PlayerStats{.max_health = stats.at("max_health").get<int>(),
+                                 .max_energy = stats.at("max_energy").get<int>(),
+                                 .base_speed = stats.at("base_speed").get<double>(),
+                                 .attack_damage = stats.at("attack_damage").get<int>(),
+                                 .attack_range = stats.at("attack_range").get<double>(),
+                                 .attack_interval_ms = stats.at("attack_interval_ms").get<int>(),
+                                 .attack_energy_cost = stats.at("attack_energy_cost").get<int>(),
+                                 .mining_energy_cost = stats.at("mining_energy_cost").get<int>(),
+                                 .furniture_energy_cost =
+                                         stats.at("furniture_energy_cost").get<int>(),
+                                 .animal_collection_energy_cost =
+                                         stats.at("animal_collection_energy_cost").get<int>()},
+            .position =
+                    WorldPosition{position.at("x").get<double>(), position.at("y").get<double>()},
+            .zone = ZoneId{static_cast<ZoneKind>(kind), static_cast<uint8_t>(level)},
+            .health = json.at("health").get<int>(),
+            .energy = json.at("energy").get<int>(),
+            .gold_coins = json.at("gold_coins").get<int>(),
+            .inventory = GameSerializer::inventory_from_json(json.at("inventory"))};
+}
+
+int GameSerializer::read_integer(const nlohmann::json& value) {
+    if (!value.is_number_integer()) {
+        throw InvalidItemError();
+    }
+    return value.get<int>();
+}
+
+nlohmann::json GameSerializer::donation_set_to_json(const DonationSetSaveData& data) {
+    nlohmann::json items = nlohmann::json::array();
+    for (const auto& requirement: data.required_items) {
+        items.push_back({{"type", static_cast<int>(requirement.first)},
+                         {"required", requirement.second},
+                         {"donated", data.donated_items.at(requirement.first)}});
+    }
+    nlohmann::json minimum_quality = nullptr;
+    if (data.minimum_quality.has_value()) {
+        minimum_quality = static_cast<int>(data.minimum_quality.value());
+    }
+    return {{"items", items}, {"minimum_quality", minimum_quality}};
+}
+
+DonationSetSaveData GameSerializer::donation_set_from_json(const nlohmann::json& json) {
+    const auto& items = json.at("items");
+    if (!items.is_array()) {
+        throw InvalidItemError();
+    }
+    DonationSetSaveData data{
+            .required_items = {}, .donated_items = {}, .minimum_quality = std::nullopt};
+    for (const auto& item: items) {
+        const int type = read_integer(item.at("type"));
+        if (type <= static_cast<int>(ItemType::NONE) ||
+            type > static_cast<int>(ItemType::PAINTING)) {
+            throw InvalidItemError();
+        }
+        const ItemType item_type = static_cast<ItemType>(type);
+        if (data.required_items.count(item_type)) {
+            throw InvalidItemError();
+        }
+        const int required = read_integer(item.at("required"));
+        const int donated = read_integer(item.at("donated"));
+        data.required_items.emplace(item_type, required);
+        data.donated_items.emplace(item_type, donated);
+    }
+    const auto& quality = json.at("minimum_quality");
+    if (!quality.is_null()) {
+        const int value = read_integer(quality);
+        if (value < static_cast<int>(CropQuality::BASE) ||
+            value > static_cast<int>(CropQuality::PERFECT)) {
+            throw InvalidCropError();
+        }
+        data.minimum_quality = static_cast<CropQuality>(value);
+    }
+    return data;
+}
+
+int GameSerializer::read_combat_integer(const nlohmann::json& value) {
+    if (!value.is_number_integer()) {
+        throw InvalidIndexError();
+    }
+    return value.get<int>();
+}
+
+std::map<int, std::set<int>> GameSerializer::read_defeated(const nlohmann::json& groups) {
+    if (!groups.is_array()) {
+        throw InvalidIndexError();
+    }
+    std::map<int, std::set<int>> defeated;
+    for (const auto& group: groups) {
+        if (!group.is_array() || group.size() != 2 || !group.at(1).is_array()) {
+            throw InvalidIndexError();
+        }
+        const int group_id = read_combat_integer(group.at(0));
+        if (defeated.count(group_id)) {
+            throw InvalidIndexError();
+        }
+        std::set<int> enemies;
+        for (const auto& enemy: group.at(1)) {
+            const int enemy_id = read_combat_integer(enemy);
+            if (!enemies.insert(enemy_id).second) {
+                throw InvalidIndexError();
+            }
+        }
+        defeated.emplace(group_id, enemies);
+    }
+    return defeated;
+}
+
+nlohmann::json GameSerializer::combat_progress_to_json(const CombatProgressSaveData& data) {
+    return {{"last_skeleton_room", data.last_skeleton_room},
+            {"consecutive_skeleton_rooms", data.consecutive_skeleton_rooms},
+            {"defeated_vampires", data.defeated_vampires},
+            {"defeated_orcs", data.defeated_orcs},
+            {"skeletons_completed", data.skeletons_completed},
+            {"vampires_completed", data.vampires_completed},
+            {"orcs_completed", data.orcs_completed},
+            {"skull_completed", data.skull_completed},
+            {"room_has_skull", data.room_has_skull},
+            {"received_enemy_damage", data.received_enemy_damage}};
+}
+
+CombatProgressSaveData GameSerializer::combat_progress_from_json(const nlohmann::json& json) {
+    return CombatProgressSaveData{
+            .last_skeleton_room = read_combat_integer(json.at("last_skeleton_room")),
+            .consecutive_skeleton_rooms =
+                    read_combat_integer(json.at("consecutive_skeleton_rooms")),
+            .defeated_vampires = read_defeated(json.at("defeated_vampires")),
+            .defeated_orcs = read_defeated(json.at("defeated_orcs")),
+            .skeletons_completed = json.at("skeletons_completed").get<bool>(),
+            .vampires_completed = json.at("vampires_completed").get<bool>(),
+            .orcs_completed = json.at("orcs_completed").get<bool>(),
+            .skull_completed = json.at("skull_completed").get<bool>(),
+            .room_has_skull = json.at("room_has_skull").get<bool>(),
+            .received_enemy_damage = json.at("received_enemy_damage").get<bool>()};
+}
+
+PlayerId GameSerializer::read_player_id(const nlohmann::json& value) {
+    const int id = read_integer(value);
+    if (id < 0 || id > UINT8_MAX) {
+        throw InvalidIndexError();
+    }
+    return static_cast<PlayerId>(id);
+}
+
+nlohmann::json GameSerializer::community_center_to_json(const CommunityCenterSaveData& data) {
+    nlohmann::json combat_progress = nlohmann::json::array();
+    for (const auto& entry: data.combat_progress) {
+        combat_progress.push_back(
+                {{"player_id", entry.first},
+                 {"progress", GameSerializer::combat_progress_to_json(entry.second)}});
+    }
+    nlohmann::json rewarded_players = nlohmann::json::array();
+    for (const auto& entry: data.rewarded_players) {
+        rewarded_players.push_back(
+                {{"set_type", static_cast<int>(entry.first)}, {"players", entry.second}});
+    }
+    return {{"crops", GameSerializer::donation_set_to_json(data.crops)},
+            {"minerals", GameSerializer::donation_set_to_json(data.minerals)},
+            {"animal_products", GameSerializer::donation_set_to_json(data.animal_products)},
+            {"donated_gold", data.donated_gold},
+            {"money_completion_day", data.money_completion_day},
+            {"combat_progress", combat_progress},
+            {"rewarded_players", rewarded_players}};
+}
+
+CommunityCenterSaveData GameSerializer::community_center_from_json(const nlohmann::json& json) {
+    CommunityCenterSaveData data{
+            .crops = GameSerializer::donation_set_from_json(json.at("crops")),
+            .minerals = GameSerializer::donation_set_from_json(json.at("minerals")),
+            .animal_products = GameSerializer::donation_set_from_json(json.at("animal_products")),
+            .donated_gold = read_integer(json.at("donated_gold")),
+            .money_completion_day = read_integer(json.at("money_completion_day")),
+            .combat_progress = {},
+            .rewarded_players = {}};
+    const auto& combat_progress = json.at("combat_progress");
+    if (!combat_progress.is_array()) {
+        throw InvalidItemError();
+    }
+    for (const auto& entry: combat_progress) {
+        const PlayerId id = read_player_id(entry.at("player_id"));
+        if (data.combat_progress.count(id)) {
+            throw InvalidIndexError();
+        }
+        data.combat_progress.emplace(
+                id, GameSerializer::combat_progress_from_json(entry.at("progress")));
+    }
+    const auto& rewarded_players = json.at("rewarded_players");
+    if (!rewarded_players.is_array()) {
+        throw InvalidItemError();
+    }
+    for (const auto& entry: rewarded_players) {
+        const int type = read_integer(entry.at("set_type"));
+        if (type < static_cast<int>(CommunitySetType::CROPS) ||
+            type > static_cast<int>(CommunitySetType::MONEY)) {
+            throw InvalidCommunitySetError();
+        }
+        const auto set_type = static_cast<CommunitySetType>(type);
+        if (data.rewarded_players.count(set_type)) {
+            throw InvalidCommunitySetError();
+        }
+        const auto& players = entry.at("players");
+        if (!players.is_array()) {
+            throw InvalidItemError();
+        }
+        std::set<PlayerId> recipients;
+        for (const auto& player: players) {
+            const PlayerId id = read_player_id(player);
+            if (!recipients.insert(id).second) {
+                throw InvalidIndexError();
+            }
+        }
+        data.rewarded_players.emplace(set_type, recipients);
+    }
+    return data;
+}
+
+nlohmann::json GameSerializer::chicken_to_json(const ChickenSaveData& data) {
+    return {{"id", data.id},
+            {"position", {{"x", data.position.x}, {"y", data.position.y}}},
+            {"time_since_last_production", data.time_since_last_production},
+            {"available_eggs", data.available_eggs}};
+}
+
+nlohmann::json GameSerializer::cow_to_json(const CowSaveData& data) {
+    return {{"id", data.id},
+            {"position", {{"x", data.position.x}, {"y", data.position.y}}},
+            {"time_since_last_production", data.time_since_last_production}};
+}
+
+
+uint16_t GameSerializer::read_animal_id(const nlohmann::json& value) {
+    const int id = read_integer(value);
+    if (id < 0 || id > UINT16_MAX) {
+        throw InvalidIndexError();
+    }
+    return static_cast<uint16_t>(id);
+}
+
+Position GameSerializer::read_animal_position(const nlohmann::json& json) {
+    const int x = read_integer(json.at("x"));
+    const int y = read_integer(json.at("y"));
+    if (x < INT16_MIN || x > INT16_MAX || y < INT16_MIN || y > INT16_MAX) {
+        throw InvalidPositionError();
+    }
+    return Position{static_cast<int16_t>(x), static_cast<int16_t>(y)};
+}
+
+ChickenSaveData GameSerializer::chicken_from_json(const nlohmann::json& json) {
+    return ChickenSaveData{
+            .id = read_animal_id(json.at("id")),
+            .position = read_animal_position(json.at("position")),
+            .time_since_last_production = read_integer(json.at("time_since_last_production")),
+            .available_eggs = read_integer(json.at("available_eggs"))};
+}
+
+CowSaveData GameSerializer::cow_from_json(const nlohmann::json& json) {
+    return CowSaveData{
+            .id = read_animal_id(json.at("id")),
+            .position = read_animal_position(json.at("position")),
+            .time_since_last_production = read_integer(json.at("time_since_last_production"))};
+}
+
+int GameSerializer::read_crop_integer(const nlohmann::json& value) {
+    if (!value.is_number_integer()) {
+        throw InvalidCropError();
+    }
+    return value.get<int>();
+}
+
+nlohmann::json GameSerializer::crop_to_json(const CropSaveData& data) {
+    return {{"type", static_cast<int>(data.type)},
+            {"crop_growth_days", data.crop_growth_days},
+            {"water_per_day", data.water_per_day},
+            {"base_gold_price", data.base_gold_price},
+            {"crop_age", data.crop_age},
+            {"time_from_last_water", data.time_from_last_water},
+            {"accumulated_watering_delay", data.accumulated_watering_delay},
+            {"regrow_days", data.regrow_days}};
+}
+
+CropSaveData GameSerializer::crop_from_json(const nlohmann::json& json) {
+    const int type = read_crop_integer(json.at("type"));
+    if (type < static_cast<int>(CropType::STRAWBERRY) ||
+        type > static_cast<int>(CropType::PUMPKIN)) {
+        throw InvalidCropError();
+    }
+
+    return CropSaveData{
+            .type = static_cast<CropType>(type),
+            .crop_growth_days = read_crop_integer(json.at("crop_growth_days")),
+            .water_per_day = read_crop_integer(json.at("water_per_day")),
+            .base_gold_price = read_crop_integer(json.at("base_gold_price")),
+            .crop_age = read_crop_integer(json.at("crop_age")),
+            .time_from_last_water = read_crop_integer(json.at("time_from_last_water")),
+            .accumulated_watering_delay = read_crop_integer(json.at("accumulated_watering_delay")),
+            .regrow_days = read_crop_integer(json.at("regrow_days"))};
+}
+
+nlohmann::json GameSerializer::soil_to_json(const SoilSaveData& data) {
+    nlohmann::json crop = nullptr;
+
+    if (data.planted_crop.has_value()) {
+        crop = GameSerializer::crop_to_json(data.planted_crop.value());
+    }
+
+    return {{"is_treated", data.is_treated}, {"planted_crop", crop}};
+}
+
+SoilSaveData GameSerializer::soil_from_json(const nlohmann::json& json) {
+    SoilSaveData data{.is_treated = json.at("is_treated").get<bool>(),
+                      .planted_crop = std::nullopt};
+
+    const auto& crop = json.at("planted_crop");
+    if (!crop.is_null()) {
+        data.planted_crop = GameSerializer::crop_from_json(crop);
+    }
+
+    return data;
+}
+
+nlohmann::json GameSerializer::chest_to_json(const ChestSaveData& data) {
+    return {{"position", {{"x", data.position.x}, {"y", data.position.y}}},
+            {"width", data.width},
+            {"height", data.height},
+            {"inventory", GameSerializer::inventory_to_json(data.inventory)}};
+}
+
+ChestSaveData GameSerializer::chest_from_json(const nlohmann::json& json) {
+    if (!json.at("width").is_number_integer() || !json.at("height").is_number_integer()) {
+        throw InvalidPositionError();
+    }
+
+    const auto& position = json.at("position");
+
+    return ChestSaveData{.position = WorldPosition{position.at("x").get<double>(),
+                                                   position.at("y").get<double>()},
+                         .width = json.at("width").get<int>(),
+                         .height = json.at("height").get<int>(),
+                         .inventory = GameSerializer::inventory_from_json(json.at("inventory"))};
+}

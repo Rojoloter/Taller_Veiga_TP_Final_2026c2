@@ -1,0 +1,62 @@
+#ifndef GAME_SERIALIZER_H
+#define GAME_SERIALIZER_H
+
+#include <cstdint>
+#include <map>
+#include <optional>
+#include <set>
+#include <vector>
+
+#include <nlohmann/json.hpp>
+
+#include "animal_save_data.h"
+#include "chest_save_data.h"
+#include "combat_progress_save_data.h"
+#include "community_center_save_data.h"
+#include "crop_save_data.h"
+#include "donation_set_save_data.h"
+#include "player_save_date.h"
+#include "soil_save_data.h"
+
+// Convierte los estados guardados a JSON y viceversa
+class GameSerializer {
+    static int read_integer(const nlohmann::json& value);
+    static int read_combat_integer(const nlohmann::json& value);
+    static int read_crop_integer(const nlohmann::json& value);
+    static uint16_t read_animal_id(const nlohmann::json& value);
+    static Position read_animal_position(const nlohmann::json& json);
+    static PlayerId read_player_id(const nlohmann::json& value);
+    static std::map<int, std::set<int>> read_defeated(const nlohmann::json& groups);
+
+public:
+    static nlohmann::json inventory_to_json(const std::vector<std::optional<ItemStack>>& slots);
+    static std::vector<std::optional<ItemStack>> inventory_from_json(const nlohmann::json& json);
+
+    static nlohmann::json player_to_json(const PlayerSaveData& data);
+    static PlayerSaveData player_from_json(const nlohmann::json& json);
+
+    static nlohmann::json donation_set_to_json(const DonationSetSaveData& data);
+    static DonationSetSaveData donation_set_from_json(const nlohmann::json& json);
+
+    static nlohmann::json combat_progress_to_json(const CombatProgressSaveData& data);
+    static CombatProgressSaveData combat_progress_from_json(const nlohmann::json& json);
+
+    static nlohmann::json community_center_to_json(const CommunityCenterSaveData& data);
+    static CommunityCenterSaveData community_center_from_json(const nlohmann::json& json);
+
+    static nlohmann::json chicken_to_json(const ChickenSaveData& data);
+    static ChickenSaveData chicken_from_json(const nlohmann::json& json);
+    static nlohmann::json cow_to_json(const CowSaveData& data);
+    static CowSaveData cow_from_json(const nlohmann::json& json);
+
+    static nlohmann::json crop_to_json(const CropSaveData& data);
+    static CropSaveData crop_from_json(const nlohmann::json& json);
+
+    static nlohmann::json soil_to_json(const SoilSaveData& data);
+    static SoilSaveData soil_from_json(const nlohmann::json& json);
+
+    static nlohmann::json chest_to_json(const ChestSaveData& data);
+    static ChestSaveData chest_from_json(const nlohmann::json& json);
+};
+
+#endif
