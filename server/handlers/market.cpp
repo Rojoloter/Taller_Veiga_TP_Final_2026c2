@@ -7,7 +7,6 @@
 #include <utility>
 
 #include "common/messages/player_events.h"
-
 #include "server/server_error.h"
 
 namespace {

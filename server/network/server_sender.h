@@ -4,7 +4,6 @@
 #include "common/messages/events.h"
 #include "common/threads/queue.h"
 #include "common/threads/thread.h"
-
 #include "server/network/server_protocol.h"
 
 // Hilo que saca eventos de la cola del cliente y se los envía por el socket.

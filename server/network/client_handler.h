@@ -5,7 +5,6 @@
 #include "common/network/protocol.h"
 #include "common/network/socket.h"
 #include "common/threads/queue.h"
-
 #include "server/match/game_manager.h"
 #include "server/network/server_protocol.h"
 #include "server/network/server_receiver.h"

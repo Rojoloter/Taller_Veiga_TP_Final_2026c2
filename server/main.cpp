@@ -5,9 +5,8 @@
 
 #include "../common/resources_path.h"
 #include "config/game_config.h"
-
-#include "server/network/acceptor.h"
 #include "server/match/game_manager.h"
+#include "server/network/acceptor.h"
 
 int main(int argc, char* argv[]) {
     if (argc != 2) {

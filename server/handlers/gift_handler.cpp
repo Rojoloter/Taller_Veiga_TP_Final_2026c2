@@ -6,7 +6,6 @@
 
 #include "common/game/item_names.h"
 #include "common/messages/player_events.h"
-
 #include "server/server_error.h"
 
 namespace {

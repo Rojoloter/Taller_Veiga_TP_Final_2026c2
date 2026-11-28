@@ -194,8 +194,8 @@ public:
 
 class RoomAlreadyHasSkullError: public GameLogicError {
 public:
-        RoomAlreadyHasSkullError(): GameLogicError("Error: la sala ya tiene una calavera") {}
- };
+    RoomAlreadyHasSkullError(): GameLogicError("Error: la sala ya tiene una calavera") {}
+};
 
 // Errores de inventario e items
 
@@ -264,8 +264,8 @@ public:
     InvalidGiftError(): GameLogicError("Error: el regalo es inválido") {}
 };
 
-//Errores de guardado
-class SaveFileError : public ServerError {
+// Errores de guardado
+class SaveFileError: public ServerError {
 public:
     explicit SaveFileError(const std::string& message): ServerError(message) {}
 };

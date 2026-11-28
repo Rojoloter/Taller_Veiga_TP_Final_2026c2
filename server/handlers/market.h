@@ -12,7 +12,6 @@
 #include "server/game_logic/market/animal_shop.h"
 #include "server/game_logic/market/item_shop.h"
 #include "server/game_logic/market/rotating_catalog.h"
-
 #include "server/match/targeted_event.h"
 
 // TODO: mover las tiendas al Game cuando tengan estado del mundo (el

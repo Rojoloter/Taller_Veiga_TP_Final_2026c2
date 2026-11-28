@@ -6,7 +6,6 @@
 #include <vector>
 
 #include "common/messages/types.h"
-
 #include "server/handlers/cheat_handler.h"
 #include "server/handlers/community_center_handler.h"
 #include "server/handlers/market.h"

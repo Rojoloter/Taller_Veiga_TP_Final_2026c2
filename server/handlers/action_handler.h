@@ -9,7 +9,6 @@
 #include "common/messages/commands.h"
 #include "common/messages/types.h"
 #include "server/game_logic/game.h"
-
 #include "server/handlers/market.h"
 #include "server/match/targeted_event.h"
 

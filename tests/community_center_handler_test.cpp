@@ -13,8 +13,8 @@
 #include "common/messages/player_events.h"
 #include "common/messages/types.h"
 #include "common/messages/world_events.h"
-#include "server/handlers/chat_handler.h"
 #include "server/game_logic/inventory/item.h"
+#include "server/handlers/chat_handler.h"
 #include "tests/test_maps.h"
 
 namespace {

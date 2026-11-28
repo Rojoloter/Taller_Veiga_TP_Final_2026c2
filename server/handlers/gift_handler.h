@@ -10,7 +10,6 @@
 #include "common/messages/types.h"
 #include "server/game_logic/game.h"
 #include "server/game_logic/inventory/gift_offer.h"
-
 #include "server/match/targeted_event.h"
 
 /*

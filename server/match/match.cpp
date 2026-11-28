@@ -10,7 +10,6 @@
 #include <variant>
 
 #include "server/persistance/game_storage.h"
-
 #include "server/server_error.h"
 
 Match::Match(const std::string& code, const std::string& name, uint8_t max_players, Map map,
@@ -213,9 +212,7 @@ void Match::handle(PlayerId id, const ChestMoveCommand& cmd) { send(chest_handle
 
 void Match::handle(PlayerId id, const CloseChestCommand&) { chest_handler.close(id); }
 
-void Match::handle(PlayerId, const EnableMultiplayerCommand&) {
-    enable_multiplayer();
-}
+void Match::handle(PlayerId, const EnableMultiplayerCommand&) { enable_multiplayer(); }
 
 void Match::enable_multiplayer() {
     {
@@ -265,8 +262,11 @@ void Match::on_zone_changed(PlayerId id, ZoneId antes) {
 MatchSaveData Match::get_save_data() {
     std::lock_guard<std::mutex> lock(mutex);
 
-    MatchSaveData data{
-            .code = code, .game = game.get_save_data(), .player_ids = {}, .hairstyles = {}, .multiplayer = multiplayer};
+    MatchSaveData data{.code = code,
+                       .game = game.get_save_data(),
+                       .player_ids = {},
+                       .hairstyles = {},
+                       .multiplayer = multiplayer};
 
     std::set<PlayerId> saved_ids;
 
@@ -294,7 +294,7 @@ std::optional<SavedGameInfo> Match::get_saved_game_info(const std::string& playe
         return std::nullopt;
     }
     const auto hairstyle = saved_hairstyles.find(player_name);
-    // Multijugador: si se unió alguien más que el que la creó.
+    // Multijugador: si alguien tocó "Código Multiplayer" (enable_multiplayer).
     return SavedGameInfo{code, name, player_name,
                          hairstyle == saved_hairstyles.end() ? HairstyleId{0} : hairstyle->second,
                          multiplayer};

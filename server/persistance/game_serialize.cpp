@@ -22,7 +22,10 @@ nlohmann::json GameSerializer::match_to_json(const MatchSaveData& data) {
                  {"hairstyle", hairstyle == data.hairstyles.end() ? 0 : hairstyle->second}});
     }
 
-    return {{"code", data.code}, {"game", game_to_json(data.game)}, {"characters", characters}, {"multiplayer", data.multiplayer}};
+    return {{"code", data.code},
+            {"game", game_to_json(data.game)},
+            {"characters", characters},
+            {"multiplayer", data.multiplayer}};
 }
 
 MatchSaveData GameSerializer::match_from_json(const nlohmann::json& json) {

@@ -11,7 +11,6 @@
 #include "common/messages/player_events.h"
 #include "server/game_logic/farm/crop_factory.h"
 #include "server/game_logic/inventory/item.h"
-
 #include "server/server_error.h"
 
 namespace {

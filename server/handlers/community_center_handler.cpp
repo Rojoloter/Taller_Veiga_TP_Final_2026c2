@@ -12,7 +12,6 @@
 #include "common/messages/mine_events.h"
 #include "common/messages/player_events.h"
 #include "common/messages/world_events.h"
-
 #include "server/handlers/market.h"
 #include "server/server_error.h"
 

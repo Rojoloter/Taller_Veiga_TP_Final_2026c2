@@ -6,7 +6,6 @@
 
 #include "common/messages/commands.h"
 #include "common/network/byte_io.h"
-
 #include "server/server_error.h"
 
 ServerReceiver::ServerReceiver(ServerProtocol& protocol, GameManager& manager,

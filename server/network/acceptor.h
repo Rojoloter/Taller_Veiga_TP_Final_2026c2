@@ -5,9 +5,8 @@
 
 #include "common/network/socket.h"
 #include "common/threads/thread.h"
-
-#include "server/network/client_handler.h"
 #include "server/match/game_manager.h"
+#include "server/network/client_handler.h"
 
 class Acceptor: public Thread {
     Socket acc_socket;

@@ -12,7 +12,6 @@
 #include "common/messages/lobby.h"
 #include "common/messages/types.h"
 #include "server/config/game_config.h"
-
 #include "server/match/match.h"
 
 class GameManager {

@@ -8,7 +8,6 @@
 #include "common/network/protocol.h"
 #include "common/threads/queue.h"
 #include "common/threads/thread.h"
-
 #include "server/match/game_manager.h"
 #include "server/network/server_protocol.h"
 #include "server/network/server_sender.h"

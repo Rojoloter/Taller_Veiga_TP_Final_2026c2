@@ -12,7 +12,6 @@
 #include "common/messages/world_events.h"
 #include "server/game_logic/game.h"
 #include "server/game_logic/inventory/chest.h"
-
 #include "server/match/targeted_event.h"
 
 /*

@@ -57,11 +57,10 @@ struct CloseChestCommand {};
 // "Código Multiplayer" de la configuración).
 struct EnableMultiplayerCommand {};
 
-using ClientMessage =
-        std::variant<JoinCommand, MoveCommand, ConfirmNextDayCommand, DisconnectCommand,
-                     UseItemCommand, InteractCommand, ChatCommand, OfferGiftCommand,
-                     AnswerGiftCommand, ChestMoveCommand, CloseChestCommand,
-                     EnableMultiplayerCommand>;
+using ClientMessage = std::variant<JoinCommand, MoveCommand, ConfirmNextDayCommand,
+                                   DisconnectCommand, UseItemCommand, InteractCommand, ChatCommand,
+                                   OfferGiftCommand, AnswerGiftCommand, ChestMoveCommand,
+                                   CloseChestCommand, EnableMultiplayerCommand>;
 
 /*
  * Lo que el Receiver de cada cliente empuja a la cola compartida del game

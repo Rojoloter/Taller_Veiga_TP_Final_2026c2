@@ -12,7 +12,6 @@
 #include "common/map/map_file.h"
 #include "common/resources_path.h"
 #include "server/persistance/game_storage.h"
-
 #include "server/server_error.h"
 
 namespace {

@@ -7,7 +7,6 @@
 #include "common/map/zone_io.h"
 #include "common/messages/types.h"
 #include "common/network/byte_io.h"
-
 #include "server/server_error.h"
 
 namespace {
