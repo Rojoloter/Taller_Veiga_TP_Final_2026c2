@@ -1,0 +1,80 @@
+@startuml clases_match
+title Match y sus colaboradores
+skinparam classAttributeIconSize 0
+hide empty members
+
+class Match <<thread>> {
+  - code : string
+  - multiplayer : bool
+  - player_ids : map<string, PlayerId>
+  - command_queue : Queue<PlayerCommand>
+  - pending : vector<ServerMessage>
+  - mutex
+  + add_player(queue, name, hairstyle) : JoinResult
+  + remove_player(id)
+  + enable_multiplayer()
+  + run()
+  - tick(dt_ms)
+  - process_commands()
+  - handle(id, XxxCommand)
+  - send(vector<TargetedEvent>)
+  - save_game()
+}
+
+class Game {
+  + add_player(id)
+  + tick(dt_ms)
+  + get_save_data()
+}
+
+class ActionHandler {
+  + move(id, dir) : MoveOutcome
+  + use_item(...)
+  + interact(...)
+}
+class ChatHandler
+class CheatHandler
+class Market
+class GiftHandler
+class ChestHandler
+class CommunityCenterHandler
+
+class Broadcaster {
+  + add(id, queue)
+  + remove(id)
+  + send_to(id, msg)
+  + broadcast(msgs)
+}
+
+class TargetedEvent {
+  destinatario (uno o todos)
+  event : ServerMessage
+}
+
+class GameStorage <<persistance>> {
+  guarda / carga saves/<código>.json
+}
+
+Match *-- Game
+Match *-- ActionHandler
+Match *-- ChatHandler
+Match *-- CheatHandler
+Match *-- Market
+Match *-- GiftHandler
+Match *-- ChestHandler
+Match *-- CommunityCenterHandler
+Match *-- Broadcaster
+
+ActionHandler --> Game
+GiftHandler --> Game
+ChestHandler --> Game
+CommunityCenterHandler --> Game
+Market --> Game
+CheatHandler --> Game
+ChatHandler --> Market : /comprar, /vender
+ChatHandler --> CheatHandler : /cheat
+
+ActionHandler ..> TargetedEvent : devuelve
+ChatHandler ..> TargetedEvent : devuelve
+Match ..> GameStorage : save_game()\nal empezar el día
+@enduml

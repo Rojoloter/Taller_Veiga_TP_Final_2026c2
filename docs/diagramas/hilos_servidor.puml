@@ -1,0 +1,66 @@
+@startuml hilos_servidor
+title Servidor: hilos y colas
+skinparam classAttributeIconSize 0
+hide empty members
+
+class Acceptor <<thread>> {
+  - clients : list<ClientHandler>
+  + run()
+  + stop()
+  - reap_dead()
+}
+
+class ClientHandler {
+  - protocol : ServerProtocol
+  - event_queue : Queue<ServerMessage>
+  + start()
+  + stop()
+  + is_dead() : bool
+}
+
+class ServerReceiver <<thread>> {
+  + run()
+  - lobby() : optional<JoinResult>
+  - receive_commands(JoinResult)
+}
+
+class ServerSender <<thread>> {
+  + run()
+  + stop()
+}
+
+class GameManager <<mutex>> {
+  - matches : map<string, unique_ptr<Match>>
+  + create_game(...) : JoinResult
+  + join_game(...) : JoinResult
+  + list_maps()
+  + list_saved_games(...)
+  + stop_all()
+}
+
+class Match <<thread>> {
+  - command_queue : Queue<PlayerCommand>
+  + add_player(...) : JoinResult
+  + remove_player(id)
+  + run()
+}
+
+class Broadcaster <<mutex>> {
+  - queues : map<PlayerId, Queue<ServerMessage>*>
+  + send_to(id, msg)
+  + broadcast(msgs)
+}
+
+Acceptor "1" *-- "*" ClientHandler
+Acceptor --> GameManager
+ClientHandler *-- ServerReceiver
+ClientHandler *-- ServerSender
+ServerReceiver --> GameManager : lobby
+ServerReceiver --> ServerSender : start() al salir del lobby
+GameManager "1" *-- "*" Match
+Match *-- Broadcaster
+
+ServerReceiver ..> Match : push(PlayerCommand)\n[command_queue]
+Broadcaster ..> ClientHandler : push(ServerMessage)\n[event_queue]
+ServerSender ..> ClientHandler : pop()\n[event_queue]
+@enduml

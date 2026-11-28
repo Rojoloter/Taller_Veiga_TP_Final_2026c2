@@ -1,0 +1,37 @@
+@startuml secuencia_comando
+title Un comando durante la partida (MOVE)
+autonumber
+
+participant "Cliente A" as CA
+participant "ServerReceiver A" as RA
+queue "command_queue\n(de la partida)" as CQ
+participant "Match\n(game loop)" as M
+participant "ActionHandler" as AH
+participant "Game" as G
+participant "Broadcaster" as B
+queue "event_queue A" as QA
+queue "event_queue B" as QB
+participant "ServerSender A" as SA
+participant "ServerSender B" as SB
+participant "Cliente B" as CB
+
+CA -> RA : MOVE {dir}
+RA -> CQ : push(PlayerCommand{idA, MoveCommand})
+
+== próximo tick (cada ~33 ms) ==
+M -> CQ : try_pop() hasta vaciarla
+M -> M : std::visit → handle(idA, MoveCommand)
+M -> AH : move(idA, dir)
+AH -> G : mover si la baldosa está libre
+AH --> M : MoveOutcome {result, eventos}
+M -> M : pending += PLAYER_MOVED
+M -> G : tick(dt) (reloj, cultivos, enemigos)
+M -> B : broadcast(pending)
+B -> QA : push(PLAYER_MOVED)
+B -> QB : push(PLAYER_MOVED)
+
+SA -> QA : pop()
+SA -> CA : PLAYER_MOVED
+SB -> QB : pop()
+SB -> CB : PLAYER_MOVED
+@enduml

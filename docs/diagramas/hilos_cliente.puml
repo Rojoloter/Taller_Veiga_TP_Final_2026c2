@@ -1,0 +1,90 @@
+@startuml hilos_cliente
+title Cliente: hilos y colas
+skinparam classAttributeIconSize 0
+hide empty members
+
+class Lobby {
+  + run() : LobbyResult
+}
+
+class GameLoop <<hilo principal>> {
+  - FRAME_DURATION = 16 ms
+  - running : bool
+  + run()
+  - handle_input()
+  - send_movement()
+  - process_server_events()
+  - do_panel_action(accion)
+}
+
+class InputHandler <<parser>> {
+  + pressed_direction(ev)
+  + to_command(ev)
+}
+
+class MovementRepeater <<caminata>> {
+  + press(dir)
+  + release(dir)
+  + update(ahora, paso_ms) : optional<Direction>
+}
+
+class Connection <<conexion>> {
+  + send(ClientMessage)
+  + try_pop_event() : optional<ServerMessage>
+  + is_connected() : bool
+}
+
+class ClientProtocol {
+  + send_lobby_command(LobbyCommand)
+  + receive_lobby_response() : LobbyResponse
+  + send_command_to_server(ClientMessage)
+  + receive_event_from_server() : ServerMessage
+}
+
+class ClientSender <<thread>> {
+  + run()
+  + stop()
+}
+
+class ClientReceiver <<thread>> {
+  + run()
+}
+
+class "Queue<ClientMessage>" as QOut
+class "Queue<ServerMessage>" as QIn
+
+class GameState <<partida>> {
+  + update(ServerMessage)
+  + get_inventory()
+  + get_my_zone()
+}
+
+class GameView <<imagen>> {
+  + render(...)
+  + play_action(...)
+  + tile_at(x, y)
+}
+
+Lobby --> ClientProtocol : lobby sincrónico
+Lobby ..> GameLoop : LobbyResult\n(id, código)
+
+GameLoop *-- Connection
+GameLoop *-- GameState
+GameLoop *-- GameView
+GameLoop *-- InputHandler
+GameLoop *-- MovementRepeater
+GameView ..> GameState : lee para dibujar
+
+Connection --> ClientProtocol : referencia\n(viene del lobby)
+Connection *-- QOut
+Connection *-- QIn
+Connection *-- ClientSender
+Connection *-- ClientReceiver
+
+ClientSender ..> QOut : pop
+ClientSender --> ClientProtocol : send_command_to_server
+ClientReceiver --> ClientProtocol : receive_event_from_server
+ClientReceiver ..> QIn : push
+GameLoop ..> QOut : push (conexion.send)
+GameLoop ..> QIn : try_pop (cada frame)
+@enduml
