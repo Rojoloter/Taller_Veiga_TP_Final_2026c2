@@ -436,6 +436,8 @@ ClientMessage ServerProtocol::receive_message_body(Operation operation) {
         }
         case Operation::CLOSE_CHEST:
             return CloseChestCommand{};
+        case Operation::ENABLE_MULTIPLAYER:
+            return EnableMultiplayerCommand{};
         default:
             throw InvalidOperationError();
     }

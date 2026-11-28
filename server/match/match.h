@@ -60,6 +60,8 @@ class Match: public Thread {
     // Y su peinado: al retomar, el personaje vuelve con el que tenía.
     std::map<std::string, HairstyleId> saved_hairstyles;
 
+    bool multiplayer = false;
+
     // La llenan los Receiver de cada cliente (push) y la vacía el loop (try_pop).
     Queue<PlayerCommand> command_queue;
 
@@ -96,6 +98,7 @@ class Match: public Thread {
     void handle(PlayerId id, const AnswerGiftCommand& cmd);
     void handle(PlayerId id, const ChestMoveCommand& cmd);
     void handle(PlayerId id, const CloseChestCommand& cmd);
+    void handle(PlayerId id, const EnableMultiplayerCommand& cmd);
 
     // Manda cada evento a su destinatario: a uno solo, en el momento, o a todos al final del tick.
     void send(const std::vector<TargetedEvent>& events);
@@ -131,8 +134,6 @@ public:
     // Registra la cola de eventos del cliente, le asigna un id y encola un
     // JoinCommand para que el loop lo agregue al Game.
     // Lanza error si la partida ya está llena
-    // TODO: Más adelante: rechazar si la partida no es multiplayer, e identificar al jugador
-    // por su personaje para que al retomar recupere su estado.
     JoinResult add_player(Queue<ServerMessage>& event_queue, const std::string& player_name,
                           HairstyleId hairstyle);
 
@@ -140,6 +141,9 @@ public:
     // Match ya no va a usar esa cola. Encola un DisconnectCommand para
     // que el loop lo saque del Game y avise al resto.
     void remove_player(PlayerId id);
+
+    // Abre la partida para que se unan personajes nuevos con el código.
+    void enable_multiplayer();
 
     void run() override;
 

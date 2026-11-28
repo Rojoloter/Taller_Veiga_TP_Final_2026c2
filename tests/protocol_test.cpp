@@ -603,3 +603,11 @@ TEST(Protocol, BloodEventRoundTrip) {
         EXPECT_EQ(received->stains[i].y, sent.stains[i].y) << i;
     }
 }
+
+// --- Multiplayer ---
+TEST(Protocol, EnableMultiplayerCommandRoundTrip) {
+    Connection conn;
+    conn.client.send_command_to_server(EnableMultiplayerCommand{});
+    const ClientMessage message = conn.server.receive_message_from_client();
+    EXPECT_NE(std::get_if<EnableMultiplayerCommand>(&message), nullptr);
+}

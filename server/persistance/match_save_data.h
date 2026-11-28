@@ -16,6 +16,8 @@ struct MatchSaveData {
     // El peinado de cada personaje (por nombre), para mostrarlo al listar las
     // partidas y que vuelva igual al retomar.
     std::map<std::string, HairstyleId> hairstyles;
+
+    bool multiplayer = false;
 };
 
 #endif

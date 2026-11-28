@@ -41,7 +41,8 @@ Match::Match(const MatchSaveData& data):
         gift_handler(game),
         chest_handler(game),
         player_ids(data.player_ids),
-        saved_hairstyles(data.hairstyles) {
+        saved_hairstyles(data.hairstyles),
+        multiplayer(data.multiplayer) {
     if (player_ids.size() != data.game.players.size()) {
         throw InvalidItemError();
     }
@@ -212,6 +213,25 @@ void Match::handle(PlayerId id, const ChestMoveCommand& cmd) { send(chest_handle
 
 void Match::handle(PlayerId id, const CloseChestCommand&) { chest_handler.close(id); }
 
+void Match::handle(PlayerId, const EnableMultiplayerCommand&) {
+    enable_multiplayer();
+}
+
+void Match::enable_multiplayer() {
+    {
+        std::lock_guard<std::mutex> lock(mutex);
+        if (multiplayer) {
+            return;
+        }
+        multiplayer = true;
+    }
+    // a todos: ahora se puede invitar con el código.
+    pending.push_back(ChatMessageEvent{.kind = ChatKind::SYSTEM,
+                                       .from = "",
+                                       .text = "La partida ahora es multijugador: compartí el "
+                                               "código para que se unan otros."});
+}
+
 void Match::handle(PlayerId id, const ChatCommand& cmd) {
     const ZoneId antes = game.get_player_zone_id(id);
     send(chat_handler.handle(id, cmd.text));
@@ -246,7 +266,7 @@ MatchSaveData Match::get_save_data() {
     std::lock_guard<std::mutex> lock(mutex);
 
     MatchSaveData data{
-            .code = code, .game = game.get_save_data(), .player_ids = {}, .hairstyles = {}};
+            .code = code, .game = game.get_save_data(), .player_ids = {}, .hairstyles = {}, .multiplayer = multiplayer};
 
     std::set<PlayerId> saved_ids;
 
@@ -277,7 +297,7 @@ std::optional<SavedGameInfo> Match::get_saved_game_info(const std::string& playe
     // Multijugador: si se unió alguien más que el que la creó.
     return SavedGameInfo{code, name, player_name,
                          hairstyle == saved_hairstyles.end() ? HairstyleId{0} : hairstyle->second,
-                         player_ids.size() > 1};
+                         multiplayer};
 }
 
 void Match::save_game() {
@@ -362,6 +382,9 @@ JoinResult Match::add_player(Queue<ServerMessage>& event_queue, const std::strin
             hairstyle = guardado->second;
         }
     } else {
+        if (!player_ids.empty() && !multiplayer) {
+            throw GameNotMultiplayerError();
+        }
         if (player_ids.size() >= max_players) {
             throw GameFullError();
         }

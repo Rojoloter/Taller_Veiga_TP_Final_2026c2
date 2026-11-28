@@ -122,6 +122,12 @@ Encoder encode(const ListMapsCommand&) {
     return message;
 }
 
+Encoder encode(const EnableMultiplayerCommand&) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Operation::ENABLE_MULTIPLAYER));
+    return message;
+}
+
 // El DisconnectCommand lo genera el server cuando un cliente se va: nunca
 // viaja por el socket.
 Encoder encode(const DisconnectCommand&) { throw std::logic_error("MENSAJE DESCONOCIDO"); }

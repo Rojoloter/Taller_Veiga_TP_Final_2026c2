@@ -115,11 +115,11 @@ std::optional<SavedGameInfo> GameManager::find_in_saves(const SavedGameQuery& qu
             return std::nullopt;
         }
         const auto hairstyle = data.hairstyles.find(query.player_name);
-        // Multijugador: si se unió alguien más que el que la creó.
+
         return SavedGameInfo{
                 query.inv_code, data.game.game_name, query.player_name,
                 hairstyle == data.hairstyles.end() ? HairstyleId{0} : hairstyle->second,
-                data.player_ids.size() > 1};
+                data.multiplayer};
     } catch (const std::exception&) {
         return std::nullopt;  // Un guardado ilegible es como uno que no existe.
     }

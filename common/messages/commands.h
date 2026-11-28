@@ -53,10 +53,15 @@ struct ChestMoveCommand {
 // Cerrar el cofre que tengo abierto.
 struct CloseChestCommand {};
 
+// Abrir la partida para que se unan otros personajes con el código (botón
+// "Código Multiplayer" de la configuración).
+struct EnableMultiplayerCommand {};
+
 using ClientMessage =
         std::variant<JoinCommand, MoveCommand, ConfirmNextDayCommand, DisconnectCommand,
                      UseItemCommand, InteractCommand, ChatCommand, OfferGiftCommand,
-                     AnswerGiftCommand, ChestMoveCommand, CloseChestCommand>;
+                     AnswerGiftCommand, ChestMoveCommand, CloseChestCommand,
+                     EnableMultiplayerCommand>;
 
 /*
  * Lo que el Receiver de cada cliente empuja a la cola compartida del game

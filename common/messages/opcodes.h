@@ -31,6 +31,7 @@ enum class Operation : uint8_t {
     CLOSE_CHEST = 11,       // Cerrar el cofre abierto.
     LIST_MAPS = 12,         // Lobby: pedir los mapas con los que se puede crear una partida.
     LIST_SAVED_GAMES = 13,  // Lobby: preguntar cuáles de mis partidas anotadas siguen existiendo.
+    ENABLE_MULTIPLAYER = 14,  // Habilitar el multiplayer.
 };
 
 /*
