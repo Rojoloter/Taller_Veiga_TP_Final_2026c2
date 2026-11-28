@@ -19,6 +19,7 @@
 #include "farm_save_data.h"
 #include "furniture_save_data.h"
 #include "game_save_data.h"
+#include "match_save_data.h"
 #include "player_save_date.h"
 #include "soil_save_data.h"
 
@@ -42,6 +43,9 @@ class GameSerializer {
     static std::map<int, std::set<int>> read_defeated(const nlohmann::json& groups);
 
 public:
+    static nlohmann::json match_to_json(const MatchSaveData& data);
+    static MatchSaveData match_from_json(const nlohmann::json& json);
+
     static nlohmann::json game_to_json(const GameSaveData& data);
     static GameSaveData game_from_json(const nlohmann::json& json);
 

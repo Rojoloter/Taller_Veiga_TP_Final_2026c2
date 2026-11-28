@@ -12,11 +12,11 @@ public:
 
     // --- Lobby (sincrónico, antes de levantar el ServerSender) ---
 
-    // Recibe un CREATE o un JOIN. Devuelve false si el cliente se fue antes
-    // de mandar un comando.
+    // Recibe CREATE, JOIN, LIST_MAPS o LIST_SAVED_GAMES. Devuelve false si el
+    // cliente se fue antes de mandar un comando.
     bool try_receive_lobby_command(LobbyCommand& command);
 
-    // Responde a un CREATE o JOIN: JOINED si entró, LOBBY_ERROR si no.
+    // Responde a una consulta o al intento de entrar a una partida.
     void send_lobby_response(const LobbyResponse& response);
 
     // --- Partida (desde los hilos ServerReceiver y ServerSender) ---

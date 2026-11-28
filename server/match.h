@@ -2,6 +2,7 @@
 #define MATCH_H
 #include <map>
 #include <mutex>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -17,6 +18,7 @@
 #include "community_center_handler.h"
 #include "gift_handler.h"
 #include "market.h"
+#include "persistance/match_save_data.h"
 #include "targeted_event.h"
 
 class Match;
@@ -48,6 +50,9 @@ class Match: public Thread {
     GiftHandler gift_handler;
     ChestHandler chest_handler;
 
+    //Conserva los IDs de los personajes, aunque se desconecten
+    std::map<std::string, PlayerId> player_ids;
+
     // La llenan los Receiver de cada cliente (push) y la vacía el loop (try_pop).
     Queue<PlayerCommand> command_queue;
 
@@ -56,12 +61,13 @@ class Match: public Thread {
     std::vector<ServerMessage> pending;
 
     std::mutex mutex;
-    // Los ids de los jugadores conectados
-    std::set<PlayerId> ids_in_use;
-    // Desde dónde buscar el próximo id libre: se saltean los que están en uso,
-    // y un id liberado no se reusa enseguida (recién al dar toda la vuelta).
+    // Los IDs de todos los personajes, incluso los desconectados
+    std::set<PlayerId> reserved_ids;
+    // Los IDs de los jugadores conectados actualmente
+    std::set<PlayerId> connected_ids;
+    // Desde dónde buscar el próximo ID que no esté reservado
     PlayerId next_id = 0;
-    // El próximo id que no está en uso
+    // Reserva y devuelve el próximo ID libre
     PlayerId take_free_id();
     std::map<PlayerId, HairstyleId> hairstyles;
     // La última condición (despierto o desmayado) que se le mandó a todos de
@@ -97,10 +103,19 @@ class Match: public Thread {
     // pelea, la zona nueva y lo que hay en ella (a él) y su posición (a todos).
     void on_zone_changed(PlayerId id, ZoneId antes);
 
+    // Obtiene el estado para guardar desde el hilo del juego.
+    MatchSaveData get_save_data();
+
+    //Guarda el estado actual de la partida en su archivo
+    void save_game();
+
 public:
     // `config`: los valores de server.toml (sin config, los de por defecto).
     Match(const std::string& code, const std::string& name, uint8_t max_players, Map map,
           const GameConfig& config = GameConfig{});
+
+    // Restaura una partida sin conectar todavía a ningún jugador.
+    explicit Match(const MatchSaveData& data);
 
     // Registra la cola de eventos del cliente, le asigna un id y encola un
     // JoinCommand para que el loop lo agregue al Game.

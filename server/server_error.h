@@ -259,4 +259,10 @@ public:
     InvalidGiftError(): GameLogicError("Error: el regalo es inválido") {}
 };
 
+//Errores de guardado
+class SaveFileError : public ServerError {
+public:
+    explicit SaveFileError(const std::string& message): ServerError(message) {}
+};
+
 #endif

@@ -210,7 +210,9 @@ endif()
 
 if(TALLER_SERVER)
     add_executable(taller_server
-            server/persistance/crop_save_data.h)
+            server/persistance/crop_save_data.h
+            server/persistance/game_storage.cpp
+            server/persistance/game_storage.h)
 
     # Make them depend on taller_common lib
     add_dependencies(taller_server taller_common)

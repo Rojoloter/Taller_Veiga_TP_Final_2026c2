@@ -22,7 +22,7 @@ class ServerReceiver: public Thread {
     Queue<ServerMessage>& event_queue;
     ServerSender& sender;
 
-    // Fase lobby: atiende CREATE y JOIN hasta que el cliente entra a una
+    // Fase lobby: atiende consultas, CREATE y JOIN hasta que el cliente entra a una
     // partida. Devuelve nullopt si se va antes. Las respuestas las escribe
     // este hilo: el sender todavía no está corriendo, así que hay un solo
     // escritor en el socket.

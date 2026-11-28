@@ -26,7 +26,9 @@ GameSaveData Game::get_save_data() const {
     for (const auto& pair : players) {
         data.players.push_back(pair.second.get_save_data());
     }
-
+    for (const auto& pair : disconnected_players) {
+        data.players.push_back(pair.second.get_save_data());
+    }
     return data;
 }
 
@@ -177,11 +179,11 @@ Game::Game(const GameSaveData& data):
     }
 
     for (const auto& saved_player : data.players) {
-        if (players.count(saved_player.id) > 0) {
+        if (disconnected_players.count(saved_player.id) > 0) {
             throw ClientAlreadyInGameError();
         }
 
-        players.try_emplace(saved_player.id, saved_player);
+        disconnected_players.try_emplace(saved_player.id, saved_player);
     }
 
     for (size_t i = 0; i < map.cave.size(); ++i) {
@@ -269,6 +271,17 @@ Position Game::add_player(PlayerId player_id) {
     if (players.size() >= max_players) {
         throw GameFullError();
     }
+    const auto disconnected = disconnected_players.find(player_id);
+    if (disconnected != disconnected_players.end()) {
+        players.emplace(player_id, std::move(disconnected->second));
+        disconnected_players.erase(disconnected);
+        const auto [zone, tile] = wake_up_place(player_id);
+        players.at(player_id).teleport(zone, to_world(tile));
+        return tile;
+    }
+    if (players.size() + disconnected_players.size() >= max_players) {
+        throw GameFullError();
+    }
     const Position spawn = spawn_position();
     std::uniform_int_distribution<int> initial_gold(0, config.max_initial_gold);
     players.emplace(player_id, Player(config.player, player_id, to_world(spawn),
@@ -277,7 +290,11 @@ Position Game::add_player(PlayerId player_id) {
 }
 
 std::vector<ServerMessage> Game::remove_player(PlayerId player_id) {
-    players.erase(player_id);
+    const auto player = players.find(player_id);
+    if (player != players.end()) {
+        disconnected_players.emplace(player_id, std::move(player->second));
+        players.erase(player);
+    }
     if (day_cycle.on_player_left(player_id)) {
         return start_day();
     }

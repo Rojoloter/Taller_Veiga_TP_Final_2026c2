@@ -1,10 +1,11 @@
 #include "game_manager.h"
-
+#include "persistance/game_storage.h"
 #include <algorithm>
 #include <filesystem>
 #include <random>
 #include <string>
 #include <system_error>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -75,6 +76,46 @@ std::vector<std::string> GameManager::list_maps() const {
     return names;
 }
 
+std::vector<SavedGameInfo> GameManager::list_saved_games() const {
+    std::vector<SavedGameInfo> games;
+    const std::filesystem::path directory("saves");
+    try {
+        if (!std::filesystem::exists(directory)) {
+            return games;
+        }
+        for (const auto& entry: std::filesystem::directory_iterator(directory)) {
+            if (!entry.is_regular_file() || entry.path().extension() != ".json") {
+                continue;
+            }
+            const std::string code = entry.path().stem().string();
+            if (code.size() != CODE_LENGTH ||
+                code.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") != std::string::npos) {
+                continue;
+            }
+            try {
+                const MatchSaveData data = GameStorage::load(entry.path().string());
+                if (data.code != code) {
+                    continue;
+                }
+                for (const auto& character: data.player_ids) {
+                    games.push_back(SavedGameInfo{code, data.game.game_name, character.first,
+                                                   data.game.config.max_players > 1});
+                }
+            } catch (const std::exception&) {
+                // Un guardado ilegible no impide listar las demás partidas.
+                continue;
+            }
+        }
+    } catch (const std::filesystem::filesystem_error&) {
+        throw SaveFileError("No se pudieron listar las partidas guardadas");
+    }
+    std::sort(games.begin(), games.end(), [](const SavedGameInfo& a, const SavedGameInfo& b) {
+        return std::tie(a.game_name, a.player_name, a.inv_code) <
+               std::tie(b.game_name, b.player_name, b.inv_code);
+    });
+    return games;
+}
+
 JoinResult GameManager::create_game(const std::string& game_name, const std::string& player_name,
                                     HairstyleId hairstyle, const std::string& map_name,
                                     Queue<ServerMessage>& event_queue) {
@@ -94,7 +135,9 @@ JoinResult GameManager::create_game(const std::string& game_name, const std::str
     std::string code;
     do {
         code = generate_code();
-    } while (matches.count(code) > 0);
+    } while (
+    matches.count(code) > 0 || std::filesystem::exists(std::filesystem::path("saves") / (code + ".json"))
+    );
 
     auto match = std::make_unique<Match>(code, game_name, max_players, std::move(map), config);
     JoinResult result = match->add_player(event_queue, player_name, hairstyle);
@@ -105,12 +148,38 @@ JoinResult GameManager::create_game(const std::string& game_name, const std::str
 
 JoinResult GameManager::join_game(const std::string& code, const std::string& player_name,
                                   HairstyleId hairstyle, Queue<ServerMessage>& event_queue) {
-    std::lock_guard<std::mutex> lock(mutex);
-    auto it = matches.find(code);
-    if (it == matches.end()) {
+    if (code.size() != CODE_LENGTH ||
+    code.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") != std::string::npos) {
         throw GameNotFoundError();
     }
-    return it->second->add_player(event_queue, player_name, hairstyle);
+    std::lock_guard<std::mutex> lock(mutex);
+    const auto existing = matches.find(code);
+    if (existing != matches.end()) {
+        return existing->second->add_player( event_queue, player_name, hairstyle);
+    }
+    const std::filesystem::path path = std::filesystem::path("saves") / (code + ".json");
+    std::error_code error;
+    const bool exists = std::filesystem::exists(path, error);
+    if (error) {
+        throw SaveFileError("No se pudo chequear el guardado");
+    }
+    if (!exists) {
+        throw GameNotFoundError();
+    }
+    std::unique_ptr<Match> match;
+    try {
+        const MatchSaveData data = GameStorage::load(path.string());
+        if (data.code != code) {
+            throw SaveFileError("El código no coincide con el guardado");
+        }
+        match = std::make_unique<Match>(data);
+    } catch (const std::exception&) {
+        throw SaveFileError("No se pudo cargar la partida: ");
+    }
+    JoinResult result = match->add_player(event_queue, player_name, hairstyle);
+    match->start();
+    matches.emplace(code, std::move(match));
+    return result;
 }
 
 void GameManager::stop_all() {

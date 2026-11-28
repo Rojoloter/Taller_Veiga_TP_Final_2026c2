@@ -44,6 +44,7 @@ class Game {
 
     std::string game_name;
     std::map<PlayerId, Player> players;
+    std::map<PlayerId, Player> disconnected_players;
     uint8_t max_players;
     Map map;
     Farm farm;

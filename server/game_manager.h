@@ -5,6 +5,7 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <vector>
 
 #include "config/game_config.h"
 
@@ -24,6 +25,9 @@ public:
 
     // Los mapas con los que se puede crear una partida
     std::vector<std::string> list_maps() const;
+
+    // Lista los personajes guardados en disco, ordenados por partida y nombre.
+    std::vector<SavedGameInfo> list_saved_games() const;
 
     // Crea una partida con un código de invitación nuevo y une al cliente.
     // Lanza InvalidNameLenError si el nombre de la partida está vacío.

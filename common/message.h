@@ -1,4 +1,4 @@
-#ifndef MESSAGE_H
+    #ifndef MESSAGE_H
 #define MESSAGE_H
 
 #include <array>
@@ -114,6 +114,7 @@ enum class Operation : uint8_t {
     CHEST_MOVE = 10,   // Pasar un objeto entre mi inventario y el cofre abierto.
     CLOSE_CHEST = 11,  // Cerrar el cofre abierto.
     LIST_MAPS = 12,    // Lobby: pedir los mapas con los que se puede crear una partida.
+    LIST_SAVED_GAMES = 13,  // Lobby: pedir las partidas y personajes guardados.
 };
 
 // Lobby: unirse a una partida con su código de invitación.
@@ -134,6 +135,8 @@ struct CreateCommand {
 
 // Lobby: pedir la lista de mapas (llega un MapsEvent).
 struct ListMapsCommand {};
+
+struct ListSavedGamesCommand {};
 
 struct MoveCommand {
     Direction dir;
@@ -190,7 +193,8 @@ using ClientMessage =
  * (mandar y esperar la respuesta, sin Sender/Receiver), así que estos
  * mensajes no pasan por las colas y van en su propio variant.
  * */
-using LobbyCommand = std::variant<CreateCommand, JoinCommand, ListMapsCommand>;
+using LobbyCommand =
+        std::variant<CreateCommand, JoinCommand, ListMapsCommand, ListSavedGamesCommand>;
 
 /*
  * Lo que el Receiver de cada cliente empuja a la cola compartida del game
@@ -237,6 +241,7 @@ enum class Event : uint8_t {
     MINE_CHESTS = 28,  // Los cofres abandonados de un nivel de la mina (al entrar y al abrir uno).
     BLOOD = 29,        // Las manchas de sangre de un nivel de la mina (al caer y al secarse).
     MAPS = 30,         // Lobby: los mapas con los que se puede crear una partida.
+    SAVED_GAMES = 31,  // Lobby: las partidas y personajes guardados.
 };
 enum class DayEndReason : uint8_t { CLOCK = 0, ALL_UNCONSCIOUS = 1 };
 
@@ -509,9 +514,21 @@ struct MapsEvent {
     std::vector<std::string> names;
 };
 
+// Una entrada por personaje. Para retomarlo se usa JOIN con su código y nombre.
+struct SavedGameInfo {
+    std::string inv_code;
+    std::string game_name;
+    std::string player_name;
+    bool multiplayer;
+};
+
+struct SavedGamesEvent {
+    std::vector<SavedGameInfo> games;
+};
+
 /*
  * Lo que el server responde durante el lobby (ver LobbyCommand).
  * */
-using LobbyResponse = std::variant<JoinedEvent, LobbyErrorEvent, MapsEvent>;
+using LobbyResponse = std::variant<JoinedEvent, LobbyErrorEvent, MapsEvent, SavedGamesEvent>;
 
 #endif

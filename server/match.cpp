@@ -1,5 +1,6 @@
 #include "match.h"
-
+#include <filesystem>
+#include "persistance/game_storage.h"
 #include <algorithm>
 #include <chrono>
 #include <iostream>
@@ -24,6 +25,34 @@ Match::Match(const std::string& code, const std::string& name, uint8_t max_playe
         gift_handler(game),
         chest_handler(game) {}
 
+
+Match::Match(const MatchSaveData& data):
+        code(data.code),
+        name(data.game.game_name),
+        max_players(data.game.config.max_players),
+        game(data.game),
+        market(game),
+        cheat_handler(game),
+        action_handler(game, market),
+        center_handler(game),
+        chat_handler(market, cheat_handler, center_handler),
+        gift_handler(game),
+        chest_handler(game),
+        player_ids(data.player_ids) {
+    if (player_ids.size() != data.game.players.size()) {
+        throw InvalidItemError();
+    }
+
+    for (const auto& pair : player_ids) {
+        reserved_ids.insert(pair.second);
+    }
+
+    for (const auto& player : data.game.players) {
+        if (reserved_ids.count(player.id) == 0) {
+            throw InvalidItemError();
+        }
+    }
+}
 
 void Match::run() {
     using clock = std::chrono::steady_clock;
@@ -74,11 +103,11 @@ void Match::process_commands() {
 }
 
 PlayerId Match::take_free_id() {
-    while (ids_in_use.count(next_id) > 0) {
+    while (reserved_ids.count(next_id) > 0) {
         ++next_id;  // al pasar de 255 vuelve a 0: sigue buscando
     }
     const PlayerId id = next_id++;
-    ids_in_use.insert(id);
+    reserved_ids.insert(id);
     return id;
 }
 
@@ -210,6 +239,40 @@ void Match::on_zone_changed(PlayerId id, ZoneId antes) {
     send(chest_handler.on_player_moved(id));
 }
 
+MatchSaveData Match::get_save_data() {
+    std::lock_guard<std::mutex> lock(mutex);
+
+    MatchSaveData data{
+        .code = code,
+        .game = game.get_save_data(),
+        .player_ids = {}
+    };
+
+    std::set<PlayerId> saved_ids;
+
+    for (const auto& player : data.game.players) {
+        saved_ids.insert(player.id);
+    }
+
+    for (const auto& pair : player_ids) {
+        if (saved_ids.count(pair.second) > 0) {
+            data.player_ids.emplace(pair.first, pair.second);
+        }
+    }
+
+    return data;
+}
+
+void Match::save_game() {
+    try {
+        std::filesystem::create_directories("saves");
+        const std::filesystem::path path = std::filesystem::path("saves") / (code + ".json");
+        GameStorage::save(get_save_data(), path.string());
+    } catch (const std::exception&) {
+        throw SaveFileError("No se pudo guardar la partida");
+    }
+}
+
 void Match::handle(PlayerId id, const OfferGiftCommand& cmd) { send(gift_handler.offer(id, cmd)); }
 
 void Match::handle(PlayerId id, const AnswerGiftCommand& cmd) {
@@ -232,6 +295,15 @@ void Match::send_new_day_state(const std::vector<ServerMessage>& eventos) {
     });
     if (!new_day) {
         return;
+    }
+    try {
+        save_game();
+    } catch (const SaveFileError&) {
+        pending.push_back(ChatMessageEvent{
+        .kind = ChatKind::SYSTEM,
+        .from = "",
+        .text = "No se pudo guardar la partida. El juego continúa, pero este día no quedó guardado"
+    });
     }
     for (const auto& [player_id, pos]: game.get_players_positions()) {
         // a cada jugador: su vida y energía (descansó) y la zona donde se despertó,
@@ -261,10 +333,21 @@ void Match::send_condition_changes() {
 JoinResult Match::add_player(Queue<ServerMessage>& event_queue, const std::string& player_name,
                              HairstyleId hairstyle) {
     std::lock_guard<std::mutex> lock(mutex);
-    if (ids_in_use.size() >= max_players) {
-        throw GameFullError();
+    const auto existing = player_ids.find(player_name);
+    PlayerId id;
+    if (existing != player_ids.end()) {
+        id = existing->second;
+        if (connected_ids.count(id) > 0) {
+            throw ClientAlreadyInGameError();
+        }
+    } else {
+        if (player_ids.size() >= max_players) {
+            throw GameFullError();
+        }
+        id = take_free_id();
+        player_ids.emplace(player_name, id);
     }
-    const PlayerId id = take_free_id();
+    connected_ids.insert(id);
     broadcaster.add(id, event_queue);
     command_queue.push(PlayerCommand{id, JoinCommand{"", player_name, hairstyle}});
     return {id, command_queue, *this};
@@ -272,7 +355,7 @@ JoinResult Match::add_player(Queue<ServerMessage>& event_queue, const std::strin
 
 void Match::remove_player(PlayerId id) {
     std::lock_guard<std::mutex> lock(mutex);
-    ids_in_use.erase(id);
+    connected_ids.erase(id);
     broadcaster.remove(id);
     command_queue.push(PlayerCommand{id, DisconnectCommand{}});
 }

@@ -6,6 +6,51 @@
 #include "../../common/map_file.h"
 #include "../server_error.h"
 
+nlohmann::json GameSerializer::match_to_json(const MatchSaveData& data) {
+    nlohmann::json characters = nlohmann::json::array();
+
+    for (const auto& pair : data.player_ids) {
+        characters.push_back({
+            {"name", pair.first},
+            {"id", pair.second}
+        });
+    }
+
+    return {
+        {"code", data.code},
+        {"game", game_to_json(data.game)},
+        {"characters", characters}
+    };
+}
+
+MatchSaveData GameSerializer::match_from_json(const nlohmann::json& json) {
+    const auto& characters = json.at("characters");
+    if (!characters.is_array()) {
+        throw InvalidItemError();
+    }
+
+    MatchSaveData data{
+        .code = json.at("code").get<std::string>(),
+        .game = game_from_json(json.at("game")),
+        .player_ids = {}
+    };
+
+    std::set<PlayerId> used_ids;
+
+    for (const auto& character : characters) {
+        const std::string name = character.at("name").get<std::string>();
+        const PlayerId id = read_player_id(character.at("id"));
+        const auto name_result = data.player_ids.emplace(name, id);
+        const auto id_result = used_ids.insert(id);
+
+        if (!name_result.second || !id_result.second) {
+            throw InvalidItemError();
+        }
+    }
+
+    return data;
+}
+
 nlohmann::json GameSerializer::game_to_json(const GameSaveData& data) {
     nlohmann::json players = nlohmann::json::array();
 
