@@ -8,9 +8,9 @@
 
 #include <gtest/gtest.h>
 
-#include "server/action_handler.h"
+#include "server/handlers/action_handler.h"
 #include "server/game_logic/game.h"
-#include "server/market.h"
+#include "server/handlers/market.h"
 #include "tests/test_maps.h"
 
 namespace {

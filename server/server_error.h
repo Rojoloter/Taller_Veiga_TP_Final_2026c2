@@ -16,6 +16,11 @@ public:
     GameFullError(): ServerError("Error: partida completa") {}
 };
 
+class GameNotMultiplayerError: public ServerError {
+public:
+    GameNotMultiplayerError(): ServerError("Error: la partida no es multijugador") {}
+};
+
 class GameNotFoundError: public ServerError {
 public:
     GameNotFoundError(): ServerError("Error: partida no encontrada") {}

@@ -9,17 +9,18 @@
 #include "common/messages/events.h"
 #include "common/messages/lobby.h"
 #include "common/messages/types.h"
-#include "server/match.h"
+#include "server/match/match.h"
 #include "server/persistance/game_serialize.h"
 #include "tests/test_maps.h"
 
 namespace {
 
-// Una partida guardada con un personaje, "Santi", con el peinado 3.
+// Una partida guardada con un personaje, "Santi", con el peinado 3. Sin abrir
+// para otros jugadores.
 MatchSaveData saved_match() {
     Game game{"Mi granja", 2, test_map()};
     game.add_player(0);
-    return MatchSaveData{"ABC123", game.get_save_data(), {{"Santi", 0}}, {{"Santi", 3}}};
+    return MatchSaveData{"ABC123", game.get_save_data(), {{"Santi", 0}}, {{"Santi", 3}}, false};
 }
 
 }  // namespace
@@ -41,6 +42,23 @@ TEST(Persistence, OldSavesWithoutHairstyleStillLoad) {
     EXPECT_EQ(leido.hairstyles.at("Santi"), 0);
 }
 
+// Si la partida se abrió para otros, se guarda así y vuelve igual.
+TEST(Persistence, MultiplayerSurvivesTheSaveFile) {
+    MatchSaveData data = saved_match();
+    data.multiplayer = true;
+    const MatchSaveData leido =
+            GameSerializer::match_from_json(GameSerializer::match_to_json(data));
+    EXPECT_TRUE(leido.multiplayer);
+}
+
+// Los guardados de antes no tenían el flag: con un solo personaje, cerrada.
+TEST(Persistence, OldSavesWithoutMultiplayerStillLoad) {
+    nlohmann::json json = GameSerializer::match_to_json(saved_match());
+    json.erase("multiplayer");
+    const MatchSaveData leido = GameSerializer::match_from_json(json);
+    EXPECT_FALSE(leido.multiplayer);
+}
+
 // Al retomar, el personaje vuelve con su peinado aunque el cliente mande otro:
 // los demás lo ven con el que tenía.
 TEST(Persistence, ResumedCharacterKeepsItsHairstyle) {
@@ -49,6 +67,7 @@ TEST(Persistence, ResumedCharacterKeepsItsHairstyle) {
     Queue<ServerMessage> eventos_santi;
     Queue<ServerMessage> eventos_matias;
     const JoinResult santi = match.add_player(eventos_santi, "Santi", 5);
+    match.enable_multiplayer();
     match.add_player(eventos_matias, "Matias", 2);
 
     std::optional<HairstyleId> visto;
@@ -76,10 +95,9 @@ TEST(Persistence, SavedGameInfoOfACharacter) {
     EXPECT_EQ(santi->inv_code, "ABC123");
     EXPECT_EQ(santi->game_name, "Mi granja");
     EXPECT_EQ(santi->hairstyle, 3);
-    EXPECT_FALSE(santi->multiplayer);  // Un solo personaje.
+    EXPECT_FALSE(santi->multiplayer);  // Todavía no se abrió.
     EXPECT_FALSE(match.get_saved_game_info("Otro").has_value());
 
-    Queue<ServerMessage> eventos;
-    match.add_player(eventos, "Matias", 2);  // Se une alguien más: ya es multijugador.
+    match.enable_multiplayer();  // Botón "Código Multiplayer".
     EXPECT_TRUE(match.get_saved_game_info("Santi")->multiplayer);
 }

@@ -1,4 +1,4 @@
-#include "server/cheat_handler.h"
+#include "server/handlers/cheat_handler.h"
 
 #include <algorithm>
 #include <numeric>

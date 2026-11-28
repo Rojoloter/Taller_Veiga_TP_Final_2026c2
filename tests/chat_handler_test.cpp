@@ -1,4 +1,4 @@
-#include "server/chat_handler.h"
+#include "server/handlers/chat_handler.h"
 
 #include <optional>
 #include <string>

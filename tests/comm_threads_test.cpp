@@ -14,8 +14,8 @@
 #include "common/messages/types.h"
 #include "common/network/socket.h"
 #include "common/threads/queue.h"
-#include "server/server_protocol.h"
-#include "server/server_sender.h"
+#include "server/network/server_protocol.h"
+#include "server/network/server_sender.h"
 
 namespace {
 

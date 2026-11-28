@@ -51,22 +51,22 @@ target_sources(taller_server
     game_logic/community_center/donation_set.cpp
     game_logic/community_center/combat_progress.cpp
     game_logic/community_center/community_center.cpp
-    server_protocol.cpp
-    match.cpp
-    game_manager.cpp
-    server_receiver.cpp
-    client_handler.cpp
-    server_sender.cpp
-    acceptor.cpp
-    broadcaster.cpp
-    action_handler.cpp
-    chat_handler.cpp
+    network/server_protocol.cpp
+    match/match.cpp
+    match/game_manager.cpp
+    network/server_receiver.cpp
+    network/client_handler.cpp
+    network/server_sender.cpp
+    network/acceptor.cpp
+    match/broadcaster.cpp
+    handlers/action_handler.cpp
+    handlers/chat_handler.cpp
     config/game_config.cpp
-    gift_handler.cpp
-    chest_handler.cpp
-    community_center_handler.cpp
-    market.cpp
-    cheat_handler.cpp
+    handlers/gift_handler.cpp
+    handlers/chest_handler.cpp
+    handlers/community_center_handler.cpp
+    handlers/market.cpp
+    handlers/cheat_handler.cpp
     persistance/game_serialize.cpp
     PUBLIC
     # .h files
@@ -124,24 +124,24 @@ target_sources(taller_server
     game_logic/community_center/community_center.h
     game_logic/player_stats.h
     game_logic/farm/crop_quality.h
-    server_protocol.h
-    match.h
-    game_manager.h
-    server_receiver.h
-    client_handler.h
-    server_sender.h
-    acceptor.h
+    network/server_protocol.h
+    match/match.h
+    match/game_manager.h
+    network/server_receiver.h
+    network/client_handler.h
+    network/server_sender.h
+    network/acceptor.h
     server_error.h
-    broadcaster.h
-    action_handler.h
-    chat_handler.h
+    match/broadcaster.h
+    handlers/action_handler.h
+    handlers/chat_handler.h
     config/game_config.h
-    gift_handler.h
-    chest_handler.h
-    community_center_handler.h
-    targeted_event.h
-    market.h
-    cheat_handler.h
+    handlers/gift_handler.h
+    handlers/chest_handler.h
+    handlers/community_center_handler.h
+    match/targeted_event.h
+    handlers/market.h
+    handlers/cheat_handler.h
     persistance/game_serialize.h
     persistance/player_save_date.h
     persistance/donation_set_save_data.h

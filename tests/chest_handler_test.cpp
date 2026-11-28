@@ -1,4 +1,4 @@
-#include "server/chest_handler.h"
+#include "server/handlers/chest_handler.h"
 
 #include <algorithm>
 #include <optional>

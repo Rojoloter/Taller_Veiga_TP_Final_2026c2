@@ -1,4 +1,4 @@
-#include "server/match.h"
+#include "server/match/match.h"
 
 #include <chrono>
 #include <thread>
@@ -81,6 +81,7 @@ TEST(MatchTest, LateJoinerSeesPlayersAlreadyInTheMatch) {
     Queue<ServerMessage> events1;
     Queue<ServerMessage> events2;
     JoinResult p1 = match.add_player(events1, "Santi", PEINADO_1);
+    match.enable_multiplayer();
     match.add_player(events2, "Pandamos", PEINADO_2);
 
     EXPECT_TRUE(wait_for_event<PlayerJoinedEvent>(events2, [&](const PlayerJoinedEvent& e) {
@@ -98,6 +99,7 @@ TEST(MatchTest, MoveIsBroadcastToAllPlayers) {
     Queue<ServerMessage> events1;
     Queue<ServerMessage> events2;
     JoinResult p1 = match.add_player(events1, "Santi", PEINADO_1);
+    match.enable_multiplayer();
     match.add_player(events2, "Pandamos", PEINADO_2);
 
     p1.command_queue.push(PlayerCommand{p1.id, MoveCommand{Direction::RIGHT}});
@@ -121,6 +123,7 @@ TEST(MatchTest, ChatReachesEveryPlayerWithTheSenderName) {
     Queue<ServerMessage> events1;
     Queue<ServerMessage> events2;
     JoinResult p1 = match.add_player(events1, "Santi", PEINADO_1);
+    match.enable_multiplayer();
     match.add_player(events2, "Pandamos", PEINADO_2);
 
     p1.command_queue.push(PlayerCommand{p1.id, ChatCommand{"Hola, gente!"}});
@@ -144,6 +147,7 @@ TEST(MatchTest, CheatToGoDownTheCaveSendsTheNewZone) {
     Queue<ServerMessage> events1;
     Queue<ServerMessage> events2;
     JoinResult p1 = match.add_player(events1, "Santi", PEINADO_1);
+    match.enable_multiplayer();
     match.add_player(events2, "Pandamos", PEINADO_2);
 
     p1.command_queue.push(PlayerCommand{p1.id, ChatCommand{"/cheat bajar"}});
@@ -166,6 +170,7 @@ TEST(MatchTest, RemovedPlayerIsAnnouncedToTheOthers) {
     Queue<ServerMessage> events1;
     Queue<ServerMessage> events2;
     JoinResult p1 = match.add_player(events1, "Santi", PEINADO_1);
+    match.enable_multiplayer();
     match.add_player(events2, "Pandamos", PEINADO_2);
 
     match.remove_player(p1.id);
@@ -184,6 +189,7 @@ TEST(MatchTest, CannotJoinAFullMatch) {
     Queue<ServerMessage> events2;
     Queue<ServerMessage> events3;
     match.add_player(events1, "Santi", PEINADO_1);
+    match.enable_multiplayer();
     match.add_player(events2, "Pandamos", PEINADO_2);
 
     EXPECT_THROW(match.add_player(events3, "Otro", PEINADO_1), GameFullError);
@@ -198,6 +204,7 @@ TEST(MatchTest, LeavingKeepsThePlaceForThatCharacter) {
     Queue<ServerMessage> events2;
     Queue<ServerMessage> events3;
     JoinResult p1 = match.add_player(events1, "Santi", PEINADO_1);
+    match.enable_multiplayer();
     match.add_player(events2, "Pandamos", PEINADO_2);
     match.remove_player(p1.id);
 
@@ -210,10 +217,50 @@ TEST(MatchTest, IdsAreNotRepeatedAfterWrappingAround) {
 
     Queue<ServerMessage> stays_events;
     const PlayerId stays = match.add_player(stays_events, "Santi", PEINADO_1).id;
+    match.enable_multiplayer();
     for (int i = 0; i < 300; ++i) {
         Queue<ServerMessage> events;
         const PlayerId id = match.add_player(events, "Pandamos", PEINADO_2).id;
         EXPECT_NE(id, stays) << "vuelta " << i;
         match.remove_player(id);
     }
+}
+
+// Recién creada, nadie más puede unirse con el código: hay que abrirla.
+TEST(MatchTest, NewCharactersNeedTheGameToBeMultiplayer) {
+    Match match("CODE01", "test", 2, test_map());
+    Queue<ServerMessage> events1;
+    Queue<ServerMessage> events2;
+    match.add_player(events1, "Santi", PEINADO_1);
+
+    EXPECT_THROW(match.add_player(events2, "Pandamos", PEINADO_2), GameNotMultiplayerError);
+    match.enable_multiplayer();
+    EXPECT_NO_THROW(match.add_player(events2, "Pandamos", PEINADO_2));
+}
+
+// Aunque no sea multijugador, el que ya es de la partida puede volver.
+TEST(MatchTest, OwnCharacterCanComeBackWithoutMultiplayer) {
+    Match match("CODE01", "test", 2, test_map());
+    Queue<ServerMessage> events1;
+    Queue<ServerMessage> events2;
+    const JoinResult santi = match.add_player(events1, "Santi", PEINADO_1);
+    match.remove_player(santi.id);
+
+    EXPECT_EQ(match.add_player(events2, "Santi", PEINADO_1).id, santi.id);
+}
+
+// Abrirla avisa a todos por el chat del sistema.
+TEST(MatchTest, EnablingMultiplayerIsAnnounced) {
+    Match match("CODE01", "test", 2, test_map());
+    match.start();
+    Queue<ServerMessage> events;
+    match.add_player(events, "Santi", PEINADO_1);
+
+    match.enable_multiplayer();
+
+    EXPECT_TRUE(wait_for_event<ChatMessageEvent>(
+            events, [](const ChatMessageEvent& e) { return e.kind == ChatKind::SYSTEM; }));
+
+    match.stop();
+    match.join();
 }

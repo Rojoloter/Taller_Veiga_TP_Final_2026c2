@@ -11,7 +11,7 @@
 #include "common/messages/lobby.h"
 #include "common/messages/types.h"
 #include "common/network/socket.h"
-#include "server/server_protocol.h"
+#include "server/network/server_protocol.h"
 
 /*
  * Ida y vuelta entre los ClientProtocol y ServerProtocol reales: lo que un
@@ -602,4 +602,12 @@ TEST(Protocol, BloodEventRoundTrip) {
         EXPECT_EQ(received->stains[i].x, sent.stains[i].x) << i;
         EXPECT_EQ(received->stains[i].y, sent.stains[i].y) << i;
     }
+}
+
+// --- Multiplayer ---
+TEST(Protocol, EnableMultiplayerCommandRoundTrip) {
+    Connection conn;
+    conn.client.send_command_to_server(EnableMultiplayerCommand{});
+    const ClientMessage message = conn.server.receive_message_from_client();
+    EXPECT_NE(std::get_if<EnableMultiplayerCommand>(&message), nullptr);
 }

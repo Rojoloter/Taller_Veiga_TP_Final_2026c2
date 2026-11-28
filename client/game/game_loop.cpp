@@ -311,6 +311,7 @@ void GameLoop::do_panel_action(PanelAction accion) {
             break;
         case PanelAction::COPY_CODE:
             SDL_SetClipboardText(panel.get_code().c_str());
+            conexion.send(EnableMultiplayerCommand{});
             break;
         case PanelAction::QUIT:
             running = false;  // Cierre prolijo: se corta la conexión y se joinean los hilos.

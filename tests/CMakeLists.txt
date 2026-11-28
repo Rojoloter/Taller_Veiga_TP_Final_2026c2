@@ -95,13 +95,13 @@ target_sources(taller_tests
     ../server/game_logic/community_center/donation_set.cpp
     ../server/game_logic/community_center/combat_progress.cpp
     ../server/game_logic/community_center/community_center.cpp
-    ../server/match.cpp
-    ../server/game_manager.cpp
+    ../server/match/match.cpp
+    ../server/match/game_manager.cpp
     ../server/persistance/game_serialize.cpp
     ../server/persistance/game_storage.cpp
-    ../server/broadcaster.cpp
-    ../server/server_protocol.cpp
-    ../server/server_sender.cpp
+    ../server/match/broadcaster.cpp
+    ../server/network/server_protocol.cpp
+    ../server/network/server_sender.cpp
     ../client/network/client_protocol.cpp
     ../client/network/client_sender.cpp
     ../client/character/character.cpp
@@ -131,15 +131,15 @@ target_sources(taller_tests
     ../common/map/map_objects.cpp
     ../common/map/zone.cpp
     ../common/game/furniture_rules.cpp
-    ../server/action_handler.cpp
-    ../server/chat_handler.cpp
-    ../server/gift_handler.cpp
-    ../server/chest_handler.cpp
-    ../server/community_center_handler.cpp
+    ../server/handlers/action_handler.cpp
+    ../server/handlers/chat_handler.cpp
+    ../server/handlers/gift_handler.cpp
+    ../server/handlers/chest_handler.cpp
+    ../server/handlers/community_center_handler.cpp
     ../server/config/game_config.cpp
     ../client/settings/client_config.cpp
-    ../server/market.cpp
-    ../server/cheat_handler.cpp
+    ../server/handlers/market.cpp
+    ../server/handlers/cheat_handler.cpp
     PUBLIC
     # .h files
     )
