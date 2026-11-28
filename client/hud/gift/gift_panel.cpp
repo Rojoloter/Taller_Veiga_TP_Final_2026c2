@@ -1,6 +1,6 @@
 #include "gift_panel.h"
 
-#include "../../../common/item_names.h"
+#include "../../../common/game/item_names.h"
 
 namespace {
 

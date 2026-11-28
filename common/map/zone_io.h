@@ -1,7 +1,8 @@
 #ifndef ZONE_IO_H
 #define ZONE_IO_H
 
-#include "byte_io.h"
+#include "../network/byte_io.h"
+
 #include "map.h"
 
 // Serialización de una zona del mapa para mandarla por el socket.

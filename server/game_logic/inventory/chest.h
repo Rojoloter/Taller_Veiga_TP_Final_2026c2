@@ -1,7 +1,7 @@
 #ifndef CHEST_H
 #define CHEST_H
 
-#include "../../../common/message.h"
+#include "../../../common/messages/types.h"
 #include "../../persistance/chest_save_data.h"
 #include "../farm/furniture.h"
 #include "../world_position.h"

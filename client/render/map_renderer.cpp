@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-#include "../../common/furniture_rules.h"
+#include "../../common/game/furniture_rules.h"
 #include "../hud/item_sprites.h"
 #include "../hud/status_bar.h"
 

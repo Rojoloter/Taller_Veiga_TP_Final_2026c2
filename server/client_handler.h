@@ -1,9 +1,10 @@
 #ifndef CLIENT_HANDLER_H
 #define CLIENT_HANDLER_H
 
-#include "../common/protocol.h"
-#include "../common/queue.h"
-#include "../common/socket.h"
+#include "../common/messages/events.h"
+#include "../common/network/protocol.h"
+#include "../common/network/socket.h"
+#include "../common/threads/queue.h"
 
 #include "game_manager.h"
 #include "server_protocol.h"

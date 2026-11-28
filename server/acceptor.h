@@ -3,8 +3,8 @@
 
 #include <list>
 
-#include "../common/socket.h"
-#include "../common/thread.h"
+#include "../common/network/socket.h"
+#include "../common/threads/thread.h"
 
 #include "client_handler.h"
 #include "game_manager.h"

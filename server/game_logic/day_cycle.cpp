@@ -1,8 +1,8 @@
 #include "day_cycle.h"
 
-#include "../server_error.h"
-
 #include <algorithm>
+
+#include "../server_error.h"
 
 
 DayCycle::DayCycle(const int64_t ms_per_minute, const int initial_day):

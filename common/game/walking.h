@@ -3,7 +3,7 @@
 
 #include <cstdint>
 
-#include "message.h"
+#include "../messages/player_events.h"
 
 // Cuánto tarda un jugador en dar un paso (una baldosa). Agotado (10% de
 // energía o menos) camina a la mitad de velocidad: el paso tarda el doble

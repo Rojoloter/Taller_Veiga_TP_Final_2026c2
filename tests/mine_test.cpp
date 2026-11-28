@@ -9,7 +9,9 @@
 
 #include <gtest/gtest.h>
 
-#include "common/map.h"
+#include "common/game/mineral_type.h"
+#include "common/map/map.h"
+#include "common/messages/types.h"
 #include "server/config/game_config.h"
 #include "server/game_logic/enemies/orc_group.h"
 #include "server/game_logic/enemies/skeleton.h"

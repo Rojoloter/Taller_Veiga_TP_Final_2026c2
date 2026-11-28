@@ -2,7 +2,10 @@
 #define CHICKEN_H
 
 #include <cstdint>
+
+#include "../../../common/messages/types.h"
 #include "../../persistance/animal_save_data.h"
+
 #include "animal.h"
 
 
@@ -17,7 +20,7 @@ public:
     // Un animal nuevo, con su id y la baldosa de la granja donde vive.
     Chicken(uint16_t id, Position position);
 
-    //Restaura una gallina a partir de la data guardada
+    // Restaura una gallina a partir de la data guardada
     explicit Chicken(const ChickenSaveData& data);
 
     // Avanza el tiempo en minutos del juego para que se produzcan huevos automaticamente
@@ -32,7 +35,7 @@ public:
     // Devuelve el precio de venta de la gallina
     static int get_sell_price();
 
-    //Devuelve una copia del estado de la gallina para guardarla
+    // Devuelve una copia del estado de la gallina para guardarla
     ChickenSaveData get_save_data() const;
 
     // Deshabilito copia

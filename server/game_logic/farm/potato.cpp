@@ -2,6 +2,7 @@
 
 #include <algorithm>
 
+#include "../../../common/game/crop_type.h"
 #include "../../server_error.h"
 
 Potato::Potato(): Potato(CropRules{3, 2, 18}) {}
@@ -11,8 +12,7 @@ Potato::Potato(const CropRules& rules):
         watering_tolerance(MINUTES_PER_DAY / rules.water_per_day) {}
 
 Potato::Potato(const CropSaveData& data):
-        Crop(data),
-        watering_tolerance(MINUTES_PER_DAY / data.water_per_day) {
+        Crop(data), watering_tolerance(MINUTES_PER_DAY / data.water_per_day) {
     if (data.type != CropType::POTATO) {
         throw InvalidCropError();
     }

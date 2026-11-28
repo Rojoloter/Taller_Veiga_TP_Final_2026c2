@@ -7,6 +7,8 @@
 
 #include <gtest/gtest.h>
 
+#include "common/messages/events.h"
+#include "common/messages/types.h"
 #include "server/game_logic/inventory/item.h"
 #include "tests/test_maps.h"
 

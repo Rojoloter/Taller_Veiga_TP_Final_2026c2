@@ -1,4 +1,4 @@
-#include "../common/map.h"
+#include "../common/map/map.h"
 
 #include <stdexcept>
 #include <vector>
@@ -211,11 +211,11 @@ TEST(ZoneTest, SpawnsOnlyInCaveAndUnlimited) {
 TEST(ZoneTest, CabinInteriorHasWallsAndAnExit) {
     const Zone cabin = cabin_interior(15, 15);
     EXPECT_EQ(cabin.get_kind(), ZoneKind::CABIN);
-    EXPECT_FALSE(cabin.can_walk(0, 0));    // pared
-    EXPECT_FALSE(cabin.can_walk(14, 7));   // pared
-    EXPECT_TRUE(cabin.can_walk(7, 7));     // piso
+    EXPECT_FALSE(cabin.can_walk(0, 0));   // pared
+    EXPECT_FALSE(cabin.can_walk(14, 7));  // pared
+    EXPECT_TRUE(cabin.can_walk(7, 7));    // piso
     EXPECT_EQ(cabin.count(ObjectType::CABIN_EXIT), 1u);
-    EXPECT_TRUE(cabin.can_walk(7, 14));    // la salida se pisa
+    EXPECT_TRUE(cabin.can_walk(7, 14));  // la salida se pisa
 }
 
 // Todo mapa trae su cabaña, aunque el editor no la arme.

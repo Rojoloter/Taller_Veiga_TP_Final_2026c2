@@ -3,6 +3,8 @@
 
 #include <vector>
 
+#include "../../common/map/map.h"
+
 #include "chest_save_data.h"
 #include "furniture_save_data.h"
 

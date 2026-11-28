@@ -6,6 +6,10 @@
 
 #include <gtest/gtest.h>
 
+#include "common/map/map.h"
+#include "common/messages/commands.h"
+#include "common/messages/events.h"
+#include "common/messages/types.h"
 #include "server/server_error.h"
 #include "tests/test_maps.h"
 

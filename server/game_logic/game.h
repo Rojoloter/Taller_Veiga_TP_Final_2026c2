@@ -10,7 +10,9 @@
 #include <utility>
 #include <vector>
 
-#include "../../common/map.h"
+#include "../../common/map/map.h"
+#include "../../common/messages/events.h"
+#include "../../common/messages/types.h"
 #include "../config/game_config.h"
 #include "../persistance/game_save_data.h"
 #include "community_center/community_center.h"
@@ -92,7 +94,7 @@ public:
     Game(const std::string& game_name, uint8_t max_players, Map game_map,
          const GameConfig& config = GameConfig{});
 
-    //Restaura una partida guardada al comenzar un nuevo día
+    // Restaura una partida guardada al comenzar un nuevo día
     explicit Game(const GameSaveData& data);
 
     const GameConfig& get_config() const { return config; }

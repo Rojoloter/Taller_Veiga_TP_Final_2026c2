@@ -6,8 +6,8 @@
 #include <string>
 #include <vector>
 
-#include "../common/map.h"
-#include "../common/message.h"
+#include "../common/map/map.h"
+#include "../common/messages/types.h"
 #include "game_logic/game.h"
 #include "game_logic/market/animal_shop.h"
 #include "game_logic/market/item_shop.h"

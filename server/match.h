@@ -7,8 +7,12 @@
 #include <string>
 #include <vector>
 
-#include "../common/queue.h"
-#include "../common/thread.h"
+#include "../common/map/map.h"
+#include "../common/messages/commands.h"
+#include "../common/messages/events.h"
+#include "../common/messages/types.h"
+#include "../common/threads/queue.h"
+#include "../common/threads/thread.h"
 #include "game_logic/game.h"
 #include "persistance/match_save_data.h"
 

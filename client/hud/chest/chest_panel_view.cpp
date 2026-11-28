@@ -4,7 +4,8 @@
 #include <optional>
 #include <string>
 
-#include "../../../common/item_names.h"
+#include "../../../common/game/item_names.h"
+#include "../../../common/messages/types.h"
 
 namespace {
 

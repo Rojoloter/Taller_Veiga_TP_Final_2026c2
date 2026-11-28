@@ -3,8 +3,14 @@
 #include <gtest/gtest.h>
 
 #include "client/network/client_protocol.h"
-#include "common/message.h"
-#include "common/socket.h"
+#include "common/game/crop_type.h"
+#include "common/game/mineral_type.h"
+#include "common/map/map.h"
+#include "common/messages/commands.h"
+#include "common/messages/events.h"
+#include "common/messages/lobby.h"
+#include "common/messages/types.h"
+#include "common/network/socket.h"
 #include "server/server_protocol.h"
 
 /*

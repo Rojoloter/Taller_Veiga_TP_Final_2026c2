@@ -19,7 +19,7 @@
 #include <algorithm>
 #include <exception>
 
-#include "../common/map_file.h"
+#include "../common/map/map_file.h"
 
 #include "editor_palette.h"
 

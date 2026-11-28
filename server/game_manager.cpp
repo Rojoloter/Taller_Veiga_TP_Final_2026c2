@@ -8,7 +8,8 @@
 #include <utility>
 #include <vector>
 
-#include "../common/map_file.h"
+#include "../common/map/map.h"
+#include "../common/map/map_file.h"
 #include "../common/resources_path.h"
 #include "persistance/game_storage.h"
 

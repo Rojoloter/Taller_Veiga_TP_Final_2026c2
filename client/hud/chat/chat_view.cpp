@@ -4,6 +4,7 @@
 #include <iterator>
 #include <utility>
 
+#include "../../../common/messages/player_events.h"
 #include "../hotbar_view.h"
 
 namespace {

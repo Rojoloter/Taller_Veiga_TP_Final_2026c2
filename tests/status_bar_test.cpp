@@ -4,6 +4,8 @@
 
 #include <gtest/gtest.h>
 
+#include "common/messages/mine_events.h"
+#include "common/messages/player_events.h"
 #include "common/resources_path.h"
 
 TEST(StatusBar, FillIsProportional) {

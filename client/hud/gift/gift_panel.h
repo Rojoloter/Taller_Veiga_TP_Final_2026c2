@@ -3,7 +3,7 @@
 
 #include <string>
 
-#include "../../../common/message.h"
+#include "../../../common/messages/player_events.h"
 #include "../../settings/settings_panel.h"
 
 // Cartel que aparece cuando otro jugador me ofrece un regalo: qué me regala y

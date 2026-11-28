@@ -4,6 +4,8 @@
 #include <sstream>
 #include <utility>
 
+#include "../common/messages/player_events.h"
+
 namespace {
 
 constexpr size_t MAX_CHAT_LENGTH = 200;

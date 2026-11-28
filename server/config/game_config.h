@@ -6,14 +6,15 @@
 #include <stdexcept>
 #include <string>
 
-#include "cave_config.h"
-#include "../../common/crop_type.h"
-#include "../../common/message.h"
+#include "../../common/game/crop_type.h"
+#include "../../common/messages/types.h"
 #include "../game_logic/enemies/enemy.h"
 #include "../game_logic/farm/crop.h"
 #include "../game_logic/farm/crop_quality.h"
 #include "../game_logic/market/animal_shop.h"
 #include "../game_logic/player_stats.h"
+
+#include "cave_config.h"
 
 // Energía que gasta cada acción del jugador ([energia] de server.toml).
 struct EnergyCosts {

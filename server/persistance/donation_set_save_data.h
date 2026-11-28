@@ -4,6 +4,7 @@
 #include <map>
 #include <optional>
 
+#include "../../common/messages/types.h"
 #include "../game_logic/inventory/item.h"
 
 struct DonationSetSaveData {

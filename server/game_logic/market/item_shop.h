@@ -2,6 +2,7 @@
 #define ITEM_SHOP_H
 #include <map>
 
+#include "../../../common/messages/types.h"
 #include "../farm/crop_quality.h"
 #include "../player.h"
 

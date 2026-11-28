@@ -3,7 +3,7 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
-#include "../../common/message.h"
+#include "../../common/messages/types.h"
 #include "../render/texture_cache.h"
 
 // Dibuja el ícono de un objeto del inventario dentro de un casillero. Lo usan

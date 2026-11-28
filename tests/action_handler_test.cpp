@@ -10,6 +10,12 @@
 
 #include <gtest/gtest.h>
 
+#include "common/game/crop_type.h"
+#include "common/map/map.h"
+#include "common/messages/mine_events.h"
+#include "common/messages/player_events.h"
+#include "common/messages/types.h"
+#include "common/messages/world_events.h"
 #include "server/config/game_config.h"
 #include "server/game_logic/enemies/skeleton.h"
 #include "server/game_logic/inventory/item.h"

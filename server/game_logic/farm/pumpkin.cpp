@@ -1,5 +1,6 @@
 #include "pumpkin.h"
 
+#include "../../../common/game/crop_type.h"
 #include "../../server_error.h"
 
 Pumpkin::Pumpkin(): Pumpkin(CropRules{7, 1, 50}) {}

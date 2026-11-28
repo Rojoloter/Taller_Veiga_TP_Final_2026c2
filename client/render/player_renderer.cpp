@@ -3,8 +3,8 @@
 #include <algorithm>
 #include <cstdlib>
 
+#include "../../common/game/walking.h"
 #include "../../common/resources_path.h"
-#include "../../common/walking.h"
 
 PlayerRenderer::PlayerRenderer(SDL2pp::Renderer& renderer, int tam_baldosa):
         renderer(renderer),

@@ -4,6 +4,9 @@
 
 #include <gtest/gtest.h>
 
+#include "common/messages/types.h"
+#include "common/messages/world_events.h"
+
 namespace {
 
 const AnimalInfo VACA_CON_LECHE{1, AnimalKind::COW, Position{3, 4}, true};

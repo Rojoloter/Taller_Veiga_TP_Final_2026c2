@@ -6,7 +6,9 @@
 #include <limits>
 #include <string>
 
-#include "../../common/map_file.h"
+#include "../../common/game/crop_type.h"
+#include "../../common/map/map.h"
+#include "../../common/map/map_file.h"
 #include "../server_error.h"
 
 nlohmann::json GameSerializer::match_to_json(const MatchSaveData& data) {

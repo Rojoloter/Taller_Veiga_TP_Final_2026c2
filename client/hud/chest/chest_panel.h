@@ -4,7 +4,7 @@
 #include <cstddef>
 #include <optional>
 
-#include "../../../common/message.h"
+#include "../../../common/messages/types.h"
 #include "../../settings/settings_panel.h"
 
 // El panel del cofre abierto: sus 30 casilleros (3 filas de 10), justo arriba

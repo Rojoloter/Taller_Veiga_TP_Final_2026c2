@@ -1,10 +1,12 @@
 #include "loot_drop.h"
 
+#include "../../../common/game/mineral_type.h"
+#include "../../../common/messages/types.h"
 #include "../../server_error.h"
 #include "../player.h"
 
 LootDrop::LootDrop(const WorldPosition position, const EnemyLoot& loot):
-position(position), loot(loot), collected(false) {
+        position(position), loot(loot), collected(false) {
     if (loot.gold_coins < 0) {
         throw InvalidGoldError();
     }
@@ -42,10 +44,6 @@ void LootDrop::collect_by(Player& player) {
     collected = true;
 }
 
-bool LootDrop::is_collected() const {
-    return collected;
-}
+bool LootDrop::is_collected() const { return collected; }
 
-WorldPosition LootDrop::get_position() const {
-    return position;
-}
+WorldPosition LootDrop::get_position() const { return position; }

@@ -4,8 +4,8 @@
 #include <utility>
 #include <vector>
 
-#include "../../common/map.h"
-#include "../../common/message.h"
+#include "../../common/map/map.h"
+#include "../../common/messages/types.h"
 #include "../persistance/player_save_date.h"
 #include "community_center/donation_set.h"
 #include "farm/cabin.h"

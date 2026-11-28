@@ -1,7 +1,7 @@
 #ifndef BED_H
 #define BED_H
 
-#include "../../../common/message.h"
+#include "../../../common/messages/types.h"
 #include "../../persistance/furniture_save_data.h"
 #include "../world_position.h"
 

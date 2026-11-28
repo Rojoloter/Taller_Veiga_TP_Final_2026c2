@@ -4,6 +4,8 @@
 #include <cstdint>
 #include <vector>
 
+#include "../../common/messages/types.h"
+
 #include "animal_save_data.h"
 #include "cabin_save_data.h"
 #include "chest_save_data.h"

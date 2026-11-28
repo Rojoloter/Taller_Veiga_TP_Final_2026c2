@@ -1,8 +1,9 @@
 #ifndef FLAME_H
 #define FLAME_H
+#include "../../../common/map/map.h"
 #include "../world_position.h"
+
 #include "flame_type.h"
-#include "../../../common/map.h"
 
 class Player;
 
@@ -33,16 +34,16 @@ public:
     // Devuelve el tipo de llama
     FlameType get_type() const;
 
-    //Aplica el daño de un impacto y consume la llama
+    // Aplica el daño de un impacto y consume la llama
     void hit(Player& player);
 
-    //Indica si la llama sigue activa
+    // Indica si la llama sigue activa
     bool is_active() const;
 
-    //Indica si el último recorrido de la llama alcanza al objetivo
+    // Indica si el último recorrido de la llama alcanza al objetivo
     bool can_hit(WorldPosition target) const;
 
-    //Apaga la llama si salió del mapa o está sobre una baldosa bloqueada
+    // Apaga la llama si salió del mapa o está sobre una baldosa bloqueada
     void stop_if_blocked(const Zone& zone);
 
     // Deshabilito copia

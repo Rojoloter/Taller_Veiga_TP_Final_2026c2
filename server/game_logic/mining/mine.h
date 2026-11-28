@@ -3,11 +3,13 @@
 #include <memory>
 #include <optional>
 #include <random>
-#include <vector>
 #include <set>
 #include <utility>
-#include "../../../common/map.h"
+#include <vector>
+
+#include "../../../common/map/map.h"
 #include "../../config/cave_config.h"
+
 #include "mine_room.h"
 
 
@@ -26,7 +28,7 @@ class Mine {
 
     void check_valid_level(int level) const;
 
-    //Crea un MineralRock aleatorio
+    // Crea un MineralRock aleatorio
     static std::unique_ptr<MineralRock> create_random_rock(int level, std::mt19937& generator);
 
     // Permite agregar una roca con mineral a una sala especifica, si no había ya una roca con
@@ -47,14 +49,13 @@ class Mine {
     static SpawnKind random_spawn_kind(int level, std::mt19937& generator);
 
     // Hasta "amount" de baldosas libres caminables
-    static std::vector<WorldPosition> free_tiles_around(const Zone& room_map,
-                                                        const MineRoom& room, int x, int y,
-                                                        size_t amount,
+    static std::vector<WorldPosition> free_tiles_around(const Zone& room_map, const MineRoom& room,
+                                                        int x, int y, size_t amount,
                                                         std::set<std::pair<int, int>>& taken);
 
     // Hace aparecer en un spawn un esqueleto, un grupo de orcos o una pareja de vampiros
     void spawn_enemies_at(int level, const MapObject& spawn, const Zone& room_map,
-                        std::mt19937& generator, std::set<std::pair<int, int>>& taken);
+                          std::mt19937& generator, std::set<std::pair<int, int>>& taken);
 
     // Cofres abandonados: uno por nivel con esta probabilidad, con más oro más abajo.
     static constexpr double CHEST_PROBABILITY = 0.5;
@@ -80,32 +81,33 @@ public:
     std::optional<MiningResult> mine_rock(int level, int x, int y, int duration,
                                           std::mt19937& generator, ItemInventory& destination);
 
-    //Crea una nueva generación aleatoria de minerales en una sala especifica
+    // Crea una nueva generación aleatoria de minerales en una sala especifica
     void regenerate_minerals(int level, const Zone& room_map, std::mt19937& generator);
 
-    //Pone un cofre en una sala determinada
+    // Pone un cofre en una sala determinada
     void place_chest(int level, int x, int y, int gold_coins);
 
-    //Devuelve un cofre de la sala indicada
+    // Devuelve un cofre de la sala indicada
     MineChest& get_chest(int level, int index);
 
-    //Guarda en la sala el loot del enemigo, si aún no lo había entregado
+    // Guarda en la sala el loot del enemigo, si aún no lo había entregado
     void drop_enemy_loot(int level, Enemy& enemy, std::mt19937& generator);
 
-    //Devuelve un loot de la sala por su índice
+    // Devuelve un loot de la sala por su índice
     LootDrop& get_loot_drop(int level, int index);
 
-    //Crea un nuevo grupo de orcos y devuelve su ID
-    int create_orc_group(int level, const EnemyStats& stats, const std::vector<WorldPosition>& positions);
+    // Crea un nuevo grupo de orcos y devuelve su ID
+    int create_orc_group(int level, const EnemyStats& stats,
+                         const std::vector<WorldPosition>& positions);
 
-    //Crea un nuevo par de vampiros y devuelve su ID
-    int create_vampire_pair(int level, const EnemyStats& stats,
-        WorldPosition woman_position,WorldPosition man_position);
+    // Crea un nuevo par de vampiros y devuelve su ID
+    int create_vampire_pair(int level, const EnemyStats& stats, WorldPosition woman_position,
+                            WorldPosition man_position);
 
-    //Devuelve un grupo de orcos según el nivel de la mina y el ID del grupo
+    // Devuelve un grupo de orcos según el nivel de la mina y el ID del grupo
     OrcGroup& get_orc_group(int level, int group_id);
 
-    //Devuelve un par de vampiros según el nivel de la mina y el ID del par
+    // Devuelve un par de vampiros según el nivel de la mina y el ID del par
     VampirePair& get_vampire_pair(int level, int pair_id);
 
     // Una sala, para leer su estado (rocas, cofres, loot)
@@ -123,7 +125,7 @@ public:
 
     // Aparece una manada de orcos (3 a 6) alrededor de la baldosa (x, y)
     bool spawn_orc_pack(int level, const Zone& room_map, int x, int y, std::mt19937& generator,
-        std::set<std::pair<int, int>> taken);
+                        std::set<std::pair<int, int>> taken);
 
     // Deshabilito copia
     Mine(const Mine&) = delete;

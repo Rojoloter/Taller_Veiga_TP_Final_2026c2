@@ -3,7 +3,7 @@
 
 #include <string>
 
-#include "message.h"
+#include "../messages/types.h"
 
 // Cómo se llama cada objeto para mostrárselo al jugador (en el chat y en los
 // carteles). No son los nombres de los comandos del mercado ("orbe_oro"):

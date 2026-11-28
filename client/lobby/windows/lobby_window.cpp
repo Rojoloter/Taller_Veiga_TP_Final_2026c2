@@ -5,7 +5,8 @@
 #include <string>
 #include <vector>
 
-#include "../../../common/byte_io.h"
+#include "../../../common/messages/lobby.h"
+#include "../../../common/network/byte_io.h"
 #include "../local_games.h"
 #include "../saved_games.h"
 

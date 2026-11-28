@@ -3,7 +3,7 @@
 #include <optional>
 #include <random>
 
-#include "../../../common/mineral_type.h"
+#include "../../../common/game/mineral_type.h"
 
 struct MiningResult {
     std::optional<MineralType> mineral;

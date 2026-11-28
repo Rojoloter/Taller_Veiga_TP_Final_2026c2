@@ -1,10 +1,12 @@
-#include "../common/map_file.h"
+#include "../common/map/map_file.h"
 
 #include <cstdio>
 #include <stdexcept>
 #include <string>
 
 #include <gtest/gtest.h>
+
+#include "../common/map/map.h"
 
 namespace {
 

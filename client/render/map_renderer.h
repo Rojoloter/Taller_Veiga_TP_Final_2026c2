@@ -8,7 +8,10 @@
 #include <SDL2/SDL.h>
 #include <SDL2pp/SDL2pp.hh>
 
-#include "../../common/map.h"
+#include "../../common/map/map.h"
+#include "../../common/messages/mine_events.h"
+#include "../../common/messages/types.h"
+#include "../../common/messages/world_events.h"
 #include "../game/collect_popups.h"
 #include "../game/game_state.h"
 

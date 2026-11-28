@@ -4,6 +4,7 @@
 
 #include <gtest/gtest.h>
 
+#include "common/messages/types.h"
 #include "server/game_logic/farm/farm.h"
 #include "server/server_error.h"
 

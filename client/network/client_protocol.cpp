@@ -6,9 +6,14 @@
 #include <utility>
 #include <variant>
 
-#include "../../common/byte_io.h"
-#include "../../common/furniture_rules.h"
-#include "../../common/zone_io.h"
+#include "../../common/game/crop_type.h"
+#include "../../common/game/furniture_rules.h"
+#include "../../common/game/mineral_type.h"
+#include "../../common/map/map.h"
+#include "../../common/map/zone_io.h"
+#include "../../common/messages/opcodes.h"
+#include "../../common/messages/types.h"
+#include "../../common/network/byte_io.h"
 
 namespace {
 

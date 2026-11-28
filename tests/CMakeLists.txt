@@ -127,8 +127,10 @@ target_sources(taller_tests
     ../client/character/character_strips.cpp
     ../client/hud/map/world_map.cpp
     ../client/hud/controls/controls_panel.cpp
-    ../common/map.cpp
-    ../common/furniture_rules.cpp
+    ../common/map/map.cpp
+    ../common/map/map_objects.cpp
+    ../common/map/zone.cpp
+    ../common/game/furniture_rules.cpp
     ../server/action_handler.cpp
     ../server/chat_handler.cpp
     ../server/gift_handler.cpp

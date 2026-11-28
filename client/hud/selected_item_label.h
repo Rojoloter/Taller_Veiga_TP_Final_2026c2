@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <string>
 
-#include "../../common/message.h"
+#include "../../common/messages/types.h"
 
 // El nombre del objeto elegido en la barra, que aparece un momento arriba de
 // la barra al elegirlo ("Carbón x5"): así se sabe qué es cada ícono.

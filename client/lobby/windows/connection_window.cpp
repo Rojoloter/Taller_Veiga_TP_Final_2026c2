@@ -4,7 +4,7 @@
 #include <string>
 #include <utility>
 
-#include "../../../common/socket.h"
+#include "../../../common/network/socket.h"
 
 #include "ui_connection_window.h"
 

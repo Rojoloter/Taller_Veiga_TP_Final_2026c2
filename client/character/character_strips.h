@@ -5,7 +5,7 @@
 #include <optional>
 #include <string>
 
-#include "../../common/message.h"
+#include "../../common/messages/types.h"
 
 #include "character.h"
 

@@ -2,6 +2,8 @@
 
 #include <string>
 
+#include "../../../common/messages/player_events.h"
+
 namespace {
 
 // Los mismos tamaños y colores que el cartel de fin del día.

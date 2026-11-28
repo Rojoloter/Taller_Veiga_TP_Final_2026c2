@@ -6,8 +6,9 @@
 
 #include <gtest/gtest.h>
 
-#include "common/message.h"
-#include "common/queue.h"
+#include "common/messages/events.h"
+#include "common/messages/lobby.h"
+#include "common/threads/queue.h"
 #include "server/server_error.h"
 
 // Lista los mapas de la carpeta de assets (es una carpeta: no se busca con

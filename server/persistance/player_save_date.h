@@ -4,8 +4,8 @@
 #include <optional>
 #include <vector>
 
-#include "../../common/map.h"
-#include "../../common/message.h"
+#include "../../common/map/map.h"
+#include "../../common/messages/types.h"
 #include "../game_logic/inventory/item_stack.h"
 #include "../game_logic/player_stats.h"
 #include "../game_logic/world_position.h"

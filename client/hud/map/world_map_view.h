@@ -6,6 +6,7 @@
 #include <SDL2/SDL.h>
 #include <SDL2pp/SDL2pp.hh>
 
+#include "../../../common/map/map.h"
 #include "../../game/game_state.h"
 #include "../../render/text_renderer.h"
 

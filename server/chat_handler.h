@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-#include "../common/message.h"
+#include "../common/messages/types.h"
 
 #include "cheat_handler.h"
 #include "community_center_handler.h"

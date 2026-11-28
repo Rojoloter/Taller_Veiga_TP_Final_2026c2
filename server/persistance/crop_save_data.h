@@ -1,7 +1,7 @@
 #ifndef CROP_SAVE_DATA_H
 #define CROP_SAVE_DATA_H
 
-#include "../../common/crop_type.h"
+#include "../../common/game/crop_type.h"
 
 struct CropSaveData {
     CropType type;

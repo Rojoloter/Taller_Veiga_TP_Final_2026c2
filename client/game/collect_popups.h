@@ -5,7 +5,8 @@
 #include <map>
 #include <vector>
 
-#include "../../common/message.h"
+#include "../../common/messages/types.h"
+#include "../../common/messages/world_events.h"
 
 // Un producto recién recolectado: su ícono sube desde el animal y desaparece.
 struct CollectPopup {

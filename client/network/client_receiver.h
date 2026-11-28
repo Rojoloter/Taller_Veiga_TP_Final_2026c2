@@ -1,9 +1,9 @@
 #ifndef CLIENT_RECEIVER_H
 #define CLIENT_RECEIVER_H
 
-#include "../../common/message.h"
-#include "../../common/queue.h"
-#include "../../common/thread.h"
+#include "../../common/messages/events.h"
+#include "../../common/threads/queue.h"
+#include "../../common/threads/thread.h"
 
 #include "client_protocol.h"
 

@@ -2,6 +2,9 @@
 
 #include <gtest/gtest.h>
 
+#include "common/messages/player_events.h"
+#include "common/messages/types.h"
+
 namespace {
 
 constexpr uint32_t PASO = MovementRepeater::DURACION_PASO_MS;

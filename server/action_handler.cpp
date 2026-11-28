@@ -4,8 +4,11 @@
 #include <cstdlib>
 #include <optional>
 #include <string>
+#include <utility>
 
-#include "../common/furniture_rules.h"
+#include "../common/game/furniture_rules.h"
+#include "../common/map/map.h"
+#include "../common/messages/player_events.h"
 #include "game_logic/farm/crop_factory.h"
 #include "game_logic/inventory/item.h"
 

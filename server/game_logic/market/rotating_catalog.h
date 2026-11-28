@@ -5,6 +5,8 @@
 #include <utility>
 #include <vector>
 
+#include "../../../common/messages/types.h"
+
 #include "shop_catalog.h"
 
 class RotatingCatalog {

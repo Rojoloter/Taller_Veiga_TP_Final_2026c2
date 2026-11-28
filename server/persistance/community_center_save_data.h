@@ -3,8 +3,10 @@
 
 #include <map>
 #include <set>
-#include "../../common/message.h"
+
+#include "../../common/messages/types.h"
 #include "../game_logic/community_center/community_set_type.h"
+
 #include "combat_progress_save_data.h"
 #include "donation_set_save_data.h"
 

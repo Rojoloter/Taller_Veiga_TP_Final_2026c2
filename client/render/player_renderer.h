@@ -9,6 +9,7 @@
 #include <SDL2/SDL.h>
 #include <SDL2pp/SDL2pp.hh>
 
+#include "../../common/messages/types.h"
 #include "../character/character_paint.h"
 #include "../game/game_state.h"
 
@@ -17,7 +18,7 @@
 // Dibuja a los jugadores de mi zona. El server solo manda la baldosa en la que
 // está cada uno: cuando cambia, el personaje se desliza desde donde se lo
 // estaba dibujando hasta la baldosa nueva (en lo que dura un paso de ese
-// jugador: el doble si está agotado, ver common/walking.h), con la animación de correr.
+// jugador: el doble si está agotado, ver common/game/walking.h), con la animación de correr.
 //
 // En cada frame: update() con las posiciones del GameState, después la cámara
 // sigue a my_pixel(), y por último draw().

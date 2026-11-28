@@ -6,9 +6,10 @@
 #include <random>
 #include <vector>
 
-#include "../../../common/furniture_rules.h"
-#include "../../../common/map.h"
-#include "../../../common/message.h"
+#include "../../../common/game/crop_type.h"
+#include "../../../common/game/furniture_rules.h"
+#include "../../../common/map/map.h"
+#include "../../../common/messages/types.h"
 #include "../../persistance/farm_save_data.h"
 #include "../inventory/chest.h"
 

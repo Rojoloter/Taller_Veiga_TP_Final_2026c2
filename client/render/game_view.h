@@ -9,7 +9,7 @@
 #include <SDL2/SDL.h>
 #include <SDL2pp/SDL2pp.hh>
 
-#include "../../common/message.h"
+#include "../../common/messages/types.h"
 #include "../game/collect_popups.h"
 #include "../game/game_state.h"
 #include "../hud/chat/chat_box.h"

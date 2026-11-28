@@ -1,5 +1,6 @@
 #include "silver_rock.h"
 
+#include "../../../common/game/mineral_type.h"
 #include "../../server_error.h"
 
 SilverRock::SilverRock(): MineralRock(MineralType::SILVER, MINING_TIME_MS, COIN_SELL_PRICE) {}

@@ -9,6 +9,11 @@
 
 #include <gtest/gtest.h>
 
+#include "common/game/crop_type.h"
+#include "common/map/map.h"
+#include "common/messages/player_events.h"
+#include "common/messages/types.h"
+#include "common/messages/world_events.h"
 #include "server/game_logic/farm/crop_factory.h"
 #include "tests/test_maps.h"
 

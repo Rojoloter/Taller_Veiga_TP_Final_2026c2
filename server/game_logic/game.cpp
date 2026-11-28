@@ -7,26 +7,25 @@
 #include <utility>
 #include <vector>
 
+#include "../../common/game/crop_type.h"
 #include "../server_error.h"
 
 GameSaveData Game::get_save_data() const {
-    GameSaveData data{
-        .game_name = game_name,
-        .map = map,
-        .config = config,
-        .day = day_cycle.get_day(),
-        .next_mine_group_id = mine.get_next_group_id(),
-        .players = {},
-        .farm = farm.get_save_data(),
-        .community_center = community_center.get_save_data()
-    };
+    GameSaveData data{.game_name = game_name,
+                      .map = map,
+                      .config = config,
+                      .day = day_cycle.get_day(),
+                      .next_mine_group_id = mine.get_next_group_id(),
+                      .players = {},
+                      .farm = farm.get_save_data(),
+                      .community_center = community_center.get_save_data()};
 
     data.config.max_players = max_players;
 
-    for (const auto& pair : players) {
+    for (const auto& pair: players) {
         data.players.push_back(pair.second.get_save_data());
     }
-    for (const auto& pair : disconnected_players) {
+    for (const auto& pair: disconnected_players) {
         data.players.push_back(pair.second.get_save_data());
     }
     return data;
@@ -178,7 +177,7 @@ Game::Game(const GameSaveData& data):
         throw GameFullError();
     }
 
-    for (const auto& saved_player : data.players) {
+    for (const auto& saved_player: data.players) {
         if (disconnected_players.count(saved_player.id) > 0) {
             throw ClientAlreadyInGameError();
         }

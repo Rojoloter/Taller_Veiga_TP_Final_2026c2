@@ -3,9 +3,11 @@
 
 #include <optional>
 
-#include "../common/protocol.h"
-#include "../common/queue.h"
-#include "../common/thread.h"
+#include "../common/messages/events.h"
+#include "../common/messages/lobby.h"
+#include "../common/network/protocol.h"
+#include "../common/threads/queue.h"
+#include "../common/threads/thread.h"
 
 #include "game_manager.h"
 #include "server_protocol.h"

@@ -5,7 +5,7 @@
 #include <QString>
 #include <vector>
 
-#include "../common/map.h"
+#include "../common/map/map.h"
 
 // Cómo muestra el editor cada tipo del mapa. Cuando se agrega un tipo al enum,
 // se agrega acá también.

@@ -1,7 +1,7 @@
 #ifndef TEST_MAPS_H
 #define TEST_MAPS_H
 
-#include "common/map.h"
+#include "common/map/map.h"
 
 // Donde aparece un jugador en test_map(): debajo de la puerta de la cabaña
 // (la cabaña es de 5x6 y está en (1, 1)).

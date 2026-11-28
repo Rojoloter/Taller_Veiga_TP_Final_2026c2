@@ -3,6 +3,9 @@
 #include <gtest/gtest.h>
 
 #include "client/game/game_state.h"
+#include "common/map/map.h"
+#include "common/messages/player_events.h"
+#include "common/messages/types.h"
 
 namespace {
 

@@ -11,7 +11,7 @@
 #include <QWheelEvent>
 #include <optional>
 
-#include "../common/map.h"
+#include "../common/map/map.h"
 
 // Dibuja una Zone del mapa y la edita
 // No es dueña de la zona: la zona vive en el Map de la ventana.

@@ -4,9 +4,11 @@
 #include <gtest/gtest.h>
 #include <sys/socket.h>
 
-#include "common/byte_io.h"
-#include "common/message.h"
-#include "common/socket.h"
+#include "common/messages/lobby.h"
+#include "common/messages/opcodes.h"
+#include "common/messages/types.h"
+#include "common/network/byte_io.h"
+#include "common/network/socket.h"
 #include "server/server_error.h"
 #include "server/server_protocol.h"
 

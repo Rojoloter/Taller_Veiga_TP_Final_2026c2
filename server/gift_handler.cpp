@@ -4,7 +4,8 @@
 #include <cstdlib>
 #include <utility>
 
-#include "../common/item_names.h"
+#include "../common/game/item_names.h"
+#include "../common/messages/player_events.h"
 
 #include "server_error.h"
 

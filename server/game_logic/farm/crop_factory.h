@@ -3,7 +3,7 @@
 
 #include <memory>
 
-#include "../../../common/crop_type.h"
+#include "../../../common/game/crop_type.h"
 
 #include "crop.h"
 

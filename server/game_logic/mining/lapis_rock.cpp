@@ -1,5 +1,6 @@
 #include "lapis_rock.h"
 
+#include "../../../common/game/mineral_type.h"
 #include "../../server_error.h"
 
 LapisRock::LapisRock(): MineralRock(MineralType::LAPIS_LAZULI, MINING_TIME_MS, COIN_SELL_PRICE) {}

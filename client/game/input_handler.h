@@ -5,7 +5,8 @@
 
 #include <SDL2/SDL.h>
 
-#include "../../common/message.h"
+#include "../../common/messages/commands.h"
+#include "../../common/messages/types.h"
 
 // Traduce los eventos de input de SDL a comandos para el server.
 class InputHandler {

@@ -3,7 +3,7 @@
 
 #include <cstdint>
 
-#include "../../common/message.h"
+#include "../../common/messages/types.h"
 
 struct ChickenSaveData {
     uint16_t id;

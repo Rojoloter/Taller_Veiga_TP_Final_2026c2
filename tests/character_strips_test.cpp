@@ -4,6 +4,7 @@
 
 #include <gtest/gtest.h>
 
+#include "common/messages/types.h"
 #include "common/resources_path.h"
 
 // Todos los strips de todas las animaciones están en los assets, para todos

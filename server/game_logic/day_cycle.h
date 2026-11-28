@@ -6,7 +6,8 @@
 #include <optional>
 #include <set>
 
-#include "../../common/message.h"
+#include "../../common/messages/types.h"
+#include "../../common/messages/world_events.h"
 
 #include "player.h"
 

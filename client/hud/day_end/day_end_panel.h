@@ -3,7 +3,7 @@
 
 #include <string>
 
-#include "../../../common/message.h"
+#include "../../../common/messages/world_events.h"
 #include "../../settings/settings_panel.h"
 
 // Cartel que aparece cuando termina el día (a las 2:00 AM o porque todos

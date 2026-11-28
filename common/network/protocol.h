@@ -1,7 +1,8 @@
 #ifndef PROTOCOL_H
 #define PROTOCOL_H
 
-#include "message.h"
+#include "../messages/types.h"
+
 #include "socket.h"
 
 // Base de ClientProtocol y ServerProtocol: es dueña del socket de una conexión.

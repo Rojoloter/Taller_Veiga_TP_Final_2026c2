@@ -3,7 +3,7 @@
 
 #include <cstdint>
 
-#include "../../../common/message.h"
+#include "../../../common/messages/types.h"
 
 // Lo que tienen en común las vacas y las gallinas: un id que no cambia (aunque
 // se vendan otros animales) y la baldosa de la granja donde están. No se

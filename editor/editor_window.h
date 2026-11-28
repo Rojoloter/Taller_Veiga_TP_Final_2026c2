@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-#include "../common/map.h"
+#include "../common/map/map.h"
 
 #include "zone_view.h"
 

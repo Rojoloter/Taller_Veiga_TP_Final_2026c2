@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "../../common/messages/player_events.h"
 #include "../../common/resources_path.h"
 
 #include "hud_style.h"

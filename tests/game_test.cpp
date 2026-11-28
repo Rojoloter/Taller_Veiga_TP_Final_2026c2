@@ -7,7 +7,11 @@
 
 #include <gtest/gtest.h>
 
-#include "common/walking.h"
+#include "common/game/crop_type.h"
+#include "common/game/walking.h"
+#include "common/map/map.h"
+#include "common/messages/events.h"
+#include "common/messages/types.h"
 #include "server/config/game_config.h"
 #include "server/game_logic/enemies/skeleton.h"
 #include "server/game_logic/enemies/vampire_pair.h"
@@ -526,8 +530,7 @@ TEST(GameTest, BloodFromAHurtPlayerRevivesTheVampire) {
     const GameConfig config;
     MineRoom& room = game.get_mine().get_room(1);
     // La vampira a la izquierda; el vampiro arriba, a una baldosa (su alcance).
-    room.add_vampire_pair(VampirePair(90, config.vampire,
-                                      WorldPosition{tile.x - 0.5, tile.y + 0.5},
+    room.add_vampire_pair(VampirePair(90, config.vampire, WorldPosition{tile.x - 0.5, tile.y + 0.5},
                                       WorldPosition{tile.x + 0.5, tile.y - 0.5}));
     std::mt19937 generator(1);
     room.hit_enemy_at(tile.x - 1, tile.y, 1000, generator);  // muere la vampira
@@ -543,9 +546,8 @@ TEST(GameTest, BloodFromAHurtPlayerRevivesTheVampire) {
 
     game.tick_mine(3000);  // pasan los segundos de la resurrección
     const EnemiesEvent enemies = game.get_enemies(cave);
-    const bool woman_alive =
-            std::any_of(enemies.enemies.begin(), enemies.enemies.end(), [](const EnemyInfo& e) {
-                return e.type == EnemyType::VAMPIRE_WOMAN && e.alive;
-            });
+    const bool woman_alive = std::any_of(
+            enemies.enemies.begin(), enemies.enemies.end(),
+            [](const EnemyInfo& e) { return e.type == EnemyType::VAMPIRE_WOMAN && e.alive; });
     EXPECT_TRUE(woman_alive);
 }

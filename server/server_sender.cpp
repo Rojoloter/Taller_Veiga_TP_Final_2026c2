@@ -2,7 +2,7 @@
 
 #include <stdexcept>
 
-#include "../common/byte_io.h"
+#include "../common/network/byte_io.h"
 
 ServerSender::ServerSender(Queue<ServerMessage>& queue, ServerProtocol& protocol):
         queue(queue), protocol(protocol) {}

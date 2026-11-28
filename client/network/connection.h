@@ -4,8 +4,9 @@
 #include <atomic>
 #include <optional>
 
-#include "../../common/message.h"
-#include "../../common/queue.h"
+#include "../../common/messages/commands.h"
+#include "../../common/messages/events.h"
+#include "../../common/threads/queue.h"
 
 #include "client_protocol.h"
 #include "client_receiver.h"

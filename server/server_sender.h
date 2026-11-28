@@ -1,9 +1,9 @@
 #ifndef SERVER_SENDER_H
 #define SERVER_SENDER_H
 
-#include "../common/message.h"
-#include "../common/queue.h"
-#include "../common/thread.h"
+#include "../common/messages/events.h"
+#include "../common/threads/queue.h"
+#include "../common/threads/thread.h"
 
 #include "server_protocol.h"
 

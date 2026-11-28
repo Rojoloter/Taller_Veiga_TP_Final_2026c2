@@ -7,6 +7,8 @@
 
 #include <gtest/gtest.h>
 
+#include "common/map/map.h"
+
 namespace {
 
 const PanelRect DISPONIBLE{0, 0, 600, 400};

@@ -3,6 +3,8 @@
 
 #include <map>
 #include <optional>
+
+#include "../../../common/messages/types.h"
 #include "../../persistance/donation_set_save_data.h"
 #include "../inventory/item.h"
 
@@ -12,7 +14,7 @@ class DonationSet {
     std::optional<CropQuality> minimum_quality;
 
 public:
-    //Crea un set de donacion nuevo
+    // Crea un set de donacion nuevo
     explicit DonationSet(const std::map<ItemType, int>& required_items,
                          std::optional<CropQuality> minimum_quality = std::nullopt);
 

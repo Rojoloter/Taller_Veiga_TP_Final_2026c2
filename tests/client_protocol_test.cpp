@@ -6,9 +6,12 @@
 #include <gtest/gtest.h>
 #include <sys/socket.h>
 
-#include "common/byte_io.h"
-#include "common/message.h"
-#include "common/socket.h"
+#include "common/map/map.h"
+#include "common/messages/lobby.h"
+#include "common/messages/opcodes.h"
+#include "common/messages/types.h"
+#include "common/network/byte_io.h"
+#include "common/network/socket.h"
 
 /*
  * Tests del lobby de ClientProtocol. Del otro lado del socket no hay un

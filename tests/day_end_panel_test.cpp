@@ -2,6 +2,8 @@
 
 #include <gtest/gtest.h>
 
+#include "common/messages/world_events.h"
+
 namespace {
 
 constexpr int ANCHO_VISTA = 640;

@@ -2,6 +2,8 @@
 
 #include <map>
 
+#include "../../../common/messages/world_events.h"
+
 namespace {
 
 constexpr int MARGEN = 20;   // Del panel al borde de la pantalla.

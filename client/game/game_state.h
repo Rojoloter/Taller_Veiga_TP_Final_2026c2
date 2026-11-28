@@ -8,8 +8,9 @@
 #include <utility>
 #include <vector>
 
-#include "../../common/map.h"
-#include "../../common/message.h"
+#include "../../common/map/map.h"
+#include "../../common/messages/events.h"
+#include "../../common/messages/types.h"
 #include "../character/character.h"
 // Baldosas de la granja que el server informó (arada, con cultivo...), por (x, y).
 using SoilTiles = std::map<std::pair<int16_t, int16_t>, SoilUpdatedEvent>;

@@ -4,6 +4,9 @@
 #include <thread>
 #include <variant>
 
+#include "../../common/messages/commands.h"
+#include "../../common/messages/types.h"
+#include "../../common/messages/world_events.h"
 #include "../audio/audio_tracks.h"
 #include "../character/character_strips.h"
 

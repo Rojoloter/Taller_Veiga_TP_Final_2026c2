@@ -5,13 +5,13 @@
 #include <optional>
 #include <vector>
 
-#include "../../common/message.h"
-#include "../../common/walking.h"
+#include "../../common/game/walking.h"
+#include "../../common/messages/types.h"
 
 // Decide cuándo mandarle al server un paso del jugador. El server mueve de a
 // una baldosa por MoveCommand: para que mantener apretada una tecla haga
 // caminar sin parar, mientras haya una dirección apretada se da un paso cada
-// lo que dura un paso (el doble si está agotado, ver common/walking.h). No usa SDL: recibe el
+// lo que dura un paso (el doble si está agotado, ver common/game/walking.h). No usa SDL: recibe el
 // tiempo de afuera, así se puede testear.
 //
 // Si hay varias direcciones apretadas, manda la última que se apretó (al

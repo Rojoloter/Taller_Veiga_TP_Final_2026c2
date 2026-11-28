@@ -5,6 +5,12 @@
 #include <gtest/gtest.h>
 
 #include "client/hud/game_clock.h"
+#include "common/game/mineral_type.h"
+#include "common/map/map.h"
+#include "common/messages/mine_events.h"
+#include "common/messages/player_events.h"
+#include "common/messages/types.h"
+#include "common/messages/world_events.h"
 
 namespace {
 

@@ -3,7 +3,7 @@
 
 #include <cstdint>
 
-#include "message.h"
+#include "../messages/types.h"
 
 // Reglas de los muebles, compartidas: el server valida con ellas y el cliente dibuja con ellas
 

@@ -4,7 +4,7 @@
 
 #include <sys/socket.h>
 
-#include "../common/liberror.h"
+#include "../common/network/liberror.h"
 
 Acceptor::Acceptor(const char* port, GameManager& manager): acc_socket(port), manager(manager) {}
 

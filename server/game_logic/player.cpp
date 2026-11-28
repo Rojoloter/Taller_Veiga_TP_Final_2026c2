@@ -5,7 +5,8 @@
 #include <utility>
 #include <vector>
 
-#include "../../common/walking.h"
+#include "../../common/game/walking.h"
+#include "../../common/messages/player_events.h"
 #include "../server_error.h"
 
 Player::Player(const PlayerStats& stats, const PlayerId player_id,
@@ -16,7 +17,7 @@ Player::Player(const PlayerStats& stats, const PlayerId player_id,
         health(stats.max_health),
         energy(stats.max_energy),
         // Tantos casilleros como manda el protocolo (INVENTORY_SLOTS, de
-        // message.h): así el inventario y la barra del cliente siempre coinciden.
+        // messages/types.h): así el inventario y la barra del cliente siempre coinciden.
         inventory(static_cast<int>(INVENTORY_SLOTS)),
         zone(zone),
         gold_coins(gold_coins),

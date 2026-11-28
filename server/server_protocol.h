@@ -1,7 +1,10 @@
 #ifndef SERVER_PROTOCOL_H
 #define SERVER_PROTOCOL_H
 
-#include "../common/protocol.h"
+#include "../common/messages/commands.h"
+#include "../common/messages/events.h"
+#include "../common/messages/opcodes.h"
+#include "../common/network/protocol.h"
 
 class ServerProtocol: public Protocol {
     // Lee del socket el resto del mensaje según la operación ya recibida.

@@ -9,9 +9,10 @@
 #include "client/character/character.h"
 #include "client/lobby/saved_games.h"
 #include "client/network/client_protocol.h"
-#include "common/byte_io.h"
-#include "common/message.h"
-#include "common/socket.h"
+#include "common/messages/opcodes.h"
+#include "common/messages/types.h"
+#include "common/network/byte_io.h"
+#include "common/network/socket.h"
 
 /*
  * Tests de Lobby. Del otro lado hay un Socket crudo que hace de server.

@@ -4,7 +4,7 @@
 #include <map>
 #include <string>
 
-#include "../../common/message.h"
+#include "../../common/messages/types.h"
 
 #include "game_save_data.h"
 

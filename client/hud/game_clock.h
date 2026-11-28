@@ -6,7 +6,7 @@
 #include <optional>
 #include <string>
 
-#include "../../common/map.h"
+#include "../../common/map/map.h"
 
 // Conversiones del reloj de la partida para mostrarlo. El server manda los
 // minutos de juego transcurridos desde que empezó el día (TimeUpdatedEvent);

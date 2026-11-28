@@ -7,8 +7,9 @@
 #include <set>
 #include <vector>
 
-#include "../../../common/map.h"
-#include "../../../common/message.h"
+#include "../../../common/game/mineral_type.h"
+#include "../../../common/map/map.h"
+#include "../../../common/messages/types.h"
 #include "../enemies/flame.h"
 #include "../enemies/loot_drop.h"
 #include "../enemies/orc_group.h"

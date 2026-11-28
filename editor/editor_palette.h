@@ -7,7 +7,7 @@
 #include <QWidget>
 #include <vector>
 
-#include "../common/map.h"
+#include "../common/map/map.h"
 
 // Grilla de objetos que se pueden arrastrar a la zona
 class ObjectList: public QListWidget {

@@ -3,6 +3,7 @@
 
 #include <chrono>
 
+#include "../../common/messages/player_events.h"
 #include "../audio/audio_player.h"
 #include "../hud/chat/chat_box.h"
 #include "../hud/chest/chest_panel.h"

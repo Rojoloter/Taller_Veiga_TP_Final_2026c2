@@ -5,8 +5,8 @@
 #include <optional>
 #include <string>
 
-#include "../../common/map.h"
-#include "../../common/message.h"
+#include "../../common/map/map.h"
+#include "../../common/messages/events.h"
 #include "../character/character_strips.h"
 #include "../game/game_state.h"
 

@@ -4,7 +4,8 @@
 #include <optional>
 #include <utility>
 
-#include "../common/message.h"
+#include "../common/messages/events.h"
+#include "../common/messages/types.h"
 
 // Un evento del juego y a quién mandárselo.
 struct TargetedEvent {
@@ -14,8 +15,6 @@ struct TargetedEvent {
 
 inline TargetedEvent to_all(ServerMessage event) { return {std::nullopt, std::move(event)}; }
 
-inline TargetedEvent to_player(PlayerId id, ServerMessage event) {
-    return {id, std::move(event)};
-}
+inline TargetedEvent to_player(PlayerId id, ServerMessage event) { return {id, std::move(event)}; }
 
 #endif

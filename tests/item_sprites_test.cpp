@@ -8,7 +8,8 @@
 #include <gtest/gtest.h>
 
 #include "client/render/map_sprites.h"
-#include "common/furniture_rules.h"
+#include "common/game/furniture_rules.h"
+#include "common/messages/types.h"
 #include "common/resources_path.h"
 
 namespace {

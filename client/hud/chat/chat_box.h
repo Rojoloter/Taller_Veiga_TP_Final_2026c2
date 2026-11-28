@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-#include "../../../common/message.h"
+#include "../../../common/messages/player_events.h"
 
 // El chat de la partida: la caja donde se escribe y qué mensajes se ven.
 //

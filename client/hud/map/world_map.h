@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-#include "../../../common/map.h"
+#include "../../../common/map/map.h"
 #include "../../settings/settings_panel.h"
 
 // El mapa general del juego (tecla M): la granja y el pueblo enteros, con los

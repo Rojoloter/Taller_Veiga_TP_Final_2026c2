@@ -4,8 +4,9 @@
 #include <string>
 #include <vector>
 
-#include "../../common/map.h"
+#include "../../common/map/map.h"
 #include "../config/game_config.h"
+
 #include "community_center_save_data.h"
 #include "farm_save_data.h"
 #include "player_save_date.h"

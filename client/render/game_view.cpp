@@ -1,6 +1,7 @@
 #include "game_view.h"
 
-#include "../../common/furniture_rules.h"
+#include "../../common/game/furniture_rules.h"
+#include "../../common/map/map.h"
 
 #include "window_size.h"
 

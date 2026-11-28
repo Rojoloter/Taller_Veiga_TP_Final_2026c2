@@ -2,6 +2,8 @@
 
 #include <gtest/gtest.h>
 
+#include "common/messages/types.h"
+
 namespace {
 
 // Vista de 640x480 con baldosas de 32 px: entran 20x15 baldosas.

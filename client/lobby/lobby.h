@@ -5,7 +5,8 @@
 #include <string>
 #include <vector>
 
-#include "../../common/message.h"
+#include "../../common/messages/lobby.h"
+#include "../../common/messages/types.h"
 #include "../character/character.h"
 #include "../network/client_protocol.h"
 

@@ -7,7 +7,7 @@
 #include <QTableWidgetItem>
 #include <exception>
 
-#include "../../../common/byte_io.h"
+#include "../../../common/network/byte_io.h"
 #include "../../character/character_sprite.h"
 
 #include "ui_resume_window.h"

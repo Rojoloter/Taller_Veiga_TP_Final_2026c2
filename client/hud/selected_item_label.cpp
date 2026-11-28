@@ -2,7 +2,7 @@
 
 #include <cctype>
 
-#include "../../common/item_names.h"
+#include "../../common/game/item_names.h"
 
 void SelectedItemLabel::update(size_t slot, const InventorySlot& contenido, uint32_t ahora) {
     if (slot == slot_visto && contenido.item == objeto_visto) {

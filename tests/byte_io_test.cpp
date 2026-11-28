@@ -1,4 +1,4 @@
-#include "common/byte_io.h"
+#include "common/network/byte_io.h"
 
 #include <cstdint>
 #include <stdexcept>
@@ -8,7 +8,7 @@
 
 #include <gtest/gtest.h>
 
-#include "common/socket.h"
+#include "common/network/socket.h"
 
 namespace {
 

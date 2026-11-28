@@ -1,5 +1,6 @@
 #include "green_onion.h"
 
+#include "../../../common/game/crop_type.h"
 #include "../../server_error.h"
 
 GreenOnion::GreenOnion(): GreenOnion(CropRules{2, 3, 12}) {}

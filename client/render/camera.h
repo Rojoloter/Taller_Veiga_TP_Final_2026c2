@@ -3,7 +3,7 @@
 
 #include <cstdint>
 
-#include "../../common/message.h"
+#include "../../common/messages/types.h"
 
 // Punto en píxeles de la pantalla (de la vista lógica de la ventana).
 struct ScreenPoint {

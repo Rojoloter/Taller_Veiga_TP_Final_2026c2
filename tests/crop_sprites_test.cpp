@@ -4,6 +4,12 @@
 #include <gtest/gtest.h>
 
 #include "client/render/map_sprites.h"
+#include "common/game/crop_type.h"
+#include "common/game/mineral_type.h"
+#include "common/map/map.h"
+#include "common/messages/mine_events.h"
+#include "common/messages/types.h"
+#include "common/messages/world_events.h"
 #include "common/resources_path.h"
 
 namespace {

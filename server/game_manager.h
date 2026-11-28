@@ -8,6 +8,9 @@
 #include <string>
 #include <vector>
 
+#include "../common/messages/events.h"
+#include "../common/messages/lobby.h"
+#include "../common/messages/types.h"
 #include "config/game_config.h"
 
 #include "match.h"

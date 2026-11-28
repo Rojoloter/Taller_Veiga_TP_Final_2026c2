@@ -6,6 +6,8 @@
 #include <gtest/gtest.h>
 
 #include "client/game/game_state.h"
+#include "common/messages/types.h"
+#include "common/messages/world_events.h"
 
 namespace {
 

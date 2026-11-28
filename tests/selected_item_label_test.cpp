@@ -2,6 +2,8 @@
 
 #include <gtest/gtest.h>
 
+#include "common/messages/types.h"
+
 namespace {
 
 const InventorySlot PICO{ItemType::PICKAXE, 1, ItemQuality::NONE};

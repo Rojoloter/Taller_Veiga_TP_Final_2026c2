@@ -6,7 +6,8 @@
 #include <string>
 #include <vector>
 
-#include "../common/message.h"
+#include "../common/messages/commands.h"
+#include "../common/messages/types.h"
 #include "game_logic/game.h"
 #include "game_logic/inventory/gift_offer.h"
 

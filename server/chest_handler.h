@@ -6,7 +6,10 @@
 #include <utility>
 #include <vector>
 
-#include "../common/message.h"
+#include "../common/map/map.h"
+#include "../common/messages/commands.h"
+#include "../common/messages/types.h"
+#include "../common/messages/world_events.h"
 #include "game_logic/game.h"
 #include "game_logic/inventory/chest.h"
 

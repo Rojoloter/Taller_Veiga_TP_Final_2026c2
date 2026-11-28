@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-#include "../../common/message.h"
+#include "../../common/messages/lobby.h"
 #include "../character/character.h"
 
 // Lo que se muestra de cada personaje guardado en la pantalla de retomar

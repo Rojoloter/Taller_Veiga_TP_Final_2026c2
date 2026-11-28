@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <utility>
 
-#include "../../../common/furniture_rules.h"
+#include "../../../common/game/furniture_rules.h"
 #include "../../server_error.h"
 
 Cabin::Cabin(const int width, const int height): width(width), height(height) {
@@ -13,37 +13,32 @@ Cabin::Cabin(const int width, const int height): width(width), height(height) {
 }
 
 Cabin::Cabin(const CabinSaveData& data): Cabin(data.width, data.height) {
-    for (const auto& bed : data.beds) {
+    for (const auto& bed: data.beds) {
         place_bed(Bed(bed));
     }
 
-    for (const auto& chest : data.chests) {
+    for (const auto& chest: data.chests) {
         place_chest(Chest(chest));
     }
 
-    for (const auto& decoration : data.decorations) {
+    for (const auto& decoration: data.decorations) {
         place_decoration(Decoration(decoration));
     }
 }
 
 CabinSaveData Cabin::get_save_data() const {
     CabinSaveData data{
-        .width = width,
-        .height = height,
-        .beds = {},
-        .chests = {},
-        .decorations = {}
-    };
+            .width = width, .height = height, .beds = {}, .chests = {}, .decorations = {}};
 
-    for (const auto& entry : beds) {
+    for (const auto& entry: beds) {
         data.beds.push_back(entry.second.get_save_data());
     }
 
-    for (const auto& chest : chests) {
+    for (const auto& chest: chests) {
         data.chests.push_back(chest.get_save_data());
     }
 
-    for (const auto& decoration : decorations) {
+    for (const auto& decoration: decorations) {
         data.decorations.push_back(decoration.get_save_data());
     }
 

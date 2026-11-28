@@ -4,7 +4,8 @@
 #include <stdexcept>
 #include <variant>
 
-#include "../common/byte_io.h"
+#include "../common/messages/commands.h"
+#include "../common/network/byte_io.h"
 
 #include "server_error.h"
 

@@ -6,7 +6,8 @@
 #include <string>
 #include <vector>
 
-#include "../../common/message.h"
+#include "../../common/messages/mine_events.h"
+#include "../../common/messages/player_events.h"
 
 // Cuentas de las barras de vida y energía del HUD, y cómo se muestra el oro. Los valores los manda
 // el server (PlayerStatusEvent): acá solo se calcula cómo mostrarlos.

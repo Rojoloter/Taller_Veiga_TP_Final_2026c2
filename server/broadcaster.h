@@ -5,8 +5,9 @@
 #include <mutex>
 #include <vector>
 
-#include "../common/message.h"
-#include "../common/queue.h"
+#include "../common/messages/events.h"
+#include "../common/messages/types.h"
+#include "../common/threads/queue.h"
 
 // Guarda las colas de eventos de los jugadores de una partida y les reparte los mensajes.
 // Es lo único de la partida que tocan varios hilos: los receivers (add/remove) y el

@@ -3,7 +3,7 @@
 
 #include <optional>
 
-#include "../../common/message.h"
+#include "../../common/messages/types.h"
 #include "../render/map_sprites.h"
 
 // Dónde está el ícono de cada objeto del inventario (archivo y recorte). Los

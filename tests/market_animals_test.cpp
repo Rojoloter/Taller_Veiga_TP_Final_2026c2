@@ -3,6 +3,9 @@
 
 #include <gtest/gtest.h>
 
+#include "common/map/map.h"
+#include "common/messages/types.h"
+#include "common/messages/world_events.h"
 #include "server/market.h"
 #include "tests/test_maps.h"
 

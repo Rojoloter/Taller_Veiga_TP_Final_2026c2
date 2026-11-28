@@ -6,10 +6,12 @@
 #include <string>
 #include <vector>
 
-#include "../../common/crop_type.h"
-#include "../../common/map.h"
-#include "../../common/message.h"
-#include "../../common/mineral_type.h"
+#include "../../common/game/crop_type.h"
+#include "../../common/game/mineral_type.h"
+#include "../../common/map/map.h"
+#include "../../common/messages/mine_events.h"
+#include "../../common/messages/types.h"
+#include "../../common/messages/world_events.h"
 
 // Dónde está el sprite de un suelo u objeto del mapa: archivo relativo a la
 // carpeta de assets y recorte en píxeles. Con ancho 0 se usa la imagen entera.

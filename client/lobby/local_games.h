@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-#include "../../common/message.h"
+#include "../../common/messages/lobby.h"
 
 // Las partidas en las que estuvo este cliente, guardadas en un archivo local.
 // No hay cuentas: el cliente anota en qué partida entró (su código) y con qué

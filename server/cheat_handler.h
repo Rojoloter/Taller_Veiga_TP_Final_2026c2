@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-#include "../common/message.h"
+#include "../common/messages/types.h"
 #include "game_logic/game.h"
 
 #include "targeted_event.h"

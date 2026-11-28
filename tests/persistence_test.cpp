@@ -6,6 +6,9 @@
 
 #include <gtest/gtest.h>
 
+#include "common/messages/events.h"
+#include "common/messages/lobby.h"
+#include "common/messages/types.h"
 #include "server/match.h"
 #include "server/persistance/game_serialize.h"
 #include "tests/test_maps.h"

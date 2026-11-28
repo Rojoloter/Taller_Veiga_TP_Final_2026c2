@@ -4,6 +4,8 @@
 #include <map>
 #include <vector>
 
+#include "../../../common/map/map.h"
+#include "../../../common/messages/types.h"
 #include "../../persistance/cabin_save_data.h"
 #include "../inventory/chest.h"
 

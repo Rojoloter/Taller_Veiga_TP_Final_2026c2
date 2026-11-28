@@ -8,7 +8,10 @@
 #include <utility>
 #include <vector>
 
-#include "../common/item_names.h"
+#include "../common/game/item_names.h"
+#include "../common/messages/mine_events.h"
+#include "../common/messages/player_events.h"
+#include "../common/messages/world_events.h"
 
 #include "market.h"
 #include "server_error.h"

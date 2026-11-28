@@ -7,6 +7,8 @@
 
 #include <gtest/gtest.h>
 
+#include "common/messages/lobby.h"
+
 namespace {
 
 // Un archivo en una carpeta temporal propia del test, que se borra al terminar.

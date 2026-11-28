@@ -2,9 +2,12 @@
 #define ACTION_HANDLER_H
 
 #include <optional>
+#include <utility>
 #include <vector>
 
-#include "../common/message.h"
+#include "../common/game/crop_type.h"
+#include "../common/messages/commands.h"
+#include "../common/messages/types.h"
 #include "game_logic/game.h"
 
 #include "market.h"

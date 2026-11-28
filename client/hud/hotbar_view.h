@@ -7,7 +7,7 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
-#include "../../common/message.h"
+#include "../../common/messages/types.h"
 #include "../game/game_state.h"
 #include "../render/text_renderer.h"
 

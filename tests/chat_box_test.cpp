@@ -5,6 +5,8 @@
 
 #include <gtest/gtest.h>
 
+#include "common/messages/player_events.h"
+
 // --- Escribir ---
 
 TEST(ChatBox, StartsClosedAndEmpty) {
