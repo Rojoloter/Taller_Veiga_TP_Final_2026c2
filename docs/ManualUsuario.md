@@ -15,7 +15,6 @@ Este manual explica cómo instalarlo, cómo ejecutarlo y cómo jugarlo, paso a p
 7. [Cómo se juega](#7-cómo-se-juega)
 8. [Multijugador](#8-multijugador)
 9. [Editor de mapas](#9-editor-de-mapas)
-10. [Problemas frecuentes](#10-problemas-frecuentes)
 
 ---
 
@@ -112,13 +111,12 @@ chmod +x uninstall.sh
 ./uninstall.sh
 ```
 
-Borra los programas, los recursos y los mapas (incluidos los que hayas creado con el editor) y la configuración. Si querés conservar tu configuración:
+Borra los programas, los recursos y los mapas (incluidos los que hayas creado con el editor) y la configuración. La configuración incluye partidas.json, la lista de partidas que muestra Retomar partida. Si querés conservarla:
 
 ```
 ./uninstall.sh --conservar-config
 ```
-
-No desinstala los paquetes del sistema que instaló `apt`.
+No borra las partidas guardadas por el servidor (la carpeta saves/ donde ejecutaste taller_server): si ya no las querés, borrá esa carpeta a mano. Tampoco desinstala los paquetes del sistema que instaló apt.
 
 ## 5. Cómo ejecutar el juego
 
@@ -132,7 +130,7 @@ En una terminal:
 taller_server 8080
 ```
 
-El número es el **puerto** en el que escucha el servidor (8080 es un valor cómodo). Para cerrar el servidor, escribí `q` en esa misma terminal y apretá `Enter`.
+El número es el puerto en el que escucha el servidor (8080 es un valor cómodo). Las partidas guardadas quedan en la carpeta saves/ de la carpeta donde ejecutes este comando, así que ejecutalo siempre desde la misma carpeta si querés retomarlas. Para cerrar el servidor, …
 
 ### Cliente
 
@@ -193,15 +191,20 @@ Para entrar a la partida de otra persona necesitás el **código de invitación*
 
 ### Retomar partida
 
-El servidor guarda las partidas, así que podés cerrar el juego y continuar más tarde. La pantalla **Retomar partida** lista tus partidas guardadas. Por cada una muestra la imagen del personaje, el nombre de la partida, el nombre del personaje y si es multijugador.
+El juego se guarda solo al terminar cada día (cuando todos los jugadores dieron Ok, ver "El día"). No hay botón de guardar: si cerrás el juego en medio de un día, ese día se pierde y al retomar volvés al comienzo del día. La pantalla Retomar partida lista tus partidas guardadas. Por cada una muestra la imagen del personaje, el nombre de la partida, el nombre del personaje y si es multijugador.
 
 ![Retomar partida](images/retomar_partida.png)
 
 1. Tocá **Retomar partida**.
-2. Elegí una partida de la lista para continuarla con tu mismo personaje, tal como la dejaste.
+2. Elegí una partida de la lista para continuarla con tu mismo personaje, tal como quedó al terminar el último día.
 3. Con **Volver** regresás al menú del lobby.
 
-Las partidas guardadas viven en el servidor: para retomarlas tenés que conectarte al mismo servidor donde las creaste.
+Podés retomar cualquier partida, ya sea que la hayas creado vos o que te hayan invitado. No hace falta que el creador esté conectado.
+
+Dónde se guarda cada cosa:
+
+- **En el servidor:** un archivo por partida, `saves/<código>.json`, dentro de la carpeta **desde la que se ejecutó `taller_server`**. Para retomar una partida, iniciá el servidor siempre desde la misma carpeta y conectate a ese servidor.
+- **En tu computadora:** la lista de partidas que jugaste (`~/.config/stardew-taller/partidas.json`). Con ella el cliente sabe qué partidas mostrar y le consulta al servidor cuáles existen.
 
 ## 7. Cómo se juega
 
@@ -243,7 +246,7 @@ Las acciones funcionan sobre baldosas **cercanas a tu personaje** (a una baldosa
 
 Un día va de las **6 AM a las 2 AM**, y a la noche el juego se oscurece. La duración real depende de `velocidad` en `server.toml`.
 
-Al terminar el día aparece un cartel con el botón **Ok**. **El día siguiente empieza cuando todos los jugadores le dieron Ok.**
+Al terminar el día aparece un cartel con el botón **Ok**. **El día siguiente empieza cuando todos los jugadores le dieron Ok, y en ese momento el servidor guarda la partida automáticamente. Si no se pudo guardar, el juego sigue y avisa por el chat.**
 
 - Si a las 2 AM estás **en tu cama** y consciente, recuperás toda la vida y la energía.
 - Si no, el día siguiente arrancás con la **mitad**.
