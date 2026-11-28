@@ -1,4 +1,4 @@
-#include "server/community_center_handler.h"
+#include "server/handlers/community_center_handler.h"
 
 #include <algorithm>
 #include <numeric>
@@ -13,7 +13,7 @@
 #include "common/messages/player_events.h"
 #include "common/messages/types.h"
 #include "common/messages/world_events.h"
-#include "server/chat_handler.h"
+#include "server/handlers/chat_handler.h"
 #include "server/game_logic/inventory/item.h"
 #include "tests/test_maps.h"
 

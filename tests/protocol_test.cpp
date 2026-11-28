@@ -11,7 +11,7 @@
 #include "common/messages/lobby.h"
 #include "common/messages/types.h"
 #include "common/network/socket.h"
-#include "server/server_protocol.h"
+#include "server/network/server_protocol.h"
 
 /*
  * Ida y vuelta entre los ClientProtocol y ServerProtocol reales: lo que un

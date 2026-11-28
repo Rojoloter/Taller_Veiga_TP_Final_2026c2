@@ -1,4 +1,4 @@
-#include "server/game_manager.h"
+#include "server/match/game_manager.h"
 
 #include <algorithm>
 #include <string>

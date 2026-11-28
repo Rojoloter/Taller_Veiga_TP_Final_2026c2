@@ -10,7 +10,7 @@
 #include "common/network/byte_io.h"
 #include "common/network/socket.h"
 #include "server/server_error.h"
-#include "server/server_protocol.h"
+#include "server/network/server_protocol.h"
 
 /*
  * Tests del lobby de ServerProtocol. Del otro lado hay un Socket crudo que

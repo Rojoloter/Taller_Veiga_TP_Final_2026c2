@@ -1,5 +1,6 @@
 #include "map.h"
 
+#include <stdexcept>
 #include <string>
 #include <vector>
 
