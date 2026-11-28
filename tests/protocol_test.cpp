@@ -257,6 +257,40 @@ TEST(Protocol, ListMapsRoundTrip) {
     EXPECT_EQ(maps->names[1], "default");
 }
 
+// Preguntar por las partidas anotadas en el cliente: llegan al server con su
+// código y personaje, y vuelven las que existen, con su peinado y si la
+// partida es multijugador.
+TEST(Protocol, ListSavedGamesRoundTrip) {
+    Connection conn;
+    conn.client.send_lobby_command(
+            ListSavedGamesCommand{{{"ABC123", "Santi"}, {"XYZ789", "Matias"}, {"BORRAD", "Yo"}}});
+    LobbyCommand command;
+    ASSERT_TRUE(conn.server.try_receive_lobby_command(command));
+    const auto* pregunta = std::get_if<ListSavedGamesCommand>(&command);
+    ASSERT_NE(pregunta, nullptr);
+    ASSERT_EQ(pregunta->games.size(), 3u);
+    EXPECT_EQ(pregunta->games[0].inv_code, "ABC123");
+    EXPECT_EQ(pregunta->games[0].player_name, "Santi");
+    EXPECT_EQ(pregunta->games[2].inv_code, "BORRAD");
+    EXPECT_EQ(pregunta->games[2].player_name, "Yo");
+
+    conn.server.send_lobby_response(SavedGamesEvent{{
+            SavedGameInfo{"ABC123", "Mi granja", "Santi", 3, true},
+            SavedGameInfo{"XYZ789", "Otra", "Matias", 0, false},
+    }});
+    const LobbyResponse response = conn.client.receive_lobby_response();
+    const auto* saved = std::get_if<SavedGamesEvent>(&response);
+    ASSERT_NE(saved, nullptr);
+    ASSERT_EQ(saved->games.size(), 2u);
+    EXPECT_EQ(saved->games[0].inv_code, "ABC123");
+    EXPECT_EQ(saved->games[0].game_name, "Mi granja");
+    EXPECT_EQ(saved->games[0].player_name, "Santi");
+    EXPECT_EQ(saved->games[0].hairstyle, 3);
+    EXPECT_TRUE(saved->games[0].multiplayer);
+    EXPECT_EQ(saved->games[1].player_name, "Matias");
+    EXPECT_FALSE(saved->games[1].multiplayer);
+}
+
 // El mapa general viaja con la granja y el pueblo enteros (suelo y objetos).
 TEST(Protocol, WorldMapEventRoundTrip) {
     Connection conn;

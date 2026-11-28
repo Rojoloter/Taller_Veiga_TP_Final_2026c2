@@ -7,6 +7,7 @@
 #include <sys/socket.h>
 
 #include "client/character/character.h"
+#include "client/lobby/saved_games.h"
 #include "client/network/client_protocol.h"
 #include "common/byte_io.h"
 #include "common/message.h"
@@ -162,4 +163,46 @@ TEST(Lobby, ThrowsConnectionClosedIfTheServerLeaves) {
     conn.server.shutdown(SHUT_RDWR);
 
     EXPECT_THROW(lobby.create_game("Mi granja", PERSONAJE_2), ConnectionClosed);
+}
+
+// --- Retomar partida ---
+
+TEST(Lobby, ListSavedGamesAsksTheServerForThem) {
+    Connection conn;
+    Lobby lobby(conn.client);
+    Encoder respuesta;
+    respuesta.put_u8(static_cast<uint8_t>(Event::SAVED_GAMES))
+            .put_u16(1)
+            .put_string("ABC123")
+            .put_string("Mi granja")
+            .put_string("Santi")
+            .put_u8(hairstyle_to_id(Hairstyle::LONG))
+            .put_u8(1);
+    send_message(conn.server, respuesta);
+
+    const std::vector<SavedGame> partidas =
+            to_saved_games(lobby.list_saved_games({{"ABC123", "Santi"}, {"BORRAD", "Yo"}}));
+
+    // Al server le llegan las anotadas: código y personaje de cada una.
+    EXPECT_EQ(recv_u8(conn.server), static_cast<uint8_t>(Operation::LIST_SAVED_GAMES));
+    EXPECT_EQ(recv_u16(conn.server), 2);
+    EXPECT_EQ(recv_string(conn.server), "ABC123");
+    EXPECT_EQ(recv_string(conn.server), "Santi");
+    EXPECT_EQ(recv_string(conn.server), "BORRAD");
+    EXPECT_EQ(recv_string(conn.server), "Yo");
+    ASSERT_EQ(partidas.size(), 1u);
+    EXPECT_EQ(partidas[0].codigo, "ABC123");
+    EXPECT_EQ(partidas[0].nombre_partida, "Mi granja");
+    EXPECT_EQ(partidas[0].personaje.nombre, "Santi");
+    EXPECT_EQ(partidas[0].personaje.peinado, Hairstyle::LONG);
+    EXPECT_TRUE(partidas[0].multijugador);
+}
+
+// Si el server no pudo leer los guardados, llega su error (la conexión sigue).
+TEST(Lobby, ListSavedGamesErrorIsReported) {
+    Connection conn;
+    Lobby lobby(conn.client);
+    answer_error(conn.server, "No se pudieron listar las partidas guardadas");
+
+    EXPECT_THROW(lobby.list_saved_games({{"ABC123", "Santi"}}), LobbyRefused);
 }

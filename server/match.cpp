@@ -1,13 +1,15 @@
 #include "match.h"
-#include <filesystem>
-#include "persistance/game_storage.h"
+
 #include <algorithm>
 #include <chrono>
+#include <filesystem>
 #include <iostream>
 #include <optional>
 #include <thread>
 #include <utility>
 #include <variant>
+
+#include "persistance/game_storage.h"
 
 #include "server_error.h"
 
@@ -38,16 +40,17 @@ Match::Match(const MatchSaveData& data):
         chat_handler(market, cheat_handler, center_handler),
         gift_handler(game),
         chest_handler(game),
-        player_ids(data.player_ids) {
+        player_ids(data.player_ids),
+        saved_hairstyles(data.hairstyles) {
     if (player_ids.size() != data.game.players.size()) {
         throw InvalidItemError();
     }
 
-    for (const auto& pair : player_ids) {
+    for (const auto& pair: player_ids) {
         reserved_ids.insert(pair.second);
     }
 
-    for (const auto& player : data.game.players) {
+    for (const auto& player: data.game.players) {
         if (reserved_ids.count(player.id) == 0) {
             throw InvalidItemError();
         }
@@ -243,24 +246,38 @@ MatchSaveData Match::get_save_data() {
     std::lock_guard<std::mutex> lock(mutex);
 
     MatchSaveData data{
-        .code = code,
-        .game = game.get_save_data(),
-        .player_ids = {}
-    };
+            .code = code, .game = game.get_save_data(), .player_ids = {}, .hairstyles = {}};
 
     std::set<PlayerId> saved_ids;
 
-    for (const auto& player : data.game.players) {
+    for (const auto& player: data.game.players) {
         saved_ids.insert(player.id);
     }
 
-    for (const auto& pair : player_ids) {
+    for (const auto& pair: player_ids) {
         if (saved_ids.count(pair.second) > 0) {
             data.player_ids.emplace(pair.first, pair.second);
+            const auto hairstyle = saved_hairstyles.find(pair.first);
+            if (hairstyle != saved_hairstyles.end()) {
+                data.hairstyles.emplace(pair.first, hairstyle->second);
+            }
         }
     }
 
     return data;
+}
+
+std::optional<SavedGameInfo> Match::get_saved_game_info(const std::string& player_name) {
+    std::lock_guard<std::mutex> lock(mutex);
+    const auto character = player_ids.find(player_name);
+    if (character == player_ids.end()) {
+        return std::nullopt;
+    }
+    const auto hairstyle = saved_hairstyles.find(player_name);
+    // Multijugador: si se unió alguien más que el que la creó.
+    return SavedGameInfo{code, name, player_name,
+                         hairstyle == saved_hairstyles.end() ? HairstyleId{0} : hairstyle->second,
+                         player_ids.size() > 1};
 }
 
 void Match::save_game() {
@@ -299,11 +316,10 @@ void Match::send_new_day_state(const std::vector<ServerMessage>& eventos) {
     try {
         save_game();
     } catch (const SaveFileError&) {
-        pending.push_back(ChatMessageEvent{
-        .kind = ChatKind::SYSTEM,
-        .from = "",
-        .text = "No se pudo guardar la partida. El juego continúa, pero este día no quedó guardado"
-    });
+        pending.push_back(ChatMessageEvent{.kind = ChatKind::SYSTEM,
+                                           .from = "",
+                                           .text = "No se pudo guardar la partida. El juego "
+                                                   "continúa, pero este día no quedó guardado"});
     }
     for (const auto& [player_id, pos]: game.get_players_positions()) {
         // a cada jugador: su vida y energía (descansó) y la zona donde se despertó,
@@ -340,6 +356,11 @@ JoinResult Match::add_player(Queue<ServerMessage>& event_queue, const std::strin
         if (connected_ids.count(id) > 0) {
             throw ClientAlreadyInGameError();
         }
+        // Un personaje que ya existía vuelve con su peinado.
+        const auto guardado = saved_hairstyles.find(player_name);
+        if (guardado != saved_hairstyles.end()) {
+            hairstyle = guardado->second;
+        }
     } else {
         if (player_ids.size() >= max_players) {
             throw GameFullError();
@@ -347,6 +368,7 @@ JoinResult Match::add_player(Queue<ServerMessage>& event_queue, const std::strin
         id = take_free_id();
         player_ids.emplace(player_name, id);
     }
+    saved_hairstyles[player_name] = hairstyle;
     connected_ids.insert(id);
     broadcaster.add(id, event_queue);
     command_queue.push(PlayerCommand{id, JoinCommand{"", player_name, hairstyle}});

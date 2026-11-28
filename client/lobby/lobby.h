@@ -1,12 +1,20 @@
 #ifndef LOBBY_H
 #define LOBBY_H
 
+#include <stdexcept>
 #include <string>
 #include <vector>
 
 #include "../../common/message.h"
 #include "../character/character.h"
 #include "../network/client_protocol.h"
+
+// El server respondió una consulta del lobby con un error (por ejemplo, no pudo
+// leer las partidas guardadas). La conexión sigue andando.
+class LobbyRefused: public std::runtime_error {
+public:
+    using std::runtime_error::runtime_error;
+};
 
 // Resultado de intentar entrar a una partida.
 struct LobbyResult {
@@ -38,6 +46,13 @@ public:
     // server tiene y son válidos), ordenados. Puede venir vacía.
     // Lanza ConnectionClosed si se pierde la conexión con el server.
     std::vector<std::string> list_maps();
+
+    // De las partidas que tengo anotadas (LocalGames), las que siguen existiendo
+    // en el server, con lo que se muestra de cada una. Para retomar una se usa
+    // join_game con su código y el personaje con su nombre y peinado.
+    // Lanza LobbyRefused si el server no las pudo listar, y ConnectionClosed si
+    // se pierde la conexión con el server.
+    std::vector<SavedGameInfo> list_saved_games(const std::vector<SavedGameQuery>& anotadas);
 
     // Crea una partida nueva en el mapa `mapa` (uno de list_maps; vacío, el
     // del server por defecto). Si sale bien, el server ya nos unió a ella.

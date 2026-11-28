@@ -5,6 +5,7 @@
 #include <string>
 
 #include "../../common/message.h"
+
 #include "game_save_data.h"
 
 struct MatchSaveData {
@@ -12,6 +13,9 @@ struct MatchSaveData {
     GameSaveData game;
 
     std::map<std::string, PlayerId> player_ids;
+    // El peinado de cada personaje (por nombre), para mostrarlo al listar las
+    // partidas y que vuelva igual al retomar.
+    std::map<std::string, HairstyleId> hairstyles;
 };
 
 #endif

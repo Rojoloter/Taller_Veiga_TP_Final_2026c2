@@ -1,4 +1,4 @@
-    #ifndef MESSAGE_H
+#ifndef MESSAGE_H
 #define MESSAGE_H
 
 #include <array>
@@ -106,15 +106,15 @@ enum class Operation : uint8_t {
     MOVE = 2,    // El cliente quiere moverse en una dirección.
     CREATE = 3,  // El cliente quiere crear una partida nueva.
     CONFIRM_NEXT_DAY = 4,
-    USE_ITEM = 5,      // El cliente usa el objeto de un slot sobre una baldosa.
-    INTERACT = 6,      // Clic sobre una baldosa sin usar un objeto.
-    CHAT = 7,          // Un mensaje de chat (o un /comando).
-    OFFER_GIFT = 8,    // Ofrecerle a otro jugador el objeto de un slot.
-    ANSWER_GIFT = 9,   // Aceptar o rechazar el regalo que me ofrecieron.
-    CHEST_MOVE = 10,   // Pasar un objeto entre mi inventario y el cofre abierto.
-    CLOSE_CHEST = 11,  // Cerrar el cofre abierto.
-    LIST_MAPS = 12,    // Lobby: pedir los mapas con los que se puede crear una partida.
-    LIST_SAVED_GAMES = 13,  // Lobby: pedir las partidas y personajes guardados.
+    USE_ITEM = 5,           // El cliente usa el objeto de un slot sobre una baldosa.
+    INTERACT = 6,           // Clic sobre una baldosa sin usar un objeto.
+    CHAT = 7,               // Un mensaje de chat (o un /comando).
+    OFFER_GIFT = 8,         // Ofrecerle a otro jugador el objeto de un slot.
+    ANSWER_GIFT = 9,        // Aceptar o rechazar el regalo que me ofrecieron.
+    CHEST_MOVE = 10,        // Pasar un objeto entre mi inventario y el cofre abierto.
+    CLOSE_CHEST = 11,       // Cerrar el cofre abierto.
+    LIST_MAPS = 12,         // Lobby: pedir los mapas con los que se puede crear una partida.
+    LIST_SAVED_GAMES = 13,  // Lobby: preguntar cuáles de mis partidas anotadas siguen existiendo.
 };
 
 // Lobby: unirse a una partida con su código de invitación.
@@ -136,7 +136,19 @@ struct CreateCommand {
 // Lobby: pedir la lista de mapas (llega un MapsEvent).
 struct ListMapsCommand {};
 
-struct ListSavedGamesCommand {};
+// Una partida en la que estuvo el cliente: la anota él (no hay cuentas), con el
+// código de la partida y el nombre de su personaje.
+struct SavedGameQuery {
+    std::string inv_code;
+    std::string player_name;
+};
+
+// Lobby: preguntar cuáles de las partidas que el cliente tiene anotadas siguen
+// existiendo (guardadas o abiertas en el server). Llega un SavedGamesEvent solo
+// con esas.
+struct ListSavedGamesCommand {
+    std::vector<SavedGameQuery> games;
+};
 
 struct MoveCommand {
     Direction dir;
@@ -241,7 +253,7 @@ enum class Event : uint8_t {
     MINE_CHESTS = 28,  // Los cofres abandonados de un nivel de la mina (al entrar y al abrir uno).
     BLOOD = 29,        // Las manchas de sangre de un nivel de la mina (al caer y al secarse).
     MAPS = 30,         // Lobby: los mapas con los que se puede crear una partida.
-    SAVED_GAMES = 31,  // Lobby: las partidas y personajes guardados.
+    SAVED_GAMES = 31,  // Lobby: de las partidas que preguntó el cliente, las que existen.
 };
 enum class DayEndReason : uint8_t { CLOCK = 0, ALL_UNCONSCIOUS = 1 };
 
@@ -519,9 +531,12 @@ struct SavedGameInfo {
     std::string inv_code;
     std::string game_name;
     std::string player_name;
-    bool multiplayer;
+    HairstyleId hairstyle;  // Para mostrar la imagen del personaje.
+    bool multiplayer;       // Si en la partida hay más de un personaje.
 };
 
+// Lobby: respuesta a un ListSavedGamesCommand, en el mismo orden en que se
+// preguntaron. Las que no existen (o ya no tienen ese personaje) no vienen.
 struct SavedGamesEvent {
     std::vector<SavedGameInfo> games;
 };

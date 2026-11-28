@@ -5,7 +5,9 @@
 #include <QMessageBox>
 #include <QStringList>
 #include <QTableWidgetItem>
+#include <exception>
 
+#include "../../../common/byte_io.h"
 #include "../../character/character_sprite.h"
 
 #include "ui_resume_window.h"
@@ -17,8 +19,11 @@ enum Columna { IMAGEN = 0, PARTIDA, PERSONAJE, MULTIJUGADOR, CANTIDAD_COLUMNAS }
 
 }  // namespace
 
-ResumeWindow::ResumeWindow(const std::vector<SavedGame>& partidas, QWidget* parent):
-        QDialog(parent), ui(std::make_unique<Ui::ResumeWindow>()) {
+ResumeWindow::ResumeWindow(Lobby& lobby_, const std::vector<SavedGame>& partidas_, QWidget* parent):
+        QDialog(parent),
+        ui(std::make_unique<Ui::ResumeWindow>()),
+        lobby(lobby_),
+        partidas(partidas_) {
     ui->setupUi(this);
     show_games(partidas);
 }
@@ -58,15 +63,31 @@ void ResumeWindow::show_games(const std::vector<SavedGame>& partidas) {
 }
 
 void ResumeWindow::on_botonRetomar_clicked() {
-    if (ui->tablaPartidas->currentRow() < 0) {
+    const int fila = ui->tablaPartidas->currentRow();
+    if (fila < 0 || fila >= static_cast<int>(partidas.size())) {
         ui->etiquetaError->setText("Elegí una partida para retomar.");
         return;
     }
     ui->etiquetaError->clear();
-    // TODO: pedirle al server que cargue la partida cuando exista la persistencia.
-    QMessageBox::information(this, "Retomar partida",
-                             "Todavía no se pueden retomar partidas: falta implementar el "
-                             "guardado de partidas en el servidor.");
+    const SavedGame& partida = partidas[static_cast<size_t>(fila)];
+    try {
+        const LobbyResult r = lobby.join_game(partida.codigo, partida.personaje);
+        if (!r.ok) {
+            // Por ejemplo, ese personaje ya está jugando, o el guardado no se pudo leer.
+            ui->etiquetaError->setText(QString::fromStdString(r.error));
+            return;
+        }
+        resultado = r;
+        elegido = partida.personaje;
+        accept();
+    } catch (const ConnectionClosed&) {
+        QMessageBox::critical(this, "Error", "Se perdió la conexión con el servidor.");
+        done(CONNECTION_LOST);
+    } catch (const std::exception& e) {
+        QMessageBox::critical(this, "Error",
+                              QString("Error de comunicación con el servidor: %1").arg(e.what()));
+        done(CONNECTION_LOST);
+    }
 }
 
-void ResumeWindow::on_botonVolver_clicked() { reject(); }
+void ResumeWindow::on_botonVolver_clicked() { done(CODIGO_VOLVER); }

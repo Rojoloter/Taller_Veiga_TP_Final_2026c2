@@ -16,6 +16,7 @@ target_sources(taller_client
     lobby/lobby.cpp
     lobby/lobby_style.cpp
     lobby/saved_games.cpp
+    lobby/local_games.cpp
     lobby/windows/character_window.cpp
     lobby/windows/connection_window.cpp
     lobby/windows/lobby_menu.cpp
@@ -84,6 +85,7 @@ target_sources(taller_client
     lobby/lobby.h
     lobby/lobby_style.h
     lobby/saved_games.h
+    lobby/local_games.h
     lobby/windows/character_window.h
     lobby/windows/connection_window.h
     lobby/windows/lobby_menu.h

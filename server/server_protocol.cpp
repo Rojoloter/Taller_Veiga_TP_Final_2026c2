@@ -312,7 +312,7 @@ Encoder encode(const MapsEvent& event) {
     return message;
 }
 
-// [opcode][cantidad u16] + por personaje: [código][partida][nombre][multiplayer u8].
+// [opcode][cantidad u16] + por personaje: [código][partida][nombre][peinado u8][multiplayer u8].
 Encoder encode(const SavedGamesEvent& event) {
     if (event.games.size() > UINT16_MAX) {
         throw SaveFileError("Hay demasiados personajes para listar");
@@ -324,6 +324,7 @@ Encoder encode(const SavedGamesEvent& event) {
         message.put_string(game.inv_code)
                 .put_string(game.game_name)
                 .put_string(game.player_name)
+                .put_u8(game.hairstyle)
                 .put_u8(game.multiplayer ? 1 : 0);
     }
     return message;
@@ -356,9 +357,19 @@ bool ServerProtocol::try_receive_lobby_command(LobbyCommand& command) {
         case Operation::LIST_MAPS:
             command = ListMapsCommand{};
             return true;
-        case Operation::LIST_SAVED_GAMES:
-            command = ListSavedGamesCommand{};
+        case Operation::LIST_SAVED_GAMES: {
+            // [cantidad u16] + por partida: [código][nombre del personaje].
+            ListSavedGamesCommand list;
+            const uint16_t count = recv_u16(socket);
+            for (uint16_t i = 0; i < count; ++i) {
+                SavedGameQuery query;
+                query.inv_code = recv_string(socket);
+                query.player_name = recv_string(socket);
+                list.games.push_back(std::move(query));
+            }
+            command = std::move(list);
             return true;
+        }
         default:
             throw InvalidOperationError();
     }

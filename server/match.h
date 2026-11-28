@@ -2,6 +2,7 @@
 #define MATCH_H
 #include <map>
 #include <mutex>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
@@ -9,6 +10,7 @@
 #include "../common/queue.h"
 #include "../common/thread.h"
 #include "game_logic/game.h"
+#include "persistance/match_save_data.h"
 
 #include "action_handler.h"
 #include "broadcaster.h"
@@ -18,7 +20,6 @@
 #include "community_center_handler.h"
 #include "gift_handler.h"
 #include "market.h"
-#include "persistance/match_save_data.h"
 #include "targeted_event.h"
 
 class Match;
@@ -50,8 +51,10 @@ class Match: public Thread {
     GiftHandler gift_handler;
     ChestHandler chest_handler;
 
-    //Conserva los IDs de los personajes, aunque se desconecten
+    // Conserva los IDs de los personajes, aunque se desconecten
     std::map<std::string, PlayerId> player_ids;
+    // Y su peinado: al retomar, el personaje vuelve con el que tenía.
+    std::map<std::string, HairstyleId> saved_hairstyles;
 
     // La llenan los Receiver de cada cliente (push) y la vacía el loop (try_pop).
     Queue<PlayerCommand> command_queue;
@@ -106,7 +109,7 @@ class Match: public Thread {
     // Obtiene el estado para guardar desde el hilo del juego.
     MatchSaveData get_save_data();
 
-    //Guarda el estado actual de la partida en su archivo
+    // Guarda el estado actual de la partida en su archivo
     void save_game();
 
 public:
@@ -115,6 +118,10 @@ public:
           const GameConfig& config = GameConfig{});
 
     // Restaura una partida sin conectar todavía a ningún jugador.
+    // Cómo se ve en la pantalla de retomar el personaje `player_name` de esta
+    // partida, o nullopt si no está en ella.
+    std::optional<SavedGameInfo> get_saved_game_info(const std::string& player_name);
+
     explicit Match(const MatchSaveData& data);
 
     // Registra la cola de eventos del cliente, le asigna un id y encola un

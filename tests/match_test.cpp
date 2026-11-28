@@ -185,7 +185,9 @@ TEST(MatchTest, CannotJoinAFullMatch) {
     EXPECT_THROW(match.add_player(events3, "Otro", PEINADO_1), GameFullError);
 }
 
-TEST(MatchTest, LeavingFreesAPlaceInAFullMatch) {
+// El que se va sigue siendo de la partida (se guarda con ella): su lugar queda
+// para él, que puede volver con su nombre, y no para un personaje nuevo.
+TEST(MatchTest, LeavingKeepsThePlaceForThatCharacter) {
     Match match("CODE01", "test", 2, test_map());
 
     Queue<ServerMessage> events1;
@@ -195,7 +197,8 @@ TEST(MatchTest, LeavingFreesAPlaceInAFullMatch) {
     match.add_player(events2, "Pandamos", PEINADO_2);
     match.remove_player(p1.id);
 
-    EXPECT_NO_THROW(match.add_player(events3, "Otro", PEINADO_1));
+    EXPECT_THROW(match.add_player(events3, "Otro", PEINADO_1), GameFullError);
+    EXPECT_EQ(match.add_player(events3, "Santi", PEINADO_1).id, p1.id);
 }
 
 TEST(MatchTest, IdsAreNotRepeatedAfterWrappingAround) {

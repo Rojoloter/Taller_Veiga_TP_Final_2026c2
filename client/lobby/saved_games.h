@@ -4,20 +4,20 @@
 #include <string>
 #include <vector>
 
+#include "../../common/message.h"
 #include "../character/character.h"
 
-// Lo que se muestra de cada partida guardada en la pantalla de retomar
+// Lo que se muestra de cada personaje guardado en la pantalla de retomar
 // partida (lo que pide el enunciado: nombre de la partida, nombre e imagen del
-// personaje, y si es multijugador).
+// personaje, y si es multijugador), y el código para retomarlo.
 struct SavedGame {
+    std::string codigo;
     std::string nombre_partida;
     Character personaje;
     bool multijugador;
 };
 
-// Partidas de ejemplo para la pantalla de retomar partida.
-// TODO: reemplazar por la lista que mande el server cuando exista la
-// persistencia de partidas (por ejemplo, con un comando LIST en el lobby).
-std::vector<SavedGame> sample_saved_games();
+// Pasa la lista que mandó el server (SAVED_GAMES) a lo que muestra la pantalla.
+std::vector<SavedGame> to_saved_games(const std::vector<SavedGameInfo>& guardadas);
 
 #endif

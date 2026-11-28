@@ -1,16 +1,16 @@
 #include "game_manager.h"
-#include "persistance/game_storage.h"
+
 #include <algorithm>
 #include <filesystem>
 #include <random>
 #include <string>
 #include <system_error>
-#include <tuple>
 #include <utility>
 #include <vector>
 
 #include "../common/map_file.h"
 #include "../common/resources_path.h"
+#include "persistance/game_storage.h"
 
 #include "server_error.h"
 
@@ -19,6 +19,12 @@ constexpr int CODE_LENGTH = 6;
 // La carpeta de los mapas (los del editor), y el que se usa si no eligen ninguno.
 const char* const MAPS_DIR = "Maps";
 const char* const DEFAULT_MAP_NAME = "default";
+
+// Si es un código de invitación: CODE_LENGTH letras mayúsculas o números.
+bool is_valid_code(const std::string& code) {
+    return code.size() == static_cast<size_t>(CODE_LENGTH) &&
+           code.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") == std::string::npos;
+}
 
 // El archivo de un mapa a partir de su nombre: "default" -> "Maps/default.json".
 std::string map_file(const std::string& name) {
@@ -76,44 +82,46 @@ std::vector<std::string> GameManager::list_maps() const {
     return names;
 }
 
-std::vector<SavedGameInfo> GameManager::list_saved_games() const {
+std::vector<SavedGameInfo> GameManager::list_saved_games(
+        const std::vector<SavedGameQuery>& queries) {
     std::vector<SavedGameInfo> games;
-    const std::filesystem::path directory("saves");
-    try {
-        if (!std::filesystem::exists(directory)) {
-            return games;
+    std::lock_guard<std::mutex> lock(mutex);
+    for (const SavedGameQuery& query: queries) {
+        if (!is_valid_code(query.inv_code)) {
+            continue;  // Así no se puede pedir cualquier ruta ("../algo").
         }
-        for (const auto& entry: std::filesystem::directory_iterator(directory)) {
-            if (!entry.is_regular_file() || entry.path().extension() != ".json") {
-                continue;
-            }
-            const std::string code = entry.path().stem().string();
-            if (code.size() != CODE_LENGTH ||
-                code.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") != std::string::npos) {
-                continue;
-            }
-            try {
-                const MatchSaveData data = GameStorage::load(entry.path().string());
-                if (data.code != code) {
-                    continue;
-                }
-                for (const auto& character: data.player_ids) {
-                    games.push_back(SavedGameInfo{code, data.game.game_name, character.first,
-                                                   data.game.config.max_players > 1});
-                }
-            } catch (const std::exception&) {
-                // Un guardado ilegible no impide listar las demás partidas.
-                continue;
-            }
+        // Abierta: puede no tener guardado todavía (no terminó ningún día).
+        const auto open = matches.find(query.inv_code);
+        const std::optional<SavedGameInfo> info =
+                open != matches.end() ? open->second->get_saved_game_info(query.player_name) :
+                                        find_in_saves(query);
+        if (info) {
+            games.push_back(*info);
         }
-    } catch (const std::filesystem::filesystem_error&) {
-        throw SaveFileError("No se pudieron listar las partidas guardadas");
     }
-    std::sort(games.begin(), games.end(), [](const SavedGameInfo& a, const SavedGameInfo& b) {
-        return std::tie(a.game_name, a.player_name, a.inv_code) <
-               std::tie(b.game_name, b.player_name, b.inv_code);
-    });
     return games;
+}
+
+std::optional<SavedGameInfo> GameManager::find_in_saves(const SavedGameQuery& query) {
+    const std::filesystem::path path = std::filesystem::path("saves") / (query.inv_code + ".json");
+    std::error_code error;
+    if (!std::filesystem::exists(path, error) || error) {
+        return std::nullopt;
+    }
+    try {
+        const MatchSaveData data = GameStorage::load(path.string());
+        if (data.code != query.inv_code || data.player_ids.count(query.player_name) == 0) {
+            return std::nullopt;
+        }
+        const auto hairstyle = data.hairstyles.find(query.player_name);
+        // Multijugador: si se unió alguien más que el que la creó.
+        return SavedGameInfo{
+                query.inv_code, data.game.game_name, query.player_name,
+                hairstyle == data.hairstyles.end() ? HairstyleId{0} : hairstyle->second,
+                data.player_ids.size() > 1};
+    } catch (const std::exception&) {
+        return std::nullopt;  // Un guardado ilegible es como uno que no existe.
+    }
 }
 
 JoinResult GameManager::create_game(const std::string& game_name, const std::string& player_name,
@@ -135,9 +143,8 @@ JoinResult GameManager::create_game(const std::string& game_name, const std::str
     std::string code;
     do {
         code = generate_code();
-    } while (
-    matches.count(code) > 0 || std::filesystem::exists(std::filesystem::path("saves") / (code + ".json"))
-    );
+    } while (matches.count(code) > 0 ||
+             std::filesystem::exists(std::filesystem::path("saves") / (code + ".json")));
 
     auto match = std::make_unique<Match>(code, game_name, max_players, std::move(map), config);
     JoinResult result = match->add_player(event_queue, player_name, hairstyle);
@@ -148,14 +155,13 @@ JoinResult GameManager::create_game(const std::string& game_name, const std::str
 
 JoinResult GameManager::join_game(const std::string& code, const std::string& player_name,
                                   HairstyleId hairstyle, Queue<ServerMessage>& event_queue) {
-    if (code.size() != CODE_LENGTH ||
-    code.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") != std::string::npos) {
+    if (!is_valid_code(code)) {
         throw GameNotFoundError();
     }
     std::lock_guard<std::mutex> lock(mutex);
     const auto existing = matches.find(code);
     if (existing != matches.end()) {
-        return existing->second->add_player( event_queue, player_name, hairstyle);
+        return existing->second->add_player(event_queue, player_name, hairstyle);
     }
     const std::filesystem::path path = std::filesystem::path("saves") / (code + ".json");
     std::error_code error;

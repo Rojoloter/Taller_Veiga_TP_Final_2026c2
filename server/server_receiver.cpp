@@ -37,8 +37,9 @@ std::optional<JoinResult> ServerReceiver::lobby() {
         }
         std::optional<JoinResult> joined;
         try {
-            if (std::holds_alternative<ListSavedGamesCommand>(command)) {
-                protocol.send_lobby_response(SavedGamesEvent{manager.list_saved_games()});
+            if (const auto* list = std::get_if<ListSavedGamesCommand>(&command)) {
+                protocol.send_lobby_response(
+                        SavedGamesEvent{manager.list_saved_games(list->games)});
                 continue;
             }
             joined.emplace(execute(command));

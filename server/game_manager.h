@@ -4,6 +4,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -19,6 +20,8 @@ class GameManager {
     const GameConfig config;
 
     static std::string generate_code();
+    // La partida `query` si está guardada en disco y tiene ese personaje.
+    static std::optional<SavedGameInfo> find_in_saves(const SavedGameQuery& query);
 
 public:
     explicit GameManager(uint8_t max_players, const GameConfig& config = GameConfig{});
@@ -26,8 +29,10 @@ public:
     // Los mapas con los que se puede crear una partida
     std::vector<std::string> list_maps() const;
 
-    // Lista los personajes guardados en disco, ordenados por partida y nombre.
-    std::vector<SavedGameInfo> list_saved_games() const;
+    // De las partidas que el cliente tiene anotadas (código y personaje), las que
+    // siguen existiendo: abiertas en el server o guardadas en disco, y con ese
+    // personaje. En el mismo orden; las demás no vienen.
+    std::vector<SavedGameInfo> list_saved_games(const std::vector<SavedGameQuery>& queries);
 
     // Crea una partida con un código de invitación nuevo y une al cliente.
     // Lanza InvalidNameLenError si el nombre de la partida está vacío.

@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "../../../common/byte_io.h"
+#include "../local_games.h"
 #include "../saved_games.h"
 
 #include "character_window.h"
@@ -106,9 +107,44 @@ LobbyOutcome run_lobby(Lobby& lobby, LobbyResult& resultado) {
             return LobbyOutcome::CANCELLED;
         }
 
+        // Mis partidas: las anotadas en este cliente (no hay cuentas).
+        const LocalGames mias(local_games_file());
+
         if (menu.get_mode() == LobbyMode::RESUME) {
-            ResumeWindow retomar(sample_saved_games());
-            retomar.exec();
+            std::vector<SavedGame> partidas;
+            try {
+                // Se le pregunta al server cuáles de las anotadas siguen existiendo;
+                // las que no, se esconden y se borran de la lista local.
+                const std::vector<SavedGameQuery> anotadas = mias.load();
+                const std::vector<SavedGameInfo> existentes =
+                        anotadas.empty() ? std::vector<SavedGameInfo>{} :
+                                           lobby.list_saved_games(anotadas);
+                mias.keep_only(existentes);
+                partidas = to_saved_games(existentes);
+            } catch (const LobbyRefused& e) {
+                // El server no pudo leerlas, pero la conexión sigue: se vuelve al menú.
+                QMessageBox::warning(nullptr, "Retomar partida", e.what());
+                continue;
+            } catch (const ConnectionClosed&) {
+                QMessageBox::critical(nullptr, "Error", "Se perdió la conexión con el servidor.");
+                return LobbyOutcome::CONNECTION_LOST;
+            } catch (const std::exception& e) {
+                QMessageBox::critical(
+                        nullptr, "Error",
+                        QString("Error de comunicación con el servidor: %1").arg(e.what()));
+                return LobbyOutcome::CONNECTION_LOST;
+            }
+            ResumeWindow retomar(lobby, partidas);
+            const int salida = retomar.exec();
+            if (salida == QDialog::Accepted) {
+                resultado = retomar.get_result();
+                // Queda primera en la lista, por ser la última en la que entré.
+                mias.remember({resultado.codigo, retomar.get_character().nombre});
+                return LobbyOutcome::JOINED;
+            }
+            if (salida == ResumeWindow::CONNECTION_LOST) {
+                return LobbyOutcome::CONNECTION_LOST;
+            }
             continue;  // Al volver (o cerrarla) se vuelve al menú.
         }
 
@@ -144,6 +180,8 @@ LobbyOutcome run_lobby(Lobby& lobby, LobbyResult& resultado) {
                 return LobbyOutcome::CONNECTION_LOST;
             case QDialog::Accepted:
                 resultado = formulario.get_result();
+                // Se anota, para poder retomarla después (creada o unida con código).
+                mias.remember({resultado.codigo, personalizacion.get_character().nombre});
                 return LobbyOutcome::JOINED;
             default:
                 return LobbyOutcome::CANCELLED;

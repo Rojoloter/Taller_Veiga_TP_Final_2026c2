@@ -32,6 +32,8 @@ target_sources(taller_tests
     match_test.cpp
     server_lobby_test.cpp
     game_manager_test.cpp
+    persistence_test.cpp
+    local_games_test.cpp
     map_test.cpp
     map_file_test.cpp
     action_handler_test.cpp
@@ -95,6 +97,8 @@ target_sources(taller_tests
     ../server/game_logic/community_center/community_center.cpp
     ../server/match.cpp
     ../server/game_manager.cpp
+    ../server/persistance/game_serialize.cpp
+    ../server/persistance/game_storage.cpp
     ../server/broadcaster.cpp
     ../server/server_protocol.cpp
     ../server/server_sender.cpp
@@ -103,6 +107,8 @@ target_sources(taller_tests
     ../client/character/character.cpp
     ../client/network/client_receiver.cpp
     ../client/lobby/lobby.cpp
+    ../client/lobby/saved_games.cpp
+    ../client/lobby/local_games.cpp
     ../client/render/camera.cpp
     ../client/game/movement_repeater.cpp
     ../client/game/game_state.cpp

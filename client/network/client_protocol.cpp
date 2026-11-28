@@ -100,6 +100,17 @@ Encoder encode(const CloseChestCommand&) {
     return message;
 }
 
+// [opcode][cantidad u16] + por partida: [código][nombre del personaje].
+Encoder encode(const ListSavedGamesCommand& command) {
+    Encoder message;
+    message.put_u8(static_cast<uint8_t>(Operation::LIST_SAVED_GAMES))
+            .put_u16(static_cast<uint16_t>(command.games.size()));
+    for (const SavedGameQuery& game: command.games) {
+        message.put_string(game.inv_code).put_string(game.player_name);
+    }
+    return message;
+}
+
 Encoder encode(const ListMapsCommand&) {
     Encoder message;
     message.put_u8(static_cast<uint8_t>(Operation::LIST_MAPS));
@@ -158,6 +169,20 @@ LobbyResponse ClientProtocol::receive_lobby_response() {
                 maps.names.push_back(recv_string(socket));
             }
             return maps;
+        }
+        case Event::SAVED_GAMES: {
+            SavedGamesEvent saved;
+            const uint16_t count = recv_u16(socket);
+            for (uint16_t i = 0; i < count; ++i) {
+                SavedGameInfo game;
+                game.inv_code = recv_string(socket);
+                game.game_name = recv_string(socket);
+                game.player_name = recv_string(socket);
+                game.hairstyle = recv_u8(socket);
+                game.multiplayer = recv_u8(socket) != 0;
+                saved.games.push_back(std::move(game));
+            }
+            return saved;
         }
         default:
             throw std::invalid_argument("EVENTO DE LOBBY DESCONOCIDO");

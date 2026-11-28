@@ -15,6 +15,19 @@ std::vector<std::string> Lobby::list_maps() {
     return mapas->names;
 }
 
+std::vector<SavedGameInfo> Lobby::list_saved_games(const std::vector<SavedGameQuery>& anotadas) {
+    protocol.send_lobby_command(ListSavedGamesCommand{anotadas});
+    const LobbyResponse respuesta = protocol.receive_lobby_response();
+    if (const SavedGamesEvent* partidas = std::get_if<SavedGamesEvent>(&respuesta)) {
+        return partidas->games;
+    }
+    // Listarlas puede fallar en el server (no puede leer la carpeta): llega su error.
+    if (const LobbyErrorEvent* error = std::get_if<LobbyErrorEvent>(&respuesta)) {
+        throw LobbyRefused(error->reason);
+    }
+    throw std::runtime_error("el server no respondió la lista de partidas");
+}
+
 LobbyResult Lobby::create_game(const std::string& nombre_partida, const Character& personaje,
                                const std::string& mapa) {
     protocol.send_lobby_command(CreateCommand{nombre_partida, personaje.nombre,
