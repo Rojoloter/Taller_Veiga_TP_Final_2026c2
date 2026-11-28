@@ -222,7 +222,7 @@ CaveConfig GameConfig::cave() const {
         stats.max_gold_dropped = max_gold_dropped;
         return stats;
     };
-    return CaveConfig{with_gold(skeleton), skeleton_resurrection_ms, with_gold(orc),
-                      with_gold(vampire),  with_gold(skull),         skull_flame_speed,
-                      spikes,              flamethrower};
+    return CaveConfig{
+            with_gold(skeleton), skeleton_resurrection_ms, with_gold(orc), with_gold(vampire),
+            with_gold(skull),    skull_flame_speed,        spikes,         flamethrower};
 }

@@ -13,6 +13,14 @@ El grupo empezó con 4 integrantes y terminó con 3 (ver "Desvíos del plan inic
   - Assets usados en el juego y Archivos TOML
 
 - **Santiago Garcia Tuñon:**
+  - Hilos del servidor: `Acceptor`, `ClientHandler`, `ServerReceiver`/`ServerSender` y `Broadcaster` (colas de eventos por jugador).
+  - Lobby del servidor: `GameManager` (crear y unirse a partidas con código de invitación, listado de mapas disponibles) y atención de los comandos de lobby en el `ServerReceiver`.
+  - Orquestación del servidor: `Match` (game loop por partida, cola de comandos) y la conexión entre el protocolo y la lógica del juego.
+  - Handlers de la partida: `ActionHandler` (movimiento, cambio de zona, herramientas, plantar y cosechar, muebles y dormir), `ChatHandler` (chat público, privado con `@usuario` y comandos), `Market` (compra y venta con los comerciantes, catálogo rotativo de Robin) y `CheatHandler`.
+  - Mapa compartido (`Map`, `Zone`, lectura de mapas) y zona interior de la cabaña.
+  - Mina en la partida: aparición de enemigos, trampas y cofres por nivel, combate con la espada y loot, y los eventos de cada nivel hacia el cliente.
+  - Editor de mapas: creación de la granja, el pueblo y los niveles de la cueva, con validación de las reglas de cada zona y guardado en JSON.
+
 - **Santiago Rojo:** 
 
 ## Desvíos del plan inicial

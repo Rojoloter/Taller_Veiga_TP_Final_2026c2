@@ -2,9 +2,13 @@
 
 #include "../../server_error.h"
 
-GiftOffer::GiftOffer(const Player& sender, const Player& receiver, const int slot, const int quantity):
-sender_id(sender.get_id()), receiver_id(receiver.get_id()), source_slot(slot), gift(read_gift(sender, slot, quantity)),
-pending(true) {
+GiftOffer::GiftOffer(const Player& sender, const Player& receiver, const int slot,
+                     const int quantity):
+        sender_id(sender.get_id()),
+        receiver_id(receiver.get_id()),
+        source_slot(slot),
+        gift(read_gift(sender, slot, quantity)),
+        pending(true) {
     if (sender_id == receiver_id) {
         throw InvalidGiftError();
     }
@@ -52,18 +56,10 @@ void GiftOffer::reject(const Player& receiver) {
     pending = false;
 }
 
-bool GiftOffer::is_pending() const {
-    return pending;
-}
+bool GiftOffer::is_pending() const { return pending; }
 
-PlayerId GiftOffer::get_sender_id() const {
-    return sender_id;
-}
+PlayerId GiftOffer::get_sender_id() const { return sender_id; }
 
-PlayerId GiftOffer::get_receiver_id() const {
-    return receiver_id;
-}
+PlayerId GiftOffer::get_receiver_id() const { return receiver_id; }
 
-const ItemStack& GiftOffer::get_gift() const {
-    return gift;
-}
+const ItemStack& GiftOffer::get_gift() const { return gift; }

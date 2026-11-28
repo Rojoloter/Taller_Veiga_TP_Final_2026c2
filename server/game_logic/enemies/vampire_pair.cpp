@@ -3,8 +3,10 @@
 #include "../../server_error.h"
 
 VampirePair::VampirePair(const int pair_id, const EnemyStats& stats,
-    const WorldPosition woman_position, const WorldPosition man_position):
-pair_id(pair_id), woman(stats, VampireType::WOMAN, woman_position), man(stats, VampireType::MAN, man_position) {
+                         const WorldPosition woman_position, const WorldPosition man_position):
+        pair_id(pair_id),
+        woman(stats, VampireType::WOMAN, woman_position),
+        man(stats, VampireType::MAN, man_position) {
     if (pair_id < 0) {
         throw InvalidGroupIDError();
     }
@@ -94,9 +96,7 @@ Vampire& VampirePair::get_vampire(const VampireType type) {
     throw InvalidVampireTypeError();
 }
 
-int VampirePair::get_id() const {
-    return pair_id;
-}
+int VampirePair::get_id() const { return pair_id; }
 
 const Vampire& VampirePair::get_vampire(const VampireType type) const {
     if (type == VampireType::MAN) {

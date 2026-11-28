@@ -557,9 +557,10 @@ void MineRoom::tick_blood(const int dt_ms) {
     for (BloodStain& stain: blood_stains) {
         stain.remaining_ms -= dt_ms;
     }
-    blood_stains.erase(std::remove_if(blood_stains.begin(), blood_stains.end(),
-                                      [](const BloodStain& stain) {
-                                        return stain.remaining_ms <= 0;}), blood_stains.end());
+    blood_stains.erase(
+            std::remove_if(blood_stains.begin(), blood_stains.end(),
+                           [](const BloodStain& stain) { return stain.remaining_ms <= 0; }),
+            blood_stains.end());
 }
 
 const std::vector<BloodStain>& MineRoom::get_blood_stains() const { return blood_stains; }

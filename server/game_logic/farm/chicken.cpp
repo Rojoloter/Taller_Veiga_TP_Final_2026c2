@@ -6,9 +6,9 @@ Chicken::Chicken(const uint16_t id, const Position position):
         Animal(id, position), time_since_last_production(0), available_eggs(0) {}
 
 Chicken::Chicken(const ChickenSaveData& data):
-Animal(data.id, data.position),
-time_since_last_production(data.time_since_last_production),
-available_eggs(data.available_eggs) {
+        Animal(data.id, data.position),
+        time_since_last_production(data.time_since_last_production),
+        available_eggs(data.available_eggs) {
     if (time_since_last_production < 0 || time_since_last_production >= MINUTES_PER_DAY) {
         throw InvalidTimeError();
     }
@@ -38,10 +38,8 @@ int Chicken::collect_eggs() {
 int Chicken::get_sell_price() { return BASE_GOLD_PRICE; }
 
 ChickenSaveData Chicken::get_save_data() const {
-    return ChickenSaveData{
-        .id = get_id(),
-        .position = get_position(),
-        .time_since_last_production = time_since_last_production,
-        .available_eggs = available_eggs
-    };
+    return ChickenSaveData{.id = get_id(),
+                           .position = get_position(),
+                           .time_since_last_production = time_since_last_production,
+                           .available_eggs = available_eggs};
 }

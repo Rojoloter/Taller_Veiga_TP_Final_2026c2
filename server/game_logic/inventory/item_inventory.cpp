@@ -1,20 +1,23 @@
 #include "item_inventory.h"
+
 #include <algorithm>
-#include "../../server_error.h"
 #include <utility>
+
+#include "../../server_error.h"
 
 ItemInventory::ItemInventory(const int capacity) {
     if (capacity <= 0) {
         throw InvalidIndexError();
     }
-    slots = std::vector<std::optional<ItemStack>>(capacity,std::nullopt);
+    slots = std::vector<std::optional<ItemStack>>(capacity, std::nullopt);
 }
 
-ItemInventory::ItemInventory(const std::vector<std::optional<ItemStack> > &saved_slots): slots(saved_slots) {
+ItemInventory::ItemInventory(const std::vector<std::optional<ItemStack>>& saved_slots):
+        slots(saved_slots) {
     if (slots.empty()) {
         throw InvalidIndexError();
     }
-    for (const std::optional<ItemStack>& slot : slots) {
+    for (const std::optional<ItemStack>& slot: slots) {
         if (!slot.has_value()) {
             continue;
         }
@@ -30,7 +33,7 @@ void ItemInventory::check_available_space(const Item& item, const int quantity) 
     }
     int remaining = quantity;
     const int stack_limit = item.get_stack_limit();
-    for (const std::optional<ItemStack>& slot : slots) {
+    for (const std::optional<ItemStack>& slot: slots) {
         int available = 0;
         if (!slot.has_value()) {
             available = stack_limit;
@@ -52,7 +55,7 @@ void ItemInventory::add_item(const Item& item, const int quantity) {
     check_available_space(item, quantity);
     int remaining = quantity;
     const int stack_limit = item.get_stack_limit();
-    for (std::optional<ItemStack>& slot : slots) {
+    for (std::optional<ItemStack>& slot: slots) {
         if (!slot.has_value() || !slot->item.can_stack_with(item)) {
             continue;
         }
@@ -64,7 +67,7 @@ void ItemInventory::add_item(const Item& item, const int quantity) {
             return;
         }
     }
-    for (std::optional<ItemStack>& slot : slots) {
+    for (std::optional<ItemStack>& slot: slots) {
         if (slot.has_value()) {
             continue;
         }
@@ -98,18 +101,16 @@ ItemStack ItemInventory::remove_item(const int slot, const int quantity) {
     return ItemStack{item, quantity};
 }
 
-const std::optional<ItemStack> &ItemInventory::get_slot(const int slot) const {
+const std::optional<ItemStack>& ItemInventory::get_slot(const int slot) const {
     if (slot < 0 || slot >= get_capacity()) {
         throw InvalidIndexError();
     }
     return slots[slot];
 }
 
-int ItemInventory::get_capacity() const {
-    return static_cast<int>(slots.size());
-}
+int ItemInventory::get_capacity() const { return static_cast<int>(slots.size()); }
 
-void ItemInventory::transfer_to(ItemInventory &destination, const int slot, const int quantity) {
+void ItemInventory::transfer_to(ItemInventory& destination, const int slot, const int quantity) {
     if (&destination == this) {
         throw SameInventoryError();
     }
@@ -131,7 +132,7 @@ void ItemInventory::transfer_to(ItemInventory &destination, const int slot, cons
 }
 
 bool ItemInventory::is_empty() const {
-    for (const std::optional<ItemStack>& slot : slots) {
+    for (const std::optional<ItemStack>& slot: slots) {
         if (slot.has_value()) {
             return false;
         }
@@ -141,7 +142,7 @@ bool ItemInventory::is_empty() const {
 
 void ItemInventory::add_items(const std::vector<ItemStack>& items) {
     ItemInventory updated = *this;
-    for (const ItemStack& stack : items) {
+    for (const ItemStack& stack: items) {
         updated.add_item(stack.item, stack.quantity);
     }
     slots = std::move(updated.slots);

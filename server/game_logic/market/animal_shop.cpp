@@ -29,7 +29,8 @@ void AnimalShop::sell_chicken_to(Player& player, Farm& farm, const bool apply_ma
     player.spend_gold_coins(chicken_price);
 }
 
-void AnimalShop::buy_cow_from(Player& player, Farm& farm, const int index, const bool apply_market_bonus) const {
+void AnimalShop::buy_cow_from(Player& player, Farm& farm, const int index,
+                              const bool apply_market_bonus) const {
     int cow_price = cow_prices.sell;
     if (apply_market_bonus) {
         cow_price *= 2;
@@ -38,7 +39,8 @@ void AnimalShop::buy_cow_from(Player& player, Farm& farm, const int index, const
     player.add_gold_coins(cow_price);
 }
 
-void AnimalShop::buy_chicken_from(Player& player, Farm& farm, const int index, const bool apply_market_bonus) const {
+void AnimalShop::buy_chicken_from(Player& player, Farm& farm, const int index,
+                                  const bool apply_market_bonus) const {
     int chicken_price = chicken_prices.sell;
     if (apply_market_bonus) {
         chicken_price *= 2;

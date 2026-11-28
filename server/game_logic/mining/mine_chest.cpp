@@ -3,7 +3,7 @@
 #include "../../server_error.h"
 
 MineChest::MineChest(const WorldPosition position, const int gold_coins):
-    Chest(position), gold_coins(gold_coins), gold_collected(false) {
+        Chest(position), gold_coins(gold_coins), gold_collected(false) {
     if (gold_coins < 0) {
         throw InvalidGoldError();
     }

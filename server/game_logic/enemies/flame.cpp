@@ -2,8 +2,8 @@
 
 #include <cmath>
 
-#include "../player.h"
 #include "../../server_error.h"
+#include "../player.h"
 
 Flame::Flame(const FlameType type, const double x, const double y, const double direction_x,
              const double direction_y, const double speed, const int damage_hp):
@@ -54,15 +54,13 @@ void Flame::hit(Player& player) {
     active = false;
 }
 
-bool Flame::is_active() const {
-    return active;
-}
+bool Flame::is_active() const { return active; }
 
 bool Flame::can_hit(const WorldPosition target) const {
     if (!active) {
         return false;
     }
-    const double distance = std::hypot(target.x - position.x,target.y - position.y);
+    const double distance = std::hypot(target.x - position.x, target.y - position.y);
     return distance <= HIT_RADIUS;
 }
 
@@ -70,7 +68,8 @@ void Flame::stop_if_blocked(const Zone& zone) {
     if (!active) {
         return;
     }
-    if (position.x < 0.0 || position.x >= zone.get_width() || position.y < 0.0 || position.y >= zone.get_height()) {
+    if (position.x < 0.0 || position.x >= zone.get_width() || position.y < 0.0 ||
+        position.y >= zone.get_height()) {
         active = false;
         return;
     }

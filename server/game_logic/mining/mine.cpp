@@ -1,14 +1,15 @@
 #include "mine.h"
 
-
 #include <algorithm>
 #include <cstdlib>
 #include <utility>
+
+#include "../../server_error.h"
+
 #include "coal_rock.h"
+#include "gold_rock.h"
 #include "lapis_rock.h"
 #include "silver_rock.h"
-#include "gold_rock.h"
-#include "../../server_error.h"
 
 Mine::Mine(const CaveConfig& config, const int initial_group_id):
         config(config), next_group_id(initial_group_id) {
@@ -17,9 +18,7 @@ Mine::Mine(const CaveConfig& config, const int initial_group_id):
     }
 }
 
-int Mine::get_next_group_id() const {
-    return next_group_id;
-}
+int Mine::get_next_group_id() const { return next_group_id; }
 
 void Mine::check_valid_level(const int level) const {
     if (level < 1 || static_cast<std::size_t>(level) > rooms.size()) {
@@ -65,7 +64,8 @@ void Mine::add_room(int width, int height) {
 }
 
 std::optional<MiningResult> Mine::mine_rock(const int level, const int x, const int y,
-                                            const int duration, std::mt19937& generator, ItemInventory& destination) {
+                                            const int duration, std::mt19937& generator,
+                                            ItemInventory& destination) {
     check_valid_level(level);
     return rooms[level - 1].mine_rock(x, y, duration, generator, destination);
 }
@@ -77,7 +77,7 @@ void Mine::regenerate_minerals(const int level, const Zone& room_map, std::mt199
     }
     MineRoom& room = rooms[level - 1];
     room.clear_mineral_rocks();
-    for (const MapObject& object : room_map.get_objects()) {
+    for (const MapObject& object: room_map.get_objects()) {
         if (object.type == ObjectType::ORE_SPAWN) {
             room.place_mineral_rock(object.x, object.y, create_random_rock(level, generator));
         }
@@ -104,7 +104,8 @@ LootDrop& Mine::get_loot_drop(const int level, const int index) {
     return rooms[level - 1].get_loot_drop(index);
 }
 
-int Mine::create_orc_group(const int level, const EnemyStats& stats, const std::vector<WorldPosition>& positions) {
+int Mine::create_orc_group(const int level, const EnemyStats& stats,
+                           const std::vector<WorldPosition>& positions) {
     check_valid_level(level);
     const int id = next_group_id;
     OrcGroup group(id, stats, positions);
@@ -113,8 +114,9 @@ int Mine::create_orc_group(const int level, const EnemyStats& stats, const std::
     return id;
 }
 
-int Mine::create_vampire_pair(const int level, const EnemyStats& stats, const WorldPosition woman_position,
-    const WorldPosition man_position) {
+int Mine::create_vampire_pair(const int level, const EnemyStats& stats,
+                              const WorldPosition woman_position,
+                              const WorldPosition man_position) {
 
     check_valid_level(level);
     const int id = next_group_id;
@@ -152,7 +154,8 @@ MineRoom& Mine::get_room(const int level) {
 namespace {
 
 // Hacia dónde tira un lanzallamas: baldosa vecina caminable
-std::optional<std::pair<double, double>> flame_direction(const Zone& zone, const int x, const int y) {
+std::optional<std::pair<double, double>> flame_direction(const Zone& zone, const int x,
+                                                         const int y) {
     const std::pair<int, int> directions[] = {{0, 1}, {0, -1}, {1, 0}, {-1, 0}};
     for (const auto& [dx, dy]: directions) {
         if (zone.can_walk(static_cast<int16_t>(x + dx), static_cast<int16_t>(y + dy))) {
@@ -170,8 +173,8 @@ bool near_an_exit(const Zone& zone, const int x, const int y) {
         for (int dx = -1; dx <= 1; ++dx) {
             const auto object =
                     zone.object_at(static_cast<int16_t>(x + dx), static_cast<int16_t>(y + dy));
-            if (object && (object->type == ObjectType::CAVE_EXIT ||
-                           object->type == ObjectType::STAIRS)) {
+            if (object &&
+                (object->type == ObjectType::CAVE_EXIT || object->type == ObjectType::STAIRS)) {
                 return true;
             }
         }
@@ -231,10 +234,13 @@ void Mine::populate_level(const int level, const Zone& room_map, std::mt19937& g
     }
     for (size_t i = 0; i < spawns.size(); ++i) {
         if (skull_spawn && i == *skull_spawn) {
-            const auto tiles = free_tiles_around(room_map, room, spawns[i].x, spawns[i].y, 1, taken);
+            const auto tiles =
+                    free_tiles_around(room_map, room, spawns[i].x, spawns[i].y, 1, taken);
             if (!tiles.empty()) {
                 std::uniform_real_distribution<double> distribution(0.0, 1.0);
-                const FlameType flame = distribution(generator) < GREEN_FLAME_PROBABILITY ? FlameType::GREEN : FlameType::BLUE;
+                const FlameType flame = distribution(generator) < GREEN_FLAME_PROBABILITY ?
+                                                FlameType::GREEN :
+                                                FlameType::BLUE;
                 room.set_skull(Skull(config.skull, flame, config.skull_flame_speed, tiles[0]));
             }
             continue;
@@ -279,7 +285,8 @@ std::vector<WorldPosition> Mine::free_tiles_around(const Zone& room_map, const M
                 const int tile_x = x + dx;
                 const int tile_y = y + dy;
                 // can_walk da false fuera de la zona: después ya se puede preguntar por la roca.
-                if (!room_map.can_walk(static_cast<int16_t>(tile_x), static_cast<int16_t>(tile_y)) ||
+                if (!room_map.can_walk(static_cast<int16_t>(tile_x),
+                                       static_cast<int16_t>(tile_y)) ||
                     room.has_mineral_rock(tile_x, tile_y) || taken.count({tile_x, tile_y}) > 0) {
                     continue;
                 }
@@ -298,7 +305,8 @@ void Mine::spawn_enemies_at(const int level, const MapObject& spawn, const Zone&
         case SpawnKind::SKELETON: {
             const auto tiles = free_tiles_around(room_map, room, spawn.x, spawn.y, 1, taken);
             if (!tiles.empty()) {
-                room.add_skeleton(Skeleton(config.skeleton, config.skeleton_resurrection_ms, tiles[0]));
+                room.add_skeleton(
+                        Skeleton(config.skeleton, config.skeleton_resurrection_ms, tiles[0]));
             }
             break;
         }

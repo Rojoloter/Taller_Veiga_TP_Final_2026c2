@@ -26,9 +26,5 @@ Decoration::Decoration(const DecorationSaveData& data):
 
 DecorationSaveData Decoration::get_save_data() const {
     return DecorationSaveData{
-        .type = type,
-        .position = get_position(),
-        .width = get_width(),
-        .height = get_height()
-    };
+            .type = type, .position = get_position(), .width = get_width(), .height = get_height()};
 }

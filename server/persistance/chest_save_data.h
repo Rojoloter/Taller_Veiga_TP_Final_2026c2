@@ -4,8 +4,8 @@
 #include <optional>
 #include <vector>
 
-#include "../game_logic/world_position.h"
 #include "../game_logic/inventory/item_stack.h"
+#include "../game_logic/world_position.h"
 
 struct ChestSaveData {
     WorldPosition position;

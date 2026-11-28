@@ -34,8 +34,7 @@ Farm::Farm(const FarmSaveData& data, const Zone& farm_map):
         pasture(data.pasture),
         next_animal_id(data.next_animal_id),
         cabin(data.cabin) {
-    if (width <= 0 || height <= 0 ||
-        farm_map.get_kind() != ZoneKind::FARM ||
+    if (width <= 0 || height <= 0 || farm_map.get_kind() != ZoneKind::FARM ||
         farm_map.get_width() != width || farm_map.get_height() != height) {
         throw InvalidPositionError();
     }
@@ -53,18 +52,18 @@ Farm::Farm(const FarmSaveData& data, const Zone& farm_map):
         throw InvalidPositionError();
     }
 
-    for (const auto& row : data.soil_blocks) {
+    for (const auto& row: data.soil_blocks) {
         if (row.size() != static_cast<std::size_t>(width)) {
             throw InvalidPositionError();
         }
 
         soil_blocks.emplace_back();
-        for (const auto& soil : row) {
+        for (const auto& soil: row) {
             soil_blocks.back().emplace_back(soil);
         }
     }
 
-    for (const Position position : pasture) {
+    for (const Position position: pasture) {
         check_valid_coordinates(position.x, position.y);
     }
 
@@ -85,62 +84,60 @@ Farm::Farm(const FarmSaveData& data, const Zone& farm_map):
         }
     };
 
-    for (const auto& chicken : data.chickens) {
+    for (const auto& chicken: data.chickens) {
         check_animal(chicken.id, chicken.position);
         chickens.emplace_back(chicken);
     }
 
-    for (const auto& cow : data.cows) {
+    for (const auto& cow: data.cows) {
         check_animal(cow.id, cow.position);
         cows.emplace_back(cow);
     }
 
-    for (const auto& chest : data.chests) {
+    for (const auto& chest: data.chests) {
         place_chest(Chest(chest), farm_map);
     }
 
-    for (const auto& decoration : data.decorations) {
+    for (const auto& decoration: data.decorations) {
         place_decoration(Decoration(decoration), farm_map);
     }
 }
 
 FarmSaveData Farm::get_save_data() const {
-    FarmSaveData data{
-        .max_cows = max_cows,
-        .max_chickens = max_chickens,
-        .width = width,
-        .height = height,
-        .soil_blocks = {},
-        .chickens = {},
-        .cows = {},
-        .pasture = pasture,
-        .next_animal_id = next_animal_id,
-        .chests = {},
-        .decorations = {},
-        .cabin = cabin.get_save_data()
-    };
+    FarmSaveData data{.max_cows = max_cows,
+                      .max_chickens = max_chickens,
+                      .width = width,
+                      .height = height,
+                      .soil_blocks = {},
+                      .chickens = {},
+                      .cows = {},
+                      .pasture = pasture,
+                      .next_animal_id = next_animal_id,
+                      .chests = {},
+                      .decorations = {},
+                      .cabin = cabin.get_save_data()};
 
-    for (const auto& row : soil_blocks) {
+    for (const auto& row: soil_blocks) {
         std::vector<SoilSaveData> saved_row;
-        for (const auto& soil : row) {
+        for (const auto& soil: row) {
             saved_row.push_back(soil.get_save_data());
         }
         data.soil_blocks.push_back(std::move(saved_row));
     }
 
-    for (const auto& chicken : chickens) {
+    for (const auto& chicken: chickens) {
         data.chickens.push_back(chicken.get_save_data());
     }
 
-    for (const auto& cow : cows) {
+    for (const auto& cow: cows) {
         data.cows.push_back(cow.get_save_data());
     }
 
-    for (const auto& chest : chests) {
+    for (const auto& chest: chests) {
         data.chests.push_back(chest.get_save_data());
     }
 
-    for (const auto& decoration : decorations) {
+    for (const auto& decoration: decorations) {
         data.decorations.push_back(decoration.get_save_data());
     }
 

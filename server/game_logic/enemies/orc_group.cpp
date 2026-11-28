@@ -2,8 +2,9 @@
 
 #include "../../server_error.h"
 
-OrcGroup::OrcGroup(const int group_id, const EnemyStats& stats, const std::vector<WorldPosition>& positions):
-    group_id(group_id) {
+OrcGroup::OrcGroup(const int group_id, const EnemyStats& stats,
+                   const std::vector<WorldPosition>& positions):
+        group_id(group_id) {
     if (group_id < 0) {
         throw InvalidGroupIDError();
     }
@@ -15,13 +16,9 @@ OrcGroup::OrcGroup(const int group_id, const EnemyStats& stats, const std::vecto
     }
 }
 
-int OrcGroup::get_id() const {
-    return group_id;
-}
+int OrcGroup::get_id() const { return group_id; }
 
-int OrcGroup::get_size() const {
-    return static_cast<int>(orcs.size());
-}
+int OrcGroup::get_size() const { return static_cast<int>(orcs.size()); }
 
 Orc& OrcGroup::get_orc(const int index) {
     if (index < 0 || index >= get_size()) {

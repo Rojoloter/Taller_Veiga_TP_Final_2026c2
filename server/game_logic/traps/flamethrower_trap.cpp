@@ -1,10 +1,12 @@
 #include "flamethrower_trap.h"
+
 #include <cmath>
+
 #include "../../server_error.h"
 
 FlamethrowerTrap::FlamethrowerTrap(const WorldPosition position, const int inactive_ms,
-    const int active_ms, const FlamethrowerStats& stats):
-Trap(position, inactive_ms, active_ms), stats(stats), shoot_cooldown_ms(0) {
+                                   const int active_ms, const FlamethrowerStats& stats):
+        Trap(position, inactive_ms, active_ms), stats(stats), shoot_cooldown_ms(0) {
 
     if (stats.shot_interval_ms <= 0) {
         throw InvalidTimeError();

@@ -2,8 +2,9 @@
 #define FLAMETHROWER_TRAP_H
 #include <optional>
 
-#include "trap.h"
 #include "../enemies/flame.h"
+
+#include "trap.h"
 
 struct FlamethrowerStats {
     double direction_x;
@@ -18,13 +19,15 @@ class FlamethrowerTrap: public Trap {
     int shoot_cooldown_ms;
 
 public:
-    FlamethrowerTrap(WorldPosition position, int inactive_ms, int active_ms, const FlamethrowerStats& stats);
+    FlamethrowerTrap(WorldPosition position, int inactive_ms, int active_ms,
+                     const FlamethrowerStats& stats);
 
-    //Pasa el tiempo de la trampa para, además de transcurrir el ciclo de activo/inactivo,
-    //transcurrir el cooldown entre disparos
+    // Pasa el tiempo de la trampa para, además de transcurrir el ciclo de activo/inactivo,
+    // transcurrir el cooldown entre disparos
     void add_time(int time) override;
 
-    //Si puede disparar, crea una llama azul, reinicia el cooldown y devuelve una llama azul. Si no, devuelve nullopt
+    // Si puede disparar, crea una llama azul, reinicia el cooldown y devuelve una llama azul. Si
+    // no, devuelve nullopt
     std::optional<Flame> shoot();
 };
 

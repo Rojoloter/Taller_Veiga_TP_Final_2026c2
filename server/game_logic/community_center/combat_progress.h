@@ -3,6 +3,7 @@
 
 #include <map>
 #include <set>
+
 #include "../../persistance/combat_progress_save_data.h"
 
 class CombatProgress {
@@ -21,7 +22,7 @@ class CombatProgress {
 public:
     CombatProgress() = default;
 
-    //Reconstruye el progreso desde su estado guardado
+    // Reconstruye el progreso desde su estado guardado
     explicit CombatProgress(const CombatProgressSaveData& data);
 
     // Registra un esqueleto derrotado en una habitación

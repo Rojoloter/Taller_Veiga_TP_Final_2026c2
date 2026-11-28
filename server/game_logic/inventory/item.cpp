@@ -47,7 +47,8 @@ int Item::get_stack_limit() const {
 }
 
 bool Item::can_be_given() const {
-    const ItemType* item = std::find(std::begin(UNGIVEABLE_ITEMS), std::end(UNGIVEABLE_ITEMS), type);
+    const ItemType* item =
+            std::find(std::begin(UNGIVEABLE_ITEMS), std::end(UNGIVEABLE_ITEMS), type);
     if (item != std::end(UNGIVEABLE_ITEMS)) {
         return false;
     }

@@ -3,6 +3,7 @@
 #include <utility>
 
 #include "../../server_error.h"
+
 #include "green_onion.h"
 #include "potato.h"
 #include "pumpkin.h"
@@ -39,10 +40,7 @@ Soil::Soil(const SoilSaveData& data): is_treated(data.is_treated) {
 }
 
 SoilSaveData Soil::get_save_data() const {
-    SoilSaveData data{
-        .is_treated = is_treated,
-        .planted_crop = std::nullopt
-    };
+    SoilSaveData data{.is_treated = is_treated, .planted_crop = std::nullopt};
 
     if (planted_crop != nullptr) {
         data.planted_crop = planted_crop->get_save_data();

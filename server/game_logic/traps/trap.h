@@ -15,15 +15,15 @@ protected:
     // Habilito movimiento desde las clases hijas
     Trap(Trap&&) noexcept = default;
     Trap& operator=(Trap&&) noexcept = default;
-public:
 
-    //Transcurre el tiempo para las trampas
+public:
+    // Transcurre el tiempo para las trampas
     virtual void add_time(int time);
 
-    //Indica si la trampa se encuentra activa
+    // Indica si la trampa se encuentra activa
     bool is_active() const;
 
-    //Devuelve la posicion de la trampa
+    // Devuelve la posicion de la trampa
     WorldPosition get_position() const;
 
     // Deshabilito copia

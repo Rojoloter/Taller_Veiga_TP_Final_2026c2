@@ -23,7 +23,8 @@ Crop::Crop(const CropSaveData& data):
         crop_growth_days(data.crop_growth_days),
         crop_age(data.crop_age),
         accumulated_watering_delay(data.accumulated_watering_delay) {
-    if (crop_growth_days <= 0 || water_per_day <= 0 || water_per_day > MINUTES_PER_DAY || base_gold_price < 0) {
+    if (crop_growth_days <= 0 || water_per_day <= 0 || water_per_day > MINUTES_PER_DAY ||
+        base_gold_price < 0) {
         throw InvalidCropError();
     }
     if (crop_age < 0 || crop_age > MAX_TRACKED_MINUTES || time_from_last_water < 0 ||
@@ -84,14 +85,12 @@ int Crop::get_harvest_delay() const {
 int Crop::get_base_gold_price() const { return base_gold_price; }
 
 CropSaveData Crop::get_save_data() const {
-    return CropSaveData{
-        .type = type,
-        .crop_growth_days = crop_growth_days,
-        .water_per_day = water_per_day,
-        .base_gold_price = base_gold_price,
-        .crop_age = crop_age,
-        .time_from_last_water = time_from_last_water,
-        .accumulated_watering_delay = accumulated_watering_delay,
-        .regrow_days = 0
-    };
+    return CropSaveData{.type = type,
+                        .crop_growth_days = crop_growth_days,
+                        .water_per_day = water_per_day,
+                        .base_gold_price = base_gold_price,
+                        .crop_age = crop_age,
+                        .time_from_last_water = time_from_last_water,
+                        .accumulated_watering_delay = accumulated_watering_delay,
+                        .regrow_days = 0};
 }

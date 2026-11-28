@@ -17,13 +17,13 @@ CommunityCenter::CommunityCenter(const CommunityCenterSaveData& data):
         throw InvalidQuantityError();
     }
     if (money_completion_day < 0 || (donated_gold == REQUIRED_GOLD && money_completion_day == 0) ||
-    (donated_gold < REQUIRED_GOLD && money_completion_day != 0)) {
+        (donated_gold < REQUIRED_GOLD && money_completion_day != 0)) {
         throw InvalidTimeError();
     }
-    for (const auto& entry : data.combat_progress) {
+    for (const auto& entry: data.combat_progress) {
         combat_progress.emplace(entry.first, CombatProgress(entry.second));
     }
-    for (const auto& entry : rewarded_players) {
+    for (const auto& entry: rewarded_players) {
         const bool complete = is_set_complete(entry.first);
         if (!entry.second.empty() && !complete) {
             throw InvalidCommunitySetError();
@@ -157,7 +157,7 @@ void CommunityCenter::reset_skeleton_sequence(const PlayerId player_id) {
 }
 
 void CommunityCenter::reset_combat_visits() {
-    for (auto& pair : combat_progress) {
+    for (auto& pair: combat_progress) {
         pair.second.leave_room(false);
         pair.second.reset_skeleton_sequence();
     }
@@ -247,16 +247,14 @@ bool CommunityCenter::has_market_bonus(const int day) const {
 }
 
 CommunityCenterSaveData CommunityCenter::get_save_data() const {
-    CommunityCenterSaveData data{
-        .crops = crops.get_save_data(),
-        .minerals = minerals.get_save_data(),
-        .animal_products = animal_products.get_save_data(),
-        .donated_gold = donated_gold,
-        .money_completion_day = money_completion_day,
-        .combat_progress = {},
-        .rewarded_players = rewarded_players
-    };
-    for (const auto& pair : combat_progress) {
+    CommunityCenterSaveData data{.crops = crops.get_save_data(),
+                                 .minerals = minerals.get_save_data(),
+                                 .animal_products = animal_products.get_save_data(),
+                                 .donated_gold = donated_gold,
+                                 .money_completion_day = money_completion_day,
+                                 .combat_progress = {},
+                                 .rewarded_players = rewarded_players};
+    for (const auto& pair: combat_progress) {
         data.combat_progress.emplace(pair.first, pair.second.get_save_data());
     }
     return data;

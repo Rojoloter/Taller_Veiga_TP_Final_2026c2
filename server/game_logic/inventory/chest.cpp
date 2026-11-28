@@ -6,20 +6,17 @@ Chest::Chest(const WorldPosition position, const int width, const int height):
         Furniture(position, width, height), inventory(static_cast<int>(CHEST_SLOTS)) {}
 
 Chest::Chest(const ChestSaveData& data):
-        Furniture(data.position, data.width, data.height),
-        inventory(data.inventory) {
+        Furniture(data.position, data.width, data.height), inventory(data.inventory) {
     if (inventory.get_capacity() != static_cast<int>(CHEST_SLOTS)) {
         throw InvalidIndexError();
     }
 }
 
 ChestSaveData Chest::get_save_data() const {
-    ChestSaveData data{
-        .position = get_position(),
-        .width = get_width(),
-        .height = get_height(),
-        .inventory = {}
-    };
+    ChestSaveData data{.position = get_position(),
+                       .width = get_width(),
+                       .height = get_height(),
+                       .inventory = {}};
 
     for (int slot = 0; slot < inventory.get_capacity(); slot++) {
         data.inventory.push_back(inventory.get_slot(slot));

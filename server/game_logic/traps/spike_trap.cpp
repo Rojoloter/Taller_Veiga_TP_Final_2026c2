@@ -1,10 +1,13 @@
 #include "spike_trap.h"
-#include <cmath>
-#include "../player.h"
-#include "../../server_error.h"
 
-SpikeTrap::SpikeTrap(const WorldPosition position, const int inactive_ms, const int active_ms, const int damage_hp):
-Trap(position, inactive_ms, active_ms), damage_hp(damage_hp) {
+#include <cmath>
+
+#include "../../server_error.h"
+#include "../player.h"
+
+SpikeTrap::SpikeTrap(const WorldPosition position, const int inactive_ms, const int active_ms,
+                     const int damage_hp):
+        Trap(position, inactive_ms, active_ms), damage_hp(damage_hp) {
     if (damage_hp <= 0) {
         throw InvalidHpError();
     }
@@ -34,7 +37,8 @@ void SpikeTrap::hit(Player& player) {
         return;
     }
     const WorldPosition target = player.get_position();
-    if (std::floor(target.x) != std::floor(position.x) || std::floor(target.y) != std::floor(position.y)) {
+    if (std::floor(target.x) != std::floor(position.x) ||
+        std::floor(target.y) != std::floor(position.y)) {
         return;
     }
     player.receive_damage(damage_hp);

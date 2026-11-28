@@ -34,11 +34,12 @@ DonationSet::DonationSet(const std::map<ItemType, int>& required_items,
     }
 }
 
-DonationSet::DonationSet(const DonationSetSaveData& data): DonationSet(data.required_items, data.minimum_quality) {
+DonationSet::DonationSet(const DonationSetSaveData& data):
+        DonationSet(data.required_items, data.minimum_quality) {
     if (data.donated_items.size() != required_items.size()) {
         throw InvalidItemError();
     }
-    for (const auto& donation : data.donated_items) {
+    for (const auto& donation: data.donated_items) {
         const auto requirement = required_items.find(donation.first);
         if (requirement == required_items.end()) {
             throw InvalidItemError();
@@ -84,5 +85,5 @@ bool DonationSet::is_complete() const {
 void DonationSet::complete() { donated_items = required_items; }
 
 DonationSetSaveData DonationSet::get_save_data() const {
-    return DonationSetSaveData{required_items,donated_items,minimum_quality};
+    return DonationSetSaveData{required_items, donated_items, minimum_quality};
 }

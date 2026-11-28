@@ -13,25 +13,26 @@ CombatProgress::CombatProgress(const CombatProgressSaveData& data):
         skull_completed(data.skull_completed),
         room_has_skull(data.room_has_skull),
         received_enemy_damage(data.received_enemy_damage) {
-    if (last_skeleton_room < 0 ||consecutive_skeleton_rooms < 0 ||consecutive_skeleton_rooms > 3) {
+    if (last_skeleton_room < 0 || consecutive_skeleton_rooms < 0 ||
+        consecutive_skeleton_rooms > 3) {
         throw InvalidIndexError();
     }
 
-    for (const auto& pair : defeated_vampires) {
+    for (const auto& pair: defeated_vampires) {
         if (pair.first < 0) {
             throw InvalidIndexError();
         }
-        for (const int vampire_id : pair.second) {
+        for (const int vampire_id: pair.second) {
             if (vampire_id < 0) {
                 throw InvalidIndexError();
             }
         }
     }
-    for (const auto& group : defeated_orcs) {
+    for (const auto& group: defeated_orcs) {
         if (group.first < 0) {
             throw InvalidIndexError();
         }
-        for (const int orc_id : group.second) {
+        for (const int orc_id: group.second) {
             if (orc_id < 0) {
                 throw InvalidIndexError();
             }
@@ -113,16 +114,14 @@ void CombatProgress::complete() {
 }
 
 CombatProgressSaveData CombatProgress::get_save_data() const {
-    return CombatProgressSaveData{
-        .last_skeleton_room = last_skeleton_room,
-        .consecutive_skeleton_rooms = consecutive_skeleton_rooms,
-        .defeated_vampires = defeated_vampires,
-        .defeated_orcs = defeated_orcs,
-        .skeletons_completed = skeletons_completed,
-        .vampires_completed = vampires_completed,
-        .orcs_completed = orcs_completed,
-        .skull_completed = skull_completed,
-        .room_has_skull = room_has_skull,
-        .received_enemy_damage = received_enemy_damage
-    };
+    return CombatProgressSaveData{.last_skeleton_room = last_skeleton_room,
+                                  .consecutive_skeleton_rooms = consecutive_skeleton_rooms,
+                                  .defeated_vampires = defeated_vampires,
+                                  .defeated_orcs = defeated_orcs,
+                                  .skeletons_completed = skeletons_completed,
+                                  .vampires_completed = vampires_completed,
+                                  .orcs_completed = orcs_completed,
+                                  .skull_completed = skull_completed,
+                                  .room_has_skull = room_has_skull,
+                                  .received_enemy_damage = received_enemy_damage};
 }
