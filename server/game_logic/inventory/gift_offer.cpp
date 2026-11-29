@@ -56,10 +56,4 @@ void GiftOffer::reject(const Player& receiver) {
     pending = false;
 }
 
-bool GiftOffer::is_pending() const { return pending; }
-
 PlayerId GiftOffer::get_sender_id() const { return sender_id; }
-
-PlayerId GiftOffer::get_receiver_id() const { return receiver_id; }
-
-const ItemStack& GiftOffer::get_gift() const { return gift; }

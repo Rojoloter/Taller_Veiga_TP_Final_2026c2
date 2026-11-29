@@ -25,17 +25,8 @@ public:
     // Rechaza la oferta sin modificar inventarios
     void reject(const Player& receiver);
 
-    // Indica si el regalo está pendiente de ser aceptado/rechazado
-    bool is_pending() const;
-
     // Devuelve el ID del jugador mandando el regalo
     PlayerId get_sender_id() const;
-
-    // Devuelve el ID del jugador recibiendo el regalo
-    PlayerId get_receiver_id() const;
-
-    // Devuelve el item que se quiere regalar
-    const ItemStack& get_gift() const;
 
     // Deshabilita copia
     GiftOffer(const GiftOffer&) = delete;

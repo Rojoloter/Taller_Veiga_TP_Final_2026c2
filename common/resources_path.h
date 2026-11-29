@@ -3,7 +3,7 @@
 
 #include <string>
 
-// Carpeta donde están los assets del juego (imágenes, y más adelante audios),
+// Carpeta donde están los assets del juego (imágenes, audios, mapas...),
 // terminada en '/'. La usan el cliente y el editor, con Qt o con SDL: los
 // assets son archivos comunes.
 //

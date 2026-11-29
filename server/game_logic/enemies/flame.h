@@ -28,9 +28,6 @@ public:
     // Devuelve la posicion actual de la llama
     WorldPosition get_position() const;
 
-    // Devuelve el daño de la llama
-    int get_damage() const;
-
     // Devuelve el tipo de llama
     FlameType get_type() const;
 
@@ -54,6 +51,5 @@ public:
     Flame(Flame&&) noexcept = default;
     Flame& operator=(Flame&&) noexcept = default;
 };
-
 
 #endif

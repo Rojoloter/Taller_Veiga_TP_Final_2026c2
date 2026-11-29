@@ -540,10 +540,6 @@ std::optional<int> MineRoom::chest_index_at(const int x, const int y) const {
     return std::nullopt;
 }
 
-bool MineRoom::has_chest_at(const int x, const int y) const {
-    return chest_index_at(x, y).has_value();
-}
-
 void MineRoom::clear_chests() { chests.clear(); }
 
 void MineRoom::notify_blood(const WorldPosition position) {

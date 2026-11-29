@@ -42,8 +42,6 @@ void Flame::add_time(const int time) {
 
 WorldPosition Flame::get_position() const { return position; }
 
-int Flame::get_damage() const { return damage_hp; }
-
 FlameType Flame::get_type() const { return type; }
 
 void Flame::hit(Player& player) {

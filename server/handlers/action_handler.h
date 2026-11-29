@@ -76,13 +76,12 @@ public:
     // SOIL_UPDATED solo se mandan cuando una baldosa cambia.
     std::vector<TargetedEvent> farm_soil_snapshot(PlayerId id) const;
 
-    // Clic sobre una baldosa sin usar un objeto.
-    // Por ahora: cosechar.
+    // Clic sobre una baldosa sin usar un objeto: hablar con un comerciante,
+    // cosechar, juntar el producto de un animal o abrir un cofre de la mina.
     std::vector<TargetedEvent> interact(PlayerId id, const InteractCommand& command);
 
     // Un paso del jugador
     MoveOutcome move(PlayerId id, const MoveCommand& command);
-
 
     ActionHandler(const ActionHandler&) = delete;
     ActionHandler& operator=(const ActionHandler&) = delete;

@@ -30,8 +30,6 @@ int ItemShop::get_buying_price(const Item& item) const {
     return static_cast<int>(price * multiplicador->second);
 }
 
-const ShopCatalog& ItemShop::get_catalog() const { return selling_catalog; }
-
 void ItemShop::sell_to(Player& player, const ItemType item, const int quantity,
                        const bool apply_market_bonus) const {
     int price = selling_catalog.get_item_price(item);

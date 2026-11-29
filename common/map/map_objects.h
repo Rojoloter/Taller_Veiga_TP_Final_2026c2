@@ -11,7 +11,6 @@
 enum class GroundType : uint8_t { GRASS, DIRT, WATER, STONE, PATH, WALL };
 
 // Capa de objetos: lo que se coloca encima del suelo.
-// TODO: agregar todos los objetos
 enum class ObjectType : uint8_t {
     CABIN,
     MARKET,

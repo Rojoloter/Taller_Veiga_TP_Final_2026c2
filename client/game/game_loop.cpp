@@ -189,8 +189,8 @@ void GameLoop::handle_right_click(int x, int y) {
     if (imagen.slot_at(x, y)) {
         return;  // Sobre la barra de inventario no hay baldosa con la que interactuar.
     }
-    // Interactuar con la baldosa sin usar un objeto (cosechar, y más adelante
-    // ordeñar, hablar con un comerciante o dormir). Qué pasa lo decide el
+    // Interactuar con la baldosa sin usar un objeto (cosechar, ordeñar, juntar
+    // huevos, abrir un cofre, hablar con un comerciante). Qué pasa lo decide el
     // server según lo que haya ahí; si está lejos o no hay nada, lo ignora.
     conexion.send(InteractCommand{imagen.tile_at(x, y)});
 }

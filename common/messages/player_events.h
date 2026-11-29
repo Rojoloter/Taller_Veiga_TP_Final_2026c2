@@ -41,7 +41,7 @@ struct GiftClosedEvent {};
 // Cómo está un jugador, para dibujarlo. No es PLAYER_STATUS (la vida y la
 // energía, que solo le llegan a cada uno): esto lo ven todos.
 // EXHAUSTED: con 10% de energía o menos camina a la mitad de velocidad (ver
-// common/game/walking.h). Más adelante: SLEEPING, cuando se pueda dormir en la cama.
+// common/game/walking.h).
 enum class PlayerCondition : uint8_t { AWAKE = 0, UNCONSCIOUS = 1, EXHAUSTED = 2 };
 
 // La posición de un jugador viaja con su zona: el server manda las de todos,

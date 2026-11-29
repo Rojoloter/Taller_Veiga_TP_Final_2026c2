@@ -25,7 +25,7 @@
 
 namespace {
 
-// Tamaños de las zonas nuevas. Más adelante los elige el usuario.
+// Tamaño con el que arranca una zona nueva (después se cambia en el panel).
 constexpr uint16_t ZONE_WIDTH = 40;
 constexpr uint16_t ZONE_HEIGHT = 30;
 constexpr int MAX_ZONE_SIZE = 200;

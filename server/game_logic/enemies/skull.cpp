@@ -20,10 +20,6 @@ void Skull::receive_damage(int) {
     // No puede recibir daño
 }
 
-double Skull::get_flame_speed() const { return flame_speed; }
-
-FlameType Skull::get_flame() const { return flame_type; }
-
 std::optional<Flame> Skull::shoot(const WorldPosition target) {
     if (target.x == position.x && target.y == position.y) {
         return std::nullopt;
