@@ -1,5 +1,10 @@
-#include "common/foo.h"
+#include <QApplication>
 
-int main() {
-    return foo(4);
+#include "editor_window.h"
+
+int main(int argc, char* argv[]) {
+    QApplication app(argc, argv);
+    EditorWindow window;
+    window.show();
+    return app.exec();
 }

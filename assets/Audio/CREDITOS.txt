@@ -1,0 +1,31 @@
+Créditos de música y sonidos
+============================
+
+Todos los audios son de dominio público (licencia CC0 1.0):
+https://creativecommons.org/publicdomain/zero/1.0/
+No exigen atribución, pero se nombra a sus autores igual.
+
+Los archivos se convirtieron a OGG Vorbis y se normalizó su volumen. Los
+efectos además se recortaron (water.ogg es un tramo de 1,2 s de una grabación
+de gotas de 7 minutos) y se les sacó el silencio del principio. Los pasos
+quedaron unos 10 dB más bajos que el resto porque suenan en cada baldosa.
+
+Música (music/)
+---------------
+farm.ogg        Granja                       Zane Little Music
+town.ogg        Pueblo                       beardalaxy
+cave.ogg        Mazmorra, niveles 1 a 5      "Hazmat Harry"
+cave_deep.ogg   Mazmorra, niveles 6 a 10     JaggedStone
+lobby.ogg       Lobby / menú                 qubodup
+
+Efectos (sfx/)
+--------------
+till.ogg        Arar con la pala             themightyglider
+water.ogg       Regar                        CeoxBlackj
+plant.ogg       Plantar                      farfadet46 (el mismo sonido que
+                                             harvest.ogg, más grave)
+harvest.ogg     Cosechar                     farfadet46
+step_sand_*.ogg Pasos sobre pasto y tierra   Fantozzi
+step_stone_*.ogg Pasos sobre piedra          Fantozzi
+                (1, 3 y 5: pie izquierdo; 2, 4 y 6: pie derecho)
+day_end.ogg     Fin del día (campana)        Fupi

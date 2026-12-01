@@ -22,14 +22,22 @@ option(TALLER_SERVER "Enable / disable server program." ON)
 option(TALLER_EDITOR "Enable / disable editor program." ON)
 option(TALLER_MAKE_WARNINGS_AS_ERRORS "Enable / disable warnings as errors." ON)
 
+# Nombre del TP: es la carpeta de instalación de los assets
+# (~/.local/share/<GAME_NAME>/) y de la configuración (~/.config/<GAME_NAME>/).
+# Lo nuestro se instala con COMPONENT game: install.sh instala solo ese
+# componente, así no se copian las librerías de los subproyectos (SDL, gtest...).
+set(GAME_NAME "stardew-taller")
+set(GAME_DATA_DIR "$ENV{HOME}/.local/share/${GAME_NAME}")
+set(GAME_CONFIG_DIR "$ENV{HOME}/.config/${GAME_NAME}")
+# Dónde se copian los binarios
+set(GAME_BIN_DIR "$ENV{HOME}/.local/bin")
+
 message(CMAKE_CXX_COMPILER_ID="${CMAKE_CXX_COMPILER_ID}")
 
 # Define target: lib common between client, server and editor programs
-# HEY TODO XXX: change the name to something that you like
 add_library(taller_common STATIC)
 
 # add the source files that make the lib
-# HEY!! TODO XXX: add more subfolders here
 add_subdirectory(common/)
 
 
@@ -42,17 +50,58 @@ set_project_warnings(taller_common ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
 # location (so our dependants will not have to explicitly request this)
 target_include_directories(taller_common PUBLIC .)
 
-# HEY!! TODO XXX: you need to install some runtime and dev libraries *before*
-# compiling the client/editor code.
+# Dónde se buscan los assets (ver common/resources_path.h): instalados en
+# ~/.local/share/<GAME_NAME>/ o, si no, en assets/ del repo. Lo usan el
+# cliente y el editor.
+target_compile_definitions(taller_common PRIVATE
+    GAME_NAME="${GAME_NAME}"
+    DEV_ASSETS_DIR="${CMAKE_SOURCE_DIR}/assets/"
+    DEV_CONFIG_DIR="${CMAKE_SOURCE_DIR}/config/")
+
+# `cmake --install build --component game` copia los assets a
+# ~/.local/share/<GAME_NAME>/, sin los archivos que no son assets del juego.
+install(DIRECTORY ${CMAKE_SOURCE_DIR}/assets/ DESTINATION ${GAME_DATA_DIR}
+    COMPONENT game
+    PATTERN ".DS_Store" EXCLUDE
+    PATTERN "*.psd" EXCLUDE)
+# Y los archivos de configuración iniciales (.toml) a ~/.config/<GAME_NAME>/.
+install(DIRECTORY ${CMAKE_SOURCE_DIR}/config/ DESTINATION ${GAME_CONFIG_DIR}
+    COMPONENT game)
+
+find_package(Threads REQUIRED)
+
+include(FetchContent)
+FetchContent_Declare(
+    json
+    URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
+)
+FetchContent_MakeAvailable(json)
+
+# toml++: lee los archivos de configuración (.toml), como pide el enunciado.
+# Es solo headers.
+FetchContent_Declare(
+    tomlplusplus
+    URL https://github.com/marzer/tomlplusplus/archive/refs/tags/v3.4.0.tar.gz
+)
+FetchContent_MakeAvailable(tomlplusplus)
+# Sus headers como de sistema: que sus warnings no corten la compilación (-Werror).
+get_target_property(TOMLPP_INCLUDES tomlplusplus_tomlplusplus INTERFACE_INCLUDE_DIRECTORIES)
+set_target_properties(tomlplusplus_tomlplusplus PROPERTIES
+    INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "${TOMLPP_INCLUDES}")
+
+target_link_libraries(taller_common PUBLIC Threads::Threads nlohmann_json::nlohmann_json
+    tomlplusplus::tomlplusplus)
+# Before compiling the client/editor code you need to install some runtime and
+# dev libraries.
 #
 # In xubuntu 24.04 these are:
 #
 # sudo apt-get install libopus-dev libopusfile-dev libxmp-dev libfluidsynth-dev fluidsynth libwavpack1 libwavpack-dev libfreetype-dev wavpack
 #
+# (install.sh las instala todas, junto con Qt y lo que SDL necesita.)
 
 # Install libSDL2 and libSDL2pp (for client or editor)
-# HEY!! TODO XXX: add more dependendies (either for client, server or editor)
-if(TALLER_CLIENT OR TALLER_EDITOR)
+if(TALLER_CLIENT)
     include(FetchContent)
     FetchContent_Declare(
         SDL2
@@ -96,66 +145,115 @@ if(TALLER_CLIENT OR TALLER_EDITOR)
         URL https://github.com/libSDL2pp/libSDL2pp/archive/cc198c9a5657048bee67ece82de620b2d5661084.zip
     )
 
+    # Todo estático: SDL queda adentro del binario. Si fueran librerías
+    # compartidas (.so), el cliente instalado en ~/.local/bin no las encontraría.
+    set(BUILD_SHARED_LIBS OFF)
+    set(SDL2PP_STATIC ON)
+
+    # SDL2pp, incluido como subproyecto, no activa por su cuenta el soporte de
+    # SDL_image, SDL_ttf ni SDL_mixer: hay que pedirlo desde acá. Sin SDL_image
+    # no existe SDL2pp::Texture(renderer, "archivo.png"), con el que el cliente
+    # carga los sprites.
+    set(SDL2PP_WITH_IMAGE ON)
+    set(SDL2PP_WITH_TTF ON)
+    set(SDL2PP_WITH_MIXER ON)
+
     FetchContent_MakeAvailable(SDL2 SDL2_image SDL2_mixer SDL2_ttf libSDL2pp)
+
+    # Estáticas, SDL y sus librerías exportan los targets con otro nombre
+    # (SDL2::SDL2-static, ...), pero SDL2pp busca los de las compartidas.
+    # Estos alias le dan los nombres que espera.
+    if(NOT TARGET SDL2::SDL2)
+        add_library(SDL2::SDL2 ALIAS SDL2-static)
+    endif()
+    if(NOT TARGET SDL2_image::SDL2_image)
+        add_library(SDL2_image::SDL2_image ALIAS SDL2_image)
+    endif()
+    if(NOT TARGET SDL2_mixer::SDL2_mixer)
+        add_library(SDL2_mixer::SDL2_mixer ALIAS SDL2_mixer)
+    endif()
+    if(NOT TARGET SDL2_ttf::SDL2_ttf)
+        add_library(SDL2_ttf::SDL2_ttf ALIAS SDL2_ttf)
+    endif()
 endif()
 
 # Program section
 # ---------------
 if(TALLER_CLIENT)
-    # HEY!! TODO XXX: Change the name of the executable to the one you like!
     add_executable(taller_client)
-
+ 
     # Make them depend on taller_common lib
     add_dependencies(taller_client taller_common SDL2pp::SDL2pp)
-
+ 
     # Add source files and enable warnings
-    # HEY!! TODO XXX: add more subfolders here
     add_subdirectory(client)
-
+ 
     set_project_warnings(taller_client ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
-
+    # Qt: Qt6 (Ubuntu 24.04) o, si no está, Qt5 (Ubuntu más viejo).
+    find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets)
+    find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
+    # AUTOMOC: autoconexión de slots on_<objeto>_<signal>() (ver ej-automoc).
+    # AUTOUIC: corre uic sobre client/lobby/windows/ui/*.ui y genera los ui_*.h
+    set_target_properties(taller_client PROPERTIES
+        AUTOMOC ON
+        AUTOUIC ON
+        AUTOUIC_SEARCH_PATHS ${CMAKE_SOURCE_DIR}/client/lobby/windows/ui)
     # add libSDL2pp's headers
     target_include_directories(taller_client PRIVATE ${libSDL2pp_SOURCE_DIR})
-
+ 
     # Link the taller_common lib target
-    target_link_libraries(taller_client taller_common SDL2pp::SDL2pp)
+    target_link_libraries(taller_client taller_common SDL2pp::SDL2pp Qt${QT_VERSION_MAJOR}::Widgets)
+
+    # El binario va a ~/.local/bin.
+    install(TARGETS taller_client DESTINATION ${GAME_BIN_DIR} COMPONENT game)
 endif()
 
 if(TALLER_SERVER)
-    # HEY!! TODO XXX: Change the name of the executable to the one you like!
-    add_executable(taller_server)
+    add_executable(taller_server
+            server/persistance/crop_save_data.h
+            server/persistance/game_storage.cpp
+            server/persistance/game_storage.h)
 
     # Make them depend on taller_common lib
     add_dependencies(taller_server taller_common)
 
     # Add source files and enable warnings
-    # HEY!! TODO XXX: add more subfolders here
     add_subdirectory(server)
 
     set_project_warnings(taller_server ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
 
     # Link the taller_common lib target
     target_link_libraries(taller_server taller_common)
+
+    # El binario va a ~/.local/bin.
+    install(TARGETS taller_server DESTINATION ${GAME_BIN_DIR} COMPONENT game)
 endif()
 
 if(TALLER_EDITOR)
-    # HEY!! TODO XXX: Change the name of the executable to the one you like!
     add_executable(taller_editor)
 
     # Make them depend on taller_common lib
-    add_dependencies(taller_editor taller_common SDL2pp::SDL2pp)
+    add_dependencies(taller_editor taller_common)
 
     # Add source files and enable warnings
-    # HEY!! TODO XXX: add more subfolders here
     add_subdirectory(editor)
 
     set_project_warnings(taller_editor ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
 
-    # add libSDL2pp's headers
-    target_include_directories(taller_editor PRIVATE ${libSDL2pp_SOURCE_DIR})
+    find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets)
+
+    find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
+
+    set_target_properties(taller_editor PROPERTIES
+        AUTOMOC ON
+        AUTOUIC ON
+        AUTOUIC_SEARCH_PATHS ${CMAKE_SOURCE_DIR}/editor/ui)
 
     # Link the taller_common lib target
-    target_link_libraries(taller_editor taller_common SDL2pp::SDL2pp)
+    target_link_libraries(taller_editor taller_common Qt${QT_VERSION_MAJOR}::Widgets)
+
+    # El binario va a ~/.local/bin.
+    install(TARGETS taller_editor DESTINATION ${GAME_BIN_DIR} COMPONENT game)
 endif()
 
 
@@ -177,19 +275,14 @@ if(TALLER_TESTS)
     include(GoogleTest)
 
     # target for testing
-    # HEY!! TODO XXX: Change the name of the executable to the one you like!
     add_executable(taller_tests)
 
-    # HEY!! TODO XXX: I'm assuming that the code under testing is in taller_common
-    # Change this if you have to.
     add_dependencies(taller_tests taller_common)
 
     # Say where to find the xoz headers
-    # HEY!! TODO XXX: add more subfolders here
     target_include_directories(taller_tests PUBLIC .)
 
     # Add the source files to the taller_tests target
-    # HEY!! TODO XXX: add more subfolders here
     add_subdirectory(tests/)
 
     # Set the compiler warnings to the tests target (but be a little lesser strict)
@@ -202,10 +295,12 @@ if(TALLER_TESTS)
         ${gmock_SOURCE_DIR}/include
         )
 
-    # HEY!! TODO XXX: I'm assuming that the code under testing is in taller_common
-    # Change this if you have to.
     target_link_libraries(taller_tests
         taller_common
         GTest::gtest_main
     )
+
+    # Los tests leen los .toml iniciales del repo (no los instalados en ~/.config).
+    target_compile_definitions(taller_tests PRIVATE
+        REPO_CONFIG_DIR="${CMAKE_SOURCE_DIR}/config/")
 endif()

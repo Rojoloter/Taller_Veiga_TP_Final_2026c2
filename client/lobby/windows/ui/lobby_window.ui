@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>LobbyWindow</class>
+ <widget class="QDialog" name="LobbyWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>380</width>
+    <height>240</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Lobby</string>
+  </property>
+  <layout class="QVBoxLayout" name="layoutPrincipal">
+   <item>
+    <layout class="QFormLayout" name="layoutFormulario">
+     <item row="1" column="0">
+      <widget class="QLabel" name="etiquetaPartida">
+       <property name="text">
+        <string>Nombre de la partida:</string>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="1">
+      <widget class="QLineEdit" name="inputPartida"/>
+     </item>
+     <item row="2" column="0">
+      <widget class="QLabel" name="etiquetaMundo">
+       <property name="text">
+        <string>Mapa:</string>
+       </property>
+      </widget>
+     </item>
+     <item row="2" column="1">
+      <widget class="QComboBox" name="comboMundo"/>
+     </item>
+     <item row="3" column="0">
+      <widget class="QLabel" name="etiquetaCodigo">
+       <property name="text">
+        <string>Código de invitación:</string>
+       </property>
+      </widget>
+     </item>
+     <item row="3" column="1">
+      <widget class="QLineEdit" name="inputCodigo"/>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QPushButton" name="botonConfirmar">
+     <property name="text">
+      <string>Confirmar</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QPushButton" name="botonVolver">
+     <property name="text">
+      <string>Volver</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="etiquetaError">
+     <property name="text">
+      <string/>
+     </property>
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

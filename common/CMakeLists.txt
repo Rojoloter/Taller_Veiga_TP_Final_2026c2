@@ -1,8 +1,47 @@
 target_sources(taller_common
     PRIVATE
     # .cpp files
-    foo.cpp
+    resources_path.cpp
+    game/furniture_rules.cpp
+    game/item_names.cpp
+    map/map.cpp
+    map/map_file.cpp
+    map/map_objects.cpp
+    map/zone.cpp
+    map/zone_io.cpp
+    network/byte_io.cpp
+    network/liberror.cpp
+    network/protocol.cpp
+    network/resolver.cpp
+    network/resolvererror.cpp
+    network/socket.cpp
     PUBLIC
     # .h files
-    foo.h
+    resources_path.h
+    game/crop_type.h
+    game/furniture_rules.h
+    game/item_names.h
+    game/mineral_type.h
+    game/walking.h
+    map/map.h
+    map/map_file.h
+    map/map_objects.h
+    map/zone.h
+    map/zone_io.h
+    messages/commands.h
+    messages/events.h
+    messages/lobby.h
+    messages/mine_events.h
+    messages/opcodes.h
+    messages/player_events.h
+    messages/types.h
+    messages/world_events.h
+    network/byte_io.h
+    network/liberror.h
+    network/protocol.h
+    network/resolver.h
+    network/resolvererror.h
+    network/socket.h
+    threads/queue.h
+    threads/thread.h
     )

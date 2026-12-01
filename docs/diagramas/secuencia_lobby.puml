@@ -1,0 +1,45 @@
+@startuml secuencia_lobby
+title Lobby: crear una partida
+autonumber
+
+actor Jugador
+participant "Cliente\n(ClientProtocol)" as C
+participant "ServerReceiver\n(hilo del cliente)" as R
+participant "GameManager" as GM
+participant "Match\n(hilo nuevo)" as M
+participant "Broadcaster" as B
+participant "ServerSender" as S
+
+Jugador -> C : Crear partida
+C -> R : LIST_MAPS
+R -> GM : list_maps()
+R --> C : MAPS [nombres]
+Jugador -> C : elige mapa, nombre y peinado
+C -> R : CREATE {game_name, player_name, hairstyle, map_name}
+R -> GM : create_game(...)
+activate GM
+GM -> GM : generate_code()
+GM -> M ** : new Match(code, mapa, config)
+GM -> M : start()
+activate M
+GM -> M : add_player(event_queue, name, hairstyle)
+M -> B : add(id, event_queue)
+M -> M : command_queue.push(JoinCommand)
+M --> GM : JoinResult {id, command_queue}
+GM --> R : JoinResult
+deactivate GM
+R --> C : JOINED {id, código}
+R -> S : start()
+activate S
+note over R : fase partida:\nreceive_commands()
+M -> M : tick: handle(JoinCommand)\n→ Game.add_player(id)
+M -> B : broadcast(PLAYER_JOINED, ZONE, ...)
+B -> S : event_queue.push(...)
+S --> C : PLAYER_JOINED, ZONE, WORLD_MAP, ...
+
+alt error (nombre vacío, mapa inexistente...)
+  GM --> R : throw ServerError
+  R --> C : LOBBY_ERROR {reason}
+  note over R : sigue en el lobby
+end
+@enduml
