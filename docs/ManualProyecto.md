@@ -21,7 +21,9 @@ El grupo empezó con 4 integrantes y terminó con 3 (ver "Desvíos del plan inic
   - Mina en la partida: aparición de enemigos, trampas y cofres por nivel, combate con la espada y loot, y los eventos de cada nivel hacia el cliente.
   - Editor de mapas: creación de la granja, el pueblo y los niveles de la cueva, con validación de las reglas de cada zona y guardado en JSON.
 
-- **Santiago Rojo:** 
+- **Santiago Rojo:**
+  - Logica de Juego
+  - Persistencia
 
 ## Desvíos del plan inicial
 
